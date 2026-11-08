@@ -16349,4 +16349,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String filterPriceRange(String min, String max) {
     return 'من $min لـ $max';
   }
+
+  @override
+  String get orderEtaTitle => 'التوصيل المتوقع';
+
+  @override
+  String orderEtaOn(String date) {
+    return 'يوم $date';
+  }
+
+  @override
+  String orderEtaBetween(String from, String to) {
+    return 'بين $from و$to';
+  }
+
+  @override
+  String get orderEtaLate => 'طوّل أكتر من المتوقع';
+
+  @override
+  String get orderEtaLateBody =>
+      'آسفين عالتأخير. اسألي البوتيك عنه، أو تواصلي مع الدعم ومنتابعه معكِ.';
+
+  @override
+  String get cancelReasonTitle => 'ليش بدّكِ تلغي الطلب؟';
+
+  @override
+  String get cancelReasonMessage => 'بيساعد البوتيك، وهو اختياري.';
+
+  @override
+  String get cancelReasonChangedMind => 'غيّرت رأيي';
+
+  @override
+  String get cancelReasonMistake => 'طلبت بالغلط';
+
+  @override
+  String get cancelReasonBetterPrice => 'لقيت سعر أحسن';
+
+  @override
+  String get cancelReasonTooSlow => 'التوصيل بياخد وقت طويل';
+
+  @override
+  String get cancelReasonWrongOption => 'بدّي مقاس أو لون تاني';
+
+  @override
+  String get cancelReasonSkip => 'ما بدّي قول';
+
+  @override
+  String get orderRateItem => 'قيّمي القطعة';
+
+  @override
+  String get orderItemRated => 'قيّمتيها';
+
+  @override
+  String get cartSaveForLater => 'احفظيها لبعدين';
+
+  @override
+  String get cartMovedToFavorites =>
+      'نقلناها لمفضّلتكِ — ومنخبّركِ إذا نزل سعرها';
+
+  @override
+  String get cartSignInToSave => 'سجّلي دخولكِ لتحفظي القطع لبعدين';
 }

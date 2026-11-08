@@ -16155,4 +16155,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String filterPriceRange(String min, String max) {
     return '$min – $max';
   }
+
+  @override
+  String get orderEtaTitle => 'Expected delivery';
+
+  @override
+  String orderEtaOn(String date) {
+    return 'On $date';
+  }
+
+  @override
+  String orderEtaBetween(String from, String to) {
+    return 'Between $from and $to';
+  }
+
+  @override
+  String get orderEtaLate => 'Taking longer than expected';
+
+  @override
+  String get orderEtaLateBody =>
+      'Sorry for the wait. Ask the boutique about it, or contact support and we\'ll follow up.';
+
+  @override
+  String get cancelReasonTitle => 'Why are you cancelling?';
+
+  @override
+  String get cancelReasonMessage =>
+      'It helps the boutique, and it\'s optional.';
+
+  @override
+  String get cancelReasonChangedMind => 'I changed my mind';
+
+  @override
+  String get cancelReasonMistake => 'I ordered by mistake';
+
+  @override
+  String get cancelReasonBetterPrice => 'I found a better price';
+
+  @override
+  String get cancelReasonTooSlow => 'Delivery takes too long';
+
+  @override
+  String get cancelReasonWrongOption => 'I want a different size or colour';
+
+  @override
+  String get cancelReasonSkip => 'Rather not say';
+
+  @override
+  String get orderRateItem => 'Rate this piece';
+
+  @override
+  String get orderItemRated => 'You reviewed this';
+
+  @override
+  String get cartSaveForLater => 'Save for later';
+
+  @override
+  String get cartMovedToFavorites =>
+      'Moved to your favourites — we\'ll tell you if the price drops';
+
+  @override
+  String get cartSignInToSave => 'Sign in to save pieces for later';
 }

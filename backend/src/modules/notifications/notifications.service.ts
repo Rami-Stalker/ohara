@@ -1632,7 +1632,9 @@ export class NotificationsService {
       case 'shipped':
         return 'طلبكِ في الطريق إليكِ! 🚚';
       case 'delivered':
-        return 'وصل طلبكِ. نتمنّى أن يعجبكِ! 💕';
+        // The moment she holds it is the moment her opinion is freshest, and
+        // the order page is where «قيّمي القطعة» now lives.
+        return 'وصل طلبكِ. نتمنّى أن يعجبكِ! 💕 قيّمي القطع من صفحة الطلب.';
       case 'cancelled':
         return 'أُلغي طلبكِ.';
       case 'refunded':

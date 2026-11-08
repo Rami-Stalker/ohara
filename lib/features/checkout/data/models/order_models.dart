@@ -290,6 +290,7 @@ class OrderDetailModel extends OrderDetail {
     super.payment,
     super.timeline,
     super.awaitingCodConfirmation,
+    super.deliveryWindow,
   });
 
   factory OrderDetailModel.fromJson(Map<String, dynamic> json) {
@@ -315,6 +316,7 @@ class OrderDetailModel extends OrderDetail {
       gift: OrderGift.fromJson(json['gift']),
       awaitingCodConfirmation:
           json['awaiting_cod_confirmation'] as bool? ?? false,
+      deliveryWindow: DeliveryWindow.tryFromJson(json['delivery_window']),
       shipping: OrderShippingModel.fromJson(
         (json['shipping'] as Map?)?.cast<String, dynamic>() ?? const {},
       ),

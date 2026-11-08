@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   OrderStatus,
@@ -23,6 +24,7 @@ import { OrdersRepository } from './orders.repository';
 import { CartService } from '../cart/cart.service';
 import { CustomerRefundsService } from '../finance/customer-refunds.service';
 import { CodTrustService } from '../cod-trust/cod-trust.service';
+import { DeliveryService } from '../delivery/delivery.service';
 import {
   SYSTEM_ACTOR,
   SellerOrderWorkflowService,
@@ -60,6 +62,16 @@ export function isOrderBucket(value: string): value is OrderBucket {
  * status is re-derived from its children rather than set directly, which is
  * what makes "partially cancelled" representable at all.
  */
+/** Parcels that have not reached her yet and are still meant to. */
+const AWAITING_DELIVERY: readonly SellerOrderStatus[] = [
+  SellerOrderStatus.NEW,
+  SellerOrderStatus.AWAITING_SELLER_CONFIRMATION,
+  SellerOrderStatus.PREPARING,
+  SellerOrderStatus.READY_TO_SHIP,
+  SellerOrderStatus.HANDED_TO_COURIER,
+  SellerOrderStatus.IN_TRANSIT,
+];
+
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
@@ -71,6 +83,9 @@ export class OrdersService {
     private readonly workflow: SellerOrderWorkflowService,
     private readonly refunds: CustomerRefundsService,
     private readonly codTrust: CodTrustService,
+    // Optional so the suites that build this service by hand keep working;
+    // Nest always provides it. Only the delivery window reads it.
+    @Optional() private readonly delivery?: DeliveryService,
   ) {}
 
   /**
@@ -96,7 +111,49 @@ export class OrdersService {
   }
 
   async detail(buyer: Buyer, id: string) {
-    return serializeOrderDetail(await this.requireOrder(buyer, id));
+    const order = await this.requireOrder(buyer, id);
+    return {
+      ...serializeOrderDetail(order),
+      delivery_window: await this.deliveryWindow(order),
+    };
+  }
+
+  /**
+   * «بيوصلك بين الأحد والتلاتا» — when she can expect the parcels still on
+   * their way.
+   *
+   * The same zone ETA the checkout quoted, anchored to when she ordered
+   * rather than to now: the quote said «خلال ٢–٣ أيام» on the day she paid,
+   * and the order page should keep that promise, not push it forward every
+   * time she opens it. Null once nothing is left to arrive, or when no zone
+   * covers the address. `late` is set past the far end, so the app can say so
+   * plainly and offer support instead of showing a date already gone.
+   */
+  private async deliveryWindow(order: {
+    createdAt: Date;
+    governorate: string;
+    district: string | null;
+    sellerOrders: Array<{ status: SellerOrderStatus }>;
+  }) {
+    if (!this.delivery) return null;
+    const stillComing = order.sellerOrders.some((sellerOrder) =>
+      AWAITING_DELIVERY.includes(sellerOrder.status),
+    );
+    if (!stillComing) return null;
+
+    const zone = await this.delivery
+      .resolveZone(order.governorate, order.district)
+      .catch(() => null);
+    if (!zone) return null;
+
+    const hours = (h: number) =>
+      new Date(order.createdAt.getTime() + h * 60 * 60 * 1000);
+    const to = hours(zone.etaHoursMax);
+    return {
+      from: hours(zone.etaHoursMin).toISOString(),
+      to: to.toISOString(),
+      late: Date.now() > to.getTime(),
+    };
   }
 
   async timeline(buyer: Buyer, id: string) {

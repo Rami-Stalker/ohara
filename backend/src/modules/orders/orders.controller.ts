@@ -16,7 +16,7 @@ import {
   RequestPrincipal,
 } from '../../common/decorators/current-principal.decorator';
 import { buyerOf } from './buyer';
-import { OrderQueryDto } from './dto/order-query.dto';
+import { CancelOrderDto, OrderQueryDto } from './dto/order-query.dto';
 import { isOrderBucket, OrdersService } from './orders.service';
 import { CheckoutService } from './checkout.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -115,8 +115,9 @@ export class OrdersController {
   cancel(
     @CurrentPrincipal() principal: RequestPrincipal,
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelOrderDto,
   ) {
-    return this.orders.cancel(buyerOf(principal), id);
+    return this.orders.cancel(buyerOf(principal), id, dto.reason?.trim() || undefined);
   }
 
   @Post(':id/reorder')

@@ -27600,6 +27600,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{min} – {max}'**
   String filterPriceRange(String min, String max);
+
+  /// No description provided for @orderEtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected delivery'**
+  String get orderEtaTitle;
+
+  /// Expected delivery on a single day
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}'**
+  String orderEtaOn(String date);
+
+  /// Expected delivery window
+  ///
+  /// In en, this message translates to:
+  /// **'Between {from} and {to}'**
+  String orderEtaBetween(String from, String to);
+
+  /// No description provided for @orderEtaLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking longer than expected'**
+  String get orderEtaLate;
+
+  /// No description provided for @orderEtaLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry for the wait. Ask the boutique about it, or contact support and we\'ll follow up.'**
+  String get orderEtaLateBody;
+
+  /// No description provided for @cancelReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling?'**
+  String get cancelReasonTitle;
+
+  /// No description provided for @cancelReasonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It helps the boutique, and it\'s optional.'**
+  String get cancelReasonMessage;
+
+  /// No description provided for @cancelReasonChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'I changed my mind'**
+  String get cancelReasonChangedMind;
+
+  /// No description provided for @cancelReasonMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'I ordered by mistake'**
+  String get cancelReasonMistake;
+
+  /// No description provided for @cancelReasonBetterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'I found a better price'**
+  String get cancelReasonBetterPrice;
+
+  /// No description provided for @cancelReasonTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery takes too long'**
+  String get cancelReasonTooSlow;
+
+  /// No description provided for @cancelReasonWrongOption.
+  ///
+  /// In en, this message translates to:
+  /// **'I want a different size or colour'**
+  String get cancelReasonWrongOption;
+
+  /// No description provided for @cancelReasonSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rather not say'**
+  String get cancelReasonSkip;
+
+  /// No description provided for @orderRateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this piece'**
+  String get orderRateItem;
+
+  /// No description provided for @orderItemRated.
+  ///
+  /// In en, this message translates to:
+  /// **'You reviewed this'**
+  String get orderItemRated;
+
+  /// No description provided for @cartSaveForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for later'**
+  String get cartSaveForLater;
+
+  /// No description provided for @cartMovedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to your favourites — we\'ll tell you if the price drops'**
+  String get cartMovedToFavorites;
+
+  /// No description provided for @cartSignInToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save pieces for later'**
+  String get cartSignInToSave;
 }
 
 class _AppLocalizationsDelegate

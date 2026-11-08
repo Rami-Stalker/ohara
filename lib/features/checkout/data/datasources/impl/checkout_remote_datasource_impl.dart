@@ -183,8 +183,11 @@ final class CheckoutRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
-  Future<OrderDetailModel> cancelOrder(String id) async {
-    final json = await postJson(ApiEndpoints.orderCancel(id));
+  Future<OrderDetailModel> cancelOrder(String id, {String? reason}) async {
+    final json = await postJson(
+      ApiEndpoints.orderCancel(id),
+      body: {'reason': ?reason},
+    );
     return OrderDetailModel.fromJson(json);
   }
 

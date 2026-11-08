@@ -62,9 +62,9 @@ class OrderDetailNotifier extends StateNotifier<OrderDetailState> {
     };
   }
 
-  Future<bool> cancel() async {
+  Future<bool> cancel({String? reason}) async {
     state = state.copyWith(isActing: true, clearError: true);
-    final result = await _cancelOrder(orderId);
+    final result = await _cancelOrder(orderId, reason: reason);
     return switch (result) {
       Success(:final data) => () {
           state = state.copyWith(isActing: false, order: data);

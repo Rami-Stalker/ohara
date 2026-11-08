@@ -123,5 +123,6 @@ class ReorderUseCase {
 class CancelOrderUseCase {
   const CancelOrderUseCase(this._repo);
   final CheckoutRepository _repo;
-  Future<Result<OrderDetail>> call(String id) => _repo.cancelOrder(id);
+  Future<Result<OrderDetail>> call(String id, {String? reason}) =>
+      _repo.cancelOrder(id, reason: reason);
 }
