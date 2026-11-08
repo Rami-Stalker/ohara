@@ -100,4 +100,8 @@ class CheckoutRepositoryImpl
   @override
   Future<Result<OrderDetail>> cancelOrder(String id) =>
       guard(() => remote.cancelOrder(id));
+
+  @override
+  Future<Result<ReorderOutcome>> reorder(String id) =>
+      guard(() => remote.reorder(id));
 }

@@ -158,6 +158,10 @@ import 'package:ohara/features/store_ads/presentation/screens/ad_plans_screen.da
 import 'package:ohara/features/store_ads/presentation/screens/ads_center_screen.dart';
 import 'package:ohara/features/store_ads/presentation/screens/new_campaign_screen.dart';
 import 'package:ohara/features/stories/presentation/screens/story_viewer_screen.dart';
+import 'package:ohara/features/support/domain/entities/support_ticket.dart';
+import 'package:ohara/features/support/presentation/screens/support_center_screen.dart';
+import 'package:ohara/features/support/presentation/screens/support_new_ticket_screen.dart';
+import 'package:ohara/features/support/presentation/screens/support_ticket_screen.dart';
 import 'package:ohara/features/trends/presentation/screens/admin_trends_screen.dart';
 import 'package:ohara/features/trends/presentation/screens/seller_trends_screen.dart';
 import 'package:ohara/features/user_profile/presentation/screens/edit_profile_screen.dart';
@@ -499,6 +503,37 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AppointmentDetailScreen(
           appointmentId: state.pathParameters['id'] ?? '',
         ),
+      ),
+
+      // «الدعم الفني». Every conversation belongs to one account, so none of
+      // it is public; a guest tapping «تواصلي مع الدعم» is sent to sign in
+      // and lands back here. `new` before `:id`, which would swallow it.
+      GoRoute(
+        path: RoutePaths.support,
+        name: RouteNames.support,
+        builder: (context, state) => const SupportCenterScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.supportNew,
+        name: RouteNames.supportNew,
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          final order = query['order'];
+          return SupportNewTicketScreen(
+            initialCategory: query['category'] == null
+                ? null
+                : SupportCategory.fromWire(query['category']),
+            initialSubject: order == null || order.isEmpty
+                ? null
+                : context.l10n.supportOrderSubject(order),
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.supportTicket,
+        name: RouteNames.supportTicket,
+        builder: (context, state) =>
+            SupportTicketScreen(ticketId: state.pathParameters['id'] ?? ''),
       ),
 
       // «مناسباتي». All of it is hers alone, so none of it is public.

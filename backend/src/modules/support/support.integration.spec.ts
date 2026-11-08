@@ -4,6 +4,7 @@ import { PrismaClient, SupportTicketStatus, UserRole } from '@prisma/client';
 
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { SupportService } from './support.service';
 
 /**
@@ -42,7 +43,8 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
       await prisma.$transaction(
         async (tx) => {
           try {
-            await body({ tx, support: build(tx) });
+            const notices: World['notices'] = [];
+            await body({ tx, support: build(tx, notices), notices });
           } catch (error) {
             failure = error;
           }
@@ -60,9 +62,11 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
 interface World {
   tx: Tx;
   support: SupportService;
+  /** Every notice the service asked to send, in order. */
+  notices: Array<{ userId: string; title: string; data?: unknown }>;
 }
 
-function build(tx: Tx): SupportService {
+function build(tx: Tx, notices: World['notices']): SupportService {
   const db = new Proxy(tx as unknown as Record<string, unknown>, {
     get(target, prop, receiver) {
       if (prop === '$transaction') {
@@ -71,7 +75,12 @@ function build(tx: Tx): SupportService {
       return Reflect.get(target, prop, receiver);
     },
   }) as unknown as PrismaService;
-  return new SupportService(db);
+  const notifications = {
+    notifyAccount: async (input: World['notices'][number]) => {
+      notices.push(input);
+    },
+  } as unknown as NotificationsService;
+  return new SupportService(db, notifications);
 }
 
 let seq = 0;
@@ -219,4 +228,52 @@ dbTest('a closed conversation takes no more messages', async (world) => {
     () => world.support.reply(opened.id, customer, { body: 'مرة أخرى' }),
     /closed/,
   );
+});
+
+// ── She hears the answer ────────────────────────────────────────────────
+
+dbTest('a reply from support notifies her, and opens the conversation', async (world) => {
+  const customer = await makeUser(world.tx, 'n1');
+  const agent = await makeUser(world.tx, 'n2', UserRole.SUPPORT);
+  const opened = await world.support.open(customer, ticket);
+
+  await world.support.reply(opened.id, agent, { body: 'وصلت الشحنة للمندوب' });
+
+  assert.equal(world.notices.length, 1);
+  assert.equal(world.notices[0].userId, customer.id);
+  assert.deepEqual(world.notices[0].data, {
+    support_ticket_id: opened.id,
+    deep_link: `reem://support/${opened.id}`,
+  });
+});
+
+dbTest('neither an internal note nor her own message sends her a notice', async (world) => {
+  const customer = await makeUser(world.tx, 'n3');
+  const agent = await makeUser(world.tx, 'n4', UserRole.SUPPORT);
+  const opened = await world.support.open(customer, ticket);
+
+  await world.support.reply(opened.id, agent, {
+    body: 'ملاحظة للفريق',
+    internal: true,
+  });
+  await world.support.reply(opened.id, customer, { body: 'شكراً' });
+
+  assert.equal(world.notices.length, 0);
+});
+
+dbTest('a second complaint in the same topic keeps its own subject', async (world) => {
+  const customer = await makeUser(world.tx, 'n5');
+  const first = await world.support.open(customer, {
+    ...ticket,
+    category: 'order',
+    subject: 'الطلب ORD-1',
+  });
+  const second = await world.support.open(customer, {
+    category: 'order',
+    subject: 'الطلب ORD-2',
+    body: 'وهاد كمان ما وصل',
+  });
+
+  assert.equal(second.id, first.id);
+  assert.equal(second.messages.at(-1)?.body, '«الطلب ORD-2»\nوهاد كمان ما وصل');
 });

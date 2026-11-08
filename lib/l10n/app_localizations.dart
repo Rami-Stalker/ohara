@@ -27186,6 +27186,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prepaid — the courier collects nothing from the recipient'**
   String get giftSellerPaid;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer support'**
+  String get supportTitle;
+
+  /// No description provided for @supportIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supportIntroTitle;
+
+  /// No description provided for @supportIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us about an order, a payment or your account. Our team replies right here, and you\'ll get a notification.'**
+  String get supportIntroBody;
+
+  /// No description provided for @supportNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get supportNewConversation;
+
+  /// No description provided for @supportMyConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'My conversations'**
+  String get supportMyConversations;
+
+  /// No description provided for @supportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get supportEmptyTitle;
+
+  /// No description provided for @supportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you message the support team, the conversation is kept here.'**
+  String get supportEmptyBody;
+
+  /// No description provided for @supportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your conversations'**
+  String get supportLoadError;
+
+  /// No description provided for @supportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for support'**
+  String get supportStatusOpen;
+
+  /// No description provided for @supportStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Support replied'**
+  String get supportStatusPending;
+
+  /// No description provided for @supportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get supportStatusResolved;
+
+  /// No description provided for @supportStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get supportStatusClosed;
+
+  /// No description provided for @supportCategoryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'An order'**
+  String get supportCategoryOrder;
+
+  /// No description provided for @supportCategoryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supportCategoryPayment;
+
+  /// No description provided for @supportCategoryReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return or refund'**
+  String get supportCategoryReturn;
+
+  /// No description provided for @supportCategoryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get supportCategoryAccount;
+
+  /// No description provided for @supportCategoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get supportCategoryGeneral;
+
+  /// No description provided for @supportTopicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get supportTopicLabel;
+
+  /// No description provided for @supportSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get supportSubjectLabel;
+
+  /// No description provided for @supportSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My order hasn\'t arrived'**
+  String get supportSubjectHint;
+
+  /// No description provided for @supportBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get supportBodyLabel;
+
+  /// No description provided for @supportBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened, with the order number if there is one'**
+  String get supportBodyHint;
+
+  /// No description provided for @supportSubjectTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 3 characters'**
+  String get supportSubjectTooShort;
+
+  /// No description provided for @supportBodyTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more so we can help'**
+  String get supportBodyTooShort;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get supportSend;
+
+  /// No description provided for @supportSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message didn\'t send. Try again.'**
+  String get supportSendFailed;
+
+  /// No description provided for @supportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — we\'ll reply as soon as we can'**
+  String get supportSent;
+
+  /// No description provided for @supportReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get supportReplyHint;
+
+  /// No description provided for @supportFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Support team'**
+  String get supportFromTeam;
+
+  /// No description provided for @supportClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close conversation'**
+  String get supportClose;
+
+  /// No description provided for @supportCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this conversation?'**
+  String get supportCloseTitle;
+
+  /// No description provided for @supportCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to reply to it once it\'s closed. You can always start a new one.'**
+  String get supportCloseBody;
+
+  /// No description provided for @supportCloseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get supportCloseConfirm;
+
+  /// No description provided for @supportCloseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it open'**
+  String get supportCloseKeep;
+
+  /// No description provided for @supportClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is closed.'**
+  String get supportClosedNotice;
+
+  /// No description provided for @supportActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get supportActionFailed;
+
+  /// No description provided for @supportTicketLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this conversation'**
+  String get supportTicketLoadError;
+
+  /// Number of messages in a support conversation
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String supportMessagesCount(int count);
+
+  /// Pre-filled subject when contacting support from an order
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String supportOrderSubject(String number);
+
+  /// No description provided for @supportAboutOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem with this order?'**
+  String get supportAboutOrder;
+
+  /// No description provided for @supportContactAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get supportContactAction;
+
+  /// No description provided for @helpStillNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t find your answer?'**
+  String get helpStillNeedHelp;
+
+  /// No description provided for @adminActionReplyToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to customer'**
+  String get adminActionReplyToCustomer;
+
+  /// No description provided for @adminFieldReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reply'**
+  String get adminFieldReply;
+
+  /// No description provided for @orderReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get orderReorder;
+
+  /// After re-ordering: every line of the order went back into the cart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece is back in your bag} other{{count} pieces are back in your bag}}'**
+  String orderReorderAdded(int count);
+
+  /// After re-ordering: only some lines are still on sale
+  ///
+  /// In en, this message translates to:
+  /// **'{added} of {total} pieces are back in your bag — the rest aren\'t available right now'**
+  String orderReorderPartial(int added, int total);
+
+  /// No description provided for @orderReorderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these pieces are available right now'**
+  String get orderReorderNone;
 }
 
 class _AppLocalizationsDelegate

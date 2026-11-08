@@ -42,4 +42,5 @@ abstract interface class CheckoutRemoteDataSource {
   Future<List<OrderSummaryModel>> getOrders({int page, int limit, String? bucket});
   Future<OrderDetailModel> getOrder(String id);
   Future<OrderDetailModel> cancelOrder(String id);
+  Future<ReorderOutcome> reorder(String id);
 }

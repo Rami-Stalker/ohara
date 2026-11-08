@@ -230,6 +230,7 @@ const Map<String, String> _arabicFieldLabels = {
   'notes': 'ملاحظات',
   'subject': 'الموضوع',
   'message': 'الرسالة',
+  'conversation': 'المحادثة',
   'severity': 'الخطورة',
   'payment_status': 'حالة الدفع',
   'payment_method': 'طريقة الدفع',

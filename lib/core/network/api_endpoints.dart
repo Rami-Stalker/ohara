@@ -389,6 +389,13 @@ abstract final class ApiEndpoints {
       '/orders/$id/cod-confirmation/resend';
   static String orderReorder(String id) => '/orders/$id/reorder';
 
+  // Customer support — her side of the conversation the admin desk works.
+  static const supportTickets = '/support/tickets';
+  static String supportTicket(String id) => '/support/tickets/$id';
+  static String supportTicketMessages(String id) =>
+      '/support/tickets/$id/messages';
+  static String supportTicketClose(String id) => '/support/tickets/$id/close';
+
   // Favorites
   static const favorites = '/favorites';
   static const favoritesOverview = '/favorites/overview';

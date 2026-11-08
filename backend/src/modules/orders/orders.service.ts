@@ -218,20 +218,32 @@ export class OrdersService {
     const order = await this.requireOrder(buyer, id);
     // `CartOwner` and `Buyer` are the same two-armed shape by design, so the
     // basket a reorder fills is the one its buyer was already shopping from.
+    let added = 0;
+    let skipped = 0;
     for (const sellerOrder of order.sellerOrders) {
       for (const item of sellerOrder.items) {
-        if (!item.offerId) continue;
+        if (!item.offerId) {
+          skipped += 1;
+          continue;
+        }
         try {
           await this.cart.addItem(buyer, {
             offer_id: item.offerId,
             quantity: item.quantity,
           });
+          added += 1;
         } catch {
           // Skip lines whose offer is gone, out of stock or paused.
+          skipped += 1;
         }
       }
     }
-    return this.cart.getCart(buyer);
+    // The basket, plus what happened to her order's lines — so the app can
+    // say «رجعنا ٢ من ٣ قطع لسلتك» instead of leaving her to count.
+    return {
+      ...(await this.cart.getCart(buyer)),
+      reorder_summary: { added_lines: added, skipped_lines: skipped },
+    };
   }
 
   /**

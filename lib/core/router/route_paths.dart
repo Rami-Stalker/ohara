@@ -417,6 +417,20 @@ abstract final class RoutePaths {
   static const occasionEdit = '/occasions/:id/edit';
   static String occasionEditOf(String id) => '/occasions/$id/edit';
 
+  // «الدعم الفني». `new` is declared before `:id` in the router.
+  static const support = '/support';
+  static const supportNew = '/support/new';
+  static const supportTicket = '/support/:id';
+  static String supportTicketOf(String id) => '/support/$id';
+
+  /// The new-conversation form, opened about one order: the topic is set to
+  /// «طلب» and the subject to its number.
+  static String supportNewAboutOrder(String orderNumber) =>
+      Uri(
+        path: supportNew,
+        queryParameters: {'category': 'order', 'order': orderNumber},
+      ).toString();
+
   static const chats = '/chats';
   static const chatDetails = '/chat-details';
   static const calls = '/calls';

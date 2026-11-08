@@ -15914,4 +15914,172 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get giftSellerPaid =>
       'Prepaid — the courier collects nothing from the recipient';
+
+  @override
+  String get supportTitle => 'Customer support';
+
+  @override
+  String get supportIntroTitle => 'How can we help?';
+
+  @override
+  String get supportIntroBody =>
+      'Ask us about an order, a payment or your account. Our team replies right here, and you\'ll get a notification.';
+
+  @override
+  String get supportNewConversation => 'New conversation';
+
+  @override
+  String get supportMyConversations => 'My conversations';
+
+  @override
+  String get supportEmptyTitle => 'No conversations yet';
+
+  @override
+  String get supportEmptyBody =>
+      'When you message the support team, the conversation is kept here.';
+
+  @override
+  String get supportLoadError => 'Couldn\'t load your conversations';
+
+  @override
+  String get supportStatusOpen => 'Waiting for support';
+
+  @override
+  String get supportStatusPending => 'Support replied';
+
+  @override
+  String get supportStatusResolved => 'Resolved';
+
+  @override
+  String get supportStatusClosed => 'Closed';
+
+  @override
+  String get supportCategoryOrder => 'An order';
+
+  @override
+  String get supportCategoryPayment => 'Payment';
+
+  @override
+  String get supportCategoryReturn => 'Return or refund';
+
+  @override
+  String get supportCategoryAccount => 'My account';
+
+  @override
+  String get supportCategoryGeneral => 'Something else';
+
+  @override
+  String get supportTopicLabel => 'What is it about?';
+
+  @override
+  String get supportSubjectLabel => 'Subject';
+
+  @override
+  String get supportSubjectHint => 'e.g. My order hasn\'t arrived';
+
+  @override
+  String get supportBodyLabel => 'Your message';
+
+  @override
+  String get supportBodyHint =>
+      'Tell us what happened, with the order number if there is one';
+
+  @override
+  String get supportSubjectTooShort => 'Write at least 3 characters';
+
+  @override
+  String get supportBodyTooShort => 'Write a little more so we can help';
+
+  @override
+  String get supportSend => 'Send';
+
+  @override
+  String get supportSendFailed => 'Your message didn\'t send. Try again.';
+
+  @override
+  String get supportSent => 'Sent — we\'ll reply as soon as we can';
+
+  @override
+  String get supportReplyHint => 'Write a reply…';
+
+  @override
+  String get supportFromTeam => 'Support team';
+
+  @override
+  String get supportClose => 'Close conversation';
+
+  @override
+  String get supportCloseTitle => 'Close this conversation?';
+
+  @override
+  String get supportCloseBody =>
+      'You won\'t be able to reply to it once it\'s closed. You can always start a new one.';
+
+  @override
+  String get supportCloseConfirm => 'Close';
+
+  @override
+  String get supportCloseKeep => 'Keep it open';
+
+  @override
+  String get supportClosedNotice => 'This conversation is closed.';
+
+  @override
+  String get supportActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String get supportTicketLoadError => 'Couldn\'t load this conversation';
+
+  @override
+  String supportMessagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String supportOrderSubject(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get supportAboutOrder => 'Problem with this order?';
+
+  @override
+  String get supportContactAction => 'Contact support';
+
+  @override
+  String get helpStillNeedHelp => 'Didn\'t find your answer?';
+
+  @override
+  String get adminActionReplyToCustomer => 'Reply to customer';
+
+  @override
+  String get adminFieldReply => 'Your reply';
+
+  @override
+  String get orderReorder => 'Order again';
+
+  @override
+  String orderReorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces are back in your bag',
+      one: '1 piece is back in your bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orderReorderPartial(int added, int total) {
+    return '$added of $total pieces are back in your bag — the rest aren\'t available right now';
+  }
+
+  @override
+  String get orderReorderNone => 'None of these pieces are available right now';
 }

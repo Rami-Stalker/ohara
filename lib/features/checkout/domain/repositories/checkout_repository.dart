@@ -47,4 +47,8 @@ abstract interface class CheckoutRepository {
   Future<Result<List<OrderSummary>>> getOrders({int page, int limit, String? bucket});
   Future<Result<OrderDetail>> getOrder(String id);
   Future<Result<OrderDetail>> cancelOrder(String id);
+
+  /// Puts the order's lines back in her basket, as far as they are still
+  /// on sale.
+  Future<Result<ReorderOutcome>> reorder(String id);
 }

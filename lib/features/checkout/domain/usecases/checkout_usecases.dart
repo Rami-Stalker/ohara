@@ -114,6 +114,12 @@ class GetOrderUseCase {
   Future<Result<OrderDetail>> call(String id) => _repo.getOrder(id);
 }
 
+class ReorderUseCase {
+  const ReorderUseCase(this._repo);
+  final CheckoutRepository _repo;
+  Future<Result<ReorderOutcome>> call(String id) => _repo.reorder(id);
+}
+
 class CancelOrderUseCase {
   const CancelOrderUseCase(this._repo);
   final CheckoutRepository _repo;

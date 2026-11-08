@@ -265,6 +265,11 @@ class SettingsScreen extends ConsumerWidget {
                       title: l10n.helpCenter,
                       onTap: () => showHelpSheet(context),
                     ),
+                    SettingsItemData(
+                      icon: Icons.forum_outlined,
+                      title: l10n.supportTitle,
+                      onTap: () => context.push(RoutePaths.support),
+                    ),
                     // Not behind `protectedPush`: the terms are readable without
                     // an account, on the server and here. Asking a woman to sign
                     // in to read what she agreed to would be the opposite of the

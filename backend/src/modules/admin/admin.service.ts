@@ -111,6 +111,9 @@ function pageOf<T>(
   };
 }
 
+/** How many of a ticket's latest messages the support queue shows. */
+const SUPPORT_CONVERSATION_TAIL = 10;
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -884,7 +887,18 @@ export class AdminService {
         orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
         skip: this.skip(query),
         take: query.limit,
-        include: { user: true, _count: { select: { messages: true } } },
+        include: {
+          user: true,
+          _count: { select: { messages: true } },
+          // The recent exchange, so an agent answers what was actually said
+          // rather than a subject line. Bounded: a long thread is read in
+          // its last turns.
+          messages: {
+            orderBy: { createdAt: 'desc' },
+            take: SUPPORT_CONVERSATION_TAIL,
+            select: { body: true, authorId: true, internal: true },
+          },
+        },
       }),
       this.prisma.supportTicket.count({ where }),
       this.prisma.supportTicket.count({
@@ -927,6 +941,7 @@ export class AdminService {
         priority_from: before.priority,
         priority_to: dto.priority,
       }),
+      ...(dto.reply?.trim() && { replied: true }),
     });
     return this.serializeSupportTicket(ticket);
   }
@@ -1173,6 +1188,24 @@ export class AdminService {
    * mapper reads `created_at`, which is why these three rows alone showed no
    * date: the field was there under a name nobody was looking for.
    */
+  /** The last turns of a ticket, oldest first, one labelled line each. */
+  private supportConversation(ticket: {
+    userId: string;
+    messages: Array<{ body: string; authorId: string; internal: boolean }>;
+  }): string {
+    return [...ticket.messages]
+      .reverse()
+      .map((message) => {
+        const who = message.internal
+          ? 'ملاحظة داخلية'
+          : message.authorId === ticket.userId
+            ? 'الزبونة'
+            : 'الدعم';
+        return `${who}: ${message.body}`;
+      })
+      .join('\n\n');
+  }
+
   private serializeSupportTicket(ticket: any) {
     return {
       id: ticket.id,
@@ -1187,6 +1220,9 @@ export class AdminService {
       phone: ticket.user?.phone ?? null,
       assigned_to: ticket.assignedTo,
       messages_count: ticket._count?.messages ?? 0,
+      ...(Array.isArray(ticket.messages) && {
+        conversation: this.supportConversation(ticket),
+      }),
       last_message_at: ticket.lastMessageAt?.toISOString() ?? null,
       created_at: ticket.createdAt?.toISOString() ?? null,
       updated_at: ticket.updatedAt?.toISOString() ?? null,

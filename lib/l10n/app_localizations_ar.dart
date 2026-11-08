@@ -16103,4 +16103,178 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get giftSellerPaid =>
       'مدفوع مسبقاً — المندوب ما بياخد أي مبلغ من المستلم';
+
+  @override
+  String get supportTitle => 'الدعم الفني';
+
+  @override
+  String get supportIntroTitle => 'كيف فينا نساعدكِ؟';
+
+  @override
+  String get supportIntroBody =>
+      'اسألينا عن طلب أو دفع أو حسابكِ. فريقنا بيردّ عليكِ هون، وبيوصلكِ إشعار.';
+
+  @override
+  String get supportNewConversation => 'محادثة جديدة';
+
+  @override
+  String get supportMyConversations => 'محادثاتي';
+
+  @override
+  String get supportEmptyTitle => 'ما في محادثات لسّا';
+
+  @override
+  String get supportEmptyBody =>
+      'لما تراسلي فريق الدعم، المحادثة بتضل محفوظة هون.';
+
+  @override
+  String get supportLoadError => 'ما قدرنا نحمّل محادثاتكِ';
+
+  @override
+  String get supportStatusOpen => 'بانتظار ردّ الدعم';
+
+  @override
+  String get supportStatusPending => 'ردّ عليكِ الدعم';
+
+  @override
+  String get supportStatusResolved => 'انحلّت';
+
+  @override
+  String get supportStatusClosed => 'مسكّرة';
+
+  @override
+  String get supportCategoryOrder => 'طلب';
+
+  @override
+  String get supportCategoryPayment => 'الدفع';
+
+  @override
+  String get supportCategoryReturn => 'إرجاع أو استرداد';
+
+  @override
+  String get supportCategoryAccount => 'حسابي';
+
+  @override
+  String get supportCategoryGeneral => 'شي تاني';
+
+  @override
+  String get supportTopicLabel => 'عن شو الموضوع؟';
+
+  @override
+  String get supportSubjectLabel => 'العنوان';
+
+  @override
+  String get supportSubjectHint => 'مثلاً: طلبي ما وصل';
+
+  @override
+  String get supportBodyLabel => 'رسالتكِ';
+
+  @override
+  String get supportBodyHint => 'احكيلنا شو صار، ومع رقم الطلب إذا في';
+
+  @override
+  String get supportSubjectTooShort => 'اكتبي ٣ أحرف على الأقل';
+
+  @override
+  String get supportBodyTooShort => 'اكتبي شوي أكتر لنقدر نساعدكِ';
+
+  @override
+  String get supportSend => 'إرسال';
+
+  @override
+  String get supportSendFailed => 'ما انبعتت رسالتكِ، جرّبي مرة تانية.';
+
+  @override
+  String get supportSent => 'انبعتت — رح نردّ عليكِ بأقرب وقت';
+
+  @override
+  String get supportReplyHint => 'اكتبي ردّكِ…';
+
+  @override
+  String get supportFromTeam => 'فريق الدعم';
+
+  @override
+  String get supportClose => 'سكّري المحادثة';
+
+  @override
+  String get supportCloseTitle => 'بدّكِ تسكّري المحادثة؟';
+
+  @override
+  String get supportCloseBody =>
+      'بعد ما تتسكّر ما فيكِ تردّي عليها، بس فيكِ تفتحي محادثة جديدة بأي وقت.';
+
+  @override
+  String get supportCloseConfirm => 'سكّري';
+
+  @override
+  String get supportCloseKeep => 'خلّيها مفتوحة';
+
+  @override
+  String get supportClosedNotice => 'هالمحادثة مسكّرة.';
+
+  @override
+  String get supportActionFailed => 'ما زبطت، جرّبي مرة تانية.';
+
+  @override
+  String get supportTicketLoadError => 'ما قدرنا نحمّل المحادثة';
+
+  @override
+  String supportMessagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة',
+      many: '$count رسالة',
+      few: '$count رسائل',
+      two: 'رسالتين',
+      one: 'رسالة وحدة',
+      zero: 'ما في رسائل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String supportOrderSubject(String number) {
+    return 'الطلب $number';
+  }
+
+  @override
+  String get supportAboutOrder => 'في مشكلة بهالطلب؟';
+
+  @override
+  String get supportContactAction => 'تواصلي مع الدعم';
+
+  @override
+  String get helpStillNeedHelp => 'ما لقيتي جوابكِ؟';
+
+  @override
+  String get adminActionReplyToCustomer => 'الردّ على الزبونة';
+
+  @override
+  String get adminFieldReply => 'ردّك';
+
+  @override
+  String get orderReorder => 'اطلبيه مرة تانية';
+
+  @override
+  String orderReorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رجعت $count قطعة لسلّتكِ',
+      many: 'رجعت $count قطعة لسلّتكِ',
+      few: 'رجعت $count قطع لسلّتكِ',
+      two: 'رجعت قطعتين لسلّتكِ',
+      one: 'رجعت قطعة وحدة لسلّتكِ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orderReorderPartial(int added, int total) {
+    return 'رجعت $added من $total قطع لسلّتكِ — الباقي مو متوفر هلأ';
+  }
+
+  @override
+  String get orderReorderNone => 'ولا قطعة من هالطلب متوفرة هلأ';
 }

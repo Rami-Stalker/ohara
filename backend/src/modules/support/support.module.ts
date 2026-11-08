@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { PrismaModule } from '../../prisma/prisma.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { SupportController } from './support.controller';
 import { SupportService } from './support.service';
 
@@ -9,7 +10,7 @@ import { SupportService } from './support.service';
  * in `AdminModule`; this is the half that was missing — the way in.
  */
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, NotificationsModule],
   controllers: [SupportController],
   providers: [SupportService],
   exports: [SupportService],

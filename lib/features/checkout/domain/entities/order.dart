@@ -562,3 +562,15 @@ class OrderDetail extends OrderSummary {
   @override
   List<Object?> get props => [...super.props, sellerOrders, payment, timeline];
 }
+
+/// What «اطلبيه مرة تانية» managed: how many of the order's lines went back
+/// into the basket, and how many could not (sold out, paused, delisted).
+class ReorderOutcome {
+  const ReorderOutcome({required this.addedLines, required this.skippedLines});
+
+  final int addedLines;
+  final int skippedLines;
+
+  bool get nothingAdded => addedLines == 0;
+  bool get partial => addedLines > 0 && skippedLines > 0;
+}

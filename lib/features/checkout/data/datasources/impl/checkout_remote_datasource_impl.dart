@@ -187,4 +187,18 @@ final class CheckoutRemoteDataSourceImpl extends BaseRemoteDataSource
     final json = await postJson(ApiEndpoints.orderCancel(id));
     return OrderDetailModel.fromJson(json);
   }
+
+  /// The response is her refreshed basket, which the cart feature re-reads
+  /// itself; only the summary of what made it back in is decoded here.
+  @override
+  Future<ReorderOutcome> reorder(String id) async {
+    final json = await postJson(ApiEndpoints.orderReorder(id));
+    final summary = json['reorder_summary'];
+    int count(String key) =>
+        summary is Map && summary[key] is num ? (summary[key] as num).toInt() : 0;
+    return ReorderOutcome(
+      addedLines: count('added_lines'),
+      skippedLines: count('skipped_lines'),
+    );
+  }
 }

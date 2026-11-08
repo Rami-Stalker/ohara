@@ -113,6 +113,14 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.helpAndFaq,
               onTap: () => showHelpSheet(context),
             ),
+            // In the app, kept, and answered with a notification — always
+            // offered, unlike the contact sheet below, which needs a real
+            // address or number configured to have anything to show.
+            _MenuRow(
+              icon: Icons.forum_outlined,
+              label: context.l10n.supportTitle,
+              onTap: () => context.push(RoutePaths.support),
+            ),
             // Only offered when a real address or number was configured. It
             // used to print an invented email and a Saudi landline, neither of
             // which was even tappable.

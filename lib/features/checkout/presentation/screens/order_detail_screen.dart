@@ -10,6 +10,7 @@ import 'package:ohara/core/media/authorized_media_image.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
+import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_seller_button.dart';
@@ -409,6 +410,13 @@ class _Body extends StatelessWidget {
           _section(context, context.l10n.checkoutTracking),
           _Timeline(events: order.timeline),
 
+          // «اطلبيه مرة تانية» — once the order has run its course. The
+          // server adds what is still on sale and says what it could not.
+          if (_canReorder(order)) ...[
+            const SizedBox(height: DsSpacing.xl),
+            _ReorderAction(notifier: notifier, isActing: state.isActing),
+          ],
+
           if (order.isCancellable) ...[
             const SizedBox(height: DsSpacing.xl),
             SecondaryButton(
@@ -438,10 +446,39 @@ class _Body extends StatelessWidget {
               ),
             ],
           ),
+
+          // When the boutique is not the answer — a payment that went wrong,
+          // a parcel nobody will own — the platform is. Opened about this
+          // order, so she never retypes its number.
+          const SizedBox(height: DsSpacing.lg),
+          Text(
+            context.l10n.supportAboutOrder,
+            textAlign: TextAlign.center,
+            style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
+          ),
+          DsGaps.vXs,
+          DsButton(
+            label: context.l10n.supportContactAction,
+            icon: Icons.support_agent_rounded,
+            variant: DsButtonVariant.tonal,
+            size: DsButtonSize.sm,
+            onPressed: () =>
+                context.push(RoutePaths.supportNewAboutOrder(order.number)),
+          ),
         ],
       ),
     );
   }
+
+  static bool _canReorder(OrderDetail order) =>
+      order.sellerOrders.any((parcel) => parcel.items.isNotEmpty) &&
+      const {
+        OrderStatus.delivered,
+        OrderStatus.partiallyDelivered,
+        OrderStatus.partiallyCancelled,
+        OrderStatus.cancelled,
+        OrderStatus.closed,
+      }.contains(order.status);
 
   Future<void> _confirmCancel(
     BuildContext context,
@@ -796,6 +833,49 @@ class _ParcelCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Puts the order back in her bag, and tells her how much of it made it.
+class _ReorderAction extends ConsumerWidget {
+  const _ReorderAction({required this.notifier, required this.isActing});
+
+  final OrderDetailNotifier notifier;
+  final bool isActing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PrimaryButton(
+      label: context.l10n.orderReorder,
+      icon: Icons.replay_rounded,
+      isLoading: isActing,
+      onPressed: isActing ? null : () => _reorder(context, ref),
+    );
+  }
+
+  Future<void> _reorder(BuildContext context, WidgetRef ref) async {
+    final outcome = await notifier.reorder();
+    // A failure is already on the state, and the screen shows it.
+    if (outcome == null || !context.mounted) return;
+    final l10n = context.l10n;
+    if (outcome.nothingAdded) {
+      DsSnackbar.error(context, l10n.orderReorderNone);
+      return;
+    }
+    // The basket changed on the server; the badge and the cart screen read
+    // the cart feature's copy, so it is the one refreshed.
+    await ref.read(cartNotifierProvider.notifier).refresh();
+    if (!context.mounted) return;
+    DsSnackbar.success(
+      context,
+      outcome.partial
+          ? l10n.orderReorderPartial(
+              outcome.addedLines,
+              outcome.addedLines + outcome.skippedLines,
+            )
+          : l10n.orderReorderAdded(outcome.addedLines),
+    );
+    unawaited(context.push(RoutePaths.cart));
   }
 }
 
