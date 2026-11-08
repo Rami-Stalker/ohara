@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/features/settings/presentation/widgets/push_ask_sheet.dart';
 import 'package:ohara/features/support/domain/entities/support_ticket.dart';
 import 'package:ohara/features/support/presentation/providers/support_providers.dart';
 import 'package:ohara/features/support/presentation/widgets/support_labels.dart';
@@ -61,6 +62,8 @@ class _SupportNewTicketScreenState
           );
       if (!mounted) return;
       DsSnackbar.success(context, context.l10n.supportSent);
+      await maybeAskForPush(context, ref, PushAskMoment.support);
+      if (!mounted) return;
       // Into the conversation she just started, in place of the form — back
       // from there is the support centre, not a form already sent.
       context.pushReplacement(RoutePaths.supportTicketOf(detail.ticket.id));

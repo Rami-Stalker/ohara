@@ -135,7 +135,7 @@ export function urgencyFor(category: NotificationCategory): boolean {
 }
 
 /** The `data` a notification row carries, loosely typed as it is stored. */
-type NotificationData = Record<string, unknown> | null | undefined;
+export type NotificationData = Record<string, unknown> | null | undefined;
 
 function str(data: NotificationData, ...keys: string[]): string | undefined {
   if (!data) return undefined;

@@ -16416,4 +16416,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sizeGuideNote =>
       'القياسات بالسنتيمتر. إذا كنتِ بين مقاسين، اختاري الأكبر أو اسألي البوتيك.';
+
+  @override
+  String get pushAskOrderTitle => 'منخبّركِ لما يتحرّك طلبكِ؟';
+
+  @override
+  String get pushAskOrderBody =>
+      'لما يأكّده البوتيك، ولما ينشحن، ولما يكون المندوب عند بابكِ — مباشرة على موبايلكِ.';
+
+  @override
+  String get pushAskSupportTitle => 'بدّكِ يوصلكِ ردّنا على الموبايل؟';
+
+  @override
+  String get pushAskSupportBody =>
+      'منخبّركِ أول ما يردّ فريق الدعم، بدون ما تضطري تفوتي وتشيكي.';
+
+  @override
+  String get pushAskAllow => 'إيه، نبّهيني';
+
+  @override
+  String get pushAskLater => 'مش هلّق';
+
+  @override
+  String get pushAskEnabled => 'تمام — رح نبّهكِ';
+
+  @override
+  String get notifNewInApp => 'إشعار جديد';
+
+  @override
+  String get notifView => 'شوفي';
 }

@@ -27720,6 +27720,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.'**
   String get sizeGuideNote;
+
+  /// No description provided for @pushAskOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we tell you when your order moves?'**
+  String get pushAskOrderTitle;
+
+  /// No description provided for @pushAskOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the boutique confirms it, when it ships, and when the courier is at your door — straight to your phone.'**
+  String get pushAskOrderBody;
+
+  /// No description provided for @pushAskSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get our reply on your phone?'**
+  String get pushAskSupportTitle;
+
+  /// No description provided for @pushAskSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll let you know the moment the support team answers, so you don\'t have to keep checking.'**
+  String get pushAskSupportBody;
+
+  /// No description provided for @pushAskAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, notify me'**
+  String get pushAskAllow;
+
+  /// No description provided for @pushAskLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get pushAskLater;
+
+  /// No description provided for @pushAskEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — we\'ll notify you'**
+  String get pushAskEnabled;
+
+  /// No description provided for @notifNewInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get notifNewInApp;
+
+  /// No description provided for @notifView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get notifView;
 }
 
 class _AppLocalizationsDelegate

@@ -23,6 +23,8 @@ import 'package:ohara/features/discovery/data/models/product_filters_query.dart'
 import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/presentation/widgets/product_filter_bar.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_size_guide.dart';
+import 'package:ohara/features/settings/domain/entities/notification_entity.dart';
+import 'package:ohara/features/settings/presentation/notification_destination.dart';
 import 'package:ohara/features/support/data/datasources/support_remote_datasource.dart';
 import 'package:ohara/features/support/data/models/support_models.dart';
 import 'package:ohara/features/support/domain/entities/support_ticket.dart';
@@ -144,6 +146,43 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.replies, [('tk-1', 'شكراً كتير')]);
+    });
+  });
+
+  group('the inbox opens what the phone would', () {
+    NotificationEntity notice({String? link, Map<String, dynamic>? data}) =>
+        NotificationEntity(
+          id: 'n-1',
+          title: 'ردّ عليكِ فريق الدعم',
+          body: '',
+          type: NotificationEntityType.fromWire('system'),
+          isRead: false,
+          createdAt: DateTime(2026, 11, 8),
+          data: data ?? const {},
+          deepLink: link,
+        );
+
+    test('the server\'s link wins', () {
+      expect(
+        notificationDestination(notice(link: 'reem://support/tk-1')),
+        RoutePaths.supportTicketOf('tk-1'),
+      );
+    });
+
+    test('a link back to the inbox falls through to the payload', () {
+      expect(
+        notificationDestination(
+          notice(link: 'reem://notifications', data: {'order_id': 'o-1'}),
+        ),
+        RoutePaths.orderDetailOf('o-1'),
+      );
+    });
+
+    test('an older server with no link still routes by payload', () {
+      expect(
+        notificationDestination(notice(data: {'product_id': 'p-1'})),
+        RoutePaths.productDetailsOf('p-1'),
+      );
     });
   });
 

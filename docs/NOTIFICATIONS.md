@@ -186,9 +186,35 @@ permanent — the dialog never appears again. Asking on first run, before she ha
 any reason to want notifications, is how an app spends its one question and
 gets a no.
 
-So the ask happens when she turns the switch on in
-`/settings/notifications`, and a permanent refusal opens the OS settings page
-rather than leaving a switch that silently does nothing.
+So the ask happens at the moments she is about to wait for something
+(`push_ask_sheet.dart`): right after she places an order, and right after she
+writes to support. Our own sheet comes first; the system dialog only appears
+once she has said yes to it. «مش هلّق» leaves the system question unspent and
+is not repeated for 14 days. The switch in `/settings/notifications` still
+works, and a permanent refusal there opens the OS settings page rather than
+leaving a switch that silently does nothing.
+
+Until this, the settings switch was the *only* place permission was asked —
+so on Android 13+ and every iPhone, almost no customer's phone ever rang.
+
+### The server's `push` preference
+
+`notification_preferences.push` means "she turned phone notifications off
+here", nothing more; the phone's permission is the real gate. It used to
+default to `false`, so the first time she saved any setting (muting offers,
+say) a row was created with push off and every push she had agreed to was
+filtered out. It defaults to `true` now (migration
+`20261108120000_push_preference_on_by_default`).
+
+### The inbox stays live in the app
+
+A push refreshes the bell. Without one — no Firebase in the build, permission
+refused, a Huawei phone — `PushCoordinator` asks `/notifications/unread-count`
+every 45 seconds while the app is in front of her and on every return to the
+foreground, re-reads the list only when the count moves, and shows an in-app
+banner («شوفي») for anything new **only when the phone will not announce it
+itself**. Each inbox row carries `deep_link` — the same link its push carries
+— so the inbox and the lock screen always open the same screen.
 
 ---
 
@@ -258,6 +284,23 @@ Every `push` delivery `SKIPPED` with `No push provider configured` means step 2
 did not take. `SKIPPED` with `No registered device` means the client never
 registered — check that she granted the permission and that
 `POST /notifications/push-tokens` is being called.
+
+---
+
+## Go-live checklist
+
+Code is complete; these are the four switches only the project owner can flip.
+
+1. **Firebase project** with an Android app `shop.reem.app` (and iOS, same id).
+2. **GitHub secret** `GOOGLE_SERVICES_JSON_BASE64` = base64 of
+   `google-services.json`. The *Android APK* workflow writes it into the build;
+   without it the step is skipped and the APK has no push at all.
+3. **Render env** `FCM_SERVICE_ACCOUNT_JSON` = the service-account key (declared
+   in `render.yaml`). Without it every push is recorded `SKIPPED`.
+4. **iOS only:** `GoogleService-Info.plist` in `ios/Runner/` and an APNs key
+   (`.p8`) uploaded in Firebase → Cloud Messaging.
+
+Then check `GET /notifications/admin/analytics`: pushes should read `SENT`.
 
 ---
 

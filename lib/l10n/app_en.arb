@@ -17537,5 +17537,14 @@
   "cartMovedToFavorites": "Moved to your favourites — we'll tell you if the price drops",
   "cartSignInToSave": "Sign in to save pieces for later",
   "sizeGuide": "Size guide",
-  "sizeGuideNote": "Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique."
+  "sizeGuideNote": "Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.",
+  "pushAskOrderTitle": "Shall we tell you when your order moves?",
+  "pushAskOrderBody": "When the boutique confirms it, when it ships, and when the courier is at your door — straight to your phone.",
+  "pushAskSupportTitle": "Get our reply on your phone?",
+  "pushAskSupportBody": "We'll let you know the moment the support team answers, so you don't have to keep checking.",
+  "pushAskAllow": "Yes, notify me",
+  "pushAskLater": "Not now",
+  "pushAskEnabled": "Done — we'll notify you",
+  "notifNewInApp": "New notification",
+  "notifView": "View"
 }

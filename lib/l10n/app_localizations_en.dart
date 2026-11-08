@@ -16223,4 +16223,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sizeGuideNote =>
       'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.';
+
+  @override
+  String get pushAskOrderTitle => 'Shall we tell you when your order moves?';
+
+  @override
+  String get pushAskOrderBody =>
+      'When the boutique confirms it, when it ships, and when the courier is at your door — straight to your phone.';
+
+  @override
+  String get pushAskSupportTitle => 'Get our reply on your phone?';
+
+  @override
+  String get pushAskSupportBody =>
+      'We\'ll let you know the moment the support team answers, so you don\'t have to keep checking.';
+
+  @override
+  String get pushAskAllow => 'Yes, notify me';
+
+  @override
+  String get pushAskLater => 'Not now';
+
+  @override
+  String get pushAskEnabled => 'Done — we\'ll notify you';
+
+  @override
+  String get notifNewInApp => 'New notification';
+
+  @override
+  String get notifView => 'View';
 }

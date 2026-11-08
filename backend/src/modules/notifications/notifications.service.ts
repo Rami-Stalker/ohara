@@ -1825,7 +1825,7 @@ export class NotificationsService {
       in_app_rooms: pref?.inAppRooms ?? true,
       in_app_social: pref?.inAppSocial ?? true,
       in_app_moderation: pref?.inAppModeration ?? true,
-      push: pref?.push ?? false,
+      push: pref?.push ?? true,
       email: pref?.email ?? false,
       sms: pref?.sms ?? false,
     };

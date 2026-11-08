@@ -21,6 +21,7 @@ import 'package:ohara/features/checkout/presentation/providers/saved_addresses_p
 import 'package:ohara/features/checkout/presentation/widgets/cod_confirmation_sheet.dart';
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
 import 'package:ohara/features/settings/domain/entities/address_entity.dart';
+import 'package:ohara/features/settings/presentation/widgets/push_ask_sheet.dart';
 
 /// The last screen before she pays.
 ///
@@ -359,6 +360,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               : context.l10n.codAwaitingBanner,
           type: confirmed ? DsSnackbarType.success : DsSnackbarType.info,
         );
+        await maybeAskForPush(context, ref, PushAskMoment.order);
+        if (!mounted) return;
         context.pushReplacement(RoutePaths.orderDetailOf(placed.order.id));
         return;
       }
@@ -368,6 +371,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         message: context.l10n.checkoutPlacedSuccess(placed.order.number),
         type: DsSnackbarType.success,
       );
+      // She is about to wait for this parcel: the one moment asking for
+      // phone notifications makes obvious sense to her.
+      await maybeAskForPush(context, ref, PushAskMoment.order);
+      if (!mounted) return;
       context.pushReplacement(RoutePaths.orderDetailOf(placed.order.id));
     } else {
       final error = ref.read(checkoutControllerProvider).error;
