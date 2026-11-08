@@ -88,11 +88,25 @@ async function twoLikePosts(db: PrismaService) {
     select: { id: true, authorId: true },
   });
   assert.equal(posts.length, 2, 'the seed needs two open boutiques with posts');
-  const shopper = await db.user.findFirst({
-    where: { role: UserRole.CUSTOMER, id: { notIn: posts.map((p) => p.authorId) } },
+  // A shopper with no history at all. A seeded customer has likes, saves,
+  // favourites and orders written at random, and any of them can tip her
+  // affinity or interest towards one boutique — which decided the order in
+  // CI for a reason no case here is about.
+  const unique = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+  const shopper = await db.user.create({
+    data: {
+      name: 'feed-rank shopper',
+      username: `feed_rank_${unique}`,
+      phone: `+9639${unique.slice(-8)}`,
+      passwordHash: 'x',
+      role: UserRole.CUSTOMER,
+    },
     select: { id: true },
   });
-  assert.ok(shopper);
+  // Every post of both boutiques made alike, not only the two compared: the
+  // seed gives each post a random share count and a "just now" publish time,
+  // so another post of the unfollowed boutique could out-score them all.
+  const authorIds = posts.map((p) => p.authorId);
   await db.$executeRaw`
     UPDATE "commerce_contents" SET
       "published_at" = (now() AT TIME ZONE 'UTC') - interval '1 hour',
@@ -100,7 +114,8 @@ async function twoLikePosts(db: PrismaService) {
       "reactions_count" = 0, "replies_count" = 0, "saves_count" = 0,
       "shares_count" = 0, "product_clicks_count" = 0, "orders_count" = 0,
       "reports_count" = 0, "last_engagement_at" = NULL
-    WHERE "id" = ANY(${posts.map((p) => p.id)}::uuid[])`;
+    WHERE "author_id" = ANY(${authorIds}::uuid[])
+      AND "content_type" = 'product_post'`;
   // Same standing, so the boutiques' rank scores do not decide it either.
   await db.user.updateMany({
     where: { id: { in: posts.map((p) => p.authorId) } },
