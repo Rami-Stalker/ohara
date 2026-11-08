@@ -27708,6 +27708,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to save pieces for later'**
   String get cartSignInToSave;
+
+  /// No description provided for @sizeGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Size guide'**
+  String get sizeGuide;
+
+  /// No description provided for @sizeGuideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.'**
+  String get sizeGuideNote;
 }
 
 class _AppLocalizationsDelegate

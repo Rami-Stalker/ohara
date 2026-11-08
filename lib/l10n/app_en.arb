@@ -17535,5 +17535,7 @@
   "orderItemRated": "You reviewed this",
   "cartSaveForLater": "Save for later",
   "cartMovedToFavorites": "Moved to your favourites — we'll tell you if the price drops",
-  "cartSignInToSave": "Sign in to save pieces for later"
+  "cartSignInToSave": "Sign in to save pieces for later",
+  "sizeGuide": "Size guide",
+  "sizeGuideNote": "Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique."
 }

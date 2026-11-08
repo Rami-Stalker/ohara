@@ -19,6 +19,7 @@ import 'package:ohara/features/product_details/presentation/widgets/product_opti
 import 'package:ohara/features/product_details/presentation/widgets/product_price_block.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_reviews_section.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_seller_card.dart';
+import 'package:ohara/features/product_details/presentation/widgets/product_size_guide.dart';
 import 'package:ohara/features/product_details/presentation/widgets/related_products_rail.dart';
 import 'package:ohara/features/product_social/presentation/product_gestures.dart';
 import 'package:ohara/features/product_social/presentation/widgets/product_social_bar.dart';
@@ -163,6 +164,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                         }),
                       ),
                     ],
+                    // «دليل المقاسات», from the department's chart; nothing
+                    // for a category that has none.
+                    ProductSizeGuideLink(categoryId: product.category.id),
                     // ── The fitting room ─────────────────────────────────
                     //
                     // Everything that answers "is this right for *me*" sits

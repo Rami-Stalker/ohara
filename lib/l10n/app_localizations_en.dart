@@ -16216,4 +16216,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartSignInToSave => 'Sign in to save pieces for later';
+
+  @override
+  String get sizeGuide => 'Size guide';
+
+  @override
+  String get sizeGuideNote =>
+      'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.';
 }

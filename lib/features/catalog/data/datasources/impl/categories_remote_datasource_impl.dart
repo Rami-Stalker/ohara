@@ -4,6 +4,7 @@ import 'package:ohara/features/catalog/data/datasources/categories_remote_dataso
 import 'package:ohara/features/catalog/data/models/category_node_model.dart';
 import 'package:ohara/features/catalog/domain/entities/category_attributes.dart';
 import 'package:ohara/features/catalog/domain/entities/category_node.dart';
+import 'package:ohara/features/catalog/domain/entities/size_chart.dart';
 
 final class CategoriesRemoteDataSourceImpl extends BaseRemoteDataSource
     implements CategoriesRemoteDataSource {
@@ -17,5 +18,11 @@ final class CategoriesRemoteDataSourceImpl extends BaseRemoteDataSource
   Future<CategoryAttributeSchema> attributeSchema(String categoryId) async {
     final json = await getJson(ApiEndpoints.categoryById(categoryId));
     return CategoryAttributeSchema.fromJson(json['attribute_schema']);
+  }
+
+  @override
+  Future<SizeChart?> sizeChart(String categoryId, {required bool arabic}) async {
+    final json = await getJson(ApiEndpoints.categoryById(categoryId));
+    return SizeChart.tryFromJson(json['size_chart'], arabic: arabic);
   }
 }

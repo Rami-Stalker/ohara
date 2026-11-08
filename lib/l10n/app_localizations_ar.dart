@@ -16409,4 +16409,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cartSignInToSave => 'سجّلي دخولكِ لتحفظي القطع لبعدين';
+
+  @override
+  String get sizeGuide => 'دليل المقاسات';
+
+  @override
+  String get sizeGuideNote =>
+      'القياسات بالسنتيمتر. إذا كنتِ بين مقاسين، اختاري الأكبر أو اسألي البوتيك.';
 }

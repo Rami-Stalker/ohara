@@ -18,9 +18,11 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/app_localizations.dart';
 import 'package:ohara/core/router/app_router_provider.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/features/catalog/domain/entities/size_chart.dart';
 import 'package:ohara/features/discovery/data/models/product_filters_query.dart';
 import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/presentation/widgets/product_filter_bar.dart';
+import 'package:ohara/features/product_details/presentation/widgets/product_size_guide.dart';
 import 'package:ohara/features/support/data/datasources/support_remote_datasource.dart';
 import 'package:ohara/features/support/data/models/support_models.dart';
 import 'package:ohara/features/support/domain/entities/support_ticket.dart';
@@ -142,6 +144,62 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.replies, [('tk-1', 'شكراً كتير')]);
+    });
+  });
+
+  group('size guide', () {
+    test(
+      'a chart decodes in the reader\'s language, and nothing is nothing',
+      () {
+        final chart = SizeChart.tryFromJson({
+          'name_ar': 'مقاسات الملابس النسائية',
+          'name_en': 'Women clothing sizes',
+          'columns': ['المقاس', 'الصدر'],
+          'cells': [
+            ['S', '84-88'],
+          ],
+        }, arabic: true);
+        expect(chart?.title, 'مقاسات الملابس النسائية');
+        expect(chart?.rows, [
+          ['S', '84-88'],
+        ]);
+        expect(SizeChart.tryFromJson(null, arabic: true), isNull);
+        expect(
+          SizeChart.tryFromJson({'columns': [], 'cells': []}, arabic: true),
+          isNull,
+        );
+      },
+    );
+
+    testWidgets('the sheet draws every heading and size', (tester) async {
+      const chart = SizeChart(
+        title: 'مقاسات الملابس النسائية',
+        columns: ['المقاس', 'الصدر', 'الخصر'],
+        rows: [
+          ['S', '84-88', '66-70'],
+          // Short: padded, never breaking the table.
+          ['M', '88-92'],
+        ],
+      );
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showSizeGuide(context, chart),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_ar.sizeGuide), findsOneWidget);
+      for (final text in ['المقاس', 'الصدر', 'الخصر', 'S', 'M', '66-70']) {
+        expect(find.text(text), findsOneWidget);
+      }
     });
   });
 
