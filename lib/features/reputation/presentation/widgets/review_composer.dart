@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_asset.dart';
+import 'package:ohara/core/platform/store_review.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/reputation/domain/entities/fit_entities.dart';
 import 'package:ohara/features/reputation/domain/entities/reputation_entities.dart';
@@ -262,8 +265,12 @@ class _ReviewComposerSheetState extends ConsumerState<_ReviewComposerSheet> {
     if (!mounted) return;
     switch (result) {
       case Success():
+        final stars = _rating;
         Navigator.of(context).pop();
         widget.onSubmitted();
+        // A happy review of a piece she received is the moment she is most
+        // likely to say something kind about the app as well.
+        unawaited(StoreReview().afterReview(stars: stars));
       case Error(:final failure):
         setState(() => _submitting = false);
         DsSnackbar.show(

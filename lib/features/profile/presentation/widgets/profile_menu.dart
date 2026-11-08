@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/config/app_env.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/platform/store_review.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
@@ -135,6 +136,13 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.policiesTitle,
               onTap: () => context.push(RoutePaths.policies),
             ),
+            // Only where there is a listing to open: a sideloaded APK has none.
+            if (StoreReview.canOpenListing)
+              _MenuRow(
+                icon: Icons.star_outline_rounded,
+                label: context.l10n.rateApp,
+                onTap: () => StoreReview().openListing(),
+              ),
             _MenuRow(
               icon: Icons.info_outline_rounded,
               label: context.l10n.aboutOhara,

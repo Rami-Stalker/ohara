@@ -160,4 +160,10 @@ dependencies {
     // transitive artifact — which fails at runtime rather than at build time,
     // with a NoSuchMethodError in a release build only.
     implementation(platform("com.google.firebase:firebase-bom:34.9.0"))
+
+    // The base themes for Android 9 and earlier (values/, values-night/) are
+    // AppCompat themes, because the app lock's biometric dialog crashes on
+    // Android 8 and below under a framework theme. API 29+ keeps its own
+    // styles under values-v29 / values-v31.
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }

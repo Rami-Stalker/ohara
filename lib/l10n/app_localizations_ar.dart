@@ -16445,4 +16445,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifView => 'شوفي';
+
+  @override
+  String get appLockTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockSubtitle =>
+      'بنطلب بصمتكِ أو وجهكِ أو رمز الموبايل لما ينفتح التطبيق';
+
+  @override
+  String get appLockUnsupported =>
+      'فعّلي البصمة أو قفل الشاشة على الموبايل أول';
+
+  @override
+  String get appLockReason => 'أكّدي إنّو إنتِ لتفتحي أوهارا';
+
+  @override
+  String get appLockLockedTitle => 'التطبيق مقفول';
+
+  @override
+  String get appLockLockedBody => 'طلباتكِ ومحفظتكِ ورسائلكِ محميّة.';
+
+  @override
+  String get appLockUnlock => 'افتحي القفل';
+
+  @override
+  String get appLockOn => 'تفعّل قفل التطبيق';
+
+  @override
+  String get appLockOff => 'انطفى قفل التطبيق';
+
+  @override
+  String get appLockFailed => 'ما قدرنا نتأكد إنّو إنتِ';
+
+  @override
+  String get rateApp => 'قيّمي التطبيق';
 }

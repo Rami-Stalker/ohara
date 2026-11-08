@@ -17546,5 +17546,16 @@
   "pushAskLater": "Not now",
   "pushAskEnabled": "Done — we'll notify you",
   "notifNewInApp": "New notification",
-  "notifView": "View"
+  "notifView": "View",
+  "appLockTitle": "App lock",
+  "appLockSubtitle": "Ask for your fingerprint, face or phone PIN when the app opens",
+  "appLockUnsupported": "Set up a fingerprint, face or screen lock on this phone first",
+  "appLockReason": "Confirm it's you to open Ohara",
+  "appLockLockedTitle": "Ohara is locked",
+  "appLockLockedBody": "Your orders, wallet and messages are protected.",
+  "appLockUnlock": "Unlock",
+  "appLockOn": "App lock is on",
+  "appLockOff": "App lock is off",
+  "appLockFailed": "We couldn't confirm it's you",
+  "rateApp": "Rate the app"
 }

@@ -8,6 +8,7 @@ import 'package:ohara/app/bootstrap.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/platform/store_review.dart';
 import 'package:ohara/core/router/route_names.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
@@ -270,6 +271,12 @@ class SettingsScreen extends ConsumerWidget {
                       title: l10n.supportTitle,
                       onTap: () => context.push(RoutePaths.support),
                     ),
+                    if (StoreReview.canOpenListing)
+                      SettingsItemData(
+                        icon: Icons.star_outline_rounded,
+                        title: l10n.rateApp,
+                        onTap: () => StoreReview().openListing(),
+                      ),
                     // Not behind `protectedPush`: the terms are readable without
                     // an account, on the server and here. Asking a woman to sign
                     // in to read what she agreed to would be the opposite of the

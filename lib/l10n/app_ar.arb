@@ -4881,5 +4881,16 @@
   "pushAskLater": "مش هلّق",
   "pushAskEnabled": "تمام — رح نبّهكِ",
   "notifNewInApp": "إشعار جديد",
-  "notifView": "شوفي"
+  "notifView": "شوفي",
+  "appLockTitle": "قفل التطبيق",
+  "appLockSubtitle": "بنطلب بصمتكِ أو وجهكِ أو رمز الموبايل لما ينفتح التطبيق",
+  "appLockUnsupported": "فعّلي البصمة أو قفل الشاشة على الموبايل أول",
+  "appLockReason": "أكّدي إنّو إنتِ لتفتحي أوهارا",
+  "appLockLockedTitle": "التطبيق مقفول",
+  "appLockLockedBody": "طلباتكِ ومحفظتكِ ورسائلكِ محميّة.",
+  "appLockUnlock": "افتحي القفل",
+  "appLockOn": "تفعّل قفل التطبيق",
+  "appLockOff": "انطفى قفل التطبيق",
+  "appLockFailed": "ما قدرنا نتأكد إنّو إنتِ",
+  "rateApp": "قيّمي التطبيق"
 }

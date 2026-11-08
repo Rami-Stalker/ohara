@@ -16252,4 +16252,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifView => 'View';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockSubtitle =>
+      'Ask for your fingerprint, face or phone PIN when the app opens';
+
+  @override
+  String get appLockUnsupported =>
+      'Set up a fingerprint, face or screen lock on this phone first';
+
+  @override
+  String get appLockReason => 'Confirm it\'s you to open Ohara';
+
+  @override
+  String get appLockLockedTitle => 'Ohara is locked';
+
+  @override
+  String get appLockLockedBody =>
+      'Your orders, wallet and messages are protected.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockOn => 'App lock is on';
+
+  @override
+  String get appLockOff => 'App lock is off';
+
+  @override
+  String get appLockFailed => 'We couldn\'t confirm it\'s you';
+
+  @override
+  String get rateApp => 'Rate the app';
 }

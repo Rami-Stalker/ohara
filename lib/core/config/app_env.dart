@@ -134,6 +134,18 @@ abstract final class AppEnv {
   /// `support@reem.shop` and a Saudi landline that belonged to nobody, and an
   /// inert row of invented contact details is worse than no row. Whichever of
   /// these is left unset simply does not appear.
+  /// The App Store id (the digits in its URL), for «قيّمي التطبيق» on
+  /// iPhone. Empty until the app is published there.
+  static const String iosAppStoreId = String.fromEnvironment(
+    'IOS_APP_STORE_ID',
+  );
+
+  /// Set once the Android build is installed from Google Play. Before that
+  /// a sideloaded APK has no listing to open, so the row stays hidden.
+  static const bool playStoreListed = bool.fromEnvironment(
+    'PLAY_STORE_LISTED',
+  );
+
   static const String supportEmail = String.fromEnvironment(
     'SUPPORT_EMAIL',
     defaultValue: '',

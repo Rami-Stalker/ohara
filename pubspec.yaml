@@ -62,11 +62,10 @@ dependencies:
   # pins a minimum iOS version; `pay` obliges an Apple Pay entitlement and a
   # Google Pay merchant declaration; `google_sign_in` and `sign_in_with_apple`
   # need a URL scheme and an entitlement the project does not have, so they
-  # were an App Store rejection waiting on a build that used them;
-  # `local_auth` calls a Face ID API that crashes without an Info.plist key.
+  # were an App Store rejection waiting on a build that used them.
   # Every one of them also ships a privacy manifest Apple now audits. Removed
   # until something imports them:
-  # flutter_stripe, pay, google_sign_in, sign_in_with_apple, local_auth,
+  # flutter_stripe, pay, google_sign_in, sign_in_with_apple,
   # photo_view, story_view, animations,
   # pull_to_refresh, flutter_spinkit, awesome_dialog, snippet_coder_utils,
   # glassmorphism, lottie, blur, like_button, flutter_svg,
@@ -183,6 +182,14 @@ dependencies:
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   geolocator: ^14.1.2
+
+  # «قفل التطبيق». Needs NSFaceIDUsageDescription (Info.plist), USE_BIOMETRIC
+  # (manifest), a FlutterFragmentActivity and AppCompat base themes on
+  # Android 8 and below — all in place. See lib/core/security/app_lock.dart.
+  local_auth: ^3.0.2
+
+  # «قيّمي التطبيق»: the stores' own rating sheet, asked after a happy review.
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:

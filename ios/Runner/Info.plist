@@ -59,6 +59,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>لقفل التطبيق بوجهكِ، حتى ما حدا يفتح طلباتكِ ومحفظتكِ غيركِ.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>لالتقاط صور لمنتجاتكِ وقصصكِ مباشرةً من التطبيق.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
