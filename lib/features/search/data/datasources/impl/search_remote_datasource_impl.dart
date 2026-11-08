@@ -6,7 +6,9 @@ import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/models/post_model.dart';
 import 'package:ohara/core/shared/models/product_model.dart';
 import 'package:ohara/core/shared/models/user_model.dart';
+import 'package:ohara/features/discovery/data/models/product_filters_query.dart';
 import 'package:ohara/features/discovery/data/models/product_page_model.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/search/data/datasources/search_remote_datasource.dart';
 import 'package:ohara/features/search/domain/entities/search_suggestions.dart';
 import 'package:ohara/features/search/domain/entities/unified_search.dart';
@@ -20,6 +22,7 @@ final class SearchRemoteDataSourceImpl extends BaseRemoteDataSource
     String query, {
     int page = 1,
     int limit = 20,
+    ProductFilters filters = ProductFilters.none,
   }) async {
     // No logging here. These two lines used to print the query and the whole
     // response to the device log, where on some Android builds another app
@@ -27,7 +30,12 @@ final class SearchRemoteDataSourceImpl extends BaseRemoteDataSource
     // about. `TelemetryInterceptor` records the request's shape, redacted.
     final json = await getJson(
       ApiEndpoints.searchProducts,
-      query: {'q': query, 'page': page, 'limit': limit},
+      query: {
+        'q': query,
+        'page': page,
+        'limit': limit,
+        ...productFiltersQuery(filters),
+      },
     );
     return ProductPageModel.fromJson(json);
   }

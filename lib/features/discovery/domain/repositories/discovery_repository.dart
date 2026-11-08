@@ -1,6 +1,7 @@
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/product.dart';
 
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/domain/entities/product_page.dart';
 
 abstract interface class DiscoveryRepository {
@@ -15,7 +16,7 @@ abstract interface class DiscoveryRepository {
     String category, {
     int page,
     int limit,
-    String? sort,
+    ProductFilters filters,
   });
 
   Future<Result<ProductPage>> getSeller(

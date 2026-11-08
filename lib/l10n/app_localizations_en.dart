@@ -3398,7 +3398,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifOffers => 'Offers and coupons';
 
   @override
-  String get notifOffersBlurb => 'Discounts, coupons and rewards.';
+  String get notifOffersBlurb =>
+      'Discounts, coupons and rewards, plus price drops and restocks on pieces you saved.';
 
   @override
   String get notifOrders => 'Order updates';
@@ -16082,4 +16083,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderReorderNone => 'None of these pieces are available right now';
+
+  @override
+  String get filterSortTitle => 'Sort by';
+
+  @override
+  String get filterSortDefault => 'Best match';
+
+  @override
+  String get filterSortNewest => 'Newest';
+
+  @override
+  String get filterSortBestSelling => 'Best selling';
+
+  @override
+  String get filterSortPriceAsc => 'Price: low to high';
+
+  @override
+  String get filterSortPriceDesc => 'Price: high to low';
+
+  @override
+  String get filterSortRating => 'Top rated';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterPrice => 'Price';
+
+  @override
+  String get filterRating => 'Rating';
+
+  @override
+  String get filterAnyRating => 'Any rating';
+
+  @override
+  String filterRatingAtLeast(int stars) {
+    return '$stars★ and up';
+  }
+
+  @override
+  String get filterApply => 'Show results';
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String get filterClearAll => 'Clear filters';
+
+  @override
+  String get filterNoResultsTitle => 'Nothing matches these filters';
+
+  @override
+  String get filterNoResultsBody =>
+      'Try a wider price range, or clear the filters.';
+
+  @override
+  String get filterAnyPrice => 'Any price';
+
+  @override
+  String filterPriceUpTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String filterPriceOver(String amount) {
+    return 'Over $amount';
+  }
+
+  @override
+  String filterPriceRange(String min, String max) {
+    return '$min – $max';
+  }
 }

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/catalog/domain/entities/category_node.dart';
 import 'package:ohara/features/catalog/presentation/providers/categories_provider.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/presentation/providers/discovery_providers.dart';
 import 'package:ohara/features/discovery/presentation/providers/sponsored_providers.dart';
 import 'package:ohara/features/discovery/presentation/screens/collection_screen.dart';
+import 'package:ohara/features/discovery/presentation/widgets/product_filter_bar.dart';
 
 /// A category page is just a discovery collection scoped to one category —
 /// real, paginated, infinite-scrolling products from the backend.
@@ -19,11 +21,18 @@ class CategoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final slug = category.toLowerCase();
+    final filters = ref.watch(categoryFiltersProvider(slug));
+    void setFilters(ProductFilters next) =>
+        ref.read(categoryFiltersProvider(slug).notifier).state = next;
 
     return CollectionScreen(
       provider: categoryProductsProvider(slug),
       title: _title(context, ref, slug),
       sponsoredKey: categorySponsoredKey(slug),
+      filterBar: ProductFilterBar(filters: filters, onChanged: setFilters),
+      onClearFilters: filters.narrows
+          ? () => setFilters(ProductFilters.none)
+          : null,
     );
   }
 

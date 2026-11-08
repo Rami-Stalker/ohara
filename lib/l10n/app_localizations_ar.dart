@@ -3431,7 +3431,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifOffers => 'العروض والكوبونات';
 
   @override
-  String get notifOffersBlurb => 'الخصومات والكوبونات والمكافآت.';
+  String get notifOffersBlurb =>
+      'الخصومات والكوبونات والمكافآت، ونزول السعر أو رجوع القطع اللي حفظتيها.';
 
   @override
   String get notifOrders => 'أخبار الطلبات';
@@ -16277,4 +16278,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderReorderNone => 'ولا قطعة من هالطلب متوفرة هلأ';
+
+  @override
+  String get filterSortTitle => 'رتّبي حسب';
+
+  @override
+  String get filterSortDefault => 'الأنسب';
+
+  @override
+  String get filterSortNewest => 'الأحدث';
+
+  @override
+  String get filterSortBestSelling => 'الأكثر مبيعاً';
+
+  @override
+  String get filterSortPriceAsc => 'الأرخص أولاً';
+
+  @override
+  String get filterSortPriceDesc => 'الأغلى أولاً';
+
+  @override
+  String get filterSortRating => 'الأعلى تقييماً';
+
+  @override
+  String get filterTitle => 'فلترة';
+
+  @override
+  String get filterPrice => 'السعر';
+
+  @override
+  String get filterRating => 'التقييم';
+
+  @override
+  String get filterAnyRating => 'أي تقييم';
+
+  @override
+  String filterRatingAtLeast(int stars) {
+    return '$stars★ وأكتر';
+  }
+
+  @override
+  String get filterApply => 'اعرضي النتائج';
+
+  @override
+  String get filterClear => 'امسحي';
+
+  @override
+  String get filterClearAll => 'امسحي الفلاتر';
+
+  @override
+  String get filterNoResultsTitle => 'ما في قطع بتطابق هالفلاتر';
+
+  @override
+  String get filterNoResultsBody => 'جرّبي مجال سعر أوسع، أو امسحي الفلاتر.';
+
+  @override
+  String get filterAnyPrice => 'أي سعر';
+
+  @override
+  String filterPriceUpTo(String amount) {
+    return 'لحد $amount';
+  }
+
+  @override
+  String filterPriceOver(String amount) {
+    return 'أكتر من $amount';
+  }
+
+  @override
+  String filterPriceRange(String min, String max) {
+    return 'من $min لـ $max';
+  }
 }

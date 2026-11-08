@@ -18,7 +18,9 @@ import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money_format.dart';
 import 'package:ohara/features/catalog/domain/entities/category_node.dart';
 import 'package:ohara/features/catalog/presentation/providers/categories_provider.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/presentation/providers/sponsored_providers.dart';
+import 'package:ohara/features/discovery/presentation/widgets/product_filter_bar.dart';
 import 'package:ohara/features/discovery/presentation/widgets/sponsored_strip.dart';
 import 'package:ohara/features/home/presentation/widgets/ohara_post_card.dart';
 import 'package:ohara/features/search/domain/entities/search_suggestions.dart';
@@ -535,10 +537,36 @@ class _AllResults extends ConsumerWidget {
   }
 }
 
+/// The product tab: the sort and filter row, and what it leaves.
 class _ProductResults extends ConsumerWidget {
   const _ProductResults({required this.query});
 
   final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(searchFiltersProvider);
+    return Column(
+      children: [
+        DsGaps.vSm,
+        ProductFilterBar(
+          filters: filters,
+          onChanged: (next) =>
+              ref.read(searchFiltersProvider.notifier).state = next,
+        ),
+        Expanded(
+          child: _ProductResultsBody(query: query, filters: filters),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProductResultsBody extends ConsumerWidget {
+  const _ProductResultsBody({required this.query, required this.filters});
+
+  final String query;
+  final ProductFilters filters;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -566,6 +594,18 @@ class _ProductResults extends ConsumerWidget {
     }
 
     if (state.isEmpty) {
+      // When filters narrowed the answer away, say so and offer the way back
+      // — not «no results for» a phrase that does have results.
+      if (filters.narrows) {
+        return DsEmptyState(
+          icon: Icons.filter_alt_off_outlined,
+          title: context.l10n.filterNoResultsTitle,
+          message: context.l10n.filterNoResultsBody,
+          actionLabel: context.l10n.filterClearAll,
+          onAction: () => ref.read(searchFiltersProvider.notifier).state =
+              ProductFilters.none,
+        );
+      }
       return DsEmptyState.search(
         message: context.l10n.searchNoResultsFor(query),
       );

@@ -1463,6 +1463,56 @@ export class NotificationsService {
     );
   }
 
+  /**
+   * A piece she saved changed — its price fell, or it is back in stock.
+   *
+   * These were written straight into the inbox by the favourites module, so
+   * they never rang a phone and ignored her «العروض» switch: the one alert
+   * she had asked for by tapping the heart was the one that could not reach
+   * her. Now they honour that switch, and go out as pushes in bulk, held for
+   * quiet hours like any other notice the platform times rather than she.
+   */
+  async notifySavedPieceChanged(input: {
+    userIds: string[];
+    type: NotificationType;
+    title: string;
+    body: string;
+    data: Prisma.InputJsonValue;
+  }): Promise<number> {
+    const unique = [...new Set(input.userIds)];
+    if (unique.length === 0) return 0;
+    const optedOut = await this.repo.optedOut(unique, 'inAppCoupons');
+    const recipients = unique.filter((id) => !optedOut.has(id));
+    if (recipients.length === 0) return 0;
+
+    await this.repo.createMany(
+      recipients.map((userId) => ({
+        userId,
+        type: input.type,
+        title: input.title,
+        body: input.body,
+        data: input.data,
+      })),
+    );
+    try {
+      await this.queuePushes({
+        recipients,
+        type: input.type,
+        title: input.title,
+        body: input.body,
+        data: input.data,
+        category: NotificationCategory.MARKETING,
+      });
+    } catch (error) {
+      // The inbox rows are written; a queue failure must not undo the
+      // price change that caused them.
+      this.logger.warn(
+        `Failed to queue saved-piece pushes: ${(error as Error).message}`,
+      );
+    }
+    return recipients.length;
+  }
+
   private async safeCreate(
     data: Prisma.NotificationUncheckedCreateInput,
     options: { category?: NotificationCategory; push?: boolean } = {},

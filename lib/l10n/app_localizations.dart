@@ -6269,7 +6269,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifOffersBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Discounts, coupons and rewards.'**
+  /// **'Discounts, coupons and rewards, plus price drops and restocks on pieces you saved.'**
   String get notifOffersBlurb;
 
   /// No description provided for @notifOrders.
@@ -27474,6 +27474,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None of these pieces are available right now'**
   String get orderReorderNone;
+
+  /// No description provided for @filterSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filterSortTitle;
+
+  /// No description provided for @filterSortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get filterSortDefault;
+
+  /// No description provided for @filterSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get filterSortNewest;
+
+  /// No description provided for @filterSortBestSelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Best selling'**
+  String get filterSortBestSelling;
+
+  /// No description provided for @filterSortPriceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get filterSortPriceAsc;
+
+  /// No description provided for @filterSortPriceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get filterSortPriceDesc;
+
+  /// No description provided for @filterSortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get filterSortRating;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get filterPrice;
+
+  /// No description provided for @filterRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get filterRating;
+
+  /// No description provided for @filterAnyRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rating'**
+  String get filterAnyRating;
+
+  /// Minimum star rating filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}★ and up'**
+  String filterRatingAtLeast(int stars);
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get filterApply;
+
+  /// No description provided for @filterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get filterClear;
+
+  /// No description provided for @filterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get filterClearAll;
+
+  /// No description provided for @filterNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters'**
+  String get filterNoResultsTitle;
+
+  /// No description provided for @filterNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a wider price range, or clear the filters.'**
+  String get filterNoResultsBody;
+
+  /// No description provided for @filterAnyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Any price'**
+  String get filterAnyPrice;
+
+  /// Price band with only a ceiling
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String filterPriceUpTo(String amount);
+
+  /// Price band with only a floor
+  ///
+  /// In en, this message translates to:
+  /// **'Over {amount}'**
+  String filterPriceOver(String amount);
+
+  /// Price band with both ends
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max}'**
+  String filterPriceRange(String min, String max);
 }
 
 class _AppLocalizationsDelegate
