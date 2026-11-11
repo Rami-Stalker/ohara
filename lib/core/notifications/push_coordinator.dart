@@ -4,12 +4,21 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ohara/app/bootstrap.dart';
+import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/network/api_endpoints.dart';
+import 'package:ohara/core/network/base_remote_datasource.dart';
 import 'package:ohara/core/notifications/push_message.dart';
+import 'package:ohara/core/notifications/push_notification_service.dart';
 import 'package:ohara/core/notifications/push_providers.dart';
 import 'package:ohara/core/observability/error_reporter.dart';
+import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/core/router/app_router_provider.dart';
+import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_state.dart';
+import 'package:ohara/features/settings/domain/entities/notification_entity.dart';
+import 'package:ohara/features/settings/presentation/notification_destination.dart';
 import 'package:ohara/features/settings/presentation/providers/settings_provider.dart';
 
 /// Everything that has to happen *around* a push, wrapped around the app.
@@ -46,7 +55,8 @@ class PushCoordinator extends ConsumerStatefulWidget {
   ConsumerState<PushCoordinator> createState() => _PushCoordinatorState();
 }
 
-class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
+class _PushCoordinatorState extends ConsumerState<PushCoordinator>
+    with WidgetsBindingObserver {
   StreamSubscription<PushMessage>? _opened;
   StreamSubscription<PushMessage>? _received;
   ProviderSubscription<AuthState>? _auth;
@@ -60,9 +70,27 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
   /// not re-send the token each time.
   String? _registeredFor;
 
+  // ── The inbox, kept live while the app is open ───────────────────────────
+  //
+  // A push both rings the phone and refreshes the bell. Without one — a build
+  // with no Firebase project, a phone that refused permission, a Huawei
+  // handset — the bell only moved when a screen happened to reload it, so a
+  // reply from support sat unseen while she was looking straight at the app.
+  // So while the app is in front of her, the unread count is asked for every
+  // [_pulseEvery] and on every return to the foreground; the list is only
+  // re-read when the count moves, and a new notice is announced in the app
+  // when the phone itself is not going to announce it.
+  static const Duration _pulseEvery = Duration(seconds: 45);
+  Timer? _pulse;
+  bool _foreground = true;
+  bool _checking = false;
+  int? _lastUnread;
+  final Set<String> _seen = {};
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // After the first frame: `initialize` touches platform channels, and the
     // auth listener can fire synchronously, both of which are unsafe during a
     // widget's own construction.
@@ -71,6 +99,8 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pulse?.cancel();
     unawaited(_opened?.cancel());
     unawaited(_received?.cancel());
     _auth?.close();
@@ -113,6 +143,9 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
 
     final userId = state.user?.id;
     if (userId == null) {
+      _stopPulse();
+      _lastUnread = null;
+      _seen.clear();
       if (_registeredFor != null) {
         _registeredFor = null;
         unawaited(ref.read(pushRegistrarProvider).detach());
@@ -122,6 +155,12 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
 
     if (_registeredFor == userId) return;
     _registeredFor = userId;
+    _lastUnread = null;
+    _seen.clear();
+    // The first read only learns what is already there: nothing she had
+    // before opening the app is announced as new.
+    unawaited(_checkInbox(announce: false));
+    _armPulse();
     unawaited(
       ref.read(pushRegistrarProvider).attach(
             // The server keeps this so a notification composed on its side —
@@ -137,7 +176,100 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
     // The badge on the bell and the notification on her lock screen have to
     // agree. Without this they disagree for as long as she stays on whatever
     // screen she is on, which is exactly the moment she would look.
-    unawaited(ref.read(notificationInboxProvider.notifier).load());
+    // The phone has announced this one already; the pulse must not repeat it.
+    unawaited(_checkInbox(announce: false, force: true));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (_foreground) {
+      if (_registeredFor == null) return;
+      // Back in front of her: whatever arrived meanwhile is what she came
+      // back to see.
+      unawaited(_checkInbox());
+      _armPulse();
+    } else {
+      _stopPulse();
+    }
+  }
+
+  void _armPulse() {
+    if (_registeredFor == null || !_foreground) return;
+    _pulse ??= Timer.periodic(_pulseEvery, (_) => unawaited(_checkInbox()));
+  }
+
+  void _stopPulse() {
+    _pulse?.cancel();
+    _pulse = null;
+  }
+
+  Future<void> _checkInbox({bool announce = true, bool force = false}) async {
+    if (_checking || _registeredFor == null) return;
+    _checking = true;
+    try {
+      final count = await _UnreadCount(ref.read(dioProvider)).read();
+      if (!mounted || count == null) return;
+      if (!force && count == _lastUnread) return;
+      final first = _lastUnread == null;
+      _lastUnread = count;
+
+      final inbox = ref.read(notificationInboxProvider.notifier);
+      await inbox.load();
+      if (!mounted) return;
+      final items = ref.read(notificationInboxProvider).items;
+      final fresh = [
+        for (final item in items)
+          if (!item.isRead && !_seen.contains(item.id)) item,
+      ];
+      _seen.addAll(items.map((item) => item.id));
+
+      if (!announce || first || fresh.isEmpty) return;
+      if (await _phoneAnnounces()) return;
+      _announce(fresh.first, more: fresh.length - 1);
+    } catch (_) {
+      // A missed beat is retried on the next one; it must never surface.
+    } finally {
+      _checking = false;
+    }
+  }
+
+  /// Whether this phone draws notifications itself — in which case an in-app
+  /// banner on top would say everything twice.
+  Future<bool> _phoneAnnounces() async {
+    final push = ref.read(pushServiceProvider);
+    if (!push.isAvailable) return false;
+    final permission = await push.permission();
+    return permission == PushPermission.granted ||
+        permission == PushPermission.provisional;
+  }
+
+  void _announce(NotificationEntity notification, {required int more}) {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final l10n = context.l10n;
+    final destination = notificationDestination(notification);
+    final title = notification.title.trim().isEmpty
+        ? l10n.notifNewInApp
+        : notification.title.trim();
+    DsSnackbar.show(
+      context,
+      message: more > 0 ? '$title (+$more)' : title,
+      duration: const Duration(seconds: 5),
+      actionLabel: l10n.notifView,
+      onAction: () {
+        unawaited(
+          ref.read(notificationInboxProvider.notifier).markRead(notification),
+        );
+        ref
+            .read(goRouterProvider)
+            .push(
+              more == 0 && destination != null
+                  ? destination
+                  : RoutePaths.notifications,
+            );
+      },
+    );
   }
 
   void _handleTap(PushMessage message) {
@@ -190,4 +322,15 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// `GET /notifications/unread-count` — the cheap question the pulse asks.
+final class _UnreadCount extends BaseRemoteDataSource {
+  const _UnreadCount(super.dio);
+
+  Future<int?> read() async {
+    final json = await getJson(ApiEndpoints.notificationsUnreadCount);
+    final count = json['count'];
+    return count is num ? count.toInt() : null;
+  }
 }

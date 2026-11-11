@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   Currency,
@@ -16,6 +17,7 @@ import {
 } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   serializeLegacyPost,
   serializeProduct,
@@ -85,7 +87,12 @@ const collectionInclude = {
 
 @Injectable()
 export class FavoritesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    // Optional so the suites that build this service by hand keep working;
+    // Nest always provides it through `FavoritesModule`.
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   async list(userId: string) {
     const favorites = await this.prisma.favorite.findMany({
@@ -536,7 +543,12 @@ export class FavoritesService {
       title: 'رجعت القطعة اللي بتستنيها 🎉',
       body: `«${product.title}» رجعت متوفرة — الحقي عليها قبل ما تخلص.`,
       type: NotificationType.system,
-      data: { product_id: product.id },
+      // Straight to the piece, not the inbox: what she wants to do with
+      // «رجعت» is buy it before it runs out again.
+      data: {
+        product_id: product.id,
+        deep_link: `reem://product-details?id=${product.id}`,
+      },
     });
     return { recipients: recipients.length };
   }
@@ -638,6 +650,10 @@ export class FavoritesService {
     },
   ) {
     if (userIds.length === 0) return;
+    if (this.notifications) {
+      await this.notifications.notifySavedPieceChanged({ userIds, ...input });
+      return;
+    }
     await this.prisma.notification.createMany({
       data: userIds.map((userId) => ({
         userId,

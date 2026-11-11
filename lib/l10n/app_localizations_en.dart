@@ -3398,7 +3398,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifOffers => 'Offers and coupons';
 
   @override
-  String get notifOffersBlurb => 'Discounts, coupons and rewards.';
+  String get notifOffersBlurb =>
+      'Discounts, coupons and rewards, plus price drops and restocks on pieces you saved.';
 
   @override
   String get notifOrders => 'Order updates';
@@ -15914,4 +15915,377 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get giftSellerPaid =>
       'Prepaid — the courier collects nothing from the recipient';
+
+  @override
+  String get supportTitle => 'Customer support';
+
+  @override
+  String get supportIntroTitle => 'How can we help?';
+
+  @override
+  String get supportIntroBody =>
+      'Ask us about an order, a payment or your account. Our team replies right here, and you\'ll get a notification.';
+
+  @override
+  String get supportNewConversation => 'New conversation';
+
+  @override
+  String get supportMyConversations => 'My conversations';
+
+  @override
+  String get supportEmptyTitle => 'No conversations yet';
+
+  @override
+  String get supportEmptyBody =>
+      'When you message the support team, the conversation is kept here.';
+
+  @override
+  String get supportLoadError => 'Couldn\'t load your conversations';
+
+  @override
+  String get supportStatusOpen => 'Waiting for support';
+
+  @override
+  String get supportStatusPending => 'Support replied';
+
+  @override
+  String get supportStatusResolved => 'Resolved';
+
+  @override
+  String get supportStatusClosed => 'Closed';
+
+  @override
+  String get supportCategoryOrder => 'An order';
+
+  @override
+  String get supportCategoryPayment => 'Payment';
+
+  @override
+  String get supportCategoryReturn => 'Return or refund';
+
+  @override
+  String get supportCategoryAccount => 'My account';
+
+  @override
+  String get supportCategoryGeneral => 'Something else';
+
+  @override
+  String get supportTopicLabel => 'What is it about?';
+
+  @override
+  String get supportSubjectLabel => 'Subject';
+
+  @override
+  String get supportSubjectHint => 'e.g. My order hasn\'t arrived';
+
+  @override
+  String get supportBodyLabel => 'Your message';
+
+  @override
+  String get supportBodyHint =>
+      'Tell us what happened, with the order number if there is one';
+
+  @override
+  String get supportSubjectTooShort => 'Write at least 3 characters';
+
+  @override
+  String get supportBodyTooShort => 'Write a little more so we can help';
+
+  @override
+  String get supportSend => 'Send';
+
+  @override
+  String get supportSendFailed => 'Your message didn\'t send. Try again.';
+
+  @override
+  String get supportSent => 'Sent — we\'ll reply as soon as we can';
+
+  @override
+  String get supportReplyHint => 'Write a reply…';
+
+  @override
+  String get supportFromTeam => 'Support team';
+
+  @override
+  String get supportClose => 'Close conversation';
+
+  @override
+  String get supportCloseTitle => 'Close this conversation?';
+
+  @override
+  String get supportCloseBody =>
+      'You won\'t be able to reply to it once it\'s closed. You can always start a new one.';
+
+  @override
+  String get supportCloseConfirm => 'Close';
+
+  @override
+  String get supportCloseKeep => 'Keep it open';
+
+  @override
+  String get supportClosedNotice => 'This conversation is closed.';
+
+  @override
+  String get supportActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String get supportTicketLoadError => 'Couldn\'t load this conversation';
+
+  @override
+  String supportMessagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String supportOrderSubject(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get supportAboutOrder => 'Problem with this order?';
+
+  @override
+  String get supportContactAction => 'Contact support';
+
+  @override
+  String get helpStillNeedHelp => 'Didn\'t find your answer?';
+
+  @override
+  String get adminActionReplyToCustomer => 'Reply to customer';
+
+  @override
+  String get adminFieldReply => 'Your reply';
+
+  @override
+  String get orderReorder => 'Order again';
+
+  @override
+  String orderReorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces are back in your bag',
+      one: '1 piece is back in your bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orderReorderPartial(int added, int total) {
+    return '$added of $total pieces are back in your bag — the rest aren\'t available right now';
+  }
+
+  @override
+  String get orderReorderNone => 'None of these pieces are available right now';
+
+  @override
+  String get filterSortTitle => 'Sort by';
+
+  @override
+  String get filterSortDefault => 'Best match';
+
+  @override
+  String get filterSortNewest => 'Newest';
+
+  @override
+  String get filterSortBestSelling => 'Best selling';
+
+  @override
+  String get filterSortPriceAsc => 'Price: low to high';
+
+  @override
+  String get filterSortPriceDesc => 'Price: high to low';
+
+  @override
+  String get filterSortRating => 'Top rated';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterPrice => 'Price';
+
+  @override
+  String get filterRating => 'Rating';
+
+  @override
+  String get filterAnyRating => 'Any rating';
+
+  @override
+  String filterRatingAtLeast(int stars) {
+    return '$stars★ and up';
+  }
+
+  @override
+  String get filterApply => 'Show results';
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String get filterClearAll => 'Clear filters';
+
+  @override
+  String get filterNoResultsTitle => 'Nothing matches these filters';
+
+  @override
+  String get filterNoResultsBody =>
+      'Try a wider price range, or clear the filters.';
+
+  @override
+  String get filterAnyPrice => 'Any price';
+
+  @override
+  String filterPriceUpTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String filterPriceOver(String amount) {
+    return 'Over $amount';
+  }
+
+  @override
+  String filterPriceRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String get orderEtaTitle => 'Expected delivery';
+
+  @override
+  String orderEtaOn(String date) {
+    return 'On $date';
+  }
+
+  @override
+  String orderEtaBetween(String from, String to) {
+    return 'Between $from and $to';
+  }
+
+  @override
+  String get orderEtaLate => 'Taking longer than expected';
+
+  @override
+  String get orderEtaLateBody =>
+      'Sorry for the wait. Ask the boutique about it, or contact support and we\'ll follow up.';
+
+  @override
+  String get cancelReasonTitle => 'Why are you cancelling?';
+
+  @override
+  String get cancelReasonMessage =>
+      'It helps the boutique, and it\'s optional.';
+
+  @override
+  String get cancelReasonChangedMind => 'I changed my mind';
+
+  @override
+  String get cancelReasonMistake => 'I ordered by mistake';
+
+  @override
+  String get cancelReasonBetterPrice => 'I found a better price';
+
+  @override
+  String get cancelReasonTooSlow => 'Delivery takes too long';
+
+  @override
+  String get cancelReasonWrongOption => 'I want a different size or colour';
+
+  @override
+  String get cancelReasonSkip => 'Rather not say';
+
+  @override
+  String get orderRateItem => 'Rate this piece';
+
+  @override
+  String get orderItemRated => 'You reviewed this';
+
+  @override
+  String get cartSaveForLater => 'Save for later';
+
+  @override
+  String get cartMovedToFavorites =>
+      'Moved to your favourites — we\'ll tell you if the price drops';
+
+  @override
+  String get cartSignInToSave => 'Sign in to save pieces for later';
+
+  @override
+  String get sizeGuide => 'Size guide';
+
+  @override
+  String get sizeGuideNote =>
+      'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.';
+
+  @override
+  String get pushAskOrderTitle => 'Shall we tell you when your order moves?';
+
+  @override
+  String get pushAskOrderBody =>
+      'When the boutique confirms it, when it ships, and when the courier is at your door — straight to your phone.';
+
+  @override
+  String get pushAskSupportTitle => 'Get our reply on your phone?';
+
+  @override
+  String get pushAskSupportBody =>
+      'We\'ll let you know the moment the support team answers, so you don\'t have to keep checking.';
+
+  @override
+  String get pushAskAllow => 'Yes, notify me';
+
+  @override
+  String get pushAskLater => 'Not now';
+
+  @override
+  String get pushAskEnabled => 'Done — we\'ll notify you';
+
+  @override
+  String get notifNewInApp => 'New notification';
+
+  @override
+  String get notifView => 'View';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockSubtitle =>
+      'Ask for your fingerprint, face or phone PIN when the app opens';
+
+  @override
+  String get appLockUnsupported =>
+      'Set up a fingerprint, face or screen lock on this phone first';
+
+  @override
+  String get appLockReason => 'Confirm it\'s you to open Ohara';
+
+  @override
+  String get appLockLockedTitle => 'Ohara is locked';
+
+  @override
+  String get appLockLockedBody =>
+      'Your orders, wallet and messages are protected.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockOn => 'App lock is on';
+
+  @override
+  String get appLockOff => 'App lock is off';
+
+  @override
+  String get appLockFailed => 'We couldn\'t confirm it\'s you';
+
+  @override
+  String get rateApp => 'Rate the app';
 }

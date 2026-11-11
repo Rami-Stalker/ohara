@@ -6269,7 +6269,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifOffersBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Discounts, coupons and rewards.'**
+  /// **'Discounts, coupons and rewards, plus price drops and restocks on pieces you saved.'**
   String get notifOffersBlurb;
 
   /// No description provided for @notifOrders.
@@ -27186,6 +27186,660 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prepaid — the courier collects nothing from the recipient'**
   String get giftSellerPaid;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer support'**
+  String get supportTitle;
+
+  /// No description provided for @supportIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supportIntroTitle;
+
+  /// No description provided for @supportIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us about an order, a payment or your account. Our team replies right here, and you\'ll get a notification.'**
+  String get supportIntroBody;
+
+  /// No description provided for @supportNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get supportNewConversation;
+
+  /// No description provided for @supportMyConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'My conversations'**
+  String get supportMyConversations;
+
+  /// No description provided for @supportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get supportEmptyTitle;
+
+  /// No description provided for @supportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you message the support team, the conversation is kept here.'**
+  String get supportEmptyBody;
+
+  /// No description provided for @supportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your conversations'**
+  String get supportLoadError;
+
+  /// No description provided for @supportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for support'**
+  String get supportStatusOpen;
+
+  /// No description provided for @supportStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Support replied'**
+  String get supportStatusPending;
+
+  /// No description provided for @supportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get supportStatusResolved;
+
+  /// No description provided for @supportStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get supportStatusClosed;
+
+  /// No description provided for @supportCategoryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'An order'**
+  String get supportCategoryOrder;
+
+  /// No description provided for @supportCategoryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supportCategoryPayment;
+
+  /// No description provided for @supportCategoryReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return or refund'**
+  String get supportCategoryReturn;
+
+  /// No description provided for @supportCategoryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get supportCategoryAccount;
+
+  /// No description provided for @supportCategoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get supportCategoryGeneral;
+
+  /// No description provided for @supportTopicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get supportTopicLabel;
+
+  /// No description provided for @supportSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get supportSubjectLabel;
+
+  /// No description provided for @supportSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My order hasn\'t arrived'**
+  String get supportSubjectHint;
+
+  /// No description provided for @supportBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get supportBodyLabel;
+
+  /// No description provided for @supportBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened, with the order number if there is one'**
+  String get supportBodyHint;
+
+  /// No description provided for @supportSubjectTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 3 characters'**
+  String get supportSubjectTooShort;
+
+  /// No description provided for @supportBodyTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more so we can help'**
+  String get supportBodyTooShort;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get supportSend;
+
+  /// No description provided for @supportSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message didn\'t send. Try again.'**
+  String get supportSendFailed;
+
+  /// No description provided for @supportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — we\'ll reply as soon as we can'**
+  String get supportSent;
+
+  /// No description provided for @supportReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get supportReplyHint;
+
+  /// No description provided for @supportFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Support team'**
+  String get supportFromTeam;
+
+  /// No description provided for @supportClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close conversation'**
+  String get supportClose;
+
+  /// No description provided for @supportCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this conversation?'**
+  String get supportCloseTitle;
+
+  /// No description provided for @supportCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to reply to it once it\'s closed. You can always start a new one.'**
+  String get supportCloseBody;
+
+  /// No description provided for @supportCloseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get supportCloseConfirm;
+
+  /// No description provided for @supportCloseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it open'**
+  String get supportCloseKeep;
+
+  /// No description provided for @supportClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is closed.'**
+  String get supportClosedNotice;
+
+  /// No description provided for @supportActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get supportActionFailed;
+
+  /// No description provided for @supportTicketLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this conversation'**
+  String get supportTicketLoadError;
+
+  /// Number of messages in a support conversation
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String supportMessagesCount(int count);
+
+  /// Pre-filled subject when contacting support from an order
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String supportOrderSubject(String number);
+
+  /// No description provided for @supportAboutOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem with this order?'**
+  String get supportAboutOrder;
+
+  /// No description provided for @supportContactAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get supportContactAction;
+
+  /// No description provided for @helpStillNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t find your answer?'**
+  String get helpStillNeedHelp;
+
+  /// No description provided for @adminActionReplyToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to customer'**
+  String get adminActionReplyToCustomer;
+
+  /// No description provided for @adminFieldReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reply'**
+  String get adminFieldReply;
+
+  /// No description provided for @orderReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get orderReorder;
+
+  /// After re-ordering: every line of the order went back into the cart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece is back in your bag} other{{count} pieces are back in your bag}}'**
+  String orderReorderAdded(int count);
+
+  /// After re-ordering: only some lines are still on sale
+  ///
+  /// In en, this message translates to:
+  /// **'{added} of {total} pieces are back in your bag — the rest aren\'t available right now'**
+  String orderReorderPartial(int added, int total);
+
+  /// No description provided for @orderReorderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these pieces are available right now'**
+  String get orderReorderNone;
+
+  /// No description provided for @filterSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filterSortTitle;
+
+  /// No description provided for @filterSortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get filterSortDefault;
+
+  /// No description provided for @filterSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get filterSortNewest;
+
+  /// No description provided for @filterSortBestSelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Best selling'**
+  String get filterSortBestSelling;
+
+  /// No description provided for @filterSortPriceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get filterSortPriceAsc;
+
+  /// No description provided for @filterSortPriceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get filterSortPriceDesc;
+
+  /// No description provided for @filterSortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get filterSortRating;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get filterPrice;
+
+  /// No description provided for @filterRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get filterRating;
+
+  /// No description provided for @filterAnyRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rating'**
+  String get filterAnyRating;
+
+  /// Minimum star rating filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}★ and up'**
+  String filterRatingAtLeast(int stars);
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get filterApply;
+
+  /// No description provided for @filterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get filterClear;
+
+  /// No description provided for @filterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get filterClearAll;
+
+  /// No description provided for @filterNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters'**
+  String get filterNoResultsTitle;
+
+  /// No description provided for @filterNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a wider price range, or clear the filters.'**
+  String get filterNoResultsBody;
+
+  /// No description provided for @filterAnyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Any price'**
+  String get filterAnyPrice;
+
+  /// Price band with only a ceiling
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String filterPriceUpTo(String amount);
+
+  /// Price band with only a floor
+  ///
+  /// In en, this message translates to:
+  /// **'Over {amount}'**
+  String filterPriceOver(String amount);
+
+  /// Price band with both ends
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max}'**
+  String filterPriceRange(String min, String max);
+
+  /// No description provided for @orderEtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected delivery'**
+  String get orderEtaTitle;
+
+  /// Expected delivery on a single day
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}'**
+  String orderEtaOn(String date);
+
+  /// Expected delivery window
+  ///
+  /// In en, this message translates to:
+  /// **'Between {from} and {to}'**
+  String orderEtaBetween(String from, String to);
+
+  /// No description provided for @orderEtaLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking longer than expected'**
+  String get orderEtaLate;
+
+  /// No description provided for @orderEtaLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry for the wait. Ask the boutique about it, or contact support and we\'ll follow up.'**
+  String get orderEtaLateBody;
+
+  /// No description provided for @cancelReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling?'**
+  String get cancelReasonTitle;
+
+  /// No description provided for @cancelReasonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It helps the boutique, and it\'s optional.'**
+  String get cancelReasonMessage;
+
+  /// No description provided for @cancelReasonChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'I changed my mind'**
+  String get cancelReasonChangedMind;
+
+  /// No description provided for @cancelReasonMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'I ordered by mistake'**
+  String get cancelReasonMistake;
+
+  /// No description provided for @cancelReasonBetterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'I found a better price'**
+  String get cancelReasonBetterPrice;
+
+  /// No description provided for @cancelReasonTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery takes too long'**
+  String get cancelReasonTooSlow;
+
+  /// No description provided for @cancelReasonWrongOption.
+  ///
+  /// In en, this message translates to:
+  /// **'I want a different size or colour'**
+  String get cancelReasonWrongOption;
+
+  /// No description provided for @cancelReasonSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rather not say'**
+  String get cancelReasonSkip;
+
+  /// No description provided for @orderRateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this piece'**
+  String get orderRateItem;
+
+  /// No description provided for @orderItemRated.
+  ///
+  /// In en, this message translates to:
+  /// **'You reviewed this'**
+  String get orderItemRated;
+
+  /// No description provided for @cartSaveForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for later'**
+  String get cartSaveForLater;
+
+  /// No description provided for @cartMovedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to your favourites — we\'ll tell you if the price drops'**
+  String get cartMovedToFavorites;
+
+  /// No description provided for @cartSignInToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save pieces for later'**
+  String get cartSignInToSave;
+
+  /// No description provided for @sizeGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Size guide'**
+  String get sizeGuide;
+
+  /// No description provided for @sizeGuideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements in centimetres. Between two sizes? Pick the larger, or ask the boutique.'**
+  String get sizeGuideNote;
+
+  /// No description provided for @pushAskOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we tell you when your order moves?'**
+  String get pushAskOrderTitle;
+
+  /// No description provided for @pushAskOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the boutique confirms it, when it ships, and when the courier is at your door — straight to your phone.'**
+  String get pushAskOrderBody;
+
+  /// No description provided for @pushAskSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get our reply on your phone?'**
+  String get pushAskSupportTitle;
+
+  /// No description provided for @pushAskSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll let you know the moment the support team answers, so you don\'t have to keep checking.'**
+  String get pushAskSupportBody;
+
+  /// No description provided for @pushAskAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, notify me'**
+  String get pushAskAllow;
+
+  /// No description provided for @pushAskLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get pushAskLater;
+
+  /// No description provided for @pushAskEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — we\'ll notify you'**
+  String get pushAskEnabled;
+
+  /// No description provided for @notifNewInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get notifNewInApp;
+
+  /// No description provided for @notifView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get notifView;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your fingerprint, face or phone PIN when the app opens'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a fingerprint, face or screen lock on this phone first'**
+  String get appLockUnsupported;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to open Ohara'**
+  String get appLockReason;
+
+  /// No description provided for @appLockLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ohara is locked'**
+  String get appLockLockedTitle;
+
+  /// No description provided for @appLockLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders, wallet and messages are protected.'**
+  String get appLockLockedBody;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @appLockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on'**
+  String get appLockOn;
+
+  /// No description provided for @appLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off'**
+  String get appLockOff;
+
+  /// No description provided for @appLockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm it\'s you'**
+  String get appLockFailed;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the app'**
+  String get rateApp;
 }
 
 class _AppLocalizationsDelegate

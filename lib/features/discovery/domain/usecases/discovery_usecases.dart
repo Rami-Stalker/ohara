@@ -1,6 +1,7 @@
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/product.dart';
 
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/domain/entities/product_page.dart';
 import 'package:ohara/features/discovery/domain/repositories/discovery_repository.dart';
 
@@ -24,9 +25,9 @@ class GetCategoryProductsUseCase {
     String category, {
     int page = 1,
     int limit = 20,
-    String? sort,
+    ProductFilters filters = ProductFilters.none,
   }) =>
-      _repo.getCategory(category, page: page, limit: limit, sort: sort);
+      _repo.getCategory(category, page: page, limit: limit, filters: filters);
 }
 
 class GetSellerProductsUseCase {

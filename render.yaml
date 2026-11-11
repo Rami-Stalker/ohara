@@ -156,6 +156,14 @@ services:
       - key: SMS_SENDER_ID
         sync: false
 
+      # ── Phone notifications (Firebase Cloud Messaging, HTTP v1) ──
+      # The service-account key from Firebase → Project settings → Service
+      # accounts → Generate new private key: the whole JSON on one line, or
+      # base64. Empty means no phone ever rings — every push is recorded
+      # SKIPPED and only the in-app inbox works. See docs/NOTIFICATIONS.md.
+      - key: FCM_SERVICE_ACCOUNT_JSON
+        sync: false
+
       # ── Temporary: fixed sign-in codes for the existing test accounts ──
       # Until a provider is contracted. `+phone:code` pairs, comma-separated,
       # only for accounts that already exist; nothing is sent to them. Needs

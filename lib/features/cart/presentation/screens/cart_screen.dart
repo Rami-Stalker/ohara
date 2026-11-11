@@ -14,6 +14,10 @@ import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/auth/presentation/widgets/auth_prompt_sheet.dart';
 import 'package:ohara/features/cart/domain/entities/cart.dart';
 import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
+import 'package:ohara/features/discovery/domain/entities/product_collection.dart';
+import 'package:ohara/features/discovery/presentation/providers/discovery_providers.dart';
+import 'package:ohara/features/product_social/presentation/providers/product_social_providers.dart';
+import 'package:ohara/features/profile/presentation/providers/profile_provider.dart';
 
 /// Her basket, as the bags she is carrying.
 ///
@@ -47,6 +51,32 @@ class CartScreen extends ConsumerWidget {
           .cart
           .items
           .any((item) => item.id == line.id);
+    }
+
+    /// «احفظيها لبعدين»: into her favourites — where a price drop or a
+    /// restock is announced — and out of the bag. Saved first, removed only
+    /// once the save held, so a failure never loses the piece.
+    Future<void> saveForLater(CartLine line) async {
+      final signedIn = await requireAuthenticatedUser(
+        context,
+        ref,
+        title: l10n.cartSignInToSave,
+        message: l10n.guestCartSafe,
+        from: RoutePaths.cart,
+      );
+      if (!signedIn || !context.mounted) return;
+      final outcome = await ref
+          .read(productEngagementProvider.notifier)
+          .setSaved(line.productId, true);
+      if (!context.mounted) return;
+      if (outcome != EngagementOutcome.applied) {
+        DsSnackbar.error(context, l10n.actionDidNotSave);
+        return;
+      }
+      if (await remove(line) && context.mounted) {
+        unawaited(ref.read(favoritesNotifierProvider.notifier).load());
+        DsSnackbar.success(context, l10n.cartMovedToFavorites);
+      }
     }
 
     final bags = _bagsOf(cart);
@@ -83,14 +113,21 @@ class CartScreen extends ConsumerWidget {
             hasScrollBody: false,
             child: DsLoadingIndicator(),
           )
-        else if (state.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: DsEmptyState.cart(
-              message: l10n.browseAndAdd,
-              onAction: () => context.go(RoutePaths.home),
+        else if (state.isEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: DsSpacing.xxl),
+              child: DsEmptyState.cart(
+                message: l10n.browseAndAdd,
+                onAction: () => context.go(RoutePaths.home),
+              ),
             ),
-          )
+          ),
+          // An empty bag is a moment she is looking for something: offer
+          // what the marketplace picked for her rather than a blank page.
+          const SliverToBoxAdapter(child: _EmptyCartSuggestions()),
+          const SliverToBoxAdapter(child: SizedBox(height: DsSpacing.xxxl)),
+        ]
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -135,6 +172,8 @@ class CartScreen extends ConsumerWidget {
                               onDecrement: () =>
                                   notifier.decrement(bag.lines[j]),
                               onRemove: () => remove(bag.lines[j]),
+                              onSaveForLater: () =>
+                                  saveForLater(bag.lines[j]),
                             ),
                           ],
                         ],
@@ -216,6 +255,28 @@ class _Bag {
 /// One piece in a bag. Swipe it away, or use the button — the button stays,
 /// because a swipe is invisible to a screen reader and to anyone who has not
 /// been told it is there.
+/// «مختارة لكِ» under an empty bag. Hidden when there is nothing to offer —
+/// including for a guest the server has no picks for.
+class _EmptyCartSuggestions extends ConsumerWidget {
+  const _EmptyCartSuggestions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(
+      collectionProductsProvider(ProductCollection.recommended),
+    );
+    final products = state.items;
+    if (products.isEmpty && !state.isLoading) return const SizedBox.shrink();
+
+    return ProductRail(
+      title: context.l10n.recommended,
+      products: products,
+      isLoading: state.isLoading && products.isEmpty,
+      onTapProduct: (p) => context.push(RoutePaths.productDetailsOf(p.id)),
+    );
+  }
+}
+
 class _CartLineTile extends StatelessWidget {
   const _CartLineTile({
     super.key,
@@ -224,6 +285,7 @@ class _CartLineTile extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onRemove,
+    required this.onSaveForLater,
   });
 
   final CartLine line;
@@ -231,6 +293,7 @@ class _CartLineTile extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final Future<bool> Function() onRemove;
+  final VoidCallback onSaveForLater;
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +360,16 @@ class _CartLineTile extends StatelessWidget {
                       onDecrement: onDecrement,
                     ),
                     const Spacer(),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: l10n.cartSaveForLater,
+                      icon: Icon(
+                        Icons.favorite_border_rounded,
+                        size: DsSizes.iconSm,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      onPressed: isMutating ? null : onSaveForLater,
+                    ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: l10n.removeFromCart,

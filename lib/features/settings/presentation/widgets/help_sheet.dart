@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/router/route_paths.dart';
 
 /// The answers to the questions she actually arrives with.
 ///
@@ -12,8 +14,13 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 /// Deliberately answers rather than links out: there is no help site to link
 /// to, and a row that opens a browser to nothing is the same dead end in a
 /// different costume.
-Future<void> showHelpSheet(BuildContext context) {
+///
+/// When the answers run out, [offerSupport] ends the sheet with the way to a
+/// person — «الدعم الفني». Off only where the sheet was opened *from* that
+/// screen, which would send her round in a circle.
+Future<void> showHelpSheet(BuildContext context, {bool offerSupport = true}) {
   final l10n = context.l10n;
+  final router = GoRouter.of(context);
   return DsBottomSheet.showTitled(
     context,
     title: l10n.helpAndFaq,
@@ -28,6 +35,24 @@ Future<void> showHelpSheet(BuildContext context) {
           answer: l10n.faqContactSellerAnswer,
         ),
         FaqEntry(question: l10n.faqPoints, answer: l10n.rewardsPointsBlurb),
+        if (offerSupport) ...[
+          const Divider(height: DsSpacing.xl),
+          Text(
+            l10n.helpStillNeedHelp,
+            style: context.dsText.tileTitle.bold,
+          ),
+          DsGaps.vSm,
+          Builder(
+            builder: (sheetContext) => PrimaryButton(
+              label: l10n.supportContactAction,
+              icon: Icons.support_agent_rounded,
+              onPressed: () {
+                Navigator.of(sheetContext).pop();
+                router.push(RoutePaths.support);
+              },
+            ),
+          ),
+        ],
       ],
     ),
   );

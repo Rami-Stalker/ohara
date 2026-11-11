@@ -7,6 +7,7 @@ import 'package:ohara/features/discovery/data/datasources/discovery_remote_datas
 import 'package:ohara/features/discovery/data/datasources/impl/discovery_remote_datasource_impl.dart';
 import 'package:ohara/features/discovery/data/repositories/discovery_repository_impl.dart';
 import 'package:ohara/features/discovery/domain/entities/product_collection.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/domain/repositories/discovery_repository.dart';
 import 'package:ohara/features/discovery/domain/usecases/discovery_usecases.dart';
 import 'package:ohara/features/discovery/presentation/providers/collection_notifier.dart';
@@ -58,12 +59,19 @@ final collectionProductsProvider = StateNotifierProvider.autoDispose
       return CollectionNotifier(fetch)..load();
     });
 
+/// How she has sorted and narrowed one department. Kept per slug and for
+/// as long as the page is open; changing it rebuilds the listing below.
+final categoryFiltersProvider = StateProvider.autoDispose
+    .family<ProductFilters, String>((ref, category) => ProductFilters.none);
+
 final categoryProductsProvider = StateNotifierProvider.autoDispose
     .family<CollectionNotifier, CollectionState, String>((ref, category) {
+      final filters = ref.watch(categoryFiltersProvider(category));
       return CollectionNotifier((page) async {
         final result = await ref.read(getCategoryProductsUseCaseProvider)(
           category,
           page: page,
+          filters: filters,
         );
         if (page == 1 && ref.mounted) {
           if (result case Success(:final data)) {

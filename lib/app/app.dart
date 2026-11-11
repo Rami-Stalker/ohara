@@ -11,6 +11,7 @@ import 'package:ohara/core/notifications/push_coordinator.dart';
 import 'package:ohara/core/platform/app_scroll_behavior.dart';
 import 'package:ohara/core/platform/system_chrome_controller.dart';
 import 'package:ohara/core/router/app_router_provider.dart';
+import 'package:ohara/core/security/app_lock_gate.dart';
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -121,8 +122,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           // band, the clamped text scale, and the system-bar style. It belongs
           // here rather than in a page scaffold because none of the three is a
           // fact about the screen she happens to be on.
-          builder: (context, child) =>
-              AppChrome(child: child ?? const SizedBox.shrink()),
+          // The app lock sits inside the chrome and over the navigator, so no
+          // route — a deep link, a notification tap — can be reached around it.
+          builder: (context, child) => AppChrome(
+            child: AppLockGate(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

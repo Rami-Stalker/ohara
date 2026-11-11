@@ -522,6 +522,10 @@ class OrderDetail extends OrderSummary {
   /// exists, only what she can do about it.
   final bool awaitingCodConfirmation;
 
+  /// When the parcels still on their way should reach her. Null once nothing
+  /// is left to arrive, or when no delivery zone covers the address.
+  final DeliveryWindow? deliveryWindow;
+
   const OrderDetail({
     required super.id,
     required super.number,
@@ -546,6 +550,7 @@ class OrderDetail extends OrderSummary {
     this.payment,
     this.timeline = const [],
     this.awaitingCodConfirmation = false,
+    this.deliveryWindow,
   });
 
   /// Every line across every parcel, for a flat list view.
@@ -561,4 +566,43 @@ class OrderDetail extends OrderSummary {
 
   @override
   List<Object?> get props => [...super.props, sellerOrders, payment, timeline];
+}
+
+/// What «اطلبيه مرة تانية» managed: how many of the order's lines went back
+/// into the basket, and how many could not (sold out, paused, delisted).
+class ReorderOutcome {
+  const ReorderOutcome({required this.addedLines, required this.skippedLines});
+
+  final int addedLines;
+  final int skippedLines;
+
+  bool get nothingAdded => addedLines == 0;
+  bool get partial => addedLines > 0 && skippedLines > 0;
+}
+
+/// «بيوصلك بين…» — the zone's ETA, counted from when she ordered.
+class DeliveryWindow {
+  const DeliveryWindow({
+    required this.from,
+    required this.to,
+    this.late = false,
+  });
+
+  final DateTime from;
+  final DateTime to;
+
+  /// The far end has passed and something is still on its way.
+  final bool late;
+
+  static DeliveryWindow? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final from = DateTime.tryParse('${json['from']}');
+    final to = DateTime.tryParse('${json['to']}');
+    if (from == null || to == null) return null;
+    return DeliveryWindow(
+      from: from.toLocal(),
+      to: to.toLocal(),
+      late: json['late'] == true,
+    );
+  }
 }

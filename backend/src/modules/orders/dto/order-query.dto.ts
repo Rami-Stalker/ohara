@@ -20,3 +20,16 @@ export class OrderQueryDto extends PaginationDto {
   @MaxLength(40)
   bucket?: string;
 }
+
+/**
+ * Why she called the order off. Optional, and free text so a new reason
+ * needs no release — the app offers a short list and sends its label. The
+ * seller reads it on the parcel, and it is what the cancellation rate is
+ * understood by.
+ */
+export class CancelOrderDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}

@@ -2,7 +2,9 @@ import 'package:ohara/core/network/api_endpoints.dart';
 import 'package:ohara/core/network/base_remote_datasource.dart';
 import 'package:ohara/core/shared/models/product_model.dart';
 import 'package:ohara/features/discovery/data/datasources/discovery_remote_datasource.dart';
+import 'package:ohara/features/discovery/data/models/product_filters_query.dart';
 import 'package:ohara/features/discovery/data/models/product_page_model.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 
 final class DiscoveryRemoteDataSourceImpl extends BaseRemoteDataSource
     implements DiscoveryRemoteDataSource {
@@ -33,11 +35,14 @@ final class DiscoveryRemoteDataSourceImpl extends BaseRemoteDataSource
     String category, {
     int page = 1,
     int limit = 20,
-    String? sort,
+    ProductFilters filters = ProductFilters.none,
   }) async {
     final json = await getJson(
       ApiEndpoints.discoveryCategory(category),
-      query: _query(page, limit, sort),
+      query: {
+        ..._query(page, limit, null),
+        ...productFiltersQuery(filters),
+      },
     );
     return ProductPageModel.fromJson(json);
   }

@@ -1,3 +1,7 @@
+import {
+  deepLinkFor,
+  NotificationData,
+} from '../../modules/notifications/notification-routing';
 import { Address, Coupon, Notification, PaymentMethod } from '@prisma/client';
 
 export function serializeAddress(address: Address) {
@@ -64,6 +68,12 @@ export function serializeNotification(notification: Notification) {
     type: notification.type,
     image_url: notification.imageUrl,
     data: notification.data == null ? null : snakeCaseKeys(notification.data),
+    // Where tapping it goes — the same link the phone notification carries,
+    // so the inbox and the lock screen can never open different screens.
+    deep_link: deepLinkFor(
+      notification.type,
+      (notification.data ?? {}) as NotificationData,
+    ),
     is_read: notification.isRead,
     created_at: notification.createdAt.toISOString(),
   };

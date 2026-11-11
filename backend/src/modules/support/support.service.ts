@@ -2,7 +2,9 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   SupportPriority,
@@ -12,6 +14,7 @@ import {
 
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 /**
  * The customer's way of reaching a person.
@@ -25,7 +28,14 @@ import { PrismaService } from '../../prisma/prisma.service';
  */
 @Injectable()
 export class SupportService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(SupportService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    // Optional so the suites that build this service by hand keep working;
+    // Nest always provides it through `SupportModule`.
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   /**
    * Opens a ticket, with her first message already in it.
@@ -50,7 +60,14 @@ export class SupportService {
     });
 
     if (existing) {
-      await this.reply(existing.id, user, { body: input.body });
+      // A second order's complaint folded into the first keeps its own
+      // subject in the message, or support reads it as about the first.
+      const subject = input.subject.trim();
+      const body =
+        subject && subject !== existing.subject
+          ? `«${subject}»\n${input.body}`
+          : input.body;
+      await this.reply(existing.id, user, { body });
       return this.detail(existing.id, user);
     }
 
@@ -66,6 +83,11 @@ export class SupportService {
           create: { authorId: user.id, body: input.body },
         },
       },
+    });
+
+    await this.notifyStaff(ticket.id, null, {
+      title: 'تذكرة دعم جديدة',
+      body: `${input.subject.trim() || 'بدون عنوان'} — ${this.preview(input.body, 100)}`,
     });
 
     return this.detail(ticket.id, user);
@@ -156,6 +178,21 @@ export class SupportService {
       },
     });
 
+    // An answer she is not told about is an answer she reads a day late.
+    // Only a staff reply to someone else's ticket: an internal note is not an
+    // answer, and support writing on its own ticket has nobody to tell.
+    if (isStaff && !input.internal && ticket.userId !== author.id) {
+      await this.notifyCustomer(ticket.id, ticket.userId, message.body);
+    }
+
+    // And the other way: she wrote back, so support is waiting on itself.
+    if (!isStaff) {
+      await this.notifyStaff(ticket.id, ticket.assignedTo, {
+        title: 'ردّ جديد على تذكرة دعم',
+        body: `${ticket.subject} — ${this.preview(message.body, 100)}`,
+      });
+    }
+
     return {
       id: message.id,
       body: message.body,
@@ -164,6 +201,77 @@ export class SupportService {
       from_support: isStaff,
       created_at: message.createdAt,
     };
+  }
+
+  private preview(body: string, max: number): string {
+    const flat = body.replace(/\s+/g, ' ').trim();
+    return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  }
+
+  /**
+   * Tells support a customer is waiting.
+   *
+   * The assignee when there is one — a ticket somebody owns should ring only
+   * their phone. Otherwise the front line (support agents and support admins),
+   * capped so a busy afternoon cannot fan out to the whole company.
+   */
+  private async notifyStaff(
+    ticketId: string,
+    assignedTo: string | null,
+    notice: { title: string; body: string },
+  ) {
+    if (!this.notifications) return;
+    try {
+      const recipients = assignedTo
+        ? [assignedTo]
+        : (
+            await this.prisma.user.findMany({
+              where: {
+                role: { in: [UserRole.SUPPORT, UserRole.SUPPORT_ADMIN] },
+                deletedAt: null,
+              },
+              select: { id: true },
+              take: 25,
+            })
+          ).map((user) => user.id);
+      for (const userId of recipients) {
+        await this.notifications.notifyAccount({
+          userId,
+          title: notice.title,
+          body: notice.body,
+          data: {
+            support_ticket_id: ticketId,
+            kind: 'support_ticket',
+            deep_link: 'reem://admin/support',
+          },
+        });
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Support staff notification failed: ${(error as Error).message}`,
+      );
+    }
+  }
+
+  private async notifyCustomer(ticketId: string, userId: string, body: string) {
+    if (!this.notifications) return;
+    const preview = this.preview(body, 140);
+    try {
+      await this.notifications.notifyAccount({
+        userId,
+        title: 'ردّ عليكِ فريق الدعم',
+        body: preview,
+        data: {
+          support_ticket_id: ticketId,
+          deep_link: `reem://support/${ticketId}`,
+        },
+      });
+    } catch (error) {
+      // The reply is saved either way; a failed notice must not undo it.
+      this.logger.warn(
+        `Support reply notification failed: ${(error as Error).message}`,
+      );
+    }
   }
 
   /** She can close her own conversation; so can support. */

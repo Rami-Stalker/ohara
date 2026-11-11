@@ -7,6 +7,7 @@ import 'package:ohara/core/errors/failure_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/security/app_lock.dart';
 import 'package:ohara/features/auth/domain/entities/auth_account.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_account_provider.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
@@ -525,6 +526,10 @@ class _SecuritySettingsScreenState
                     ),
                     DsGaps.vXl,
 
+                    // ── This phone ──────────────────────────────────────
+                    const _AppLockTray(),
+                    DsGaps.vXl,
+
                     // ── Credentials ─────────────────────────────────────
                     VanityTray(
                       title: l10n.passwordSignIn,
@@ -855,6 +860,52 @@ class _DeviceTile extends StatelessWidget {
       subtitle: device.isTrusted
           ? context.l10n.deviceTrusted
           : context.l10n.deviceNotVerified,
+    );
+  }
+}
+
+/// «قفل التطبيق»: the switch, which asks the phone to confirm her before it
+/// changes either way.
+class _AppLockTray extends ConsumerWidget {
+  const _AppLockTray();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final lock = ref.watch(appLockProvider);
+    if (!lock.ready) return const SizedBox.shrink();
+
+    return VanityTray(
+      title: l10n.appLockTitle,
+      children: [
+        VanityRow(
+          icon: Icons.fingerprint_rounded,
+          title: l10n.appLockTitle,
+          subtitle: lock.supported
+              ? l10n.appLockSubtitle
+              : l10n.appLockUnsupported,
+          trailing: PearlSwitch(
+            value: lock.enabled,
+            semanticLabel: l10n.appLockTitle,
+            onChanged: !lock.supported
+                ? null
+                : (value) async {
+                    final ok = await ref
+                        .read(appLockProvider.notifier)
+                        .setEnabled(value, l10n.appLockReason);
+                    if (!context.mounted) return;
+                    if (ok) {
+                      DsSnackbar.success(
+                        context,
+                        value ? l10n.appLockOn : l10n.appLockOff,
+                      );
+                    } else if (lock.supported) {
+                      DsSnackbar.error(context, l10n.appLockFailed);
+                    }
+                  },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3431,7 +3431,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifOffers => 'العروض والكوبونات';
 
   @override
-  String get notifOffersBlurb => 'الخصومات والكوبونات والمكافآت.';
+  String get notifOffersBlurb =>
+      'الخصومات والكوبونات والمكافآت، ونزول السعر أو رجوع القطع اللي حفظتيها.';
 
   @override
   String get notifOrders => 'أخبار الطلبات';
@@ -16103,4 +16104,380 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get giftSellerPaid =>
       'مدفوع مسبقاً — المندوب ما بياخد أي مبلغ من المستلم';
+
+  @override
+  String get supportTitle => 'الدعم الفني';
+
+  @override
+  String get supportIntroTitle => 'كيف فينا نساعدكِ؟';
+
+  @override
+  String get supportIntroBody =>
+      'اسألينا عن طلب أو دفع أو حسابكِ. فريقنا بيردّ عليكِ هون، وبيوصلكِ إشعار.';
+
+  @override
+  String get supportNewConversation => 'محادثة جديدة';
+
+  @override
+  String get supportMyConversations => 'محادثاتي';
+
+  @override
+  String get supportEmptyTitle => 'ما في محادثات لسّا';
+
+  @override
+  String get supportEmptyBody =>
+      'لما تراسلي فريق الدعم، المحادثة بتضل محفوظة هون.';
+
+  @override
+  String get supportLoadError => 'ما قدرنا نحمّل محادثاتكِ';
+
+  @override
+  String get supportStatusOpen => 'بانتظار ردّ الدعم';
+
+  @override
+  String get supportStatusPending => 'ردّ عليكِ الدعم';
+
+  @override
+  String get supportStatusResolved => 'انحلّت';
+
+  @override
+  String get supportStatusClosed => 'مسكّرة';
+
+  @override
+  String get supportCategoryOrder => 'طلب';
+
+  @override
+  String get supportCategoryPayment => 'الدفع';
+
+  @override
+  String get supportCategoryReturn => 'إرجاع أو استرداد';
+
+  @override
+  String get supportCategoryAccount => 'حسابي';
+
+  @override
+  String get supportCategoryGeneral => 'شي تاني';
+
+  @override
+  String get supportTopicLabel => 'عن شو الموضوع؟';
+
+  @override
+  String get supportSubjectLabel => 'العنوان';
+
+  @override
+  String get supportSubjectHint => 'مثلاً: طلبي ما وصل';
+
+  @override
+  String get supportBodyLabel => 'رسالتكِ';
+
+  @override
+  String get supportBodyHint => 'احكيلنا شو صار، ومع رقم الطلب إذا في';
+
+  @override
+  String get supportSubjectTooShort => 'اكتبي ٣ أحرف على الأقل';
+
+  @override
+  String get supportBodyTooShort => 'اكتبي شوي أكتر لنقدر نساعدكِ';
+
+  @override
+  String get supportSend => 'إرسال';
+
+  @override
+  String get supportSendFailed => 'ما انبعتت رسالتكِ، جرّبي مرة تانية.';
+
+  @override
+  String get supportSent => 'انبعتت — رح نردّ عليكِ بأقرب وقت';
+
+  @override
+  String get supportReplyHint => 'اكتبي ردّكِ…';
+
+  @override
+  String get supportFromTeam => 'فريق الدعم';
+
+  @override
+  String get supportClose => 'سكّري المحادثة';
+
+  @override
+  String get supportCloseTitle => 'بدّكِ تسكّري المحادثة؟';
+
+  @override
+  String get supportCloseBody =>
+      'بعد ما تتسكّر ما فيكِ تردّي عليها، بس فيكِ تفتحي محادثة جديدة بأي وقت.';
+
+  @override
+  String get supportCloseConfirm => 'سكّري';
+
+  @override
+  String get supportCloseKeep => 'خلّيها مفتوحة';
+
+  @override
+  String get supportClosedNotice => 'هالمحادثة مسكّرة.';
+
+  @override
+  String get supportActionFailed => 'ما زبطت، جرّبي مرة تانية.';
+
+  @override
+  String get supportTicketLoadError => 'ما قدرنا نحمّل المحادثة';
+
+  @override
+  String supportMessagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة',
+      many: '$count رسالة',
+      few: '$count رسائل',
+      two: 'رسالتين',
+      one: 'رسالة وحدة',
+      zero: 'ما في رسائل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String supportOrderSubject(String number) {
+    return 'الطلب $number';
+  }
+
+  @override
+  String get supportAboutOrder => 'في مشكلة بهالطلب؟';
+
+  @override
+  String get supportContactAction => 'تواصلي مع الدعم';
+
+  @override
+  String get helpStillNeedHelp => 'ما لقيتي جوابكِ؟';
+
+  @override
+  String get adminActionReplyToCustomer => 'الردّ على الزبونة';
+
+  @override
+  String get adminFieldReply => 'ردّك';
+
+  @override
+  String get orderReorder => 'اطلبيه مرة تانية';
+
+  @override
+  String orderReorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رجعت $count قطعة لسلّتكِ',
+      many: 'رجعت $count قطعة لسلّتكِ',
+      few: 'رجعت $count قطع لسلّتكِ',
+      two: 'رجعت قطعتين لسلّتكِ',
+      one: 'رجعت قطعة وحدة لسلّتكِ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orderReorderPartial(int added, int total) {
+    return 'رجعت $added من $total قطع لسلّتكِ — الباقي مو متوفر هلأ';
+  }
+
+  @override
+  String get orderReorderNone => 'ولا قطعة من هالطلب متوفرة هلأ';
+
+  @override
+  String get filterSortTitle => 'رتّبي حسب';
+
+  @override
+  String get filterSortDefault => 'الأنسب';
+
+  @override
+  String get filterSortNewest => 'الأحدث';
+
+  @override
+  String get filterSortBestSelling => 'الأكثر مبيعاً';
+
+  @override
+  String get filterSortPriceAsc => 'الأرخص أولاً';
+
+  @override
+  String get filterSortPriceDesc => 'الأغلى أولاً';
+
+  @override
+  String get filterSortRating => 'الأعلى تقييماً';
+
+  @override
+  String get filterTitle => 'فلترة';
+
+  @override
+  String get filterPrice => 'السعر';
+
+  @override
+  String get filterRating => 'التقييم';
+
+  @override
+  String get filterAnyRating => 'أي تقييم';
+
+  @override
+  String filterRatingAtLeast(int stars) {
+    return '$stars★ وأكتر';
+  }
+
+  @override
+  String get filterApply => 'اعرضي النتائج';
+
+  @override
+  String get filterClear => 'امسحي';
+
+  @override
+  String get filterClearAll => 'امسحي الفلاتر';
+
+  @override
+  String get filterNoResultsTitle => 'ما في قطع بتطابق هالفلاتر';
+
+  @override
+  String get filterNoResultsBody => 'جرّبي مجال سعر أوسع، أو امسحي الفلاتر.';
+
+  @override
+  String get filterAnyPrice => 'أي سعر';
+
+  @override
+  String filterPriceUpTo(String amount) {
+    return 'لحد $amount';
+  }
+
+  @override
+  String filterPriceOver(String amount) {
+    return 'أكتر من $amount';
+  }
+
+  @override
+  String filterPriceRange(String min, String max) {
+    return 'من $min لـ $max';
+  }
+
+  @override
+  String get orderEtaTitle => 'التوصيل المتوقع';
+
+  @override
+  String orderEtaOn(String date) {
+    return 'يوم $date';
+  }
+
+  @override
+  String orderEtaBetween(String from, String to) {
+    return 'بين $from و$to';
+  }
+
+  @override
+  String get orderEtaLate => 'طوّل أكتر من المتوقع';
+
+  @override
+  String get orderEtaLateBody =>
+      'آسفين عالتأخير. اسألي البوتيك عنه، أو تواصلي مع الدعم ومنتابعه معكِ.';
+
+  @override
+  String get cancelReasonTitle => 'ليش بدّكِ تلغي الطلب؟';
+
+  @override
+  String get cancelReasonMessage => 'بيساعد البوتيك، وهو اختياري.';
+
+  @override
+  String get cancelReasonChangedMind => 'غيّرت رأيي';
+
+  @override
+  String get cancelReasonMistake => 'طلبت بالغلط';
+
+  @override
+  String get cancelReasonBetterPrice => 'لقيت سعر أحسن';
+
+  @override
+  String get cancelReasonTooSlow => 'التوصيل بياخد وقت طويل';
+
+  @override
+  String get cancelReasonWrongOption => 'بدّي مقاس أو لون تاني';
+
+  @override
+  String get cancelReasonSkip => 'ما بدّي قول';
+
+  @override
+  String get orderRateItem => 'قيّمي القطعة';
+
+  @override
+  String get orderItemRated => 'قيّمتيها';
+
+  @override
+  String get cartSaveForLater => 'احفظيها لبعدين';
+
+  @override
+  String get cartMovedToFavorites =>
+      'نقلناها لمفضّلتكِ — ومنخبّركِ إذا نزل سعرها';
+
+  @override
+  String get cartSignInToSave => 'سجّلي دخولكِ لتحفظي القطع لبعدين';
+
+  @override
+  String get sizeGuide => 'دليل المقاسات';
+
+  @override
+  String get sizeGuideNote =>
+      'القياسات بالسنتيمتر. إذا كنتِ بين مقاسين، اختاري الأكبر أو اسألي البوتيك.';
+
+  @override
+  String get pushAskOrderTitle => 'منخبّركِ لما يتحرّك طلبكِ؟';
+
+  @override
+  String get pushAskOrderBody =>
+      'لما يأكّده البوتيك، ولما ينشحن، ولما يكون المندوب عند بابكِ — مباشرة على موبايلكِ.';
+
+  @override
+  String get pushAskSupportTitle => 'بدّكِ يوصلكِ ردّنا على الموبايل؟';
+
+  @override
+  String get pushAskSupportBody =>
+      'منخبّركِ أول ما يردّ فريق الدعم، بدون ما تضطري تفوتي وتشيكي.';
+
+  @override
+  String get pushAskAllow => 'إيه، نبّهيني';
+
+  @override
+  String get pushAskLater => 'مش هلّق';
+
+  @override
+  String get pushAskEnabled => 'تمام — رح نبّهكِ';
+
+  @override
+  String get notifNewInApp => 'إشعار جديد';
+
+  @override
+  String get notifView => 'شوفي';
+
+  @override
+  String get appLockTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockSubtitle =>
+      'بنطلب بصمتكِ أو وجهكِ أو رمز الموبايل لما ينفتح التطبيق';
+
+  @override
+  String get appLockUnsupported =>
+      'فعّلي البصمة أو قفل الشاشة على الموبايل أول';
+
+  @override
+  String get appLockReason => 'أكّدي إنّو إنتِ لتفتحي أوهارا';
+
+  @override
+  String get appLockLockedTitle => 'التطبيق مقفول';
+
+  @override
+  String get appLockLockedBody => 'طلباتكِ ومحفظتكِ ورسائلكِ محميّة.';
+
+  @override
+  String get appLockUnlock => 'افتحي القفل';
+
+  @override
+  String get appLockOn => 'تفعّل قفل التطبيق';
+
+  @override
+  String get appLockOff => 'انطفى قفل التطبيق';
+
+  @override
+  String get appLockFailed => 'ما قدرنا نتأكد إنّو إنتِ';
+
+  @override
+  String get rateApp => 'قيّمي التطبيق';
 }

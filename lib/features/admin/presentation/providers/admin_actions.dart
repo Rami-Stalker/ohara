@@ -369,6 +369,23 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
         ),
       ],
     ),
+    // The answer itself. Posted into the conversation the customer's app
+    // shows, and she is notified; the ticket moves to «بانتظارها».
+    AdminRecordAction(
+      id: 'reply',
+      label: _lReplyToCustomer,
+      icon: Icons.reply_rounded,
+      permission: AppPermissions.supportWrite,
+      availableWhen: _ticketAcceptsReplies,
+      fields: [
+        AdminActionField.text(
+          key: 'reply',
+          label: _lFieldReply,
+          isRequired: true,
+          maxLines: 6,
+        ),
+      ],
+    ),
   ],
   'moderation': [
     AdminRecordAction(
@@ -509,6 +526,10 @@ const adminSectionCreateActions = <String, AdminRecordAction>{
 
 bool _isDisabled(AdminRecord record) => record.flag('is_disabled') ?? false;
 bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
+/// The server refuses a reply to a closed conversation, so the console does
+/// not offer one.
+bool _ticketAcceptsReplies(AdminRecord record) =>
+    (record.field('status') ?? '').toUpperCase() != 'CLOSED';
 /// The commissions payload is one list of two kinds of row. Only a ledger
 /// entry has a settlement status to move; a rule is a rate, not a payment.
 bool _isLedgerEntry(AdminRecord record) => record.field('kind') == 'ledger';
@@ -555,6 +576,8 @@ String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
 String _lTriage(AppLocalizations l) => l.adminActionTriage;
+String _lReplyToCustomer(AppLocalizations l) => l.adminActionReplyToCustomer;
+String _lFieldReply(AppLocalizations l) => l.adminFieldReply;
 String _lDecideCase(AppLocalizations l) => l.adminActionDecideCase;
 String _lDecideReport(AppLocalizations l) => l.adminActionDecideReport;
 String _lSetCommissionStatus(AppLocalizations l) =>

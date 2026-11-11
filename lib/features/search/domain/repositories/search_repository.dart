@@ -2,6 +2,7 @@ import 'package:ohara/core/domain/pagination/paginated_data.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/post.dart';
 import 'package:ohara/core/shared/entities/user.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/domain/entities/product_page.dart';
 import 'package:ohara/features/search/domain/entities/search_suggestions.dart';
 import 'package:ohara/features/search/domain/entities/unified_search.dart';
@@ -11,6 +12,7 @@ abstract interface class SearchRepository {
     String query, {
     int page,
     int limit,
+    ProductFilters filters,
   });
 
   Future<Result<UnifiedSearch>> searchAll(String query);

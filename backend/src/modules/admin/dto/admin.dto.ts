@@ -104,6 +104,16 @@ export class UpdateSupportTicketDto {
   @IsOptional()
   @IsEnum(SupportPriority)
   priority?: SupportPriority;
+
+  /**
+   * An answer to the customer, written from the console. Posted as a support
+   * message — the same one the customer's app shows and is notified about —
+   * before any status change in the same request is applied.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  reply?: string;
 }
 
 export class UpdateModerationCaseDto {

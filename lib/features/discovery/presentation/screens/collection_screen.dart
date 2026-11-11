@@ -32,6 +32,8 @@ class CollectionScreen extends ConsumerStatefulWidget {
     required this.title,
     this.sponsoredKey,
     this.forYou = false,
+    this.filterBar,
+    this.onClearFilters,
   });
 
   final StateNotifierProvider<CollectionNotifier, CollectionState> provider;
@@ -44,6 +46,15 @@ class CollectionScreen extends ConsumerStatefulWidget {
   /// «مختارة لكِ»: each card's «…» offers «إزالة من المختارة لكِ», and what
   /// she removes leaves the listing at once.
   final bool forYou;
+
+  /// The sort and filter row, under the title, when the listing offers one.
+  /// It stays on screen while the page reloads and when nothing matches, so
+  /// the way out of an empty result is where she just was.
+  final Widget? filterBar;
+
+  /// Set while filters narrow the listing: an empty page then says the
+  /// filters are why, and offers to clear them.
+  final VoidCallback? onClearFilters;
 
   @override
   ConsumerState<CollectionScreen> createState() => _CollectionScreenState();
@@ -112,6 +123,11 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           controller: _controller,
           slivers: [
             PremiumAppBar(title: widget.title, showBack: true),
+            if (widget.filterBar case final bar?)
+              SliverPadding(
+                padding: const EdgeInsets.only(top: DsSpacing.sm),
+                sliver: SliverToBoxAdapter(child: bar),
+              ),
             if (state.isLoading && state.items.isEmpty)
               const SliverFillRemaining(
                 hasScrollBody: false,
@@ -120,10 +136,18 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             else if (state.isEmpty || (!state.isLoading && items.isEmpty))
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: DsEmptyState(
-                icon: Icons.checkroom_rounded,
-                title: context.l10n.noProductsFound,
-              ),
+                child: widget.onClearFilters != null
+                    ? DsEmptyState(
+                        icon: Icons.filter_alt_off_outlined,
+                        title: context.l10n.filterNoResultsTitle,
+                        message: context.l10n.filterNoResultsBody,
+                        actionLabel: context.l10n.filterClearAll,
+                        onAction: widget.onClearFilters,
+                      )
+                    : DsEmptyState(
+                        icon: Icons.checkroom_rounded,
+                        title: context.l10n.noProductsFound,
+                      ),
               )
             else ...[
               if (widget.sponsoredKey case final key?)

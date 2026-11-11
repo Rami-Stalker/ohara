@@ -8,6 +8,7 @@ import 'package:ohara/core/presentation/state/paginated_state.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/post.dart';
 import 'package:ohara/core/shared/entities/user.dart';
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/presentation/providers/collection_notifier.dart';
 import 'package:ohara/features/discovery/presentation/providers/collection_state.dart';
 import 'package:ohara/features/discovery/presentation/providers/sponsored_providers.dart';
@@ -36,12 +37,21 @@ final searchProductsUseCaseProvider = Provider(
 
 /// Paginated results for a query. Reuses the discovery paging notifier so
 /// loading / error / load-more behaviour stays identical across the app.
+/// How she has sorted and narrowed the product results. One for the whole
+/// search screen rather than per query: a price ceiling she set is still
+/// what she means when she refines the words.
+final searchFiltersProvider = StateProvider.autoDispose<ProductFilters>(
+  (ref) => ProductFilters.none,
+);
+
 final searchResultsProvider = StateNotifierProvider.autoDispose
     .family<CollectionNotifier, CollectionState, String>((ref, query) {
+      final filters = ref.watch(searchFiltersProvider);
       return CollectionNotifier((page) async {
         final result = await ref.read(searchProductsUseCaseProvider)(
           query,
           page: page,
+          filters: filters,
         );
         // The paid slots arrive with page one and are handed to the screen
         // from this same response — see [sponsoredSlotsProvider].

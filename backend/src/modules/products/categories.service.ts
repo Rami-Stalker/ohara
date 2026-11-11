@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Category } from '@prisma/client';
+import { Category, SizeChart } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { serializeCategory } from '../../common/serializers';
 
@@ -19,6 +19,53 @@ type CategoryNode = ReturnType<typeof serializeCategory> & {
  * read on every product form, so it is cached in process for a minute rather
  * than re-walked per keystroke.
  */
+/**
+ * Where a row's measurements sit, left to right. The rows are stored as
+ * objects in JSONB, which does not keep key order — `{label, bust, waist,
+ * hips}` reads back as `{bust, hips, label, waist}` — so the order the chart
+ * was written in has to be restored here. Known keys first, in the order the
+ * charts use them; anything else after, alphabetically, so it is at least
+ * stable.
+ */
+const SIZE_ROW_ORDER = ['label', 'bust', 'waist', 'hips', 'length'];
+
+/**
+ * A chart as the product page draws it: its column headings and each row as
+ * cells in the same order, so the client never guesses which value is which.
+ */
+export function serializeSizeChart(chart: SizeChart | null) {
+  if (!chart) return null;
+  const columns = Array.isArray(chart.columns)
+    ? chart.columns.map((column) => String(column))
+    : [];
+  const rows: unknown[] = Array.isArray(chart.rows) ? chart.rows : [];
+  const cells = rows
+    .filter(
+      (row): row is Record<string, unknown> =>
+        typeof row === 'object' && row !== null && !Array.isArray(row),
+    )
+    .map((row) => {
+      const keys = Object.keys(row).sort((a, b) => {
+        const ia = SIZE_ROW_ORDER.indexOf(a);
+        const ib = SIZE_ROW_ORDER.indexOf(b);
+        if (ia !== -1 || ib !== -1) {
+          return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
+        }
+        return a.localeCompare(b);
+      });
+      return keys.map((key) => String(row[key] ?? ''));
+    });
+  return {
+    id: chart.id,
+    slug: chart.slug,
+    name_ar: chart.nameAr,
+    name_en: chart.nameEn,
+    columns,
+    rows: chart.rows,
+    cells,
+  };
+}
+
 @Injectable()
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -78,17 +125,30 @@ export class CategoriesService {
       ...serializeCategory(category),
       is_leaf: children === 0,
       attribute_schema: await this.resolveSchema(category),
-      size_chart: category.sizeChart
-        ? {
-            id: category.sizeChart.id,
-            slug: category.sizeChart.slug,
-            name_ar: category.sizeChart.nameAr,
-            name_en: category.sizeChart.nameEn,
-            columns: category.sizeChart.columns,
-            rows: category.sizeChart.rows,
-          }
-        : null,
+      size_chart: serializeSizeChart(
+        category.sizeChart ?? (await this.inheritedSizeChart(category)),
+      ),
     };
+  }
+
+  /**
+   * The chart a category measures by, inherited like its schema: charts are
+   * set on a department («فساتين») and products hang off its leaves, so the
+   * leaf a product page asks about has none of its own.
+   */
+  private async inheritedSizeChart(category: Category): Promise<SizeChart | null> {
+    let parentId = category.parentId;
+    for (let hop = 0; parentId && hop < 8; hop += 1) {
+      const parent: (Category & { sizeChart: SizeChart | null }) | null =
+        await this.prisma.category.findUnique({
+          where: { id: parentId },
+          include: { sizeChart: true },
+        });
+      if (!parent) return null;
+      if (parent.sizeChart) return parent.sizeChart;
+      parentId = parent.parentId;
+    }
+    return null;
   }
 
   private async resolveSchema(category: Category): Promise<unknown> {

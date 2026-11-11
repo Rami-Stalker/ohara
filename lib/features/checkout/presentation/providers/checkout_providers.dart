@@ -61,6 +61,9 @@ final getOrdersUseCaseProvider =
     Provider((ref) => GetOrdersUseCase(ref.watch(checkoutRepositoryProvider)));
 final getOrderUseCaseProvider =
     Provider((ref) => GetOrderUseCase(ref.watch(checkoutRepositoryProvider)));
+final reorderUseCaseProvider =
+    Provider((ref) => ReorderUseCase(ref.watch(checkoutRepositoryProvider)));
+
 final cancelOrderUseCaseProvider =
     Provider((ref) => CancelOrderUseCase(ref.watch(checkoutRepositoryProvider)));
 
@@ -82,6 +85,7 @@ final orderDetailNotifierProvider = StateNotifierProvider.autoDispose
     getOrder: ref.watch(getOrderUseCaseProvider),
     cancelOrder: ref.watch(cancelOrderUseCaseProvider),
     verifyPayment: ref.watch(verifyPaymentUseCaseProvider),
+    reorder: ref.watch(reorderUseCaseProvider),
   )..load();
 });
 

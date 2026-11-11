@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -10,6 +11,8 @@ import 'package:ohara/core/media/authorized_media_image.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
+import 'package:ohara/core/utils/arabic_numerals.dart';
+import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_seller_button.dart';
@@ -23,6 +26,8 @@ import 'package:ohara/features/checkout/presentation/widgets/gift_details_card.d
 import 'package:ohara/features/checkout/presentation/widgets/order_status_chip.dart';
 import 'package:ohara/features/checkout/presentation/widgets/payment_action_card.dart';
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
+import 'package:ohara/features/reputation/presentation/providers/reputation_provider.dart';
+import 'package:ohara/features/reputation/presentation/widgets/review_composer.dart';
 
 /// One order, and what is happening to it.
 ///
@@ -244,6 +249,11 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: DsSpacing.lg),
 
+          if (order.deliveryWindow case final window?) ...[
+            _DeliveryWindowCard(window: window, orderNumber: order.number),
+            const SizedBox(height: DsSpacing.lg),
+          ],
+
           // The way back into a held order.
           //
           // Without this the confirmation sheet at checkout would be the only
@@ -261,7 +271,7 @@ class _Body extends StatelessWidget {
           // flattening them into one list of items (Q40/Q89).
           _section(context, context.l10n.checkoutShipments),
           for (final parcel in order.sellerOrders) ...[
-            _ParcelCard(parcel: parcel),
+            _ParcelCard(parcel: parcel, orderId: order.id),
             const SizedBox(height: DsSpacing.sm),
           ],
           const SizedBox(height: DsSpacing.lg),
@@ -409,6 +419,13 @@ class _Body extends StatelessWidget {
           _section(context, context.l10n.checkoutTracking),
           _Timeline(events: order.timeline),
 
+          // «اطلبيه مرة تانية» — once the order has run its course. The
+          // server adds what is still on sale and says what it could not.
+          if (_canReorder(order)) ...[
+            const SizedBox(height: DsSpacing.xl),
+            _ReorderAction(notifier: notifier, isActing: state.isActing),
+          ],
+
           if (order.isCancellable) ...[
             const SizedBox(height: DsSpacing.xl),
             SecondaryButton(
@@ -438,15 +455,66 @@ class _Body extends StatelessWidget {
               ),
             ],
           ),
+
+          // When the boutique is not the answer — a payment that went wrong,
+          // a parcel nobody will own — the platform is. Opened about this
+          // order, so she never retypes its number.
+          const SizedBox(height: DsSpacing.lg),
+          Text(
+            context.l10n.supportAboutOrder,
+            textAlign: TextAlign.center,
+            style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
+          ),
+          DsGaps.vXs,
+          DsButton(
+            label: context.l10n.supportContactAction,
+            icon: Icons.support_agent_rounded,
+            variant: DsButtonVariant.tonal,
+            size: DsButtonSize.sm,
+            onPressed: () =>
+                context.push(RoutePaths.supportNewAboutOrder(order.number)),
+          ),
         ],
       ),
     );
   }
 
+  static bool _canReorder(OrderDetail order) =>
+      order.sellerOrders.any((parcel) => parcel.items.isNotEmpty) &&
+      const {
+        OrderStatus.delivered,
+        OrderStatus.partiallyDelivered,
+        OrderStatus.partiallyCancelled,
+        OrderStatus.cancelled,
+        OrderStatus.closed,
+      }.contains(order.status);
+
   Future<void> _confirmCancel(
     BuildContext context,
     OrderDetailNotifier notifier,
   ) async {
+    final l10n = context.l10n;
+    // Why, first — optional, one tap, and the boutique reads it on the
+    // parcel. Backing out of the sheet backs out of the cancellation.
+    const skip = '';
+    final reason = await DsBottomSheet.choose<String>(
+      context,
+      title: l10n.cancelReasonTitle,
+      message: l10n.cancelReasonMessage,
+      choices: [
+        for (final label in [
+          l10n.cancelReasonChangedMind,
+          l10n.cancelReasonMistake,
+          l10n.cancelReasonBetterPrice,
+          l10n.cancelReasonTooSlow,
+          l10n.cancelReasonWrongOption,
+        ])
+          DsSheetChoice(value: label, label: label),
+        DsSheetChoice(value: skip, label: l10n.cancelReasonSkip),
+      ],
+    );
+    if (reason == null || !context.mounted) return;
+
     final confirmed = await DsDialog.confirm(
       context,
       title: context.l10n.orderCancelTitle,
@@ -456,7 +524,7 @@ class _Body extends StatelessWidget {
       destructive: true,
     );
     if (confirmed) {
-      await notifier.cancel();
+      await notifier.cancel(reason: reason == skip ? null : reason);
     }
   }
 
@@ -637,9 +705,10 @@ class _Timeline extends StatelessWidget {
 /// One seller's parcel: its own status, its own lines, its own tracking, and
 /// its own way of reaching the boutique that packed it.
 class _ParcelCard extends StatelessWidget {
-  const _ParcelCard({required this.parcel});
+  const _ParcelCard({required this.parcel, required this.orderId});
 
   final SellerOrder parcel;
+  final String orderId;
 
   @override
   Widget build(BuildContext context) {
@@ -665,7 +734,13 @@ class _ParcelCard extends StatelessWidget {
             style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
           ),
           const SizedBox(height: DsSpacing.sm),
-          for (final item in parcel.items) _ItemRow(item: item),
+          for (final item in parcel.items) ...[
+            _ItemRow(item: item),
+            // Once it is in her hands: the review counts as a verified
+            // purchase, because it is written from the order it came in.
+            if (parcel.deliveredAt != null && item.productId != null)
+              _RateItemAction(productId: item.productId!, orderId: orderId),
+          ],
           if (parcel.shipment != null) ...[
             const Divider(height: DsSpacing.lg),
             // Q64 — «تتبع الشحنة للزبونة». The row already carried the code;
@@ -796,6 +871,184 @@ class _ParcelCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// «قيّمي القطعة» under a delivered line — or «قيّمتيها» once she has.
+///
+/// Asks the server whether she may, rather than guessing: a review already
+/// written, or a piece the platform will not take a review on, shows nothing
+/// to tap.
+class _RateItemAction extends ConsumerWidget {
+  const _RateItemAction({required this.productId, required this.orderId});
+
+  final String productId;
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eligibility = ref.watch(productReviewEligibilityProvider(productId));
+    final value = eligibility.value;
+    if (value == null) return const SizedBox.shrink();
+    final colors = context.dsColors;
+
+    if (value.myReview != null) {
+      return Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.check_circle_rounded,
+              size: DsSizes.iconXs,
+              color: colors.primary,
+            ),
+            DsGaps.hXxs,
+            Text(
+              context.l10n.orderItemRated,
+              style: context.dsText.caption.tint(colors.primary),
+            ),
+          ],
+        ),
+      );
+    }
+    if (!value.canReview) return const SizedBox.shrink();
+
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: DsButton(
+        label: context.l10n.orderRateItem,
+        icon: Icons.star_outline_rounded,
+        variant: DsButtonVariant.tonal,
+        size: DsButtonSize.sm,
+        isExpanded: false,
+        onPressed: () => showReviewComposer(
+          context: context,
+          askFit: true,
+          onSubmit: (draft) => ref
+              .read(reputationActionsProvider)
+              .submitProductReview(
+                productId: productId,
+                orderId: orderId,
+                rating: draft.rating,
+                title: draft.title,
+                body: draft.body,
+                fit: draft.fit,
+              ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «التوصيل المتوقع» — or, once that has passed, an apology and a way to ask.
+class _DeliveryWindowCard extends StatelessWidget {
+  const _DeliveryWindowCard({required this.window, required this.orderNumber});
+
+  final DeliveryWindow window;
+  final String orderNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.dsColors;
+    // l10n-ignore: an intl date pattern, rendered in the reader's locale
+    final day = DateFormat('EEEE d MMMM', l10n.localeName);
+    String format(DateTime date) => toWesternDigits(day.format(date));
+    final sameDay = DateUtils.isSameDay(window.from, window.to);
+
+    return SurfaceCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            window.late ? Icons.schedule_rounded : Icons.local_shipping_outlined,
+            size: DsSizes.iconMd,
+            color: window.late ? colors.warning : colors.primary,
+          ),
+          DsGaps.hSm,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  window.late ? l10n.orderEtaLate : l10n.orderEtaTitle,
+                  style: context.dsText.body.semibold.tint(colors.onSurface),
+                ),
+                DsGaps.vXxs,
+                Text(
+                  window.late
+                      ? l10n.orderEtaLateBody
+                      : sameDay
+                      ? l10n.orderEtaOn(format(window.to))
+                      : l10n.orderEtaBetween(
+                          format(window.from),
+                          format(window.to),
+                        ),
+                  style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
+                ),
+                if (window.late) ...[
+                  DsGaps.vSm,
+                  DsButton(
+                    label: l10n.supportContactAction,
+                    icon: Icons.support_agent_rounded,
+                    variant: DsButtonVariant.tonal,
+                    size: DsButtonSize.sm,
+                    isExpanded: false,
+                    onPressed: () => context.push(
+                      RoutePaths.supportNewAboutOrder(orderNumber),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Puts the order back in her bag, and tells her how much of it made it.
+class _ReorderAction extends ConsumerWidget {
+  const _ReorderAction({required this.notifier, required this.isActing});
+
+  final OrderDetailNotifier notifier;
+  final bool isActing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PrimaryButton(
+      label: context.l10n.orderReorder,
+      icon: Icons.replay_rounded,
+      isLoading: isActing,
+      onPressed: isActing ? null : () => _reorder(context, ref),
+    );
+  }
+
+  Future<void> _reorder(BuildContext context, WidgetRef ref) async {
+    final outcome = await notifier.reorder();
+    // A failure is already on the state, and the screen shows it.
+    if (outcome == null || !context.mounted) return;
+    final l10n = context.l10n;
+    if (outcome.nothingAdded) {
+      DsSnackbar.error(context, l10n.orderReorderNone);
+      return;
+    }
+    // The basket changed on the server; the badge and the cart screen read
+    // the cart feature's copy, so it is the one refreshed.
+    await ref.read(cartNotifierProvider.notifier).refresh();
+    if (!context.mounted) return;
+    DsSnackbar.success(
+      context,
+      outcome.partial
+          ? l10n.orderReorderPartial(
+              outcome.addedLines,
+              outcome.addedLines + outcome.skippedLines,
+            )
+          : l10n.orderReorderAdded(outcome.addedLines),
+    );
+    unawaited(context.push(RoutePaths.cart));
   }
 }
 

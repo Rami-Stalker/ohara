@@ -10,6 +10,7 @@ class NotificationSettingsModel extends NotificationEntity {
     required super.createdAt,
     super.imageUrl,
     super.data,
+    super.deepLink,
   });
 
   factory NotificationSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -25,6 +26,7 @@ class NotificationSettingsModel extends NotificationEntity {
           DateTime.now(),
       imageUrl: json['image_url'] as String?,
       data: data is Map ? Map<String, dynamic>.from(data) : const {},
+      deepLink: json['deep_link'] as String?,
     );
   }
 }

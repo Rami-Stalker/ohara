@@ -5793,7 +5793,10 @@ model NotificationPreference {
   /// softer half — a report resolved in her favour, a reinstatement.
   inAppModeration Boolean @default(true) @map("in_app_moderation")
 
-  push      Boolean  @default(false)
+  /// Whether she wants phone notifications at all. On by default: the
+  /// operating system's permission is the real gate, and this only records
+  /// that she switched them off here.
+  push      Boolean  @default(true)
   email     Boolean  @default(false)
   sms       Boolean  @default(false)
   updatedAt DateTime @updatedAt @map("updated_at")

@@ -50,6 +50,7 @@ class NotificationEntity extends Equatable {
     required this.createdAt,
     this.imageUrl,
     this.data = const {},
+    this.deepLink,
   });
 
   final String id;
@@ -66,6 +67,10 @@ class NotificationEntity extends Equatable {
   /// friends. It is what makes a notification tappable rather than a sentence.
   final Map<String, dynamic> data;
 
+  /// Where tapping it goes, as the server routes it — the same `reem://`
+  /// link the phone notification carries.
+  final String? deepLink;
+
   NotificationEntity copyWith({bool? isRead}) => NotificationEntity(
     id: id,
     title: title,
@@ -75,6 +80,7 @@ class NotificationEntity extends Equatable {
     createdAt: createdAt,
     imageUrl: imageUrl,
     data: data,
+    deepLink: deepLink,
   );
 
   @override
@@ -87,5 +93,6 @@ class NotificationEntity extends Equatable {
     createdAt,
     imageUrl,
     data,
+    deepLink,
   ];
 }

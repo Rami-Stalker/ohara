@@ -1,5 +1,6 @@
 import 'package:ohara/core/result/result.dart';
 
+import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
 import 'package:ohara/features/discovery/domain/entities/product_page.dart';
 import 'package:ohara/features/search/domain/repositories/search_repository.dart';
 
@@ -11,6 +12,7 @@ class SearchProductsUseCase {
     String query, {
     int page = 1,
     int limit = 20,
+    ProductFilters filters = ProductFilters.none,
   }) =>
-      _repo.searchProducts(query, page: page, limit: limit);
+      _repo.searchProducts(query, page: page, limit: limit, filters: filters);
 }

@@ -18,6 +18,7 @@ import { AppPermission } from '../../common/permissions';
 import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import { AdminService } from './admin.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
+import { SupportService } from '../support/support.service';
 import {
   AdminListQueryDto,
   CreateCommissionRuleDto,
@@ -61,6 +62,7 @@ export class AdminController {
   constructor(
     private readonly admin: AdminService,
     private readonly codTrustAdmin: CodTrustAdminService,
+    private readonly supportTickets: SupportService,
   ) {}
 
   @Authorize({
@@ -269,11 +271,16 @@ export class AdminController {
     permissions: [AppPermission.supportWrite],
   })
   @Patch('support/:id')
-  updateSupport(
+  async updateSupport(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateSupportTicketDto,
   ) {
+    // The answer goes through the conversation itself, so it is the same
+    // message — and the same notification — as a reply from anywhere else.
+    // It moves the ticket to PENDING; a status in the same request wins.
+    const reply = dto.reply?.trim();
+    if (reply) await this.supportTickets.reply(id, user, { body: reply });
     return this.admin.updateSupportTicket(user.id, id, dto);
   }
 

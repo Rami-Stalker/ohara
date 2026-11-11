@@ -7,6 +7,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/settings/domain/entities/notification_entity.dart';
+import 'package:ohara/features/settings/presentation/notification_destination.dart';
 import 'package:ohara/features/settings/presentation/providers/settings_provider.dart';
 
 /// What the shop has told her, newest first.
@@ -110,7 +111,7 @@ class NotificationInboxScreen extends ConsumerWidget {
                   notification: notification,
                   onTap: () {
                     notifier.markRead(notification);
-                    final destination = _destinationOf(notification);
+                    final destination = notificationDestination(notification);
                     if (destination != null) context.push(destination);
                   },
                 );
@@ -120,53 +121,6 @@ class NotificationInboxScreen extends ConsumerWidget {
         ],
       ],
     );
-  }
-
-  /// Where a notification points, when it points anywhere.
-  ///
-  /// Read off the `data` payload the server already attaches. A notice with
-  /// nothing to open simply marks itself read.
-  static String? _destinationOf(NotificationEntity notification) {
-    final data = notification.data;
-    String? id(String key) {
-      final value = data[key];
-      return value is String && value.isNotEmpty ? value : null;
-    }
-
-    // A room notice opens the room it folded — which is the whole reason the
-    // coalesced line keeps its `room_id` rather than the id of whichever
-    // gesture happened to arrive last.
-    final roomId = id('room_id');
-    if (roomId != null) return RoutePaths.roomOf(roomId);
-
-    final orderId = id('order_id');
-    if (orderId != null) return RoutePaths.orderDetailOf(orderId);
-
-    final productId = id('product_id');
-    if (productId != null) return RoutePaths.productDetailsOf(productId);
-
-    final userId = id('user_id') ?? id('follower_id');
-    if (userId != null) return RoutePaths.userProfileOf(userId);
-
-    if (id('chat_id') != null) return RoutePaths.chats;
-
-    // «إعلانات المتاجر»: her plan and her campaigns live in the ads centre;
-    // a plan payment waiting on finance lives on the finance desk.
-    switch (id('kind')) {
-      case 'store_team_invite' || 'store_team_removed':
-        return RoutePaths.storeMemberships;
-      case 'ad_plan' || 'ad_campaign':
-        return RoutePaths.sellerAds;
-      case 'ad_plan_purchase':
-        return RoutePaths.adminFinancials;
-    }
-
-    return switch (notification.type) {
-      NotificationEntityType.coupon => RoutePaths.coupons,
-      NotificationEntityType.promo => RoutePaths.coupons,
-      NotificationEntityType.message => RoutePaths.chats,
-      _ => null,
-    };
   }
 }
 

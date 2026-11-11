@@ -5,6 +5,7 @@ import 'package:ohara/features/catalog/data/datasources/categories_remote_dataso
 import 'package:ohara/features/catalog/data/datasources/impl/categories_remote_datasource_impl.dart';
 import 'package:ohara/features/catalog/domain/entities/category_attributes.dart';
 import 'package:ohara/features/catalog/domain/entities/category_node.dart';
+import 'package:ohara/features/catalog/domain/entities/size_chart.dart';
 
 final categoriesRemoteDataSourceProvider = Provider<CategoriesRemoteDataSource>(
   (ref) => CategoriesRemoteDataSourceImpl(ref.watch(dioProvider)),
@@ -52,4 +53,18 @@ final categoryAttributesProvider = FutureProvider.family
       return ref
           .watch(categoriesRemoteDataSourceProvider)
           .attributeSchema(categoryId);
+    });
+
+/// «دليل المقاسات» for one category, in the reader's language. Kept alive
+/// like the schema: a department's chart changes about as often as the
+/// department list, and she may open several pieces from the same shelf.
+final sizeChartProvider = FutureProvider.family
+    .autoDispose<SizeChart?, ({String categoryId, bool arabic})>((
+      ref,
+      key,
+    ) async {
+      ref.keepAlive();
+      return ref
+          .watch(categoriesRemoteDataSourceProvider)
+          .sizeChart(key.categoryId, arabic: key.arabic);
     });

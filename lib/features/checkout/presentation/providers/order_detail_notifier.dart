@@ -39,15 +39,18 @@ class OrderDetailNotifier extends StateNotifier<OrderDetailState> {
     required GetOrderUseCase getOrder,
     required CancelOrderUseCase cancelOrder,
     required VerifyPaymentUseCase verifyPayment,
+    required ReorderUseCase reorder,
   })  : _getOrder = getOrder,
         _cancelOrder = cancelOrder,
         _verifyPayment = verifyPayment,
+        _reorder = reorder,
         super(const OrderDetailState());
 
   final String orderId;
   final GetOrderUseCase _getOrder;
   final CancelOrderUseCase _cancelOrder;
   final VerifyPaymentUseCase _verifyPayment;
+  final ReorderUseCase _reorder;
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -59,9 +62,9 @@ class OrderDetailNotifier extends StateNotifier<OrderDetailState> {
     };
   }
 
-  Future<bool> cancel() async {
+  Future<bool> cancel({String? reason}) async {
     state = state.copyWith(isActing: true, clearError: true);
-    final result = await _cancelOrder(orderId);
+    final result = await _cancelOrder(orderId, reason: reason);
     return switch (result) {
       Success(:final data) => () {
           state = state.copyWith(isActing: false, order: data);
@@ -72,6 +75,21 @@ class OrderDetailNotifier extends StateNotifier<OrderDetailState> {
           return false;
         }(),
     };
+  }
+
+  /// «اطلبيه مرة تانية». Null when the request failed — the error is on the
+  /// state, where the screen already shows it.
+  Future<ReorderOutcome?> reorder() async {
+    state = state.copyWith(isActing: true, clearError: true);
+    final result = await _reorder(orderId);
+    switch (result) {
+      case Success(:final data):
+        state = state.copyWith(isActing: false);
+        return data;
+      case Error(:final failure):
+        state = state.copyWith(isActing: false, error: failure.message);
+        return null;
+    }
   }
 
   Future<bool> verifyPayment() async {
