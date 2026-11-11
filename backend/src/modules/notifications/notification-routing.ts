@@ -163,6 +163,10 @@ export function deepLinkFor(
   switch (type) {
     case 'order':
     case 'payment': {
+      // A boutique's new parcel names its own screen — the seller's order
+      // page, not the buyer's.
+      const link = str(data, 'deepLink', 'deep_link');
+      if (link && link.startsWith(SCHEME)) return link;
       const orderId = str(data, 'orderId', 'order_id');
       return orderId ? `${SCHEME}order/${orderId}` : `${SCHEME}orders`;
     }
@@ -240,6 +244,8 @@ export function collapseKeyFor(
   switch (type) {
     case 'order':
     case 'payment': {
+      const sellerOrderId = str(data, 'sellerOrderId', 'seller_order_id');
+      if (sellerOrderId) return `seller-order-${sellerOrderId}`;
       const orderId = str(data, 'orderId', 'order_id');
       // The newest status for one order is the only one worth showing. Four
       // lines walking her through paid, packed, shipped is four times the

@@ -85,6 +85,11 @@ export class SupportService {
       },
     });
 
+    await this.notifyStaff(ticket.id, null, {
+      title: 'تذكرة دعم جديدة',
+      body: `${input.subject.trim() || 'بدون عنوان'} — ${this.preview(input.body, 100)}`,
+    });
+
     return this.detail(ticket.id, user);
   }
 
@@ -180,6 +185,14 @@ export class SupportService {
       await this.notifyCustomer(ticket.id, ticket.userId, message.body);
     }
 
+    // And the other way: she wrote back, so support is waiting on itself.
+    if (!isStaff) {
+      await this.notifyStaff(ticket.id, ticket.assignedTo, {
+        title: 'ردّ جديد على تذكرة دعم',
+        body: `${ticket.subject} — ${this.preview(message.body, 100)}`,
+      });
+    }
+
     return {
       id: message.id,
       body: message.body,
@@ -190,9 +203,59 @@ export class SupportService {
     };
   }
 
+  private preview(body: string, max: number): string {
+    const flat = body.replace(/\s+/g, ' ').trim();
+    return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  }
+
+  /**
+   * Tells support a customer is waiting.
+   *
+   * The assignee when there is one — a ticket somebody owns should ring only
+   * their phone. Otherwise the front line (support agents and support admins),
+   * capped so a busy afternoon cannot fan out to the whole company.
+   */
+  private async notifyStaff(
+    ticketId: string,
+    assignedTo: string | null,
+    notice: { title: string; body: string },
+  ) {
+    if (!this.notifications) return;
+    try {
+      const recipients = assignedTo
+        ? [assignedTo]
+        : (
+            await this.prisma.user.findMany({
+              where: {
+                role: { in: [UserRole.SUPPORT, UserRole.SUPPORT_ADMIN] },
+                deletedAt: null,
+              },
+              select: { id: true },
+              take: 25,
+            })
+          ).map((user) => user.id);
+      for (const userId of recipients) {
+        await this.notifications.notifyAccount({
+          userId,
+          title: notice.title,
+          body: notice.body,
+          data: {
+            support_ticket_id: ticketId,
+            kind: 'support_ticket',
+            deep_link: 'reem://admin/support',
+          },
+        });
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Support staff notification failed: ${(error as Error).message}`,
+      );
+    }
+  }
+
   private async notifyCustomer(ticketId: string, userId: string, body: string) {
     if (!this.notifications) return;
-    const preview = body.length > 140 ? `${body.slice(0, 139)}…` : body;
+    const preview = this.preview(body, 140);
     try {
       await this.notifications.notifyAccount({
         userId,

@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   OrderStatus,
   PaymentStatus,
@@ -16,6 +17,10 @@ import {
 } from '../../../common/money';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { InventoryReservationService } from './inventory-reservation.service';
+import {
+  ANNOUNCED_ORDER_STATUSES,
+  OrderStatusAnnouncer,
+} from './order-status-announcer';
 import { releaseFlashSaleUnits } from './stock-claim';
 // The escrow clock and the return window are the same seven days seen from
 // two sides, so they share one constant rather than agreeing by coincidence.
@@ -72,10 +77,25 @@ export interface MoveOptions {
  */
 @Injectable()
 export class SellerOrderWorkflowService {
+  private readonly announcer?: OrderStatusAnnouncer;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly reservations: InventoryReservationService,
-  ) {}
+    // Optional so the suites that build this service by hand keep working;
+    // Nest always provides it, and without it nobody hears about a parcel.
+    @Optional() events?: EventEmitter2,
+  ) {
+    if (events) {
+      this.announcer = new OrderStatusAnnouncer(events, async (orderId) => {
+        const order = await this.prisma.order.findUnique({
+          where: { id: orderId },
+          select: { status: true },
+        });
+        return order?.status ?? null;
+      });
+    }
+  }
 
   /**
    * Moves one sub-order.
@@ -130,7 +150,7 @@ export class SellerOrderWorkflowService {
       await this.reservations.consume(tx, sellerOrderId);
     }
 
-    await this.syncParent(tx, current.orderId);
+    await this.syncParent(tx, current.orderId, actor);
     return current.status;
   }
 
@@ -250,8 +270,16 @@ export class SellerOrderWorkflowService {
    * says "delivered" over a parcel still in transit is the kind of thing a
    * customer screenshots.
    */
-  async syncParent(tx: Tx, orderId: string): Promise<OrderStatus> {
-    const [children, payment] = await Promise.all([
+  async syncParent(
+    tx: Tx,
+    orderId: string,
+    actor: WorkflowActor = SYSTEM_ACTOR,
+  ): Promise<OrderStatus> {
+    const [parent, children, payment] = await Promise.all([
+      tx.order.findUnique({
+        where: { id: orderId },
+        select: { status: true, userId: true, number: true },
+      }),
       tx.sellerOrder.findMany({
         where: { orderId },
         select: { status: true },
@@ -268,6 +296,22 @@ export class SellerOrderWorkflowService {
     );
 
     await tx.order.update({ where: { id: orderId }, data: { status } });
+
+    // Her parcel left, arrived, or was called off — tell her, once it is
+    // committed. Not when she did it herself: she cancelled, she knows.
+    if (
+      parent?.userId &&
+      parent.status !== status &&
+      ANNOUNCED_ORDER_STATUSES.has(status) &&
+      actor.role !== 'CUSTOMER'
+    ) {
+      this.announcer?.afterCommit({
+        userId: parent.userId,
+        orderId,
+        orderNumber: parent.number,
+        status,
+      });
+    }
     return status;
   }
 

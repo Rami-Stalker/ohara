@@ -603,6 +603,63 @@ export class NotificationsService {
     });
   }
 
+  /**
+   * A new order reached her boutique.
+   *
+   * Announced on CONFIRMED rather than on placement: a cash order held for the
+   * buyer's code, or an online one waiting on its payment, is not yet
+   * something she should start packing. Checkout and the payment rail both
+   * announce CONFIRMED, so each parcel is told about at most once — keyed on
+   * the parcel, not on the event.
+   */
+  @OnEvent(AppEvent.OrderStatusChanged)
+  async onOrderConfirmedForSellers(
+    payload: OrderStatusChangedPayload,
+  ): Promise<void> {
+    if (payload.status.toUpperCase() !== 'CONFIRMED') return;
+    try {
+      const parcels = await this.prisma.sellerOrder.findMany({
+        where: { orderId: payload.orderId },
+        select: {
+          id: true,
+          number: true,
+          sellerId: true,
+          _count: { select: { items: true } },
+        },
+      });
+      for (const parcel of parcels) {
+        const already = await this.prisma.notification.findFirst({
+          where: {
+            userId: parcel.sellerId,
+            data: { path: ['sellerOrderId'], equals: parcel.id },
+          },
+          select: { id: true },
+        });
+        if (already) continue;
+        const pieces = parcel._count.items;
+        await this.safeCreate({
+          userId: parcel.sellerId,
+          type: NotificationType.order,
+          title: 'طلب جديد لمتجركِ 🛍️',
+          body:
+            pieces > 1
+              ? `الطلب ${parcel.number} — ${pieces} قطع بانتظار التجهيز.`
+              : `الطلب ${parcel.number} بانتظار التجهيز.`,
+          data: {
+            sellerOrderId: parcel.id,
+            kind: 'seller_order',
+            deepLink: `reem://seller/orders/${parcel.id}`,
+          },
+        });
+      }
+    } catch (error) {
+      // The order is placed either way; a missed notice must not undo it.
+      this.logger.warn(
+        `Seller new-order notice failed for ${payload.orderId}: ${(error as Error).message}`,
+      );
+    }
+  }
+
   @OnEvent(AppEvent.PostPublished)
   async onPostPublished(payload: PostPublishedPayload): Promise<void> {
     const name = await this.repo.userName(payload.sellerId);
@@ -1619,8 +1676,11 @@ export class NotificationsService {
    * The order line in her language — every other notification on the platform
    * is written in Arabic, and these were the last English ones in her inbox.
    */
-  private orderBody(status: string): string {
-    switch (status) {
+  orderBody(status: string): string {
+    // The events carry Prisma's enum (`SHIPPED`); this table was written in
+    // lower case, so every order notice used to fall through to the default
+    // line. Normalised once here rather than trusted from each emitter.
+    switch (status.toLowerCase()) {
       case 'pending_payment':
         return 'طلبكِ بانتظار الدفع.';
       case 'confirmed':
@@ -1629,12 +1689,18 @@ export class NotificationsService {
         return 'وصلنا الدفع — شكراً لكِ!';
       case 'processing':
         return 'نجهّز طلبكِ الآن.';
+      case 'partially_shipped':
+        return 'جزء من طلبكِ في الطريق إليكِ، والباقي يُجهَّز. 🚚';
       case 'shipped':
         return 'طلبكِ في الطريق إليكِ! 🚚';
+      case 'partially_delivered':
+        return 'وصلكِ جزء من طلبكِ، والباقي في الطريق.';
       case 'delivered':
         // The moment she holds it is the moment her opinion is freshest, and
         // the order page is where «قيّمي القطعة» now lives.
         return 'وصل طلبكِ. نتمنّى أن يعجبكِ! 💕 قيّمي القطع من صفحة الطلب.';
+      case 'partially_cancelled':
+        return 'أُلغي جزء من طلبكِ — التفاصيل في صفحة الطلب.';
       case 'cancelled':
         return 'أُلغي طلبكِ.';
       case 'refunded':
