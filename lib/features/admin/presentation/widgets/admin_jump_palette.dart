@@ -5,6 +5,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/experience/experience_labels.dart';
 import 'package:ohara/core/experience/role_experience.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
 /// One place the jump palette can take her.
@@ -33,14 +34,12 @@ class AdminJumpDestination {
 /// she genuinely may not do.
 List<AdminJumpDestination> adminJumpDestinations(
   Set<String> permissions,
-  AppLocalizations l10n,
-) {
-  final unknown = permissions.isEmpty;
+  AppLocalizations l10n, {
+  UserRole? role,
+}) {
   return [
     for (final item in AppRoleExperience.admin.navigation)
-      if (item.permission == null ||
-          unknown ||
-          permissions.contains(item.permission))
+      if (item.admits(permissions, role))
         AdminJumpDestination(
           label: item.labelOf(l10n),
           icon: item.icon,

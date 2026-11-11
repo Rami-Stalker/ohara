@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/auth/app_permissions.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_jump_palette.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
@@ -20,6 +21,26 @@ void main() {
       final paths = destinations.map((d) => d.path).toSet();
       expect(paths, contains(RoutePaths.adminSupport));
       expect(paths, isNot(contains(RoutePaths.adminFinancials)));
+    });
+
+    test('a room the server keeps by role is not offered to other roles', () {
+      // `/admin/value/*` admits SUPER_ADMIN and ADMIN. Finance holds
+      // `analytics:read`, which used to be enough to be shown the door.
+      const held = {AppPermissions.analyticsRead};
+      final finance = adminJumpDestinations(
+        held,
+        l10n,
+        role: UserRole.financeAdmin,
+      ).map((d) => d.path);
+      final admin = adminJumpDestinations(
+        held,
+        l10n,
+        role: UserRole.admin,
+      ).map((d) => d.path);
+
+      expect(finance, isNot(contains(RoutePaths.adminValue)));
+      expect(finance, contains(RoutePaths.adminAnalytics));
+      expect(admin, contains(RoutePaths.adminValue));
     });
 
     test('an unknown permission set offers every destination', () {

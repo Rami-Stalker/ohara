@@ -229,6 +229,9 @@ export class SupportService {
               where: {
                 role: { in: [UserRole.SUPPORT, UserRole.SUPPORT_ADMIN] },
                 deletedAt: null,
+                // A suspended agent cannot sign in to answer; ringing her
+                // phone only spends one of the capped slots on nobody.
+                disabledAt: null,
               },
               select: { id: true },
               take: 25,

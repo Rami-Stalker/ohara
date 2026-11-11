@@ -94,6 +94,7 @@ class RoleNavigationItem {
     required this.selectedIcon,
     this.permission,
     this.feature,
+    this.roles,
   });
 
   final ExperienceSurface surface;
@@ -103,6 +104,23 @@ class RoleNavigationItem {
   final IconData selectedIcon;
   final String? permission;
   final ExperienceFeature? feature;
+
+  /// The roles the server admits, for the few destinations whose routes are
+  /// still guarded by a role list rather than by a permission. Null when the
+  /// permission alone decides.
+  final Set<UserRole>? roles;
+
+  /// Whether to offer this destination to someone holding [permissions] and
+  /// [role]. An empty permission set and a null role both mean "we were not
+  /// told", not "she may do nothing" — the server answers either way.
+  bool admits(Set<String> permissions, UserRole? role) {
+    final roles = this.roles;
+    if (roles != null && role != null && !roles.contains(role)) return false;
+    final permission = this.permission;
+    return permission == null ||
+        permissions.isEmpty ||
+        permissions.contains(permission);
+  }
 }
 
 class RoleAction {
@@ -758,6 +776,10 @@ class AppRoleExperience {
         icon: Icons.workspace_premium_outlined,
         selectedIcon: Icons.workspace_premium_rounded,
         permission: 'analytics:read',
+        // `/admin/value/*` admits these two roles and nobody else. Offered on
+        // `analytics:read` alone, it was a door finance and operations could
+        // see and the server then refused, panel by panel.
+        roles: {UserRole.superAdmin, UserRole.admin},
         feature: ExperienceFeature.adminGovernance,
       ),
       RoleNavigationItem(

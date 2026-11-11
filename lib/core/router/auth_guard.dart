@@ -194,11 +194,8 @@ String? authGuard(BuildContext context, GoRouterState state, AuthState auth) {
     final destination = AppRoleExperience.admin.navigation
         .where((item) => item.path == location)
         .firstOrNull;
-    final required = destination?.permission;
-    if (required != null &&
-        permissions.isNotEmpty &&
-        !permissions.contains(required)) {
-      return _firstPermittedAdminPath(permissions) ?? RoutePaths.home;
+    if (destination != null && !destination.admits(permissions, role)) {
+      return _firstPermittedAdminPath(permissions, role) ?? RoutePaths.home;
     }
   }
 
@@ -240,9 +237,14 @@ bool _canUseSellerTools(UserRole? role) {
 /// console for the accountant. `null` means the account holds a staff role but
 /// no console permission at all, which is a misconfiguration rather than a
 /// state to design a screen for — the caller sends her home.
-String? _firstPermittedAdminPath(Set<String> permissions) {
+String? _firstPermittedAdminPath(Set<String> permissions, UserRole? role) {
   for (final item in AppRoleExperience.admin.navigation) {
-    if (item.permission == null || permissions.contains(item.permission)) {
+    // Strict here, unlike `admits`: an unknown set must not be read as leave
+    // to land on the first room in the list.
+    if (item.permission != null && !permissions.contains(item.permission)) {
+      continue;
+    }
+    if (item.admits(permissions, role)) {
       return item.path;
     }
   }

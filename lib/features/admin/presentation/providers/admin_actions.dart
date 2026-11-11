@@ -260,6 +260,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       label: _lChangeRole,
       icon: Icons.badge_outlined,
       permission: AppPermissions.userManage,
+      availableWhen: _roleIsGrantable,
       fields: [
         AdminActionField.choice(
           key: 'role',
@@ -524,6 +525,14 @@ const adminSectionCreateActions = <String, AdminRecordAction>{
   ),
 };
 
+/// The role form can only show a role it offers. On an account holding one it
+/// does not — `SUPER_ADMIN` — the dropdown fell back to its first choice, so
+/// opening the form and pressing apply demoted the super administrator to a
+/// shopper. The action is simply not offered there.
+bool _roleIsGrantable(AdminRecord record) {
+  final role = (record.field('role') ?? '').toUpperCase();
+  return role.isEmpty || _grantableRoles.any((choice) => choice.value == role);
+}
 bool _isDisabled(AdminRecord record) => record.flag('is_disabled') ?? false;
 bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
 /// The server refuses a reply to a closed conversation, so the console does

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -109,6 +110,44 @@ function pageOf<T>(
     total,
     has_more: query.page * query.limit < total,
   };
+}
+
+/**
+ * How far up the staff ladder each role sits.
+ *
+ * `user:manage` is held by five roles, and until this existed it let every
+ * one of them do anything to any account: a support lead could promote a
+ * friend to `SUPER_ADMIN`, or suspend the super administrator who hired her.
+ * The permission says she may manage accounts; this says *which* — those
+ * strictly below her, into roles strictly below her. `SUPER_ADMIN` sits
+ * above the ladder and is the only role that may grant or touch its own rank.
+ */
+export const ROLE_RANK: Readonly<Record<UserRole, number>> = Object.freeze({
+  [UserRole.SUPER_ADMIN]: 100,
+  [UserRole.ADMIN]: 80,
+  [UserRole.OPERATIONS_ADMIN]: 70,
+  [UserRole.SUPPORT_ADMIN]: 50,
+  [UserRole.FINANCE_ADMIN]: 50,
+  [UserRole.CONTENT_MODERATOR]: 50,
+  [UserRole.SUPPORT]: 40,
+  [UserRole.SELLER]: 0,
+  [UserRole.CUSTOMER]: 0,
+});
+
+/**
+ * Whether [actor] may change an account that holds [target], into [next].
+ * Exported so the rule can be pinned by a test without a database.
+ */
+export function mayAdminister(
+  actor: UserRole,
+  target: UserRole,
+  next?: UserRole,
+): boolean {
+  if (actor === UserRole.SUPER_ADMIN) return true;
+  const rank = ROLE_RANK[actor] ?? 0;
+  if ((ROLE_RANK[target] ?? 0) >= rank) return false;
+  if (next !== undefined && (ROLE_RANK[next] ?? 0) >= rank) return false;
+  return true;
 }
 
 /** How many of a ticket's latest messages the support queue shows. */
@@ -221,9 +260,10 @@ export class AdminService {
     const primary = (
       rows: { currency: Currency; _sum: { itemsSubtotal: Prisma.Decimal | null } }[],
     ) =>
+      // SYP or nothing. Falling back to whatever currency came first compared
+      // a month of dollars against a month of pounds and called it a trend.
       Money.of(
         rows.find((row) => row.currency === Currency.SYP)?._sum.itemsSubtotal ??
-          rows[0]?._sum.itemsSubtotal ??
           0,
         Currency.SYP,
       ).toUnsafeNumber();
@@ -470,6 +510,12 @@ export class AdminService {
         message: 'Ask another administrator to change your own account',
       });
     }
+    if (dto.role === undefined && dto.disabled === undefined) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: 'Send a role, a suspension, or both',
+      });
+    }
     // A privileged account is only as strong as its weakest sign-in path, and
     // every other factor in this system arrives over a network that Syria can
     // lose for a day. Granting the role before the authenticator exists would
@@ -485,11 +531,29 @@ export class AdminService {
       }
     }
 
-    const before = await this.prisma.user.findUnique({
-      where: { id },
-      select: { role: true, disabledAt: true, deletedAt: true },
-    });
+    const [actor, before] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: actorId },
+        select: { role: true, disabledAt: true },
+      }),
+      this.prisma.user.findUnique({
+        where: { id },
+        select: { role: true, disabledAt: true, deletedAt: true },
+      }),
+    ]);
     if (!before) throw new NotFoundException('User not found');
+    // Read from the database rather than the token: a role that was taken
+    // away a minute ago must not still be wielded by an unexpired session.
+    if (!actor || actor.disabledAt) {
+      throw new ForbiddenException('Your account cannot administer others');
+    }
+    if (!mayAdminister(actor.role, before.role, dto.role)) {
+      throw new ForbiddenException({
+        code: 'ROLE_OUTRANKS_ACTOR',
+        message:
+          'You can only manage accounts, and grant roles, below your own',
+      });
+    }
     // She deleted it. Re-enabling would hand an emptied shell a working
     // account, and granting it a role would do the same with staff powers.
     if (before.deletedAt) {
@@ -543,6 +607,16 @@ export class AdminService {
     id: string,
     dto: UpdateProductAdminDto,
   ) {
+    if (
+      dto.status === undefined &&
+      dto.is_featured === undefined &&
+      dto.show_in_feed === undefined
+    ) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: 'Send a status or a curation flag to change',
+      });
+    }
     const before = await this.prisma.product.findUnique({
       where: { id },
       select: { status: true, isFeatured: true, showInFeed: true },
@@ -794,12 +868,18 @@ export class AdminService {
     // The rules ride along on page one, so they count toward the total too —
     // otherwise the console's "showing 8 of 68" describes eight rows of which
     // three are not in the sixty-eight.
+    //
+    // Paging, though, is over the ledger alone: the rules are extra rows on
+    // page one, not slots taken from it. Counting them toward `has_more` told
+    // the console there was a next page when every ledger row had already
+    // been shown, and the page it then asked for came back empty.
     return {
       ...pageOf<Record<string, unknown>>(
         [...ruleRows, ...ledgerRows],
         ledgerCount + rules.length,
         query,
       ),
+      has_more: query.page * query.limit < ledgerCount,
       pending_commission: (pendingAgg._sum.commission ?? 0).toString(),
       rules_count: rules.length,
     };
@@ -841,12 +921,23 @@ export class AdminService {
     if (!before) throw new NotFoundException('Commission entry not found');
     await assertCommissionLedgerChange(this.prisma, id, before.status, dto.status);
 
-    const entry = await this.prisma.commissionLedger.update({
-      where: { id },
+    // Conditional on the status that was checked: two operators settling
+    // the same entry at once must not both pass the guard and both write.
+    const moved = await this.prisma.commissionLedger.updateMany({
+      where: { id, status: before.status },
       data: {
         status: dto.status,
         ...(dto.status === CommissionStatus.PAID && { paidAt: new Date() }),
       },
+    });
+    if (moved.count === 0) {
+      throw new ConflictException({
+        code: 'COMMISSION_CHANGED_CONCURRENTLY',
+        message: 'This entry was changed by someone else — reload and try again',
+      });
+    }
+    const entry = await this.prisma.commissionLedger.findUniqueOrThrow({
+      where: { id },
     });
     await this.trace(
       actorId,
@@ -932,6 +1023,9 @@ export class AdminService {
         ...(dto.status && { status: dto.status }),
         ...(dto.priority && { priority: dto.priority }),
       },
+      // The serializer reads the name and number off the account; without
+      // them the row the console swaps in after a save lost both.
+      include: { user: true, _count: { select: { messages: true } } },
     });
     await this.trace(actorId, 'support_ticket_updated', {
       ticket_id: id,
@@ -1119,6 +1213,22 @@ export class AdminService {
   }
 
   async upsertSystemSetting(actorId: string, dto: UpsertSystemSettingDto) {
+    // `@Allow()` lets any JSON through, including none at all; a missing
+    // value reached Prisma as a required column left empty and came back 500.
+    if (dto.value === undefined || dto.value === null) {
+      throw new BadRequestException({
+        code: 'SETTING_VALUE_REQUIRED',
+        message: 'A setting needs a value',
+      });
+    }
+    const key = dto.key.trim();
+    if (!key) {
+      throw new BadRequestException({
+        code: 'SETTING_KEY_REQUIRED',
+        message: 'A setting needs a key',
+      });
+    }
+    dto = { ...dto, key };
     const before = await this.prisma.systemSetting.findUnique({
       where: { key: dto.key },
       select: { sensitive: true },
@@ -1150,7 +1260,16 @@ export class AdminService {
       },
       AuditSeverity.WARNING,
     );
-    return setting;
+    // The same shape the list speaks, and the same masking: the response to a
+    // write is read by whatever logs the response.
+    return {
+      id: setting.id,
+      key: setting.key,
+      value: setting.sensitive ? null : setting.value,
+      sensitive: setting.sensitive,
+      updated_by: setting.updatedBy,
+      updated_at: setting.updatedAt.toISOString(),
+    };
   }
 
   async ensureProduct(id: string) {

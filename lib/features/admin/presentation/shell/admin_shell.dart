@@ -45,19 +45,17 @@ class AdminShell extends ConsumerWidget {
     // else. `authGuard` already treats an empty set as unknown and lets the
     // request through; the two have to agree. The server still answers 403
     // for anything she genuinely may not do.
-    final unknownPermissions = permissions.isEmpty;
+    final role = ref.watch(currentUserRoleProvider);
     final destinations = AppRoleExperience.admin.navigation
-        .where(
-          (item) =>
-              item.permission == null ||
-              unknownPermissions ||
-              permissions.contains(item.permission),
-        )
+        .where((item) => item.admits(permissions, role))
         .map((item) => _AdminNavItem.fromRoleNavigation(item, l10n))
         .toList(growable: false);
 
     void openJump() =>
-        showAdminJumpPalette(context, adminJumpDestinations(permissions, l10n));
+        showAdminJumpPalette(
+      context,
+      adminJumpDestinations(permissions, l10n, role: role),
+    );
 
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.keyK, control: true): openJump,

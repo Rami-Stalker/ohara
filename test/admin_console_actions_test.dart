@@ -63,6 +63,22 @@ void main() {
       expect(choices, contains('FINANCE_ADMIN'));
     });
 
+    test('does not offer a role change it would turn into a demotion', () {
+      final roleAction = adminSectionConfigs['users']!.actions.firstWhere(
+        (action) => action.id == 'role',
+      );
+
+      // The form cannot show SUPER_ADMIN, so it would open on its first
+      // choice and an apply would demote her to a shopper.
+      final top = _record(raw: const {'id': 'u0', 'role': 'super_admin'});
+      final staff = _record(raw: const {'id': 'u3', 'role': 'support'});
+      final shopper = _record(raw: const {'id': 'u4', 'role': 'customer'});
+
+      expect(roleAction.appliesTo(top), isFalse);
+      expect(roleAction.appliesTo(staff), isTrue);
+      expect(roleAction.appliesTo(shopper), isTrue);
+    });
+
     test('offers suspend and restore to opposite rows, never both', () {
       final actions = adminSectionConfigs['users']!.actions;
       final suspend = actions.firstWhere((action) => action.id == 'suspend');

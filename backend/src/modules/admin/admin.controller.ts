@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -280,6 +281,12 @@ export class AdminController {
     // message — and the same notification — as a reply from anywhere else.
     // It moves the ticket to PENDING; a status in the same request wins.
     const reply = dto.reply?.trim();
+    if (!reply && !dto.status && !dto.priority) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: 'Send a reply, a status, or a priority',
+      });
+    }
     if (reply) await this.supportTickets.reply(id, user, { body: reply });
     return this.admin.updateSupportTicket(user.id, id, dto);
   }

@@ -22,6 +22,7 @@ import 'package:ohara/features/admin/presentation/providers/admin_actions.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_dashboard_notifier.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_state.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
 
 final adminRemoteDataSourceProvider = Provider<AdminRemoteDataSource>(
   (ref) => AdminRemoteDataSourceImpl(ref.watch(dioProvider)),
@@ -66,6 +67,19 @@ final analyticsDateRangeProvider = StateProvider<AnalyticsDateRange>((ref) {
 /// two files and no meaning.
 final adminBriefingProvider = FutureProvider<AdminBriefing>((ref) async {
   return ref.watch(adminRemoteDataSourceProvider).getBriefing(windowDays: 30);
+});
+
+/// Whether this operator may read the briefing at all.
+///
+/// The home is opened with `admin:dashboard`; the briefing behind it is served
+/// under `analytics:read`, and a content moderator holds the first without the
+/// second. She was asked for it anyway, refused, and greeted every morning by
+/// «تعذّر تحميل الموجز» — a failure notice for something that was never hers
+/// to read. An empty set is "we were not told", as everywhere else here.
+final adminBriefingAccessProvider = Provider<bool>((ref) {
+  final permissions = ref.watch(currentPermissionsProvider);
+  return permissions.isEmpty ||
+      permissions.contains(AppPermissions.analyticsRead);
 });
 
 /// How many are waiting behind one of the console's doors.

@@ -195,6 +195,77 @@ dbTest('a privileged role is refused until an authenticator exists', () =>
   }),
 );
 
+dbTest('a support lead cannot suspend an administrator above her', () =>
+  inRolledBackTx(async (tx) => {
+    const lead = await makeUser(tx, 'lead', UserRole.SUPPORT_ADMIN);
+    const boss = await makeUser(tx, 'boss', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+
+    await assert.rejects(
+      () => service.updateUser(lead.id, boss.id, { disabled: true }),
+      /below your own/i,
+    );
+    const after = await tx.user.findUniqueOrThrow({ where: { id: boss.id } });
+    assert.equal(after.disabledAt, null);
+    assert.equal((await auditEntries(tx, lead.id)).length, 0);
+  }),
+);
+
+dbTest('an empty account change is refused rather than audited', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'noop', UserRole.ADMIN);
+    const shopper = await makeUser(tx, 'noop-subject');
+    const service = serviceFor(tx);
+
+    await assert.rejects(
+      () => service.updateUser(admin.id, shopper.id, { reason: 'nothing' }),
+      /role, a suspension/i,
+    );
+    assert.equal((await auditEntries(tx, admin.id)).length, 0);
+  }),
+);
+
+dbTest('a setting write answers masked, like the list', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'settings3', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+
+    const saved = await service.upsertSystemSetting(admin.id, {
+      key: `test.${unique('k')}`,
+      value: { token: 'hidden' },
+      sensitive: true,
+    });
+    assert.equal(saved.value, null);
+    assert.equal(saved.sensitive, true);
+
+    await assert.rejects(
+      () =>
+        service.upsertSystemSetting(admin.id, {
+          key: `test.${unique('k')}`,
+          value: undefined,
+        }),
+      /needs a value/i,
+    );
+  }),
+);
+
+dbTest('commission paging is over the ledger, not the rules beside it', () =>
+  inRolledBackTx(async (tx) => {
+    const service = serviceFor(tx);
+    await tx.commissionLedger.deleteMany({});
+    await tx.commissionRule.create({
+      data: { name: `rule ${unique('r')}`, rateBps: 1000 },
+    });
+
+    const query = new AdminListQueryDto();
+    query.limit = 5;
+    const page = await service.commissions(query);
+    // Every ledger row (none) is on page one, so there is no page two.
+    assert.equal(page.has_more, false);
+    assert.ok(page.items.length >= 1);
+  }),
+);
+
 dbTest('a settings change is attributed and does not leak a secret', () =>
   inRolledBackTx(async (tx) => {
     const admin = await makeUser(tx, 'settings', UserRole.SUPER_ADMIN);
