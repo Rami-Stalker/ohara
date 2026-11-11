@@ -27763,6 +27763,30 @@ abstract class AppLocalizations {
   /// **'Done — we\'ll notify you'**
   String get pushAskEnabled;
 
+  /// No description provided for @pushAskStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we tell you the moment an order comes in?'**
+  String get pushAskStoreTitle;
+
+  /// No description provided for @pushAskStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders for your store, messages from customers and shipping updates — straight to your phone, even when the app is closed.'**
+  String get pushAskStoreBody;
+
+  /// No description provided for @pushAskStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support alerts on your phone?'**
+  String get pushAskStaffTitle;
+
+  /// No description provided for @pushAskStaffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you as soon as a ticket is opened or a customer replies, so nobody is left waiting.'**
+  String get pushAskStaffBody;
+
   /// No description provided for @notifNewInApp.
   ///
   /// In en, this message translates to:

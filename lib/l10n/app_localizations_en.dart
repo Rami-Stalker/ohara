@@ -16248,6 +16248,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushAskEnabled => 'Done — we\'ll notify you';
 
   @override
+  String get pushAskStoreTitle =>
+      'Shall we tell you the moment an order comes in?';
+
+  @override
+  String get pushAskStoreBody =>
+      'New orders for your store, messages from customers and shipping updates — straight to your phone, even when the app is closed.';
+
+  @override
+  String get pushAskStaffTitle => 'Support alerts on your phone?';
+
+  @override
+  String get pushAskStaffBody =>
+      'We\'ll tell you as soon as a ticket is opened or a customer replies, so nobody is left waiting.';
+
+  @override
   String get notifNewInApp => 'New notification';
 
   @override

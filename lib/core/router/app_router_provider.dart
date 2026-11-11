@@ -144,6 +144,7 @@ import 'package:ohara/features/settings/presentation/screens/notifications_scree
 import 'package:ohara/features/settings/presentation/screens/payment_methods_screen.dart';
 import 'package:ohara/features/settings/presentation/screens/rewards_screen.dart';
 import 'package:ohara/features/settings/presentation/screens/settings_screen.dart';
+import 'package:ohara/features/settings/presentation/widgets/push_ask_sheet.dart';
 import 'package:ohara/features/shipment_tracking/presentation/screens/shipment_tracking_screen.dart';
 import 'package:ohara/features/social/presentation/screens/admin_content_screen.dart';
 import 'package:ohara/features/social/presentation/screens/content_composer_screen.dart';
@@ -1127,7 +1128,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.admin,
         name: RouteNames.adminDashboard,
         builder: (context, state) =>
-            const AdminShell(child: AdminDashboardScreen()),
+            const AdminShell(
+              child: PushAskOnArrival(
+                moment: PushAskMoment.staff,
+                child: AdminDashboardScreen(),
+              ),
+            ),
       ),
       GoRoute(
         path: RoutePaths.adminOrders,
@@ -1400,7 +1406,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.sellerDashboard,
                 name: RouteNames.sellerDashboard,
-                builder: (context, state) => const SellerHomeScreen(),
+                builder: (context, state) => const PushAskOnArrival(
+                  moment: PushAskMoment.store,
+                  child: SellerHomeScreen(),
+                ),
               ),
             ],
           ),

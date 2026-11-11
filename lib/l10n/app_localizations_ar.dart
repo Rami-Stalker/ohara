@@ -16441,6 +16441,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pushAskEnabled => 'تمام — رح نبّهكِ';
 
   @override
+  String get pushAskStoreTitle => 'منخبّركِ أول ما يوصلكِ طلب؟';
+
+  @override
+  String get pushAskStoreBody =>
+      'طلبات متجركِ الجديدة، ورسائل الزبونات، وتحديثات الشحن — مباشرة على موبايلكِ، حتى لو التطبيق مسكّر.';
+
+  @override
+  String get pushAskStaffTitle => 'تنبيهات الدعم على موبايلك؟';
+
+  @override
+  String get pushAskStaffBody =>
+      'منخبّرك أول ما تنفتح تذكرة جديدة أو ترد زبونة، لحتى ما تضل تستنى بلا جواب.';
+
+  @override
   String get notifNewInApp => 'إشعار جديد';
 
   @override
