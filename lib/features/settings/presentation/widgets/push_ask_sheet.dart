@@ -14,6 +14,14 @@ enum PushAskMoment {
 
   /// She has just written to support and is about to wait for the answer.
   support,
+
+  /// A boutique opening her dashboard. Sellers never check out or open a
+  /// ticket, so without this they were never asked — and Android 13 keeps
+  /// every notification of an app that never asked hidden.
+  store,
+
+  /// Support and admin staff opening the console, for the same reason.
+  staff,
 }
 
 /// Asks for phone notifications at the moment she has a reason to want them.
@@ -111,6 +119,8 @@ class _PushAskSheet extends StatelessWidget {
         l10n.pushAskSupportTitle,
         l10n.pushAskSupportBody,
       ),
+      PushAskMoment.store => (l10n.pushAskStoreTitle, l10n.pushAskStoreBody),
+      PushAskMoment.staff => (l10n.pushAskStaffTitle, l10n.pushAskStaffBody),
     };
 
     return DsSheetScaffold(
@@ -152,4 +162,33 @@ class _PushAskSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Asks once the screen it wraps has appeared — for the places a role
+/// arrives at rather than acts in, like a seller's dashboard.
+class PushAskOnArrival extends ConsumerStatefulWidget {
+  const PushAskOnArrival({
+    super.key,
+    required this.moment,
+    required this.child,
+  });
+
+  final PushAskMoment moment;
+  final Widget child;
+
+  @override
+  ConsumerState<PushAskOnArrival> createState() => _PushAskOnArrivalState();
+}
+
+class _PushAskOnArrivalState extends ConsumerState<PushAskOnArrival> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeAskForPush(context, ref, widget.moment);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
