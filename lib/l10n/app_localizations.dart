@@ -28044,6 +28044,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can select up to {limit} rows at a time'**
   String adminBulkLimit(int limit);
+
+  /// Tooltip: check the audit trail hash chain
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the trail'**
+  String get adminAuditVerify;
+
+  /// Tooltip: export the audit trail as CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Export the trail'**
+  String get adminAuditExport;
+
+  /// Error when the exported audit file cannot be saved or shared
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file'**
+  String get adminAuditExportFailed;
+
+  /// Verdict: the hash chain closes
+  ///
+  /// In en, this message translates to:
+  /// **'The trail is intact'**
+  String get adminAuditIntact;
+
+  /// Verdict: the hash chain does not close
+  ///
+  /// In en, this message translates to:
+  /// **'The trail has been tampered with'**
+  String get adminAuditNotIntact;
+
+  /// How much of the trail was checked
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {lines} lines and {pruned} removed by retention'**
+  String adminAuditChecked(int lines, int pruned);
+
+  /// Fault: a line no longer matches its hash
+  ///
+  /// In en, this message translates to:
+  /// **'First edited line: #{seq}'**
+  String adminAuditAltered(String seq);
+
+  /// Fault: a line does not point at the one before
+  ///
+  /// In en, this message translates to:
+  /// **'First break in the chain: #{seq}'**
+  String adminAuditBroken(String seq);
+
+  /// Fault: a line removed outside the retention policy
+  ///
+  /// In en, this message translates to:
+  /// **'First unexplained removal: #{seq}'**
+  String adminAuditRemoved(String seq);
+
+  /// Fault: lines written without a hash
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines without a hash'**
+  String adminAuditUnchained(int count);
+
+  /// Label over the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Hash of the newest line — keep it outside the system to compare later'**
+  String get adminAuditHead;
+
+  /// Button: copy the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Copy hash'**
+  String get adminAuditCopyHead;
+
+  /// Confirmation after copying the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Hash copied'**
+  String get adminAuditHeadCopied;
 }
 
 class _AppLocalizationsDelegate

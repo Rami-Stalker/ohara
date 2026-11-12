@@ -34,6 +34,7 @@ import { AuditService } from '../auth/audit.service';
 import { PRIVILEGED_ROLES, TotpService } from '../auth/totp/totp.service';
 import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import {
+  AdminAuditQueryDto,
   AdminListQueryDto,
   CreateCommissionRuleDto,
   UpdateCommissionLedgerDto,
@@ -156,6 +157,19 @@ const SUPPORT_LEAD_ROLES: UserRole[] = [
   UserRole.ADMIN,
   UserRole.SUPPORT_ADMIN,
 ];
+
+/** A ceiling on one export; the filters narrow a larger trail. */
+const AUDIT_EXPORT_LIMIT = 10_000;
+
+/**
+ * One spreadsheet cell. A cell that opens with `=`, `+`, `-` or `@` is a
+ * formula to Excel, and metadata carries text people typed — so those are
+ * prefixed with an apostrophe rather than executed on an auditor's machine.
+ */
+function csvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
 
 /** How many of a ticket's latest messages the support queue shows. */
 const SUPPORT_CONVERSATION_TAIL = 10;
@@ -1328,43 +1342,263 @@ export class AdminService {
     return this.serializeAdminReport(report);
   }
 
-  async auditLogs(query: AdminListQueryDto = new AdminListQueryDto()) {
-    const where: Prisma.AuditLogWhereInput = query.q
-      ? {
-          OR: [
-            { action: { contains: query.q, mode: 'insensitive' } },
-            { category: { contains: query.q, mode: 'insensitive' } },
-            { actor: { name: { contains: query.q, mode: 'insensitive' } } },
-          ],
-        }
-      : {};
+  private auditWhere(query: AdminAuditQueryDto): Prisma.AuditLogWhereInput {
+    const severity = statusIn(AuditSeverity, query.status);
+    const createdAt: Prisma.DateTimeFilter = {
+      ...(query.from && { gte: new Date(query.from) }),
+      ...(query.to && { lte: new Date(query.to) }),
+    };
+    return {
+      ...(severity && { severity }),
+      ...(query.category && { category: query.category }),
+      ...(query.actor_id && { actorId: query.actor_id }),
+      // The indexed column first, then the older lines that only carried
+      // the subject inside their metadata.
+      ...(query.target_id && {
+        OR: [
+          { targetId: query.target_id },
+          { metadata: { path: ['user_id'], equals: query.target_id } },
+          { metadata: { path: ['order_id'], equals: query.target_id } },
+          { metadata: { path: ['ticket_id'], equals: query.target_id } },
+          { metadata: { path: ['case_id'], equals: query.target_id } },
+        ],
+      }),
+      ...(Object.keys(createdAt).length > 0 && { createdAt }),
+      ...(query.q && {
+        AND: [
+          {
+            OR: [
+              { action: { contains: query.q, mode: 'insensitive' } },
+              { category: { contains: query.q, mode: 'insensitive' } },
+              { actor: { name: { contains: query.q, mode: 'insensitive' } } },
+            ],
+          },
+        ],
+      }),
+    };
+  }
 
+  private serializeAuditLog(log: {
+    id: string;
+    action: string;
+    category: string;
+    outcome: string;
+    severity: AuditSeverity;
+    actorId: string | null;
+    actor?: { name: string } | null;
+    targetType: string | null;
+    targetId: string | null;
+    ipAddress: string | null;
+    metadata: Prisma.JsonValue;
+    createdAt: Date;
+    chainSeq: bigint | null;
+    rowHash: string | null;
+  }) {
+    return {
+      id: log.id,
+      action: log.action,
+      category: log.category,
+      outcome: log.outcome,
+      severity: log.severity.toLowerCase(),
+      actor_id: log.actorId,
+      actor_name: log.actor?.name ?? null,
+      target_type: log.targetType,
+      target_id: log.targetId,
+      ip_address: log.ipAddress,
+      metadata: log.metadata,
+      created_at: log.createdAt.toISOString(),
+      // A string: a JSON number cannot carry a bigint past 2^53.
+      chain_seq: log.chainSeq?.toString() ?? null,
+      row_hash: log.rowHash,
+    };
+  }
+
+  async auditLogs(query: AdminAuditQueryDto = new AdminAuditQueryDto()) {
+    const where = this.auditWhere(query);
     const [logs, total] = await Promise.all([
       this.prisma.auditLog.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: this.skip(query),
         take: query.limit,
-        include: { actor: true },
+        include: { actor: { select: { name: true } } },
       }),
       this.prisma.auditLog.count({ where }),
     ]);
     return pageOf(
-      logs.map((log) => ({
-        id: log.id,
-        action: log.action,
-        category: log.category,
-        outcome: log.outcome,
-        severity: log.severity.toLowerCase(),
-        actor_id: log.actorId,
-        actor_name: log.actor?.name ?? null,
-        ip_address: log.ipAddress,
-        metadata: log.metadata,
-        created_at: log.createdAt.toISOString(),
-      })),
+      logs.map((log) => this.serializeAuditLog(log)),
       total,
       query,
     );
+  }
+
+  /**
+   * Walks the whole hash chain and says whether it still closes.
+   *
+   * Three ways it can fail, each reported by the first line where it does:
+   *  - `altered`: a line's stored hash no longer matches its own fields —
+   *    it was edited after it was written.
+   *  - `broken`: a line does not point at the line before it — one was
+   *    slipped in, or removed without leaving its tombstone.
+   *  - `unexplained_removal`: a line was removed that the retention policy
+   *    would not have removed (anything but INFO, or under 400 days old).
+   *
+   * `head_hash` is the hash of the newest line. Written down somewhere
+   * outside the database, it lets a later check prove the chain was not
+   * rewritten from the start — the one thing a chain inside the database
+   * cannot prove about itself.
+   */
+  async verifyAuditChain() {
+    const [row] = await this.prisma.$queryRaw<
+      Array<{
+        live: bigint;
+        pruned: bigint;
+        unchained: bigint;
+        altered_at: bigint | null;
+        broken_at: bigint | null;
+        unexplained_removal_at: bigint | null;
+        head_seq: bigint | null;
+        head_hash: string | null;
+        oldest_at: Date | null;
+      }>
+    >`
+      WITH chain AS (
+        SELECT a."chain_seq", a."row_hash", a."prev_hash",
+               "audit_row_hash"(a."prev_hash", a) AS recomputed,
+               false AS pruned, a."severity", a."created_at",
+               NULL::timestamp AS pruned_at
+          FROM "audit_logs" a
+         WHERE a."chain_seq" IS NOT NULL
+        UNION ALL
+        SELECT p."chain_seq", p."row_hash", NULL, p."row_hash",
+               true, p."severity", p."created_at", p."pruned_at"
+          FROM "audit_log_pruned" p
+      ),
+      ordered AS (
+        SELECT *,
+               lag("row_hash") OVER (ORDER BY "chain_seq") AS expected_prev,
+               row_number() OVER (ORDER BY "chain_seq") AS rn
+          FROM chain
+      )
+      SELECT
+        count(*) FILTER (WHERE NOT pruned) AS live,
+        count(*) FILTER (WHERE pruned) AS pruned,
+        (SELECT count(*) FROM "audit_logs" WHERE "chain_seq" IS NULL OR "row_hash" IS NULL) AS unchained,
+        min("chain_seq") FILTER (
+          WHERE NOT pruned AND "row_hash" IS DISTINCT FROM recomputed
+        ) AS altered_at,
+        min("chain_seq") FILTER (
+          WHERE NOT pruned AND rn > 1 AND "prev_hash" IS DISTINCT FROM expected_prev
+        ) AS broken_at,
+        min("chain_seq") FILTER (
+          WHERE pruned AND (
+            "severity" <> 'INFO'
+            OR "created_at" > "pruned_at" - interval '399 days'
+          )
+        ) AS unexplained_removal_at,
+        max("chain_seq") AS head_seq,
+        (array_agg("row_hash" ORDER BY "chain_seq" DESC))[1] AS head_hash,
+        min("created_at") FILTER (WHERE NOT pruned) AS oldest_at
+      FROM ordered
+    `;
+    const seq = (value: bigint | null) => (value === null ? null : value.toString());
+    const intact =
+      row.altered_at === null &&
+      row.broken_at === null &&
+      row.unexplained_removal_at === null &&
+      Number(row.unchained) === 0;
+    return {
+      intact,
+      lines: Number(row.live),
+      pruned: Number(row.pruned),
+      unchained: Number(row.unchained),
+      altered_at: seq(row.altered_at),
+      broken_at: seq(row.broken_at),
+      unexplained_removal_at: seq(row.unexplained_removal_at),
+      head_seq: seq(row.head_seq),
+      head_hash: row.head_hash,
+      oldest_at: row.oldest_at?.toISOString() ?? null,
+      checked_at: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * The trail as a spreadsheet, hashes included — so a copy taken today can
+   * be checked line by line against the database later.
+   */
+  async exportAuditLogs(actorId: string, query: AdminAuditQueryDto) {
+    const where = this.auditWhere(query);
+    const logs = await this.prisma.auditLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: AUDIT_EXPORT_LIMIT,
+      include: { actor: { select: { name: true } } },
+    });
+    const header = [
+      'chain_seq',
+      'created_at',
+      'severity',
+      'category',
+      'action',
+      'outcome',
+      'actor_id',
+      'actor_name',
+      'target_type',
+      'target_id',
+      'ip_address',
+      'metadata',
+      'row_hash',
+    ];
+    const lines = logs.map((log) =>
+      [
+        log.chainSeq?.toString() ?? '',
+        log.createdAt.toISOString(),
+        log.severity,
+        log.category,
+        log.action,
+        log.outcome,
+        log.actorId ?? '',
+        log.actor?.name ?? '',
+        log.targetType ?? '',
+        log.targetId ?? '',
+        log.ipAddress ?? '',
+        log.metadata === null ? '' : JSON.stringify(log.metadata),
+        log.rowHash ?? '',
+      ]
+        .map(csvCell)
+        .join(','),
+    );
+
+    // Taking the trail away is itself something the trail should say.
+    await this.trace(
+      actorId,
+      'audit_log_exported',
+      {
+        rows: logs.length,
+        truncated: logs.length === AUDIT_EXPORT_LIMIT,
+        filters: {
+          severity: query.status ?? null,
+          category: query.category ?? null,
+          actor_id: query.actor_id ?? null,
+          target_id: query.target_id ?? null,
+          from: query.from ?? null,
+          to: query.to ?? null,
+          q: query.q ?? null,
+        },
+      },
+      AuditSeverity.WARNING,
+    );
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    return {
+      filename: `ohara-audit-${stamp}.csv`,
+      contentType: 'text/csv; charset=utf-8',
+      // The byte-order mark makes Excel read Arabic names as UTF-8.
+      buffer: Buffer.concat([
+        Buffer.from([0xef, 0xbb, 0xbf]),
+        Buffer.from([header.join(','), ...lines].join('\r\n'), 'utf8'),
+      ]),
+    };
   }
 
   async systemSettings() {

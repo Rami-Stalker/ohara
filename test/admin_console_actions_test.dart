@@ -303,6 +303,26 @@ void main() {
       expect(find.byType(Checkbox), findsNothing);
     });
 
+    testWidgets('the audit trail says whether it is whole, and offers its '
+        'newest hash to keep', (tester) async {
+      final repository = _RecordingAdminRepository();
+      await _pumpSection(
+        tester,
+        repository: repository,
+        permissions: const {AppPermissions.auditRead},
+        section: 'audit',
+      );
+
+      // Filtered by severity, like every other queue.
+      expect(find.text('حرج'), findsWidgets);
+
+      await tester.tap(find.byIcon(Icons.verified_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('في تلاعب أو خلل بالسجل'), findsOneWidget);
+      expect(find.text('أول سطر متعدَّل: رقم 42'), findsOneWidget);
+      expect(find.text('a1b2c3'), findsOneWidget);
+    });
+
     testWidgets('sends the decision the operator filled in', (tester) async {
       final repository = _RecordingAdminRepository();
       await _pumpSection(
@@ -489,6 +509,27 @@ final class _RecordingAdminRepository implements AdminRepository {
     String id,
     Map<String, dynamic> payload,
   ) async => const Success(null);
+
+  @override
+  Future<Result<AdminAuditVerdict>> verifyAuditChain() async => const Success(
+    AdminAuditVerdict(
+      intact: false,
+      lines: 120,
+      pruned: 3,
+      unchained: 0,
+      headHash: 'a1b2c3',
+      headSeq: '120',
+      alteredAt: '42',
+      brokenAt: null,
+      unexplainedRemovalAt: null,
+    ),
+  );
+
+  @override
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) async => const Success(AdminExportFile(bytes: [], filename: 'a.csv'));
 
   @override
   Future<Result<List<AdminSearchHit>>> search(String query) async =>

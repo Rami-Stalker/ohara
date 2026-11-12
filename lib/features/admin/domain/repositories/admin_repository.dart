@@ -63,6 +63,13 @@ abstract interface class AdminRepository {
 
   Future<Result<List<AdminSearchHit>>> search(String query);
 
+  Future<Result<AdminAuditVerdict>> verifyAuditChain();
+
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  });
+
   /// A second person's answer to a held change.
   Future<Result<void>> decideApproval(
     String id, {

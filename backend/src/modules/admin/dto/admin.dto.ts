@@ -4,9 +4,11 @@ import {
   IsBoolean,
   IsIn,
   IsEnum,
+  IsISO8601,
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -227,4 +229,33 @@ export class AdminCancelOrderDto {
 
   @IsIn(['customer', 'seller'])
   on_behalf!: 'customer' | 'seller';
+}
+
+/**
+ * The audit trail's filters. `status` (inherited) is the severity — INFO,
+ * WARNING, CRITICAL — because that is the one queue filter this list has.
+ */
+export class AdminAuditQueryDto extends AdminListQueryDto {
+  @IsOptional()
+  @IsISO8601()
+  from?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  category?: string;
+
+  @IsOptional()
+  @IsUUID()
+  actor_id?: string;
+
+  /** Everything that happened to one record — an order, an account. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  target_id?: string;
 }

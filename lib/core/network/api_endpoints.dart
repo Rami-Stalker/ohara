@@ -817,6 +817,8 @@ abstract final class ApiEndpoints {
   static const adminSupport = '/admin/support';
   static String adminSupportTicket(String id) => '/admin/support/$id';
   static const adminAuditLogs = '/admin/audit-logs';
+  static const adminAuditVerify = '/admin/audit-logs/verify';
+  static const adminAuditExport = '/admin/audit-logs/export';
   static const adminApprovals = '/admin/approvals';
   static String adminApprovalApprove(String id) =>
       '/admin/approvals/$id/approve';

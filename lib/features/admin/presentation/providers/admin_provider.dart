@@ -336,6 +336,7 @@ const adminSectionConfigs = {
     title: 'Audit logs',
     endpoint: ApiEndpoints.adminAuditLogs,
     permission: AppPermissions.auditRead,
+    statusFilters: ['CRITICAL', 'WARNING', 'INFO'],
   ),
   'settings': AdminSectionConfig(
     key: 'settings',

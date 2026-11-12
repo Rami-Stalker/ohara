@@ -435,7 +435,9 @@ applications, `open` on the support, moderation and report queues.
 | PATCH | `/admin/moderation/:id` | `content:moderate` | `{ status, resolution? }`. `APPROVED` upholds the report and takes the target down (content removed, comment hidden, product archived); `REJECTED` dismisses it. Both need a `resolution` of 10+ characters. A decided case answers 409 `CASE_ALREADY_DECIDED` |
 | GET | `/admin/reports` | `support:read` | |
 | PATCH | `/admin/reports/:id` | `support:write` | `{ status }` |
-| GET | `/admin/audit-logs` | `audit:read` | Searchable by action, category, actor |
+| GET | `/admin/audit-logs` | `audit:read` | Filters: `status` (severity), `category`, `actor_id`, `target_id`, `from`, `to`, `q`. Rows carry `chain_seq` and `row_hash` |
+| GET | `/admin/audit-logs/verify` | `audit:read` | Walks the hash chain: `{ intact, lines, pruned, altered_at, broken_at, unexplained_removal_at, head_seq, head_hash }`. Record `head_hash` outside the database to prove later the chain was not rewritten |
+| GET | `/admin/audit-logs/export` | `audit:read` | CSV (UTF-8 with BOM), same filters, up to 10,000 lines with hashes. The export itself is audited |
 | GET | `/admin/system-settings` | `authorization:manage` | A sensitive setting lists with `value: null` |
 | POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }`. A sensitive value written by anyone but `SUPER_ADMIN` is held for approval |
 | GET | `/admin/approvals` | `audit:read` | Changes held for a second person. `status` filter; `pending` count beside the page. The payload is never returned |

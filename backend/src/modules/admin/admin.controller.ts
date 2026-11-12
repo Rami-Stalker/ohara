@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -10,7 +11,9 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { UserRole } from '@prisma/client';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -25,6 +28,7 @@ import { AdminSearchService } from './admin-search.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
 import { SupportService } from '../support/support.service';
 import {
+  AdminAuditQueryDto,
   AdminCancelOrderDto,
   AdminListQueryDto,
   CreateCommissionRuleDto,
@@ -460,8 +464,41 @@ export class AdminController {
     permissions: [AppPermission.auditRead],
   })
   @Get('audit-logs')
-  auditLogs(@Query() query: AdminListQueryDto) {
+  auditLogs(@Query() query: AdminAuditQueryDto) {
     return this.admin.auditLogs(query);
+  }
+
+  /** Whether the hash chain still closes; see `AdminService.verifyAuditChain`. */
+  @Authorize({
+    action: 'read',
+    resource: 'admin',
+    permissions: [AppPermission.auditRead],
+  })
+  @Get('audit-logs/verify')
+  @Header('Cache-Control', 'no-store')
+  verifyAuditLogs() {
+    return this.admin.verifyAuditChain();
+  }
+
+  @Authorize({
+    action: 'read',
+    resource: 'admin',
+    permissions: [AppPermission.auditRead],
+  })
+  @Get('audit-logs/export')
+  @Header('Cache-Control', 'no-store')
+  async exportAuditLogs(
+    @CurrentUser() user: AuthUser,
+    @Query() query: AdminAuditQueryDto,
+    @Res() response: Response,
+  ) {
+    const file = await this.admin.exportAuditLogs(user.id, query);
+    response.setHeader('Content-Type', file.contentType);
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${file.filename}"`,
+    );
+    response.send(file.buffer);
   }
 
   @Authorize({

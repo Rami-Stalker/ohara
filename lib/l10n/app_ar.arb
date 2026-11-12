@@ -4926,5 +4926,18 @@
   "adminBulkSelectAll": "تحديد الكل",
   "adminBulkSelected": "{count, plural, =0{ما في شي محدد} =1{صف واحد محدد} =2{صفّين محددين} few{{count} صفوف محددة} many{{count} صف محدد} other{{count} صف محدد}}",
   "adminBulkResult": "تم {done} من {total}",
-  "adminBulkLimit": "بتقدري تحددي لحد {limit} صف بالمرة"
+  "adminBulkLimit": "بتقدري تحددي لحد {limit} صف بالمرة",
+  "adminAuditVerify": "التحقق من سلامة السجل",
+  "adminAuditExport": "تصدير السجل",
+  "adminAuditExportFailed": "ما قدرنا نحفظ الملف",
+  "adminAuditIntact": "السجل سليم",
+  "adminAuditNotIntact": "في تلاعب أو خلل بالسجل",
+  "adminAuditChecked": "انفحص {lines} سطر، و{pruned} سطر محذوف ضمن سياسة الاحتفاظ",
+  "adminAuditAltered": "أول سطر متعدَّل: رقم {seq}",
+  "adminAuditBroken": "أول انقطاع بالسلسلة: رقم {seq}",
+  "adminAuditRemoved": "أول سطر محذوف بلا مبرر: رقم {seq}",
+  "adminAuditUnchained": "{count} سطر بلا بصمة",
+  "adminAuditHead": "بصمة آخر سطر — احتفظي فيها برا النظام لتقارني لاحقاً",
+  "adminAuditCopyHead": "نسخ البصمة",
+  "adminAuditHeadCopied": "انسخت البصمة"
 }

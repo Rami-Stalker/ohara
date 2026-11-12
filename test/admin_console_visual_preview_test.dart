@@ -553,6 +553,27 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<AdminAuditVerdict>> verifyAuditChain() async => const Success(
+    AdminAuditVerdict(
+      intact: true,
+      lines: 0,
+      pruned: 0,
+      unchained: 0,
+      headHash: null,
+      headSeq: null,
+      alteredAt: null,
+      brokenAt: null,
+      unexplainedRemovalAt: null,
+    ),
+  );
+
+  @override
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) async => const Success(AdminExportFile(bytes: [], filename: 'a.csv'));
+
+  @override
   Future<Result<List<AdminSearchHit>>> search(String query) async =>
       const Success(<AdminSearchHit>[]);
 

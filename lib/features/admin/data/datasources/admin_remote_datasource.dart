@@ -65,6 +65,11 @@ abstract interface class AdminRemoteDataSource {
   /// Support calling off what can still be called off, refunding what was paid.
   Future<void> cancelOrder(String id, Map<String, dynamic> payload);
 
+  Future<AdminAuditVerdict> verifyAuditChain();
+
+  /// The trail as a CSV, under the filters the screen is showing.
+  Future<AdminExportFile> exportAuditLogs({String? query, String? severity});
+
   /// The console's one search box, across the sections this seat may open.
   Future<List<AdminSearchHit>> search(String query);
 

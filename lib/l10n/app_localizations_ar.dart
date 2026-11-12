@@ -16620,4 +16620,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String adminBulkLimit(int limit) {
     return 'بتقدري تحددي لحد $limit صف بالمرة';
   }
+
+  @override
+  String get adminAuditVerify => 'التحقق من سلامة السجل';
+
+  @override
+  String get adminAuditExport => 'تصدير السجل';
+
+  @override
+  String get adminAuditExportFailed => 'ما قدرنا نحفظ الملف';
+
+  @override
+  String get adminAuditIntact => 'السجل سليم';
+
+  @override
+  String get adminAuditNotIntact => 'في تلاعب أو خلل بالسجل';
+
+  @override
+  String adminAuditChecked(int lines, int pruned) {
+    return 'انفحص $lines سطر، و$pruned سطر محذوف ضمن سياسة الاحتفاظ';
+  }
+
+  @override
+  String adminAuditAltered(String seq) {
+    return 'أول سطر متعدَّل: رقم $seq';
+  }
+
+  @override
+  String adminAuditBroken(String seq) {
+    return 'أول انقطاع بالسلسلة: رقم $seq';
+  }
+
+  @override
+  String adminAuditRemoved(String seq) {
+    return 'أول سطر محذوف بلا مبرر: رقم $seq';
+  }
+
+  @override
+  String adminAuditUnchained(int count) {
+    return '$count سطر بلا بصمة';
+  }
+
+  @override
+  String get adminAuditHead =>
+      'بصمة آخر سطر — احتفظي فيها برا النظام لتقارني لاحقاً';
+
+  @override
+  String get adminAuditCopyHead => 'نسخ البصمة';
+
+  @override
+  String get adminAuditHeadCopied => 'انسخت البصمة';
 }

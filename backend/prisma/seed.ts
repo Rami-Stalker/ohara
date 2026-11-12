@@ -90,7 +90,15 @@ async function main() {
   await prisma.commerceContentMedia.deleteMany();
   await prisma.commerceContent.deleteMany();
   await prisma.commerceContentTypeDefinition.deleteMany();
-  await prisma.auditLog.deleteMany();
+  // Truncated, not deleted: the trail is hash-chained, and a row-by-row
+  // delete leaves a tombstone per line that the verifier would rightly flag.
+  // A demo database starting a fresh chain is not tampering.
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE "audit_logs", "audit_log_pruned"',
+  );
+  await prisma.$executeRawUnsafe(
+    'ALTER SEQUENCE "audit_logs_chain_seq" RESTART WITH 1',
+  );
   await prisma.loginAttempt.deleteMany();
   await prisma.policyAcceptance.deleteMany();
   await prisma.policyDocumentTranslation.deleteMany();

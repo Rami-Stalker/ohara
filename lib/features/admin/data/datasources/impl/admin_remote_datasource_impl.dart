@@ -131,6 +131,38 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<AdminAuditVerdict> verifyAuditChain() async =>
+      AdminAuditVerdict.fromJson(await getJson(ApiEndpoints.adminAuditVerify));
+
+  @override
+  Future<AdminExportFile> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) async {
+    try {
+      final response = await dio.get<List<int>>(
+        ApiEndpoints.adminAuditExport,
+        queryParameters: {
+          if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+          if (severity != null && severity.isNotEmpty) 'status': severity,
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final disposition =
+          // l10n-ignore: an HTTP header name
+          response.headers.value('content-disposition') ?? '';
+      final name = RegExp(r'filename="?([^";]+)"?').firstMatch(disposition);
+      return AdminExportFile(
+        bytes: response.data ?? const <int>[],
+        // l10n-ignore: a file name, not copy
+        filename: name?.group(1) ?? 'ohara-audit.csv',
+      );
+    } on DioException catch (error) {
+      throw ErrorMapper.fromDio(error);
+    }
+  }
+
+  @override
   Future<List<AdminSearchHit>> search(String query) async {
     final json = await getJson(ApiEndpoints.adminSearch, query: {'q': query});
     final hits = json['hits'];

@@ -108,3 +108,57 @@ class AdminSearchHit {
   /// What the section is searched for once it opens.
   final String query;
 }
+
+/// Whether the audit trail's hash chain still closes.
+class AdminAuditVerdict {
+  const AdminAuditVerdict({
+    required this.intact,
+    required this.lines,
+    required this.pruned,
+    required this.headHash,
+    required this.headSeq,
+    required this.alteredAt,
+    required this.brokenAt,
+    required this.unexplainedRemovalAt,
+    required this.unchained,
+  });
+
+  factory AdminAuditVerdict.fromJson(Map<String, dynamic> json) =>
+      AdminAuditVerdict(
+        intact: json['intact'] == true,
+        lines: (json['lines'] as num?)?.toInt() ?? 0,
+        pruned: (json['pruned'] as num?)?.toInt() ?? 0,
+        unchained: (json['unchained'] as num?)?.toInt() ?? 0,
+        headHash: json['head_hash'] as String?,
+        headSeq: json['head_seq'] as String?,
+        alteredAt: json['altered_at'] as String?,
+        brokenAt: json['broken_at'] as String?,
+        unexplainedRemovalAt: json['unexplained_removal_at'] as String?,
+      );
+
+  final bool intact;
+  final int lines;
+  final int pruned;
+  final int unchained;
+
+  /// The newest line's hash: worth writing down outside the system.
+  final String? headHash;
+  final String? headSeq;
+
+  /// The first line whose fields no longer match its hash.
+  final String? alteredAt;
+
+  /// The first line that does not point at the one before it.
+  final String? brokenAt;
+
+  /// The first line removed that retention would not have removed.
+  final String? unexplainedRemovalAt;
+}
+
+/// A file the server handed over, to be saved or shared.
+class AdminExportFile {
+  const AdminExportFile({required this.bytes, required this.filename});
+
+  final List<int> bytes;
+  final String filename;
+}

@@ -12,6 +12,7 @@ import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_actions.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_action_dialog.dart';
+import 'package:ohara/features/admin/presentation/widgets/admin_audit_tools.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_labels.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_page_header.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_record_details.dart';
@@ -159,6 +160,8 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                         : Icons.close_rounded,
                   ),
                 ),
+              if (config.key == 'audit')
+                AdminAuditTools(query: state.query, severity: state.status),
               IconButton(
                 tooltip: l10n.refresh,
                 onPressed: () => unawaited(ref.read(_notifier.notifier).load()),

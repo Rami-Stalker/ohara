@@ -16422,4 +16422,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminBulkLimit(int limit) {
     return 'You can select up to $limit rows at a time';
   }
+
+  @override
+  String get adminAuditVerify => 'Verify the trail';
+
+  @override
+  String get adminAuditExport => 'Export the trail';
+
+  @override
+  String get adminAuditExportFailed => 'Could not save the file';
+
+  @override
+  String get adminAuditIntact => 'The trail is intact';
+
+  @override
+  String get adminAuditNotIntact => 'The trail has been tampered with';
+
+  @override
+  String adminAuditChecked(int lines, int pruned) {
+    return 'Checked $lines lines and $pruned removed by retention';
+  }
+
+  @override
+  String adminAuditAltered(String seq) {
+    return 'First edited line: #$seq';
+  }
+
+  @override
+  String adminAuditBroken(String seq) {
+    return 'First break in the chain: #$seq';
+  }
+
+  @override
+  String adminAuditRemoved(String seq) {
+    return 'First unexplained removal: #$seq';
+  }
+
+  @override
+  String adminAuditUnchained(int count) {
+    return '$count lines without a hash';
+  }
+
+  @override
+  String get adminAuditHead =>
+      'Hash of the newest line — keep it outside the system to compare later';
+
+  @override
+  String get adminAuditCopyHead => 'Copy hash';
+
+  @override
+  String get adminAuditHeadCopied => 'Hash copied';
 }

@@ -17736,5 +17736,85 @@
         "type": "int"
       }
     }
+  },
+  "adminAuditVerify": "Verify the trail",
+  "@adminAuditVerify": {
+    "description": "Tooltip: check the audit trail hash chain"
+  },
+  "adminAuditExport": "Export the trail",
+  "@adminAuditExport": {
+    "description": "Tooltip: export the audit trail as CSV"
+  },
+  "adminAuditExportFailed": "Could not save the file",
+  "@adminAuditExportFailed": {
+    "description": "Error when the exported audit file cannot be saved or shared"
+  },
+  "adminAuditIntact": "The trail is intact",
+  "@adminAuditIntact": {
+    "description": "Verdict: the hash chain closes"
+  },
+  "adminAuditNotIntact": "The trail has been tampered with",
+  "@adminAuditNotIntact": {
+    "description": "Verdict: the hash chain does not close"
+  },
+  "adminAuditChecked": "Checked {lines} lines and {pruned} removed by retention",
+  "@adminAuditChecked": {
+    "description": "How much of the trail was checked",
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAuditAltered": "First edited line: #{seq}",
+  "@adminAuditAltered": {
+    "description": "Fault: a line no longer matches its hash",
+    "placeholders": {
+      "seq": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditBroken": "First break in the chain: #{seq}",
+  "@adminAuditBroken": {
+    "description": "Fault: a line does not point at the one before",
+    "placeholders": {
+      "seq": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditRemoved": "First unexplained removal: #{seq}",
+  "@adminAuditRemoved": {
+    "description": "Fault: a line removed outside the retention policy",
+    "placeholders": {
+      "seq": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditUnchained": "{count} lines without a hash",
+  "@adminAuditUnchained": {
+    "description": "Fault: lines written without a hash",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAuditHead": "Hash of the newest line — keep it outside the system to compare later",
+  "@adminAuditHead": {
+    "description": "Label over the head hash"
+  },
+  "adminAuditCopyHead": "Copy hash",
+  "@adminAuditCopyHead": {
+    "description": "Button: copy the head hash"
+  },
+  "adminAuditHeadCopied": "Hash copied",
+  "@adminAuditHeadCopied": {
+    "description": "Confirmation after copying the head hash"
   }
 }
