@@ -42,7 +42,8 @@ abstract interface class AdminRemoteDataSource {
 
   // Governance actions. Each mirrors one write route on AdminController.
 
-  Future<void> updateUser(String id, Map<String, dynamic> payload);
+  /// `true` when the server held the change for a second person.
+  Future<bool> updateUser(String id, Map<String, dynamic> payload);
 
   Future<void> updateProduct(String id, Map<String, dynamic> payload);
 
@@ -54,9 +55,11 @@ abstract interface class AdminRemoteDataSource {
 
   Future<void> createCommissionRule(Map<String, dynamic> payload);
 
-  Future<void> updateCommissionLedger(String id, Map<String, dynamic> payload);
+  Future<bool> updateCommissionLedger(String id, Map<String, dynamic> payload);
 
-  Future<void> upsertSystemSetting(Map<String, dynamic> payload);
+  Future<bool> upsertSystemSetting(Map<String, dynamic> payload);
+
+  Future<void> decideApproval(String id, {required bool approve, String? note});
 
   Future<Map<String, dynamic>> getSellerApplication(String id);
 

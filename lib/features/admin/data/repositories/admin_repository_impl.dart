@@ -65,7 +65,7 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
-  Future<Result<void>> updateUser(String id, Map<String, dynamic> payload) =>
+  Future<Result<bool>> updateUser(String id, Map<String, dynamic> payload) =>
       guard(() => remote.updateUser(id, payload), operation: 'update account');
 
   @override
@@ -114,7 +114,7 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
       );
 
   @override
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
   ) => guard(
@@ -123,7 +123,17 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
-  Future<Result<void>> upsertSystemSetting(Map<String, dynamic> payload) =>
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) => guard(
+    () => remote.decideApproval(id, approve: approve, note: note),
+    operation: 'decide approval request',
+  );
+
+  @override
+  Future<Result<bool>> upsertSystemSetting(Map<String, dynamic> payload) =>
       guard(
         () => remote.upsertSystemSetting(payload),
         operation: 'save system setting',

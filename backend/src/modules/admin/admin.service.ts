@@ -509,6 +509,18 @@ export class AdminService {
   }
 
   async updateUser(actorId: string, id: string, dto: UpdateUserAdminDto) {
+    const before = await this.checkUserChange(actorId, id, dto);
+    return this.applyUserChange(actorId, id, dto, before);
+  }
+
+  /**
+   * Everything that can refuse an account change, without making it.
+   *
+   * Separate from the write so a change that needs a second person can be
+   * refused when it is *asked for* — a request that could never be carried
+   * out should not sit in the approvals queue waiting to fail.
+   */
+  async checkUserChange(actorId: string, id: string, dto: UpdateUserAdminDto) {
     // Suspending yourself locks the console with nobody inside it, and
     // demoting yourself is the same door closing more slowly.
     if (actorId === id) {
@@ -545,7 +557,13 @@ export class AdminService {
       }),
       this.prisma.user.findUnique({
         where: { id },
-        select: { role: true, disabledAt: true, deletedAt: true },
+        select: {
+          role: true,
+          disabledAt: true,
+          deletedAt: true,
+          name: true,
+          phone: true,
+        },
       }),
     ]);
     if (!before) throw new NotFoundException('User not found');
@@ -569,7 +587,20 @@ export class AdminService {
         message: 'This account was deleted by its owner and cannot be changed',
       });
     }
+    return {
+      role: before.role,
+      disabledAt: before.disabledAt,
+      name: before.name,
+      phone: before.phone,
+    };
+  }
 
+  private async applyUserChange(
+    actorId: string,
+    id: string,
+    dto: UpdateUserAdminDto,
+    before: { role: UserRole; disabledAt: Date | null },
+  ) {
     const user = await this.prisma.user.update({
       where: { id },
       data: {
@@ -916,6 +947,33 @@ export class AdminService {
     return rule;
   }
 
+  /** Whether a settlement may be asked for at all; see `checkUserChange`. */
+  async checkCommissionLedgerChange(id: string, dto: UpdateCommissionLedgerDto) {
+    const before = await this.prisma.commissionLedger.findUnique({
+      where: { id },
+      select: { status: true, sellerId: true, commission: true, net: true },
+    });
+    if (!before) throw new NotFoundException('Commission entry not found');
+    await assertCommissionLedgerChange(this.prisma, id, before.status, dto.status);
+    if (before.status === dto.status) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: `This entry is already ${dto.status.toLowerCase()}`,
+      });
+    }
+    return before;
+  }
+
+  /** Whether writing this key touches a value flagged sensitive. */
+  async settingIsSensitive(dto: UpsertSystemSettingDto): Promise<boolean> {
+    if (dto.sensitive === true) return true;
+    const existing = await this.prisma.systemSetting.findUnique({
+      where: { key: dto.key.trim() },
+      select: { sensitive: true },
+    });
+    return existing?.sensitive === true;
+  }
+
   async updateCommissionLedger(
     actorId: string,
     id: string,
@@ -927,6 +985,12 @@ export class AdminService {
     });
     if (!before) throw new NotFoundException('Commission entry not found');
     await assertCommissionLedgerChange(this.prisma, id, before.status, dto.status);
+    if (before.status === dto.status) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: `This entry is already ${dto.status.toLowerCase()}`,
+      });
+    }
 
     // Conditional on the status that was checked: two operators settling
     // the same entry at once must not both pass the guard and both write.

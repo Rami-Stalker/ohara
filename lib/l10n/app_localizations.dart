@@ -27882,6 +27882,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get adminCampaignSend;
+
+  /// Admin section: changes waiting for a second person
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get adminApprovals;
+
+  /// Row action: approve a held change
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprovalApprove;
+
+  /// Row action: refuse or withdraw a held change
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get adminApprovalRefuse;
+
+  /// Snack shown when a change was held for two-person approval
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for a second person to approve — nothing has changed yet.'**
+  String get adminApprovalSent;
+
+  /// Title of an approval request to grant a privileged role
+  ///
+  /// In en, this message translates to:
+  /// **'Grant a staff role'**
+  String get adminApprovalGrantRole;
+
+  /// Title of an approval request to mark commission paid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark commission paid'**
+  String get adminApprovalMarkPaid;
+
+  /// Title of an approval request to change a sensitive setting
+  ///
+  /// In en, this message translates to:
+  /// **'Change a sensitive setting'**
+  String get adminApprovalSensitiveSetting;
+
+  /// Who opened an approval request
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by {name}'**
+  String adminApprovalRequestedBy(String name);
+
+  /// Status of an approval request nobody answered in time
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get adminStatusExpired;
 }
 
 class _AppLocalizationsDelegate

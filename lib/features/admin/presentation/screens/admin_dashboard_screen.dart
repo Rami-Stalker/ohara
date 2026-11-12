@@ -496,6 +496,13 @@ final _doors = <_DoorSpec>[
     queue: 'accountVerifications',
   ),
   _DoorSpec(
+    icon: Icons.fact_check_rounded,
+    label: (c) => c.l10n.adminApprovals,
+    path: RoutePaths.adminApprovals,
+    permission: AppPermissions.auditRead,
+    queue: 'approvals',
+  ),
+  _DoorSpec(
     icon: Icons.gavel_rounded,
     label: (c) => c.l10n.adminModeration,
     path: RoutePaths.adminModeration,

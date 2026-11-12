@@ -547,6 +547,13 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) async => const Success(null);
+
+  @override
   Future<Result<int>> getCampaignAudience(String campaignId) async =>
       const Success(0);
 
@@ -558,10 +565,10 @@ final class _FakeAdminRepository implements AdminRepository {
   // `admin_console_actions_test.dart`; this fake exists to paint pixels, so
   // every write is a no-op that simply must not throw.
   @override
-  Future<Result<void>> updateUser(
+  Future<Result<bool>> updateUser(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<void>> updateProduct(
@@ -593,15 +600,15 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
-  Future<Result<void>> upsertSystemSetting(
+  Future<Result<bool>> upsertSystemSetting(
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<Map<String, dynamic>>> getSellerApplication(String id) async =>

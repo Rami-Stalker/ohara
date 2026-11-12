@@ -416,7 +416,7 @@ applications, `open` on the support, moderation and report queues.
 | GET | `/admin/products` | `product:manage` | Searchable by title, slug, GTIN |
 | PATCH | `/admin/products/:id` | `product:manage` | `{ status?, is_featured?, show_in_feed?, reason? }` |
 | GET | `/admin/users` | `user:manage` | Rows carry `is_disabled` / `disabled_at` |
-| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, reason? }`; refuses self-administration |
+| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, reason? }`; refuses self-administration, and reaches only accounts and roles ranked below the actor. Granting a staff role by anyone but `SUPER_ADMIN` is held: answers `{ approval_required: true, request }` |
 | GET | `/admin/sellers` | `seller_verification:review` | Sellers with verification status |
 | GET | `/admin/seller-applications` | `seller_verification:review` | Pending first; `pending` count included |
 | GET | `/admin/seller-applications/:id` | `seller_verification:review` | Full application + review history |
@@ -425,16 +425,19 @@ applications, `open` on the support, moderation and report queues.
 | GET | `/admin/financials` | `finance:read` | Gross, refunds, net, payments, recent ledger |
 | GET | `/admin/commissions` | `finance:read` | Rules and ledger entries as one list, each row tagged `kind` |
 | POST | `/admin/commissions/rules` | `finance:write` | `{ name, rate_bps, category?, seller_tier? }` |
-| PATCH | `/admin/commissions/:id` | `finance:write` | `{ status }` on a ledger entry |
-| GET | `/admin/support` | `support:read` | Priority first, then recency |
-| PATCH | `/admin/support/:id` | `support:write` | `{ status?, priority? }` |
+| PATCH | `/admin/commissions/:id` | `finance:write` | `{ status }` on a ledger entry. `PAID` by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/support` | `support:read` | Priority first, then longest wait. Rows carry `assigned_to`, `assigned_name`, `waiting_since` |
+| PATCH | `/admin/support/:id` | `support:write` | `{ status?, priority?, reply?, claim? }`. `claim: true` takes the ticket (409 `TICKET_ALREADY_CLAIMED` if another agent owns it; a lead may take over), `false` releases it |
 | GET | `/admin/moderation` | `content:moderate` | |
-| PATCH | `/admin/moderation/:id` | `content:moderate` | `{ status, resolution? }` |
+| PATCH | `/admin/moderation/:id` | `content:moderate` | `{ status, resolution? }`. `APPROVED` upholds the report and takes the target down (content removed, comment hidden, product archived); `REJECTED` dismisses it. Both need a `resolution` of 10+ characters. A decided case answers 409 `CASE_ALREADY_DECIDED` |
 | GET | `/admin/reports` | `support:read` | |
 | PATCH | `/admin/reports/:id` | `support:write` | `{ status }` |
 | GET | `/admin/audit-logs` | `audit:read` | Searchable by action, category, actor |
 | GET | `/admin/system-settings` | `authorization:manage` | A sensitive setting lists with `value: null` |
-| POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }` |
+| POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }`. A sensitive value written by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/approvals` | `audit:read` | Changes held for a second person. `status` filter; `pending` count beside the page. The payload is never returned |
+| POST | `/admin/approvals/:id/approve` | `audit:read` | Carries the change out as the approver, who must hold the permission the change demands and must not be its author. `{ note? }` |
+| POST | `/admin/approvals/:id/reject` | `audit:read` | Refuses it; its author withdraws it with the same call. `{ note? }` |
 
 ### The audit trail
 

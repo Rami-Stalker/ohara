@@ -144,6 +144,7 @@ abstract final class RouteNames {
   static const adminModeration = 'admin-moderation';
   static const adminSupport = 'admin-support';
   static const adminAuditLogs = 'admin-audit-logs';
+  static const adminApprovals = 'admin-approvals';
   static const adminSystemSettings = 'admin-system-settings';
   static const adminValue = 'admin-value';
   static const adminCampaigns = 'admin-notification-campaigns';

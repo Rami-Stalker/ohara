@@ -782,6 +782,18 @@ class AppRoleExperience {
         roles: {UserRole.superAdmin, UserRole.admin},
         feature: ExperienceFeature.adminGovernance,
       ),
+      // Changes held for a second person. Beside the audit trail because it
+      // is read with the same permission and answers the same question from
+      // the other side: not what staff did, but what staff asked to do.
+      RoleNavigationItem(
+        surface: ExperienceSurface.settings,
+        label: 'Approvals',
+        path: RoutePaths.adminApprovals,
+        icon: Icons.fact_check_outlined,
+        selectedIcon: Icons.fact_check_rounded,
+        permission: 'audit:read',
+        feature: ExperienceFeature.auditControls,
+      ),
       RoleNavigationItem(
         surface: ExperienceSurface.settings,
         label: 'Audit logs',

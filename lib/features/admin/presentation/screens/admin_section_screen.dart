@@ -240,9 +240,18 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
     if (!mounted) return;
 
     result.when(
-      success: (_) {
+      success: (held) {
         unawaited(ref.read(_notifier.notifier).load());
-        _showSnack(context.l10n.adminActionDone);
+        // Held for a second person: nothing changed yet, and saying «تم»
+        // would send her looking for a change that is not there.
+        _showSnack(
+          held
+              ? context.l10n.adminApprovalSent
+              : context.l10n.adminActionDone,
+        );
+        if (config.key == 'approvals' || held) {
+          ref.invalidate(adminQueueDepthProvider('approvals'));
+        }
       },
       error: (failure) => _showSnack(_failureText(failure), isError: true),
     );
@@ -270,9 +279,18 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
     if (!mounted) return;
 
     result.when(
-      success: (_) {
+      success: (held) {
         unawaited(ref.read(_notifier.notifier).load());
-        _showSnack(context.l10n.adminActionDone);
+        // Held for a second person: nothing changed yet, and saying «تم»
+        // would send her looking for a change that is not there.
+        _showSnack(
+          held
+              ? context.l10n.adminApprovalSent
+              : context.l10n.adminActionDone,
+        );
+        if (config.key == 'approvals' || held) {
+          ref.invalidate(adminQueueDepthProvider('approvals'));
+        }
       },
       error: (failure) => _showSnack(_failureText(failure), isError: true),
     );

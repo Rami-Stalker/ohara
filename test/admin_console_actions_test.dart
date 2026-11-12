@@ -118,6 +118,23 @@ void main() {
       );
     });
 
+    test('a held change is answered once, and only while it waits', () {
+      final actions = adminSectionConfigs['approvals']!.actions;
+      expect(actions.map((a) => a.id), ['approve', 'reject']);
+
+      final waiting = _record(raw: const {'id': 'r1', 'status': 'PENDING'});
+      final answered = _record(raw: const {'id': 'r2', 'status': 'APPROVED'});
+      final lapsed = _record(raw: const {'id': 'r3', 'status': 'EXPIRED'});
+
+      for (final action in actions) {
+        expect(action.appliesTo(waiting), isTrue);
+        expect(action.appliesTo(answered), isFalse);
+        expect(action.appliesTo(lapsed), isFalse);
+      }
+      // The queue opens on the work, not the archive.
+      expect(adminSectionConfigs['approvals']!.defaultStatus, 'PENDING');
+    });
+
     test('offers suspend and restore to opposite rows, never both', () {
       final actions = adminSectionConfigs['users']!.actions;
       final suspend = actions.firstWhere((action) => action.id == 'suspend');
@@ -345,6 +362,13 @@ final class _RecordingAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) async => const Success(null);
+
+  @override
   Future<Result<int>> getCampaignAudience(String campaignId) async =>
       const Success(0);
 
@@ -353,10 +377,10 @@ final class _RecordingAdminRepository implements AdminRepository {
       const Success(null);
 
   @override
-  Future<Result<void>> updateUser(
+  Future<Result<bool>> updateUser(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<void>> updateProduct(
@@ -382,15 +406,15 @@ final class _RecordingAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
-  Future<Result<void>> upsertSystemSetting(
+  Future<Result<bool>> upsertSystemSetting(
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<Map<String, dynamic>>> getSellerApplication(String id) async =>

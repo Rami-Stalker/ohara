@@ -116,8 +116,26 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
-  Future<void> updateUser(String id, Map<String, dynamic> payload) async {
-    await patchJson(ApiEndpoints.adminUser(id), body: payload);
+  Future<bool> updateUser(String id, Map<String, dynamic> payload) async {
+    return _held(await patchJson(ApiEndpoints.adminUser(id), body: payload));
+  }
+
+  /// The server answers a held change with `approval_required` instead of
+  /// the changed record.
+  bool _held(Map<String, dynamic> json) => json['approval_required'] == true;
+
+  @override
+  Future<void> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) async {
+    await postJson(
+      approve
+          ? ApiEndpoints.adminApprovalApprove(id)
+          : ApiEndpoints.adminApprovalReject(id),
+      body: {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+    );
   }
 
   @override
@@ -152,16 +170,20 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
-  Future<void> updateCommissionLedger(
+  Future<bool> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
   ) async {
-    await patchJson(ApiEndpoints.adminCommissionLedger(id), body: payload);
+    return _held(
+      await patchJson(ApiEndpoints.adminCommissionLedger(id), body: payload),
+    );
   }
 
   @override
-  Future<void> upsertSystemSetting(Map<String, dynamic> payload) async {
-    await postJson(ApiEndpoints.adminSystemSettings, body: payload);
+  Future<bool> upsertSystemSetting(Map<String, dynamic> payload) async {
+    return _held(
+      await postJson(ApiEndpoints.adminSystemSettings, body: payload),
+    );
   }
 
   @override

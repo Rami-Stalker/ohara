@@ -262,6 +262,31 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       ],
     ),
   ],
+  'approvals': [
+    AdminRecordAction(
+      id: 'approve',
+      label: _lApprove,
+      icon: Icons.verified_outlined,
+      permission: AppPermissions.auditRead,
+      availableWhen: _approvalIsPending,
+      fields: [
+        AdminActionField.constant(key: 'decision', value: 'approve'),
+        AdminActionField.text(key: 'note', label: _lFieldReason, maxLines: 3),
+      ],
+    ),
+    AdminRecordAction(
+      id: 'reject',
+      label: _lRefuse,
+      icon: Icons.do_not_disturb_alt_outlined,
+      permission: AppPermissions.auditRead,
+      destructive: true,
+      availableWhen: _approvalIsPending,
+      fields: [
+        AdminActionField.constant(key: 'decision', value: 'reject'),
+        AdminActionField.text(key: 'note', label: _lFieldReason, maxLines: 3),
+      ],
+    ),
+  ],
   'users': [
     AdminRecordAction(
       id: 'role',
@@ -572,6 +597,8 @@ bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
 /// not offer one.
 bool _ticketAcceptsReplies(AdminRecord record) =>
     (record.field('status') ?? '').toUpperCase() != 'CLOSED';
+bool _approvalIsPending(AdminRecord record) =>
+    (record.field('status') ?? '').toUpperCase() == 'PENDING';
 bool _ticketIsOwned(AdminRecord record) =>
     (record.field('assigned_to') ?? '').isNotEmpty;
 bool _ticketIsUnowned(AdminRecord record) =>
@@ -625,6 +652,8 @@ String _lSuspendAccount(AppLocalizations l) => l.adminActionSuspendAccount;
 String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
+String _lApprove(AppLocalizations l) => l.adminApprovalApprove;
+String _lRefuse(AppLocalizations l) => l.adminApprovalRefuse;
 String _lTriage(AppLocalizations l) => l.adminActionTriage;
 String _lClaimTicket(AppLocalizations l) => l.adminActionClaimTicket;
 String _lReleaseTicket(AppLocalizations l) => l.adminActionReleaseTicket;
@@ -705,6 +734,7 @@ String adminStatusLabel(AppLocalizations l10n, String token) {
     'DELIVERED' => l10n.orderStateDelivered,
     'PARTIALLY_CANCELLED' => l10n.orderStatePartiallyCancelled,
     'CANCELLED' => l10n.orderStateCancelled,
+    'EXPIRED' => l10n.adminStatusExpired,
     'REFUNDED' => l10n.adminStatusRefunded,
     // Audit severities.
     'INFO' => l10n.adminStatusInfo,
@@ -786,6 +816,14 @@ String adminRecordTitle(
   String section,
   AdminRecord record,
 ) {
+  if (section == 'approvals') {
+    return switch (record.field('action')) {
+      'user.grant_role' => l10n.adminApprovalGrantRole,
+      'commission.mark_paid' => l10n.adminApprovalMarkPaid,
+      'setting.change_sensitive' => l10n.adminApprovalSensitiveSetting,
+      _ => record.title,
+    };
+  }
   if (section != 'audit') return record.title;
   return switch (record.title) {
     'login' => l10n.adminAuditLogin,
@@ -836,6 +874,12 @@ String adminRecordSubtitle(
   String section,
   AdminRecord record,
 ) => switch ((section, record.subtitle)) {
+  // What is being asked for, and by whom.
+  ('approvals', _) => [
+    record.field('summary') ?? '',
+    if ((record.field('requester_name') ?? '').isNotEmpty)
+      l10n.adminApprovalRequestedBy(record.field('requester_name')!),
+  ].where((part) => part.isNotEmpty).join(' · '),
   ('audit', 'auth') => l10n.adminAuditAreaAuth,
   ('audit', 'account') => l10n.adminAuditAreaAccount,
   ('reports', 'sales') => l10n.adminReportTypeSales,

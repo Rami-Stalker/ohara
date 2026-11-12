@@ -190,3 +190,11 @@ export class UpsertSystemSettingDto {
   @IsBoolean()
   sensitive?: boolean;
 }
+
+/** A second person's answer to a request, with an optional word on why. */
+export class DecideApprovalDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}

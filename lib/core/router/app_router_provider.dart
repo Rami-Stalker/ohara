@@ -1248,6 +1248,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: RoutePaths.adminApprovals,
+        name: RouteNames.adminApprovals,
+        builder: (context, state) => AdminShell(
+          child: AdminSectionScreen(config: adminSectionConfigs['approvals']!),
+        ),
+      ),
+      GoRoute(
         path: RoutePaths.adminAuditLogs,
         name: RouteNames.adminAuditLogs,
         builder: (context, state) => AdminShell(

@@ -19,11 +19,13 @@ import { AppPermission } from '../../common/permissions';
 import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import { AdminService } from './admin.service';
 import { ModerationDecisionService } from './moderation-decision.service';
+import { ApprovalsService } from './approvals.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
 import { SupportService } from '../support/support.service';
 import {
   AdminListQueryDto,
   CreateCommissionRuleDto,
+  DecideApprovalDto,
   UpdateCommissionLedgerDto,
   UpdateModerationCaseDto,
   UpdateProductAdminDto,
@@ -66,7 +68,56 @@ export class AdminController {
     private readonly codTrustAdmin: CodTrustAdminService,
     private readonly supportTickets: SupportService,
     private readonly moderationDecisions: ModerationDecisionService,
+    private readonly approvals: ApprovalsService,
   ) {}
+
+  /**
+   * Requests waiting for a second person, and the ones already answered.
+   *
+   * Readable by anyone who can read the audit trail — a request is a record
+   * of something staff asked to do. Answering one is judged in the service:
+   * the approver must hold the permission the action itself demands, and
+   * must not be the person who asked.
+   */
+  @Authorize({
+    action: 'read',
+    resource: 'admin',
+    permissions: [AppPermission.auditRead],
+  })
+  @Get('approvals')
+  listApprovals(@Query() query: AdminListQueryDto) {
+    return this.approvals.list(query);
+  }
+
+  @Authorize({
+    action: 'review',
+    resource: 'admin',
+    permissions: [AppPermission.auditRead],
+  })
+  @Post('approvals/:id/approve')
+  @HttpCode(HttpStatus.OK)
+  approveRequest(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecideApprovalDto,
+  ) {
+    return this.approvals.approve(user, id, dto.note);
+  }
+
+  @Authorize({
+    action: 'review',
+    resource: 'admin',
+    permissions: [AppPermission.auditRead],
+  })
+  @Post('approvals/:id/reject')
+  @HttpCode(HttpStatus.OK)
+  rejectRequest(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecideApprovalDto,
+  ) {
+    return this.approvals.reject(user, id, dto.note);
+  }
 
   @Authorize({
     action: 'read',
@@ -133,7 +184,7 @@ export class AdminController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserAdminDto,
   ) {
-    return this.admin.updateUser(user.id, id, dto);
+    return this.approvals.updateUser(user, id, dto);
   }
 
   @Authorize({
@@ -255,7 +306,7 @@ export class AdminController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCommissionLedgerDto,
   ) {
-    return this.admin.updateCommissionLedger(user.id, id, dto);
+    return this.approvals.updateCommissionLedger(user, id, dto);
   }
 
   @Authorize({
@@ -377,6 +428,6 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpsertSystemSettingDto,
   ) {
-    return this.admin.upsertSystemSetting(user.id, dto);
+    return this.approvals.upsertSystemSetting(user, dto);
   }
 }

@@ -17600,5 +17600,46 @@
   "adminCampaignSend": "Send",
   "@adminCampaignSend": {
     "description": "Confirm button of the campaign confirmation"
+  },
+  "adminApprovals": "Approvals",
+  "@adminApprovals": {
+    "description": "Admin section: changes waiting for a second person"
+  },
+  "adminApprovalApprove": "Approve",
+  "@adminApprovalApprove": {
+    "description": "Row action: approve a held change"
+  },
+  "adminApprovalRefuse": "Refuse",
+  "@adminApprovalRefuse": {
+    "description": "Row action: refuse or withdraw a held change"
+  },
+  "adminApprovalSent": "Sent for a second person to approve — nothing has changed yet.",
+  "@adminApprovalSent": {
+    "description": "Snack shown when a change was held for two-person approval"
+  },
+  "adminApprovalGrantRole": "Grant a staff role",
+  "@adminApprovalGrantRole": {
+    "description": "Title of an approval request to grant a privileged role"
+  },
+  "adminApprovalMarkPaid": "Mark commission paid",
+  "@adminApprovalMarkPaid": {
+    "description": "Title of an approval request to mark commission paid"
+  },
+  "adminApprovalSensitiveSetting": "Change a sensitive setting",
+  "@adminApprovalSensitiveSetting": {
+    "description": "Title of an approval request to change a sensitive setting"
+  },
+  "adminApprovalRequestedBy": "Asked by {name}",
+  "@adminApprovalRequestedBy": {
+    "description": "Who opened an approval request",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStatusExpired": "Expired",
+  "@adminStatusExpired": {
+    "description": "Status of an approval request nobody answered in time"
   }
 }

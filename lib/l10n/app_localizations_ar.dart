@@ -16517,4 +16517,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminCampaignSend => 'إرسال';
+
+  @override
+  String get adminApprovals => 'الموافقات';
+
+  @override
+  String get adminApprovalApprove => 'وافقي';
+
+  @override
+  String get adminApprovalRefuse => 'ارفضي';
+
+  @override
+  String get adminApprovalSent =>
+      'انبعت الطلب لموافقة شخص تاني — ما تغيّر شي لهلّق.';
+
+  @override
+  String get adminApprovalGrantRole => 'منح دور إداري';
+
+  @override
+  String get adminApprovalMarkPaid => 'تسوية عمولة كمدفوعة';
+
+  @override
+  String get adminApprovalSensitiveSetting => 'تغيير إعداد حسّاس';
+
+  @override
+  String adminApprovalRequestedBy(String name) {
+    return 'طلبتها $name';
+  }
+
+  @override
+  String get adminStatusExpired => 'انتهت مدّتها';
 }

@@ -22,6 +22,7 @@ extension AdminSectionTitle on AdminSectionConfig {
     'reports' => l10n.adminReports,
     'moderation' => l10n.adminModerationTools,
     'support' => l10n.adminSupportManagement,
+    'approvals' => l10n.adminApprovals,
     'audit' => l10n.adminAuditLogs,
     'settings' => l10n.adminSystemSettings,
     'campaigns' => l10n.adminNotificationCampaigns,

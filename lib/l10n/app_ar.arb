@@ -4899,5 +4899,14 @@
   "adminTicketWaiting": "ناطرة من {since}",
   "adminCampaignConfirmTitle": "تشغيل الحملة؟",
   "adminCampaignConfirmBody": "{count, plural, =0{ما في ولا حساب بيوصله هالحملة.} =1{رح توصل لحساب واحد. ما في تراجع بعد الإرسال.} =2{رح توصل لحسابين. ما في تراجع بعد الإرسال.} few{رح توصل لـ {count} حسابات. ما في تراجع بعد الإرسال.} many{رح توصل لـ {count} حساب. ما في تراجع بعد الإرسال.} other{رح توصل لـ {count} حساب. ما في تراجع بعد الإرسال.}}",
-  "adminCampaignSend": "إرسال"
+  "adminCampaignSend": "إرسال",
+  "adminApprovals": "الموافقات",
+  "adminApprovalApprove": "وافقي",
+  "adminApprovalRefuse": "ارفضي",
+  "adminApprovalSent": "انبعت الطلب لموافقة شخص تاني — ما تغيّر شي لهلّق.",
+  "adminApprovalGrantRole": "منح دور إداري",
+  "adminApprovalMarkPaid": "تسوية عمولة كمدفوعة",
+  "adminApprovalSensitiveSetting": "تغيير إعداد حسّاس",
+  "adminApprovalRequestedBy": "طلبتها {name}",
+  "adminStatusExpired": "انتهت مدّتها"
 }

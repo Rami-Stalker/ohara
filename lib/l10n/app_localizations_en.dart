@@ -16322,4 +16322,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminCampaignSend => 'Send';
+
+  @override
+  String get adminApprovals => 'Approvals';
+
+  @override
+  String get adminApprovalApprove => 'Approve';
+
+  @override
+  String get adminApprovalRefuse => 'Refuse';
+
+  @override
+  String get adminApprovalSent =>
+      'Sent for a second person to approve — nothing has changed yet.';
+
+  @override
+  String get adminApprovalGrantRole => 'Grant a staff role';
+
+  @override
+  String get adminApprovalMarkPaid => 'Mark commission paid';
+
+  @override
+  String get adminApprovalSensitiveSetting => 'Change a sensitive setting';
+
+  @override
+  String adminApprovalRequestedBy(String name) {
+    return 'Asked by $name';
+  }
+
+  @override
+  String get adminStatusExpired => 'Expired';
 }
