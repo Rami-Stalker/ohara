@@ -16352,4 +16352,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminStatusExpired => 'Expired';
+
+  @override
+  String get adminOrderCancel => 'Cancel order';
+
+  @override
+  String get adminOrderRetryRefund => 'Complete refund';
+
+  @override
+  String get adminOrderCancelOnBehalf => 'At whose request?';
+
+  @override
+  String get adminOrderOnBehalfCustomer => 'The customer asked';
+
+  @override
+  String get adminOrderOnBehalfSeller => 'The boutique cannot fulfil it';
+
+  @override
+  String get adminOrderCancelReasonHint =>
+      'The customer and the boutique both read this on the order.';
 }

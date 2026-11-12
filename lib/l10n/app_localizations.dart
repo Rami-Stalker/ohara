@@ -27936,6 +27936,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expired'**
   String get adminStatusExpired;
+
+  /// Row action: support cancels what can still be cancelled in an order
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get adminOrderCancel;
+
+  /// Row action: finish refunds that are owed and stuck
+  ///
+  /// In en, this message translates to:
+  /// **'Complete refund'**
+  String get adminOrderRetryRefund;
+
+  /// Field: whose decision the cancellation is
+  ///
+  /// In en, this message translates to:
+  /// **'At whose request?'**
+  String get adminOrderCancelOnBehalf;
+
+  /// Choice: the customer asked to cancel
+  ///
+  /// In en, this message translates to:
+  /// **'The customer asked'**
+  String get adminOrderOnBehalfCustomer;
+
+  /// Choice: the boutique cannot fulfil the order
+  ///
+  /// In en, this message translates to:
+  /// **'The boutique cannot fulfil it'**
+  String get adminOrderOnBehalfSeller;
+
+  /// Hint under the cancellation reason
+  ///
+  /// In en, this message translates to:
+  /// **'The customer and the boutique both read this on the order.'**
+  String get adminOrderCancelReasonHint;
 }
 
 class _AppLocalizationsDelegate

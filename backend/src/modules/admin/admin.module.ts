@@ -6,6 +6,9 @@ import { CommerceContentModule } from '../commerce-content/commerce-content.modu
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ModerationDecisionService } from './moderation-decision.service';
 import { ApprovalsService } from './approvals.service';
+import { OrderInterventionService } from './order-intervention.service';
+import { FinanceModule } from '../finance/finance.module';
+import { OrderWorkflowModule } from '../orders/workflow/order-workflow.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 
@@ -16,8 +19,15 @@ import { AdminService } from './admin.service';
     SupportModule,
     CommerceContentModule,
     NotificationsModule,
+    FinanceModule,
+    OrderWorkflowModule,
   ],
   controllers: [AdminController],
-  providers: [AdminService, ModerationDecisionService, ApprovalsService],
+  providers: [
+    AdminService,
+    ModerationDecisionService,
+    ApprovalsService,
+    OrderInterventionService,
+  ],
 })
 export class AdminModule {}

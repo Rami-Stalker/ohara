@@ -61,6 +61,12 @@ abstract interface class AdminRemoteDataSource {
 
   Future<void> decideApproval(String id, {required bool approve, String? note});
 
+  /// Support calling off what can still be called off, refunding what was paid.
+  Future<void> cancelOrder(String id, Map<String, dynamic> payload);
+
+  /// Finishing refunds that are owed and stuck.
+  Future<void> refundOrder(String id);
+
   Future<Map<String, dynamic>> getSellerApplication(String id);
 
   Future<void> reviewSellerApplication(String id, Map<String, dynamic> payload);

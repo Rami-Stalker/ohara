@@ -125,6 +125,16 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   bool _held(Map<String, dynamic> json) => json['approval_required'] == true;
 
   @override
+  Future<void> cancelOrder(String id, Map<String, dynamic> payload) async {
+    await postJson(ApiEndpoints.adminOrderCancel(id), body: payload);
+  }
+
+  @override
+  Future<void> refundOrder(String id) async {
+    await postJson(ApiEndpoints.adminOrderRefund(id));
+  }
+
+  @override
   Future<void> decideApproval(
     String id, {
     required bool approve,

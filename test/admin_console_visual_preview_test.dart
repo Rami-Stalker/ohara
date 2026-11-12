@@ -547,6 +547,15 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<void>> cancelOrder(
+    String id,
+    Map<String, dynamic> payload,
+  ) async => const Success(null);
+
+  @override
+  Future<Result<void>> refundOrder(String id) async => const Success(null);
+
+  @override
   Future<Result<void>> decideApproval(
     String id, {
     required bool approve,

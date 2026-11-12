@@ -413,6 +413,8 @@ applications, `open` on the support, moderation and report queues.
 |--------|------|------------|-------|
 | GET | `/admin/stats` | `admin:dashboard` | Platform counters and 30-day trends |
 | GET | `/admin/orders` | `order:read` | Searchable by number, recipient, phone |
+| POST | `/admin/orders/:id/cancel` | `order:manage` | `{ reason (10+), on_behalf: customer\|seller }`. Cancels every parcel that can still be cancelled (not yet handed to a courier, or delivery failed), returns stock, cancels an uncollected shipment, refunds what was paid, tells each boutique. Parcels already on the road are left alone |
+| POST | `/admin/orders/:id/refund` | `finance:write` | Finishes refunds owed on cancelled or refused parcels of a paid order. Idempotent: a second call finds nothing owed |
 | GET | `/admin/products` | `product:manage` | Searchable by title, slug, GTIN |
 | PATCH | `/admin/products/:id` | `product:manage` | `{ status?, is_featured?, show_in_feed?, reason? }` |
 | GET | `/admin/users` | `user:manage` | Rows carry `is_disabled` / `disabled_at` |

@@ -123,6 +123,14 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
+  Future<Result<void>> cancelOrder(String id, Map<String, dynamic> payload) =>
+      guard(() => remote.cancelOrder(id, payload), operation: 'cancel order');
+
+  @override
+  Future<Result<void>> refundOrder(String id) =>
+      guard(() => remote.refundOrder(id), operation: 'refund order');
+
+  @override
   Future<Result<void>> decideApproval(
     String id, {
     required bool approve,

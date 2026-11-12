@@ -2,6 +2,7 @@ import { Transform } from 'class-transformer';
 import {
   Allow,
   IsBoolean,
+  IsIn,
   IsEnum,
   IsInt,
   IsOptional,
@@ -9,6 +10,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import {
   CommissionStatus,
@@ -197,4 +199,19 @@ export class DecideApprovalDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+}
+
+/**
+ * Support calling off an order. `on_behalf` says whose decision it was —
+ * the customer asked, or the boutique cannot fulfil it — because the two land
+ * on different statuses and count against different people's records.
+ */
+export class AdminCancelOrderDto {
+  @IsString()
+  @MinLength(10)
+  @MaxLength(500)
+  reason!: string;
+
+  @IsIn(['customer', 'seller'])
+  on_behalf!: 'customer' | 'seller';
 }

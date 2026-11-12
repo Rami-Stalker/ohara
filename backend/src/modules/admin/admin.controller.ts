@@ -20,9 +20,11 @@ import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import { AdminService } from './admin.service';
 import { ModerationDecisionService } from './moderation-decision.service';
 import { ApprovalsService } from './approvals.service';
+import { OrderInterventionService } from './order-intervention.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
 import { SupportService } from '../support/support.service';
 import {
+  AdminCancelOrderDto,
   AdminListQueryDto,
   CreateCommissionRuleDto,
   DecideApprovalDto,
@@ -69,6 +71,7 @@ export class AdminController {
     private readonly supportTickets: SupportService,
     private readonly moderationDecisions: ModerationDecisionService,
     private readonly approvals: ApprovalsService,
+    private readonly orderInterventions: OrderInterventionService,
   ) {}
 
   /**
@@ -137,6 +140,44 @@ export class AdminController {
   @Get('orders')
   orders(@Query() query: AdminListQueryDto) {
     return this.admin.orders(query);
+  }
+
+  /**
+   * Calls off every parcel of an order that can still be called off, and
+   * refunds what was paid. Under `order:manage` — the permission the
+   * transition table's ADMIN edges were written for.
+   */
+  @Authorize({
+    action: 'update',
+    resource: 'order',
+    permissions: [AppPermission.orderManage],
+  })
+  @Post('orders/:id/cancel')
+  @HttpCode(HttpStatus.OK)
+  cancelOrder(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdminCancelOrderDto,
+  ) {
+    return this.orderInterventions.cancel(user.id, id, dto);
+  }
+
+  /**
+   * Finishes refunds that are owed and stuck. Money leaving, so the finance
+   * permission — not the operations one that cancels.
+   */
+  @Authorize({
+    action: 'update',
+    resource: 'finance',
+    permissions: [AppPermission.financeWrite],
+  })
+  @Post('orders/:id/refund')
+  @HttpCode(HttpStatus.OK)
+  refundOrder(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.orderInterventions.refund(user.id, id);
   }
 
   @Authorize({

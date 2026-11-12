@@ -501,6 +501,16 @@ class AdminMutations {
 
     return switch (sectionKey) {
       'users' => _repository.updateUser(recordId, payload),
+      // Two actions on one section; the form says which as a constant field,
+      // and it is not part of what the API is sent.
+      'orders' => done(
+        payload['intent'] == 'refund'
+            ? _repository.refundOrder(recordId)
+            : _repository.cancelOrder(
+                recordId,
+                Map.of(payload)..remove('intent'),
+              ),
+      ),
       'products' => done(_repository.updateProduct(recordId, payload)),
       'support' => done(_repository.updateSupportTicket(recordId, payload)),
       'moderation' => done(

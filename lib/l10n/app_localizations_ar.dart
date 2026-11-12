@@ -16547,4 +16547,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminStatusExpired => 'انتهت مدّتها';
+
+  @override
+  String get adminOrderCancel => 'إلغاء الطلب';
+
+  @override
+  String get adminOrderRetryRefund => 'إتمام الاسترداد';
+
+  @override
+  String get adminOrderCancelOnBehalf => 'بطلب مين؟';
+
+  @override
+  String get adminOrderOnBehalfCustomer => 'الزبونة طلبت';
+
+  @override
+  String get adminOrderOnBehalfSeller => 'البائعة ما بتقدر تجهّزه';
+
+  @override
+  String get adminOrderCancelReasonHint =>
+      'الزبونة والبائعة رح يقروا هالسبب عالطلب.';
 }

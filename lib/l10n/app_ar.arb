@@ -4908,5 +4908,11 @@
   "adminApprovalMarkPaid": "تسوية عمولة كمدفوعة",
   "adminApprovalSensitiveSetting": "تغيير إعداد حسّاس",
   "adminApprovalRequestedBy": "طلبتها {name}",
-  "adminStatusExpired": "انتهت مدّتها"
+  "adminStatusExpired": "انتهت مدّتها",
+  "adminOrderCancel": "إلغاء الطلب",
+  "adminOrderRetryRefund": "إتمام الاسترداد",
+  "adminOrderCancelOnBehalf": "بطلب مين؟",
+  "adminOrderOnBehalfCustomer": "الزبونة طلبت",
+  "adminOrderOnBehalfSeller": "البائعة ما بتقدر تجهّزه",
+  "adminOrderCancelReasonHint": "الزبونة والبائعة رح يقروا هالسبب عالطلب."
 }

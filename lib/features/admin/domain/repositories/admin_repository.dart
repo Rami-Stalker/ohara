@@ -57,6 +57,10 @@ abstract interface class AdminRepository {
 
   Future<Result<bool>> upsertSystemSetting(Map<String, dynamic> payload);
 
+  Future<Result<void>> cancelOrder(String id, Map<String, dynamic> payload);
+
+  Future<Result<void>> refundOrder(String id);
+
   /// A second person's answer to a held change.
   Future<Result<void>> decideApproval(
     String id, {

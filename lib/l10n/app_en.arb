@@ -17641,5 +17641,29 @@
   "adminStatusExpired": "Expired",
   "@adminStatusExpired": {
     "description": "Status of an approval request nobody answered in time"
+  },
+  "adminOrderCancel": "Cancel order",
+  "@adminOrderCancel": {
+    "description": "Row action: support cancels what can still be cancelled in an order"
+  },
+  "adminOrderRetryRefund": "Complete refund",
+  "@adminOrderRetryRefund": {
+    "description": "Row action: finish refunds that are owed and stuck"
+  },
+  "adminOrderCancelOnBehalf": "At whose request?",
+  "@adminOrderCancelOnBehalf": {
+    "description": "Field: whose decision the cancellation is"
+  },
+  "adminOrderOnBehalfCustomer": "The customer asked",
+  "@adminOrderOnBehalfCustomer": {
+    "description": "Choice: the customer asked to cancel"
+  },
+  "adminOrderOnBehalfSeller": "The boutique cannot fulfil it",
+  "@adminOrderOnBehalfSeller": {
+    "description": "Choice: the boutique cannot fulfil the order"
+  },
+  "adminOrderCancelReasonHint": "The customer and the boutique both read this on the order.",
+  "@adminOrderCancelReasonHint": {
+    "description": "Hint under the cancellation reason"
   }
 }

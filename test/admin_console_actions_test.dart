@@ -32,7 +32,8 @@ void main() {
 
   group('the action catalogue', () {
     test('offers nothing on a read-only section', () {
-      expect(adminSectionConfigs['orders']!.actions, isEmpty);
+      // Orders were read-only until support could cancel and refund from
+      // here; the audit trail and the ledger stay records, not forms.
       expect(adminSectionConfigs['audit']!.actions, isEmpty);
       expect(adminSectionConfigs['financials']!.actions, isEmpty);
     });
@@ -133,6 +134,61 @@ void main() {
       }
       // The queue opens on the work, not the archive.
       expect(adminSectionConfigs['approvals']!.defaultStatus, 'PENDING');
+    });
+
+    test('an order offers cancel while something has not left, and refund '
+        'only when paid money is owed back', () {
+      final actions = adminSectionConfigs['orders']!.actions;
+      final cancel = actions.firstWhere((a) => a.id == 'cancel');
+      final refund = actions.firstWhere((a) => a.id == 'refund');
+      expect(cancel.permission, AppPermissions.orderManage);
+      // Money leaving is the finance desk's call, not the operator's.
+      expect(refund.permission, AppPermissions.financeWrite);
+
+      final halfShipped = _record(
+        raw: const {
+          'id': 'o1',
+          'payment_status': 'paid',
+          'seller_orders': [
+            {'status': 'in_transit'},
+            {'status': 'preparing'},
+          ],
+        },
+      );
+      final onTheRoad = _record(
+        raw: const {
+          'id': 'o2',
+          'payment_status': 'paid',
+          'seller_orders': [
+            {'status': 'in_transit'},
+          ],
+        },
+      );
+      final stuckRefund = _record(
+        raw: const {
+          'id': 'o3',
+          'payment_status': 'paid',
+          'seller_orders': [
+            {'status': 'refund_pending'},
+          ],
+        },
+      );
+      final unpaidCancelled = _record(
+        raw: const {
+          'id': 'o4',
+          'payment_status': 'pending',
+          'seller_orders': [
+            {'status': 'cancelled_by_seller'},
+          ],
+        },
+      );
+
+      expect(cancel.appliesTo(halfShipped), isTrue);
+      expect(cancel.appliesTo(onTheRoad), isFalse);
+      expect(refund.appliesTo(stuckRefund), isTrue);
+      expect(refund.appliesTo(halfShipped), isFalse);
+      // Nothing was paid, so nothing comes back.
+      expect(refund.appliesTo(unpaidCancelled), isFalse);
     });
 
     test('offers suspend and restore to opposite rows, never both', () {
@@ -360,6 +416,15 @@ final class _RecordingAdminRepository implements AdminRepository {
   Future<Result<void>> createNotificationCampaign(
     Map<String, dynamic> payload,
   ) async => const Success(null);
+
+  @override
+  Future<Result<void>> cancelOrder(
+    String id,
+    Map<String, dynamic> payload,
+  ) async => const Success(null);
+
+  @override
+  Future<Result<void>> refundOrder(String id) async => const Success(null);
 
   @override
   Future<Result<void>> decideApproval(

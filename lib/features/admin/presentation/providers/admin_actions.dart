@@ -262,6 +262,40 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       ],
     ),
   ],
+  'orders': [
+    AdminRecordAction(
+      id: 'cancel',
+      label: _lCancelOrder,
+      icon: Icons.cancel_outlined,
+      permission: AppPermissions.orderManage,
+      destructive: true,
+      availableWhen: _orderHasCancellableParcel,
+      fields: [
+        AdminActionField.constant(key: 'intent', value: 'cancel'),
+        AdminActionField.choice(
+          key: 'on_behalf',
+          label: _lCancelOnBehalf,
+          choices: _cancelOnBehalf,
+        ),
+        AdminActionField.text(
+          key: 'reason',
+          label: _lFieldReason,
+          isRequired: true,
+          maxLines: 3,
+          // The customer and the boutique both read it on the timeline.
+          hint: _lCancelReasonHint,
+        ),
+      ],
+    ),
+    AdminRecordAction(
+      id: 'refund',
+      label: _lRetryRefund,
+      icon: Icons.currency_exchange_rounded,
+      permission: AppPermissions.financeWrite,
+      availableWhen: _orderOwesRefund,
+      fields: [AdminActionField.constant(key: 'intent', value: 'refund')],
+    ),
+  ],
   'approvals': [
     AdminRecordAction(
       id: 'approve',
@@ -597,6 +631,44 @@ bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
 /// not offer one.
 bool _ticketAcceptsReplies(AdminRecord record) =>
     (record.field('status') ?? '').toUpperCase() != 'CLOSED';
+/// A parcel support may still call off: nothing has left the boutique, or
+/// the courier gave up on it. Mirrors the ADMIN edges in the server's table.
+const _cancellableParcelStates = {
+  'new',
+  'awaiting_seller_confirmation',
+  'preparing',
+  'ready_to_ship',
+  'delivery_failed',
+};
+
+/// A parcel that ended without being delivered and may still owe money back.
+const _refundOwedParcelStates = {
+  'cancelled_by_customer',
+  'cancelled_by_seller',
+  'rejected_on_delivery',
+  'refund_pending',
+};
+
+Iterable<String> _parcelStates(AdminRecord record) {
+  final parcels = record.raw['seller_orders'];
+  if (parcels is! List) return const [];
+  return parcels.whereType<Map<String, dynamic>>().map(
+    (parcel) => '${parcel['status'] ?? ''}'.toLowerCase(),
+  );
+}
+
+bool _orderHasCancellableParcel(AdminRecord record) =>
+    _parcelStates(record).any(_cancellableParcelStates.contains);
+
+bool _orderOwesRefund(AdminRecord record) =>
+    (record.field('payment_status') ?? '').toLowerCase() == 'paid' &&
+    _parcelStates(record).any(_refundOwedParcelStates.contains);
+
+const _cancelOnBehalf = [
+  AdminChoice('customer', _lOnBehalfCustomer),
+  AdminChoice('seller', _lOnBehalfSeller),
+];
+
 bool _approvalIsPending(AdminRecord record) =>
     (record.field('status') ?? '').toUpperCase() == 'PENDING';
 bool _ticketIsOwned(AdminRecord record) =>
@@ -653,6 +725,12 @@ String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
 String _lApprove(AppLocalizations l) => l.adminApprovalApprove;
+String _lCancelOrder(AppLocalizations l) => l.adminOrderCancel;
+String _lRetryRefund(AppLocalizations l) => l.adminOrderRetryRefund;
+String _lCancelOnBehalf(AppLocalizations l) => l.adminOrderCancelOnBehalf;
+String _lOnBehalfCustomer(AppLocalizations l) => l.adminOrderOnBehalfCustomer;
+String _lOnBehalfSeller(AppLocalizations l) => l.adminOrderOnBehalfSeller;
+String _lCancelReasonHint(AppLocalizations l) => l.adminOrderCancelReasonHint;
 String _lRefuse(AppLocalizations l) => l.adminApprovalRefuse;
 String _lTriage(AppLocalizations l) => l.adminActionTriage;
 String _lClaimTicket(AppLocalizations l) => l.adminActionClaimTicket;
