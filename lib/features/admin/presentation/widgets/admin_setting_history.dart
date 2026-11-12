@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/errors/failure_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
@@ -46,7 +47,7 @@ class _SettingHistorySheetState extends ConsumerState<_SettingHistorySheet> {
         .settingHistory(widget.settingKey);
     return result.when(
       success: (versions) => versions,
-      error: (failure) => throw Exception(failure.message),
+      error: (failure) => throw FailureException(failure),
     );
   }
 
@@ -115,7 +116,7 @@ class _SettingHistorySheetState extends ConsumerState<_SettingHistorySheet> {
                   header,
                   DsGaps.vLg,
                   Text(
-                    '${snapshot.error}'.replaceFirst('Exception: ', ''),
+                    messageOf(snapshot.error!),
                     style: context.dsText.body.tint(palette.critical),
                   ),
                 ],
