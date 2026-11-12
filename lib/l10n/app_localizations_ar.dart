@@ -16494,4 +16494,222 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rateApp => 'قيّمي التطبيق';
+
+  @override
+  String get adminActionClaimTicket => 'استلمتُها';
+
+  @override
+  String get adminActionReleaseTicket => 'رجّعيها عالدور';
+
+  @override
+  String adminTicketOwner(String name) {
+    return 'عند $name';
+  }
+
+  @override
+  String adminTicketWaiting(String since) {
+    return 'ناطرة من $since';
+  }
+
+  @override
+  String get adminCampaignConfirmTitle => 'تشغيل الحملة؟';
+
+  @override
+  String adminCampaignConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رح توصل لـ $count حساب. ما في تراجع بعد الإرسال.',
+      many: 'رح توصل لـ $count حساب. ما في تراجع بعد الإرسال.',
+      few: 'رح توصل لـ $count حسابات. ما في تراجع بعد الإرسال.',
+      two: 'رح توصل لحسابين. ما في تراجع بعد الإرسال.',
+      one: 'رح توصل لحساب واحد. ما في تراجع بعد الإرسال.',
+      zero: 'ما في ولا حساب بيوصله هالحملة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCampaignSend => 'إرسال';
+
+  @override
+  String get adminApprovals => 'الموافقات';
+
+  @override
+  String get adminApprovalApprove => 'وافقي';
+
+  @override
+  String get adminApprovalRefuse => 'ارفضي';
+
+  @override
+  String get adminApprovalSent =>
+      'انبعت الطلب لموافقة شخص تاني — ما تغيّر شي لهلّق.';
+
+  @override
+  String get adminApprovalGrantRole => 'منح دور إداري';
+
+  @override
+  String get adminApprovalMarkPaid => 'تسوية عمولة كمدفوعة';
+
+  @override
+  String get adminApprovalSensitiveSetting => 'تغيير إعداد حسّاس';
+
+  @override
+  String adminApprovalRequestedBy(String name) {
+    return 'طلبتها $name';
+  }
+
+  @override
+  String get adminStatusExpired => 'انتهت مدّتها';
+
+  @override
+  String get adminOrderCancel => 'إلغاء الطلب';
+
+  @override
+  String get adminOrderRetryRefund => 'إتمام الاسترداد';
+
+  @override
+  String get adminOrderCancelOnBehalf => 'بطلب مين؟';
+
+  @override
+  String get adminOrderOnBehalfCustomer => 'الزبونة طلبت';
+
+  @override
+  String get adminOrderOnBehalfSeller => 'البائعة ما بتقدر تجهّزه';
+
+  @override
+  String get adminOrderCancelReasonHint =>
+      'الزبونة والبائعة رح يقروا هالسبب عالطلب.';
+
+  @override
+  String get adminJumpRecords => 'سجلات';
+
+  @override
+  String get adminSuspendFor => 'لمدة';
+
+  @override
+  String get adminSuspendOneDay => 'يوم واحد';
+
+  @override
+  String get adminSuspendOneWeek => 'أسبوع';
+
+  @override
+  String get adminSuspendOneMonth => 'شهر';
+
+  @override
+  String get adminSuspendUntilRestored => 'لحتى حدا يرجّعه';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return 'معلّق لـ $date';
+  }
+
+  @override
+  String get adminBulkSelect => 'تحديد عدة صفوف';
+
+  @override
+  String get adminBulkSelectAll => 'تحديد الكل';
+
+  @override
+  String adminBulkSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صف محدد',
+      many: '$count صف محدد',
+      few: '$count صفوف محددة',
+      two: 'صفّين محددين',
+      one: 'صف واحد محدد',
+      zero: 'ما في شي محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminBulkResult(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String adminBulkLimit(int limit) {
+    return 'بتقدري تحددي لحد $limit صف بالمرة';
+  }
+
+  @override
+  String get adminAuditVerify => 'التحقق من سلامة السجل';
+
+  @override
+  String get adminAuditExport => 'تصدير السجل';
+
+  @override
+  String get adminAuditExportFailed => 'ما قدرنا نحفظ الملف';
+
+  @override
+  String get adminAuditIntact => 'السجل سليم';
+
+  @override
+  String get adminAuditNotIntact => 'في تلاعب أو خلل بالسجل';
+
+  @override
+  String adminAuditChecked(int lines, int pruned) {
+    return 'انفحص $lines سطر، و$pruned سطر محذوف ضمن سياسة الاحتفاظ';
+  }
+
+  @override
+  String adminAuditAltered(String seq) {
+    return 'أول سطر متعدَّل: رقم $seq';
+  }
+
+  @override
+  String adminAuditBroken(String seq) {
+    return 'أول انقطاع بالسلسلة: رقم $seq';
+  }
+
+  @override
+  String adminAuditRemoved(String seq) {
+    return 'أول سطر محذوف بلا مبرر: رقم $seq';
+  }
+
+  @override
+  String adminAuditUnchained(int count) {
+    return '$count سطر بلا بصمة';
+  }
+
+  @override
+  String get adminAuditHead =>
+      'بصمة آخر سطر — احتفظي فيها برا النظام لتقارني لاحقاً';
+
+  @override
+  String get adminAuditCopyHead => 'نسخ البصمة';
+
+  @override
+  String get adminAuditHeadCopied => 'انسخت البصمة';
+
+  @override
+  String get adminSettingHistory => 'السجل';
+
+  @override
+  String adminSettingHistoryTitle(String key) {
+    return 'قيم «$key» السابقة';
+  }
+
+  @override
+  String get adminSettingCurrent => 'الحالية';
+
+  @override
+  String get adminSettingRestore => 'إرجاع هالقيمة';
+
+  @override
+  String get adminSettingRestored => 'رجعت القيمة';
+
+  @override
+  String get adminSettingHidden => 'قيمة حسّاسة — ما بتنعرض';
+
+  @override
+  String adminSettingChangedBy(String name) {
+    return 'غيّرتها $name';
+  }
+
+  @override
+  String get adminSettingWasRollback => 'إرجاع لقيمة سابقة';
 }

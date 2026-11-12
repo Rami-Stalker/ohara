@@ -80,3 +80,119 @@ class AdminConsoleSection {
     );
   }
 }
+
+/// One answer from the console's search box.
+class AdminSearchHit {
+  const AdminSearchHit({
+    required this.section,
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.query,
+  });
+
+  factory AdminSearchHit.fromJson(Map<String, dynamic> json) => AdminSearchHit(
+    section: '${json['section'] ?? ''}',
+    id: '${json['id'] ?? ''}',
+    title: '${json['title'] ?? ''}',
+    subtitle: json['subtitle'] as String?,
+    query: '${json['query'] ?? ''}',
+  );
+
+  /// The section key that opens it — `users`, `orders`, `products`, `support`.
+  final String section;
+  final String id;
+  final String title;
+  final String? subtitle;
+
+  /// What the section is searched for once it opens.
+  final String query;
+}
+
+/// Whether the audit trail's hash chain still closes.
+class AdminAuditVerdict {
+  const AdminAuditVerdict({
+    required this.intact,
+    required this.lines,
+    required this.pruned,
+    required this.headHash,
+    required this.headSeq,
+    required this.alteredAt,
+    required this.brokenAt,
+    required this.unexplainedRemovalAt,
+    required this.unchained,
+  });
+
+  factory AdminAuditVerdict.fromJson(Map<String, dynamic> json) =>
+      AdminAuditVerdict(
+        intact: json['intact'] == true,
+        lines: (json['lines'] as num?)?.toInt() ?? 0,
+        pruned: (json['pruned'] as num?)?.toInt() ?? 0,
+        unchained: (json['unchained'] as num?)?.toInt() ?? 0,
+        headHash: json['head_hash'] as String?,
+        headSeq: json['head_seq'] as String?,
+        alteredAt: json['altered_at'] as String?,
+        brokenAt: json['broken_at'] as String?,
+        unexplainedRemovalAt: json['unexplained_removal_at'] as String?,
+      );
+
+  final bool intact;
+  final int lines;
+  final int pruned;
+  final int unchained;
+
+  /// The newest line's hash: worth writing down outside the system.
+  final String? headHash;
+  final String? headSeq;
+
+  /// The first line whose fields no longer match its hash.
+  final String? alteredAt;
+
+  /// The first line that does not point at the one before it.
+  final String? brokenAt;
+
+  /// The first line removed that retention would not have removed.
+  final String? unexplainedRemovalAt;
+}
+
+/// A file the server handed over, to be saved or shared.
+class AdminExportFile {
+  const AdminExportFile({required this.bytes, required this.filename});
+
+  final List<int> bytes;
+  final String filename;
+}
+
+/// One value a setting has held.
+class AdminSettingVersion {
+  const AdminSettingVersion({
+    required this.id,
+    required this.value,
+    required this.sensitive,
+    required this.changedByName,
+    required this.restoredFrom,
+    required this.current,
+    required this.createdAt,
+  });
+
+  factory AdminSettingVersion.fromJson(Map<String, dynamic> json) =>
+      AdminSettingVersion(
+        id: '${json['id'] ?? ''}',
+        value: json['value'],
+        sensitive: json['sensitive'] == true,
+        changedByName: json['changed_by_name'] as String?,
+        restoredFrom: json['restored_from'] as String?,
+        current: json['current'] == true,
+        createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal(),
+      );
+
+  final String id;
+
+  /// Null for a version written while the setting was sensitive.
+  final Object? value;
+  final bool sensitive;
+  final String? changedByName;
+  final String? restoredFrom;
+  final bool current;
+  final DateTime? createdAt;
+}

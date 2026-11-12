@@ -3,6 +3,7 @@ import 'package:ohara/features/admin/data/models/admin_console_model.dart';
 import 'package:ohara/features/admin/data/models/admin_stats_model.dart';
 import 'package:ohara/features/admin/data/models/analytics_dashboard_model.dart';
 import 'package:ohara/features/admin/data/models/notification_analytics_model.dart';
+import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 
 abstract interface class AdminRemoteDataSource {
   /// What needs attention today, ordered by how much.
@@ -37,9 +38,13 @@ abstract interface class AdminRemoteDataSource {
 
   Future<void> runNotificationCampaign(String campaignId);
 
+  /// How many accounts the campaign would reach, without sending it.
+  Future<int> getCampaignAudience(String campaignId);
+
   // Governance actions. Each mirrors one write route on AdminController.
 
-  Future<void> updateUser(String id, Map<String, dynamic> payload);
+  /// `true` when the server held the change for a second person.
+  Future<bool> updateUser(String id, Map<String, dynamic> payload);
 
   Future<void> updateProduct(String id, Map<String, dynamic> payload);
 
@@ -51,9 +56,30 @@ abstract interface class AdminRemoteDataSource {
 
   Future<void> createCommissionRule(Map<String, dynamic> payload);
 
-  Future<void> updateCommissionLedger(String id, Map<String, dynamic> payload);
+  Future<bool> updateCommissionLedger(String id, Map<String, dynamic> payload);
 
-  Future<void> upsertSystemSetting(Map<String, dynamic> payload);
+  Future<bool> upsertSystemSetting(Map<String, dynamic> payload);
+
+  Future<void> decideApproval(String id, {required bool approve, String? note});
+
+  /// Support calling off what can still be called off, refunding what was paid.
+  Future<void> cancelOrder(String id, Map<String, dynamic> payload);
+
+  Future<AdminAuditVerdict> verifyAuditChain();
+
+  Future<List<AdminSettingVersion>> settingHistory(String key);
+
+  /// `true` when the rollback was held for a second person.
+  Future<bool> rollbackSetting(String key, String versionId);
+
+  /// The trail as a CSV, under the filters the screen is showing.
+  Future<AdminExportFile> exportAuditLogs({String? query, String? severity});
+
+  /// The console's one search box, across the sections this seat may open.
+  Future<List<AdminSearchHit>> search(String query);
+
+  /// Finishing refunds that are owed and stuck.
+  Future<void> refundOrder(String id);
 
   Future<Map<String, dynamic>> getSellerApplication(String id);
 

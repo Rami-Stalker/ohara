@@ -135,6 +135,9 @@ class _AdminActionDialogState extends State<_AdminActionDialog> {
         hint: field.hint?.call(l10n),
         maxLines: field.maxLines,
         minLines: field.maxLines > 1 ? field.maxLines : null,
+        // Only when there is a record to identify; a locked field on an
+        // empty form would be a box nobody can fill.
+        readOnly: field.locked && widget.record != null,
       ),
       AdminFieldKind.choice => DropdownButtonFormField<String>(
         initialValue: _choice[field.key],
@@ -206,7 +209,11 @@ class _AdminActionDialogState extends State<_AdminActionDialog> {
           }
           payload[field.key] = raw;
         case AdminFieldKind.choice:
-          payload[field.key] = _choice[field.key];
+          // An empty choice is "none of these" — sent as absent, so the
+          // server applies its default rather than parsing an empty string.
+          final choice = _choice[field.key];
+          if (choice == null || choice.isEmpty) continue;
+          payload[field.key] = choice;
         case AdminFieldKind.toggle:
           payload[field.key] = _toggle[field.key] ?? false;
       }

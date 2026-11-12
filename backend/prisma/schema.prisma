@@ -1031,6 +1031,8 @@ model User {
   lockedUntil                DateTime?          @map("locked_until")
   lastLoginAt                DateTime?          @map("last_login_at")
   disabledAt                 DateTime?          @map("disabled_at")
+  /// When a suspension lifts on its own; null for one that waits for a person.
+  disabledUntil              DateTime?          @map("disabled_until")
   /// When she deleted her own account. Set together with `disabledAt`, and
   /// unlike a suspension it is never lifted: the row survives only because
   /// orders, invoices and the ledger point at it, and everything that said
@@ -1278,6 +1280,9 @@ model User {
   /// How her boutique gets parcels to the door: herself, the platform's
   /// contracted carriers, or herself near home and a carrier further away.
   deliverySettings SellerDeliverySettings? @relation("SellerDeliverySettings")
+
+  approvalsRequested AdminApprovalRequest[] @relation("ApprovalRequester")
+  approvalsDecided   AdminApprovalRequest[] @relation("ApprovalDecider")
 
   @@index([role])
   @@index([email])
@@ -2157,6 +2162,20 @@ model AuditLog {
   userAgent String?  @map("user_agent")
   metadata  Json?
   createdAt DateTime @default(now()) @map("created_at")
+
+  /// The hash chain, written by the database and never by the application.
+  ///
+  /// A `BEFORE INSERT` trigger numbers each line, links it to the hash of the
+  /// line before and hashes it; an `UPDATE` trigger refuses any change except
+  /// the foreign key letting go of a deleted actor, which is why the actor is
+  /// also copied into `actorRef` — the hash covers the copy. A line removed by
+  /// the retention sweep leaves its hash in `AuditLogPruned`, so the chain
+  /// still closes over it and any other removal shows. See the migration
+  /// `20261112150000_audit_log_hash_chain`.
+  chainSeq BigInt? @unique @map("chain_seq")
+  actorRef String? @map("actor_ref")
+  prevHash String? @map("prev_hash")
+  rowHash  String? @map("row_hash")
 
   @@index([actorId, createdAt])
   @@index([category, createdAt])
@@ -6297,6 +6316,74 @@ model AdminReport {
 
   @@index([type, status])
   @@map("admin_reports")
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+/// A dangerous administrative action waiting for a second person.
+///
+/// The request carries everything needed to perform the action later — its
+/// kind, its target and its payload — so approving it runs exactly what was
+/// asked for, not whatever the form holds by then.
+model AdminApprovalRequest {
+  id           String         @id @default(uuid()) @db.Uuid
+  /// `user.grant_role`, `commission.mark_paid`, `setting.change_sensitive`.
+  action       String
+  /// The permission the action itself demands; the approver must hold it too.
+  permission   String
+  targetId     String?        @map("target_id")
+  payload      Json
+  /// What an approver reads: a plain sentence, with no secret in it.
+  summary      String
+  reason       String?
+  status       ApprovalStatus @default(PENDING)
+  requestedBy  String         @map("requested_by") @db.Uuid
+  requester    User           @relation("ApprovalRequester", fields: [requestedBy], references: [id], onDelete: Cascade)
+  decidedBy    String?        @map("decided_by") @db.Uuid
+  decider      User?          @relation("ApprovalDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  decisionNote String?        @map("decision_note")
+  decidedAt    DateTime?      @map("decided_at")
+  expiresAt    DateTime       @map("expires_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([requestedBy])
+  @@map("admin_approval_requests")
+}
+
+/// What a removed audit line leaves behind: enough to keep the chain closed
+/// and to tell a retention prune from a deletion that should not have happened.
+/// Written only by the `audit_logs` delete trigger.
+model AuditLogPruned {
+  chainSeq  BigInt        @id @map("chain_seq")
+  rowHash   String        @map("row_hash")
+  severity  AuditSeverity
+  createdAt DateTime      @map("created_at")
+  prunedAt  DateTime      @default(now()) @map("pruned_at")
+
+  @@map("audit_log_pruned")
+}
+
+/// Every value a setting has held, newest last — so a bad change can be seen
+/// for what it replaced and put back. Written with each write of the setting.
+model SystemSettingVersion {
+  id           String   @id @default(uuid()) @db.Uuid
+  settingKey   String   @map("setting_key")
+  value        Json
+  sensitive    Boolean
+  changedBy    String?  @map("changed_by") @db.Uuid
+  /// Set when this version is a rollback, to the version it restored.
+  restoredFrom String?  @map("restored_from") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([settingKey, createdAt])
+  @@map("system_setting_versions")
 }
 
 model SystemSetting {

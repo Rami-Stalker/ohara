@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/errors/failure.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -11,9 +12,11 @@ import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_actions.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_action_dialog.dart';
+import 'package:ohara/features/admin/presentation/widgets/admin_audit_tools.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_labels.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_page_header.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_record_details.dart';
+import 'package:ohara/features/admin/presentation/widgets/admin_setting_history.dart';
 import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
 
 /// One screen, twelve consoles.
@@ -37,12 +40,38 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
   final _scrollController = ScrollController();
   Timer? _debounce;
 
+  /// Rows picked for one action across them all; null when not selecting.
+  Set<String>? _selected;
+  bool _runningBulk = false;
+
+  /// A ceiling on one sweep: each row is its own request, judged on its own.
+  static const _bulkLimit = 50;
+
   AdminSectionConfig get config => widget.config;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+  }
+
+  /// The query this screen was opened with — `/admin/users?q=0944…` from the
+  /// console's search box — so she lands on the record, not the queue's top.
+  String? _openedWith;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final q = GoRouter.maybeOf(context)?.state.uri.queryParameters['q']?.trim();
+    if (q == null || q.isEmpty || q == _openedWith) return;
+    _openedWith = q;
+    _searchController.text = q;
+    // After this frame: the notifier is read, not watched, and a provider
+    // must not be modified while the tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(_notifier.notifier).search(q));
+    });
   }
 
   @override
@@ -83,6 +112,17 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
         config.writePermission == null ||
         permissions.contains(config.writePermission);
     final createAction = config.createAction;
+    final bulkActions = canWrite
+        ? config.actions
+              .where((a) => a.bulk && permissions.contains(a.permission))
+              .toList(growable: false)
+        : const <AdminRecordAction>[];
+    final selected = _selected;
+    final selectedRecords = selected == null
+        ? const <AdminRecord>[]
+        : state.records
+              .where((r) => selected.contains(r.id))
+              .toList(growable: false);
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -105,6 +145,24 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                 ),
             ],
             actions: [
+              if (bulkActions.isNotEmpty)
+                IconButton(
+                  tooltip: selected == null
+                      ? l10n.adminBulkSelect
+                      : l10n.cancel,
+                  onPressed: _runningBulk
+                      ? null
+                      : () => setState(
+                          () => _selected = selected == null ? <String>{} : null,
+                        ),
+                  icon: Icon(
+                    selected == null
+                        ? Icons.checklist_rounded
+                        : Icons.close_rounded,
+                  ),
+                ),
+              if (config.key == 'audit')
+                AdminAuditTools(query: state.query, severity: state.status),
               IconButton(
                 tooltip: l10n.refresh,
                 onPressed: () => unawaited(ref.read(_notifier.notifier).load()),
@@ -197,7 +255,35 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                 else ...[
                   _CountLine(shown: state.records.length, total: state.total),
                   const SizedBox(height: DsSpacing.sm),
+                  if (selected != null) ...[
+                    _BulkBar(
+                      selected: selectedRecords,
+                      // Offered only when it applies to every picked row, so
+                      // a sweep never half-fails on rows it never fitted.
+                      actions: bulkActions
+                          .where(
+                            (a) =>
+                                selectedRecords.isNotEmpty &&
+                                selectedRecords.every(a.appliesTo),
+                          )
+                          .toList(growable: false),
+                      running: _runningBulk,
+                      onSelectAll: () => setState(
+                        () => _selected = state.records
+                            .take(_bulkLimit)
+                            .map((r) => r.id)
+                            .toSet(),
+                      ),
+                      onRun: (action) =>
+                          unawaited(_runBulk(action, selectedRecords)),
+                    ),
+                    const SizedBox(height: DsSpacing.sm),
+                  ],
                   _RecordsList(
+                    selected: selected,
+                    onToggle: selected == null || _runningBulk
+                        ? null
+                        : _toggle,
                     keyName: config.key,
                     records: state.records,
                     actions: canWrite ? config.actions : const [],
@@ -205,7 +291,9 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                     onOpen: _showRecordSheet,
                     onAction: (action, record) =>
                         unawaited(_runAction(action, record)),
-                    onRunCampaign: config.key == 'campaigns'
+                    // Sending is `BROADCAST_ROLES` on the server; a support
+                    // seat reads this list and is not offered the button.
+                    onRunCampaign: config.key == 'campaigns' && canWrite
                         ? (id) => unawaited(_runCampaign(id))
                         : null,
                   ),
@@ -224,7 +312,79 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
     );
   }
 
+  void _toggle(AdminRecord record) {
+    final selected = _selected;
+    if (selected == null) return;
+    setState(() {
+      if (!selected.remove(record.id)) {
+        if (selected.length >= _bulkLimit) {
+          _showSnack(context.l10n.adminBulkLimit(_bulkLimit), isError: true);
+          return;
+        }
+        selected.add(record.id);
+      }
+    });
+  }
+
+  /// One form, then one request per row — each judged by the server on its
+  /// own, exactly as if it had been done by hand. A row the server refuses
+  /// does not stop the rest; the count says how many went through.
+  Future<void> _runBulk(
+    AdminRecordAction action,
+    List<AdminRecord> records,
+  ) async {
+    if (records.isEmpty) return;
+    final payload = await showAdminActionDialog(
+      context: context,
+      action: action,
+    );
+    if (payload == null || !mounted) return;
+
+    setState(() => _runningBulk = true);
+    var done = 0;
+    var held = 0;
+    for (final record in records) {
+      final result = await ref
+          .read(adminMutationProvider)
+          .submit(
+            sectionKey: config.key,
+            recordId: record.id,
+            payload: Map.of(payload),
+          );
+      if (!mounted) return;
+      result.when(
+        success: (wasHeld) {
+          done += 1;
+          if (wasHeld) held += 1;
+        },
+        error: (_) {},
+      );
+    }
+    setState(() {
+      _runningBulk = false;
+      _selected = null;
+    });
+    unawaited(ref.read(_notifier.notifier).load());
+    final l10n = context.l10n;
+    _showSnack(
+      held > 0
+          ? l10n.adminApprovalSent
+          : l10n.adminBulkResult(done, records.length),
+      isError: done < records.length,
+    );
+  }
+
   Future<void> _runAction(AdminRecordAction action, AdminRecord record) async {
+    if (config.key == 'settings' && action.id == 'history') {
+      final changed = await showAdminSettingHistory(
+        context: context,
+        settingKey: record.field('key') ?? record.id,
+      );
+      if (changed == true && mounted) {
+        unawaited(ref.read(_notifier.notifier).load());
+      }
+      return;
+    }
     final payload = await showAdminActionDialog(
       context: context,
       action: action,
@@ -238,9 +398,18 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
     if (!mounted) return;
 
     result.when(
-      success: (_) {
+      success: (held) {
         unawaited(ref.read(_notifier.notifier).load());
-        _showSnack(context.l10n.adminActionDone);
+        // Held for a second person: nothing changed yet, and saying «تم»
+        // would send her looking for a change that is not there.
+        _showSnack(
+          held
+              ? context.l10n.adminApprovalSent
+              : context.l10n.adminActionDone,
+        );
+        if (config.key == 'approvals' || held) {
+          ref.invalidate(adminQueueDepthProvider('approvals'));
+        }
       },
       error: (failure) => _showSnack(_failureText(failure), isError: true),
     );
@@ -268,9 +437,18 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
     if (!mounted) return;
 
     result.when(
-      success: (_) {
+      success: (held) {
         unawaited(ref.read(_notifier.notifier).load());
-        _showSnack(context.l10n.adminActionDone);
+        // Held for a second person: nothing changed yet, and saying «تم»
+        // would send her looking for a change that is not there.
+        _showSnack(
+          held
+              ? context.l10n.adminApprovalSent
+              : context.l10n.adminActionDone,
+        );
+        if (config.key == 'approvals' || held) {
+          ref.invalidate(adminQueueDepthProvider('approvals'));
+        }
       },
       error: (failure) => _showSnack(_failureText(failure), isError: true),
     );
@@ -492,6 +670,41 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
   Future<void> _runCampaign(String id) async {
     final l10n = context.l10n;
     if (id.isEmpty) return;
+    // The number first. One tap used to send to the whole audience and tell
+    // her how many that was afterwards.
+    final audience = await ref
+        .read(adminRepositoryProvider)
+        .getCampaignAudience(id);
+    if (!mounted) return;
+    final count = audience.when<int?>(
+      success: (data) => data,
+      error: (failure) {
+        _showSnack(_failureText(failure), isError: true);
+        return null;
+      },
+    );
+    if (count == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.adminCampaignConfirmTitle),
+        content: Text(l10n.adminCampaignConfirmBody(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          if (count > 0)
+            PrimaryButton(
+              label: l10n.adminCampaignSend,
+              isExpanded: false,
+              onPressed: () => Navigator.pop(dialogContext, true),
+            ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     final result = await ref
         .read(adminRepositoryProvider)
         .runNotificationCampaign(id);
@@ -707,6 +920,8 @@ class _RecordsList extends StatelessWidget {
     required this.onOpen,
     required this.onAction,
     this.onRunCampaign,
+    this.selected,
+    this.onToggle,
   });
 
   final String keyName;
@@ -717,16 +932,34 @@ class _RecordsList extends StatelessWidget {
   final void Function(AdminRecordAction action, AdminRecord record) onAction;
   final ValueChanged<String>? onRunCampaign;
 
+  /// Rows picked for a bulk action; null when the list is not selecting.
+  final Set<String>? selected;
+  final ValueChanged<AdminRecord>? onToggle;
+
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 780;
+    final selected = this.selected;
+
+    Widget pickable(AdminRecord record, Widget tile) {
+      if (selected == null) return tile;
+      return Row(
+        children: [
+          Checkbox(
+            value: selected.contains(record.id),
+            onChanged: onToggle == null ? null : (_) => onToggle!(record),
+          ),
+          Expanded(child: tile),
+        ],
+      );
+    }
 
     return Column(
         children: [
           for (final entry in records.asMap().entries) ...[
             DsStaggerAnimations.item(
               index: entry.key,
-              child: _RecordTile(
+              child: pickable(entry.value, _RecordTile(
               keyName: keyName,
               record: entry.value,
               compact: compact,
@@ -737,18 +970,83 @@ class _RecordsList extends StatelessWidget {
                         action.appliesTo(entry.value),
                   )
                   .toList(),
-              onOpen: () => onOpen(entry.value),
+              // While picking, a tap picks; opening the record would lose
+              // the selection behind a sheet.
+              onOpen: selected != null
+                  ? () => onToggle?.call(entry.value)
+                  : () => onOpen(entry.value),
               onAction: (action) => onAction(action, entry.value),
-              onRunCampaign: onRunCampaign == null
+              // A campaign runs once; the server refuses a second run, so
+              // the button is only on the ones still waiting to go.
+              onRunCampaign:
+                  onRunCampaign == null || !_campaignIsRunnable(entry.value)
                   ? null
                   : () => onRunCampaign!(entry.value.id),
-              ),
+              )),
             ),
             if (entry.key < records.length - 1) DsGaps.vSm,
           ],
         ],
     );
   }
+}
+
+/// What can be done to the picked rows, and how many there are.
+class _BulkBar extends StatelessWidget {
+  const _BulkBar({
+    required this.selected,
+    required this.actions,
+    required this.running,
+    required this.onSelectAll,
+    required this.onRun,
+  });
+
+  final List<AdminRecord> selected;
+  final List<AdminRecordAction> actions;
+  final bool running;
+  final VoidCallback onSelectAll;
+  final ValueChanged<AdminRecordAction> onRun;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.console;
+    return CourtPanel(
+      padding: DsSpacing.paddingMd,
+      child: Wrap(
+        spacing: DsSpacing.sm,
+        runSpacing: DsSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            l10n.adminBulkSelected(selected.length),
+            style: context.dsText.bodyStrong.tint(palette.ink),
+          ),
+          TextButton(
+            onPressed: running ? null : onSelectAll,
+            child: Text(l10n.adminBulkSelectAll),
+          ),
+          if (running)
+            const SizedBox.square(
+              dimension: DsSizes.iconMd,
+              child: DsLoadingIndicator(),
+            )
+          else
+            for (final action in actions)
+              OutlinedButton.icon(
+                onPressed: () => onRun(action),
+                icon: Icon(action.icon, size: DsSizes.iconSm),
+                label: Text(action.label(l10n)),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _campaignIsRunnable(AdminRecord record) {
+  final status = record.status.toUpperCase();
+  return status == 'DRAFT' || status == 'SCHEDULED';
 }
 
 class _RecordTile extends StatelessWidget {
@@ -864,6 +1162,17 @@ class _RecordBadges extends StatelessWidget {
     final l10n = context.l10n;
     final palette = context.console;
     final isDisabled = record.flag('is_disabled') ?? false;
+    final suspendedUntil = DateTime.tryParse(
+      record.field('disabled_until') ?? '',
+    )?.toLocal();
+    final owner = record.field('assigned_name');
+    final waitingSince = DateTime.tryParse(
+      record.field('waiting_since') ?? '',
+    )?.toLocal();
+    // A day without an answer is the line between a queue and a complaint.
+    final overdue =
+        waitingSince != null &&
+        DateTime.now().difference(waitingSince) > const Duration(hours: 24);
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -880,12 +1189,25 @@ class _RecordBadges extends StatelessWidget {
           label: adminStatusLabel(l10n, record.status),
           color: context.toneColor(adminStatusTone(record.status)),
         ),
+        if (waitingSince != null)
+          CourtStatusPill(
+            label: l10n.adminTicketWaiting(
+              formatRelativeTime(l10n, waitingSince),
+            ),
+            color: overdue ? palette.critical : palette.caution,
+          ),
+        if (owner != null && owner.isNotEmpty)
+          AdminMetricPill(label: l10n.adminTicketOwner(owner)),
         // A suspended account reads as "customer" like any other unless the
         // suspension is said out loud, which is the one fact an operator
         // scanning this list most needs.
         if (isDisabled)
           CourtStatusPill(
-            label: l10n.adminStatusSuspended,
+            label: suspendedUntil == null
+                ? l10n.adminStatusSuspended
+                : l10n.adminSuspendedUntil(
+                    formatCalendarDate(l10n, suspendedUntil),
+                  ),
             color: palette.critical,
           ),
         if (onRunCampaign != null)

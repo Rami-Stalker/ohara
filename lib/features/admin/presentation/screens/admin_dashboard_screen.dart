@@ -9,6 +9,7 @@ import 'package:ohara/core/auth/app_permissions.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money_format.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/admin/data/models/admin_briefing_model.dart';
@@ -67,8 +68,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final destinations = adminJumpDestinations(
       ref.read(currentPermissionsProvider),
       context.l10n,
+      role: ref.read(currentUserRoleProvider),
     );
-    showAdminJumpPalette(context, destinations);
+    showAdminJumpPalette(
+      context,
+      destinations,
+      search: (query) async => adminSearchDestinations(
+        await ref.read(adminRecordSearchProvider)(query),
+      ),
+    );
   }
 
   @override
@@ -80,7 +88,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         final wide = width >= 1000;
         final gutter = width < 600 ? DsSpacing.md : DsSpacing.xl;
 
-        final work = [const AdminBriefingPanel(), DsGaps.vXxl, const _Doors()];
+        final work = [
+          if (ref.watch(adminBriefingAccessProvider)) ...[
+            const AdminBriefingPanel(),
+            DsGaps.vXxl,
+          ],
+          const _Doors(),
+        ];
         final reading = [const _Pulse(), DsGaps.vXxl, const _Thread()];
 
         return RefreshIndicator(
@@ -157,7 +171,11 @@ class _Sky extends ConsumerWidget {
     final l10n = context.l10n;
     final palette = context.console;
     final name = ref.watch(adminOperatorNameProvider);
-    final briefing = ref.watch(adminBriefingProvider);
+    // Not asked for when it is not hers to read: the sky then says welcome
+    // rather than reporting a failure.
+    final briefing = ref.watch(adminBriefingAccessProvider)
+        ? ref.watch(adminBriefingProvider)
+        : const AsyncValue<AdminBriefing>.loading();
     final now = DateTime.now();
 
     final greeting = now.hour < 12
@@ -434,6 +452,7 @@ class _DoorSpec {
     required this.path,
     required this.permission,
     this.queue,
+    this.roles,
   });
 
   final IconData icon;
@@ -441,10 +460,31 @@ class _DoorSpec {
   final String path;
   final String permission;
 
+  /// The roles the server admits, for the few routes it still guards by role
+  /// list instead of by permission. Null when the permission alone decides.
+  final Set<UserRole>? roles;
+
+  bool admits(Set<String> permissions, UserRole? role) {
+    final roles = this.roles;
+    // A known role outside the server's list is a door that answers 403.
+    if (roles != null && role != null && !roles.contains(role)) return false;
+    return permissions.isEmpty || permissions.contains(permission);
+  }
+
   /// The section whose backlog lights this door. Null for a room with no
   /// queue — finance is somewhere she goes, not something that waits.
   final String? queue;
 }
+
+/// Who the notification desk admits — `NotificationsController` reads its
+/// analytics and campaigns for these three roles only. Gating the doors on
+/// `admin:dashboard` alone showed them to finance, operations and moderation
+/// seats, every one of which the server then refused.
+const _notificationDeskRoles = {
+  UserRole.superAdmin,
+  UserRole.admin,
+  UserRole.support,
+};
 
 final _doors = <_DoorSpec>[
   _DoorSpec(
@@ -460,6 +500,13 @@ final _doors = <_DoorSpec>[
     path: RoutePaths.adminAccountVerifications,
     permission: AppPermissions.userManage,
     queue: 'accountVerifications',
+  ),
+  _DoorSpec(
+    icon: Icons.fact_check_rounded,
+    label: (c) => c.l10n.adminApprovals,
+    path: RoutePaths.adminApprovals,
+    permission: AppPermissions.auditRead,
+    queue: 'approvals',
   ),
   _DoorSpec(
     icon: Icons.gavel_rounded,
@@ -493,12 +540,14 @@ final _doors = <_DoorSpec>[
     label: (c) => c.l10n.adminCampaigns,
     path: RoutePaths.adminCampaigns,
     permission: AppPermissions.adminDashboard,
+    roles: _notificationDeskRoles,
   ),
   _DoorSpec(
     icon: Icons.query_stats_rounded,
     label: (c) => c.l10n.adminNotifyAnalytics,
     path: RoutePaths.adminNotificationAnalytics,
     permission: AppPermissions.adminDashboard,
+    roles: _notificationDeskRoles,
   ),
 ];
 
@@ -509,8 +558,9 @@ class _Doors extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final permissions = ref.watch(currentPermissionsProvider);
+    final role = ref.watch(currentUserRoleProvider);
     final doors = _doors
-        .where((d) => permissions.isEmpty || permissions.contains(d.permission))
+        .where((d) => d.admits(permissions, role))
         .toList(growable: false);
     if (doors.isEmpty) return const SizedBox.shrink();
 

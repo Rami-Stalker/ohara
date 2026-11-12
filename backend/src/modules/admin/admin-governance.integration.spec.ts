@@ -47,6 +47,21 @@ function dbTest(name: string, body: () => Promise<void>): void {
   });
 }
 
+/** Nested transactions flattened onto the one the test rolls back. */
+function flatten(tx: unknown): PrismaService {
+  return new Proxy(tx as Record<string, unknown>, {
+    get(target, prop, receiver) {
+      if (prop === '$transaction') {
+        return async (fn: unknown) => {
+          if (Array.isArray(fn)) return Promise.all(fn);
+          return (fn as (inner: unknown) => unknown)(tx);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  }) as unknown as PrismaService;
+}
+
 class Rollback extends Error {}
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -79,7 +94,7 @@ async function inRolledBackTx(body: (tx: Tx) => Promise<void>): Promise<void> {
  * here through the role it refuses.
  */
 function serviceFor(tx: Tx): AdminService {
-  const prismaLike = tx as unknown as PrismaService;
+  const prismaLike = flatten(tx);
   return new AdminService(
     prismaLike,
     {} as unknown as AuthService,
@@ -192,6 +207,283 @@ dbTest('a privileged role is refused until an authenticator exists', () =>
 
     // A refused grant is not an action, so it leaves no entry behind either.
     assert.equal((await auditEntries(tx, admin.id)).length, 0);
+  }),
+);
+
+dbTest('a support lead cannot suspend an administrator above her', () =>
+  inRolledBackTx(async (tx) => {
+    const lead = await makeUser(tx, 'lead', UserRole.SUPPORT_ADMIN);
+    const boss = await makeUser(tx, 'boss', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+
+    await assert.rejects(
+      () => service.updateUser(lead.id, boss.id, { disabled: true }),
+      /below your own/i,
+    );
+    const after = await tx.user.findUniqueOrThrow({ where: { id: boss.id } });
+    assert.equal(after.disabledAt, null);
+    assert.equal((await auditEntries(tx, lead.id)).length, 0);
+  }),
+);
+
+dbTest('an empty account change is refused rather than audited', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'noop', UserRole.ADMIN);
+    const shopper = await makeUser(tx, 'noop-subject');
+    const service = serviceFor(tx);
+
+    await assert.rejects(
+      () => service.updateUser(admin.id, shopper.id, { reason: 'nothing' }),
+      /role, a suspension/i,
+    );
+    assert.equal((await auditEntries(tx, admin.id)).length, 0);
+  }),
+);
+
+dbTest('a setting write answers masked, like the list', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'settings3', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+
+    const saved = await service.upsertSystemSetting(admin.id, {
+      key: `test.${unique('k')}`,
+      value: { token: 'hidden' },
+      sensitive: true,
+    });
+    assert.equal(saved.value, null);
+    assert.equal(saved.sensitive, true);
+
+    await assert.rejects(
+      () =>
+        service.upsertSystemSetting(admin.id, {
+          key: `test.${unique('k')}`,
+          value: undefined,
+        }),
+      /needs a value/i,
+    );
+  }),
+);
+
+dbTest('commission paging is over the ledger, not the rules beside it', () =>
+  inRolledBackTx(async (tx) => {
+    const service = serviceFor(tx);
+    await tx.commissionLedger.deleteMany({});
+    await tx.commissionRule.create({
+      data: { name: `rule ${unique('r')}`, rateBps: 1000 },
+    });
+
+    const query = new AdminListQueryDto();
+    query.limit = 5;
+    const page = await service.commissions(query);
+    // Every ledger row (none) is on page one, so there is no page two.
+    assert.equal(page.has_more, false);
+    assert.ok(page.items.length >= 1);
+  }),
+);
+
+dbTest('a ticket has one owner: the second claim is refused, a lead may take over', () =>
+  inRolledBackTx(async (tx) => {
+    const customer = await makeUser(tx, 'tk-c');
+    const first = await makeUser(tx, 'tk-a', UserRole.SUPPORT);
+    const second = await makeUser(tx, 'tk-b', UserRole.SUPPORT);
+    const lead = await makeUser(tx, 'tk-l', UserRole.SUPPORT_ADMIN);
+    const service = serviceFor(tx);
+    const ticket = await tx.supportTicket.create({
+      data: { userId: customer.id, subject: 'طلبي لم يصل' },
+    });
+
+    await service.claimSupportTicket(first, ticket.id, true);
+    await assert.rejects(
+      () => service.claimSupportTicket(second, ticket.id, true),
+      /already taken/i,
+    );
+    // Nor may she release what is not hers.
+    await assert.rejects(
+      () => service.claimSupportTicket(second, ticket.id, false),
+      /owner or a support lead/i,
+    );
+    let row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, first.id);
+
+    // An owner on leave must not strand the customer.
+    await service.claimSupportTicket(lead, ticket.id, true);
+    row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, lead.id);
+
+    await service.claimSupportTicket(lead, ticket.id, false);
+    row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, null);
+
+    const actions = (await auditEntries(tx, lead.id)).map((e) => e.action);
+    assert.deepEqual(actions.sort(), [
+      'support_ticket_claimed',
+      'support_ticket_released',
+    ]);
+  }),
+);
+
+dbTest('the support queue puts the longest wait first and names the owner', () =>
+  inRolledBackTx(async (tx) => {
+    const customer = await makeUser(tx, 'q-c');
+    const agent = await makeUser(tx, 'q-a', UserRole.SUPPORT);
+    const service = serviceFor(tx);
+    const marker = `wait ${unique('q')}`;
+    const older = await tx.supportTicket.create({
+      data: {
+        userId: customer.id,
+        subject: `${marker} older`,
+        lastMessageAt: new Date(Date.now() - 3 * 3600_000),
+        assignedTo: agent.id,
+      },
+    });
+    await tx.supportTicket.create({
+      data: {
+        userId: customer.id,
+        subject: `${marker} newer`,
+        lastMessageAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    const query = new AdminListQueryDto();
+    query.q = marker;
+    const page = await service.support(query);
+
+    assert.equal(page.items.length, 2);
+    assert.equal(page.items[0].id, older.id);
+    assert.equal(page.items[0].assigned_name, 'adm-q-a');
+    assert.ok(page.items[0].waiting_since);
+    assert.equal(page.items[1].assigned_name, null);
+  }),
+);
+
+dbTest('a timed suspension lifts on its own, and only the one that is due', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'timed', UserRole.ADMIN);
+    const brief = await makeUser(tx, 'timed-brief');
+    const long = await makeUser(tx, 'timed-long');
+    const forever = await makeUser(tx, 'timed-forever');
+    const service = serviceFor(tx);
+
+    const suspended = await service.updateUser(admin.id, brief.id, {
+      disabled: true,
+      disabled_for_days: 1,
+      reason: 'Cooling off',
+    });
+    assert.ok(suspended.disabled_until);
+    await service.updateUser(admin.id, long.id, {
+      disabled: true,
+      disabled_for_days: 30,
+    });
+    await service.updateUser(admin.id, forever.id, { disabled: true });
+
+    // Two days on: the one-day suspension is over, the others are not.
+    const later = new Date(Date.now() + 2 * 24 * 60 * 60_000);
+    await service.liftExpiredSuspensions(later);
+
+    const [b, l, f] = await Promise.all(
+      [brief, long, forever].map((u) =>
+        tx.user.findUniqueOrThrow({ where: { id: u.id } }),
+      ),
+    );
+    assert.equal(b.disabledAt, null);
+    assert.equal(b.disabledUntil, null);
+    assert.ok(l.disabledAt);
+    assert.ok(f.disabledAt);
+    assert.equal(f.disabledUntil, null);
+
+    // Restoring by hand clears the end with the suspension.
+    await service.updateUser(admin.id, long.id, { disabled: false });
+    const restored = await tx.user.findUniqueOrThrow({ where: { id: long.id } });
+    assert.equal(restored.disabledUntil, null);
+  }),
+);
+
+dbTest('an account its owner deleted is never lifted by the sweep', () =>
+  inRolledBackTx(async (tx) => {
+    const gone = await makeUser(tx, 'timed-gone');
+    await tx.user.update({
+      where: { id: gone.id },
+      data: {
+        disabledAt: new Date(),
+        disabledUntil: new Date(Date.now() - 1000),
+        deletedAt: new Date(),
+      },
+    });
+    await serviceFor(tx).liftExpiredSuspensions();
+    const row = await tx.user.findUniqueOrThrow({ where: { id: gone.id } });
+    assert.ok(row.disabledAt);
+  }),
+);
+
+dbTest('a duration without a suspension is refused', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'timed-bad', UserRole.ADMIN);
+    const shopper = await makeUser(tx, 'timed-bad-s');
+    await assert.rejects(
+      () =>
+        serviceFor(tx).updateUser(admin.id, shopper.id, {
+          disabled: false,
+          disabled_for_days: 3,
+        }),
+      /only applies to a suspension/,
+    );
+  }),
+);
+
+dbTest('a setting remembers what it was, and a rollback puts it back', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'hist', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+    const key = `test.${unique('h')}`;
+
+    await service.upsertSystemSetting(admin.id, { key, value: { rate: 10 } });
+    await service.upsertSystemSetting(admin.id, { key, value: { rate: 99 } });
+
+    const history = await service.systemSettingHistory(key);
+    assert.deepEqual(
+      history.items.map((v) => v.value),
+      [{ rate: 99 }, { rate: 10 }],
+    );
+    assert.equal(history.items[0].current, true);
+
+    const good = history.items[1];
+    const restoredFrom = (await service.systemSettingVersion(key, good.id)).id;
+    await service.upsertSystemSetting(
+      admin.id,
+      { key, value: { rate: 10 }, sensitive: false },
+      restoredFrom,
+    );
+
+    const setting = await tx.systemSetting.findUniqueOrThrow({ where: { key } });
+    assert.deepEqual(setting.value, { rate: 10 });
+    const after = await service.systemSettingHistory(key);
+    assert.equal(after.items.length, 3);
+    assert.equal(after.items[0].restored_from, good.id);
+
+    // The current value is not a rollback target.
+    await assert.rejects(
+      () => service.systemSettingVersion(key, after.items[0].id),
+      /already the current value/,
+    );
+  }),
+);
+
+dbTest('a sensitive setting\'s history lists without its values', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'hist2', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+    const key = `test.${unique('h')}`;
+    await service.upsertSystemSetting(admin.id, {
+      key,
+      value: { token: 'one' },
+      sensitive: true,
+    });
+    await service.upsertSystemSetting(admin.id, {
+      key,
+      value: { token: 'two' },
+    });
+    const history = await service.systemSettingHistory(key);
+    assert.ok(history.items.every((v) => v.value === null && v.sensitive));
   }),
 );
 

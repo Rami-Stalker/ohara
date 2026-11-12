@@ -35,6 +35,7 @@ class AdminActionField {
     this.seedFrom,
     this.constantValue,
     this.hint,
+    this.locked = false,
   });
 
   /// Choice field, seeded from the record's own current value.
@@ -47,7 +48,8 @@ class AdminActionField {
   }) : kind = AdminFieldKind.choice,
        maxLines = 1,
        constantValue = null,
-       hint = null;
+       hint = null,
+       locked = false;
 
   const AdminActionField.text({
     required this.key,
@@ -56,6 +58,7 @@ class AdminActionField {
     this.maxLines = 1,
     this.seedFrom,
     this.hint,
+    this.locked = false,
   }) : kind = AdminFieldKind.text,
        choices = const [],
        constantValue = null;
@@ -69,7 +72,8 @@ class AdminActionField {
        isRequired = false,
        maxLines = 1,
        constantValue = null,
-       hint = null;
+       hint = null,
+       locked = false;
 
   /// A value the action always sends, with nothing for the operator to fill in.
   const AdminActionField.constant({required this.key, required Object value})
@@ -80,7 +84,8 @@ class AdminActionField {
       maxLines = 1,
       seedFrom = null,
       constantValue = value,
-      hint = null;
+      hint = null,
+      locked = false;
 
   final String key;
   final AdminFieldKind kind;
@@ -94,6 +99,9 @@ class AdminActionField {
   final String? seedFrom;
   final Object? constantValue;
   final String Function(AppLocalizations)? hint;
+
+  /// Shown and sent, but not editable: the value identifies the record.
+  final bool locked;
 
   bool get isHidden => constantValue != null;
 
@@ -109,6 +117,7 @@ class AdminRecordAction {
     this.fields = const [],
     this.destructive = false,
     this.availableWhen,
+    this.bulk = false,
   });
 
   final String id;
@@ -121,6 +130,11 @@ class AdminRecordAction {
   /// Actions that only make sense for some rows — "restore" on an account that
   /// is not suspended is noise, and offering it invites a pointless request.
   final bool Function(AdminRecord record)? availableWhen;
+
+  /// Offered on a selection of rows as well as on one. Only for actions
+  /// whose form means the same for every row — a suspension, taking a
+  /// ticket — never for one seeded from a row's own values.
+  final bool bulk;
 
   bool appliesTo(AdminRecord record) =>
       availableWhen == null || availableWhen!(record);
@@ -254,12 +268,72 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       ],
     ),
   ],
+  'orders': [
+    AdminRecordAction(
+      id: 'cancel',
+      label: _lCancelOrder,
+      icon: Icons.cancel_outlined,
+      permission: AppPermissions.orderManage,
+      destructive: true,
+      availableWhen: _orderHasCancellableParcel,
+      fields: [
+        AdminActionField.constant(key: 'intent', value: 'cancel'),
+        AdminActionField.choice(
+          key: 'on_behalf',
+          label: _lCancelOnBehalf,
+          choices: _cancelOnBehalf,
+        ),
+        AdminActionField.text(
+          key: 'reason',
+          label: _lFieldReason,
+          isRequired: true,
+          maxLines: 3,
+          // The customer and the boutique both read it on the timeline.
+          hint: _lCancelReasonHint,
+        ),
+      ],
+    ),
+    AdminRecordAction(
+      id: 'refund',
+      label: _lRetryRefund,
+      icon: Icons.currency_exchange_rounded,
+      permission: AppPermissions.financeWrite,
+      availableWhen: _orderOwesRefund,
+      fields: [AdminActionField.constant(key: 'intent', value: 'refund')],
+    ),
+  ],
+  'approvals': [
+    AdminRecordAction(
+      id: 'approve',
+      label: _lApprove,
+      icon: Icons.verified_outlined,
+      permission: AppPermissions.auditRead,
+      availableWhen: _approvalIsPending,
+      fields: [
+        AdminActionField.constant(key: 'decision', value: 'approve'),
+        AdminActionField.text(key: 'note', label: _lFieldReason, maxLines: 3),
+      ],
+    ),
+    AdminRecordAction(
+      id: 'reject',
+      label: _lRefuse,
+      icon: Icons.do_not_disturb_alt_outlined,
+      permission: AppPermissions.auditRead,
+      destructive: true,
+      availableWhen: _approvalIsPending,
+      fields: [
+        AdminActionField.constant(key: 'decision', value: 'reject'),
+        AdminActionField.text(key: 'note', label: _lFieldReason, maxLines: 3),
+      ],
+    ),
+  ],
   'users': [
     AdminRecordAction(
       id: 'role',
       label: _lChangeRole,
       icon: Icons.badge_outlined,
       permission: AppPermissions.userManage,
+      availableWhen: _roleIsGrantable,
       fields: [
         AdminActionField.choice(
           key: 'role',
@@ -277,6 +351,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
     AdminRecordAction(
       id: 'suspend',
+      bulk: true,
       label: _lSuspendAccount,
       icon: Icons.block_outlined,
       permission: AppPermissions.userManage,
@@ -284,6 +359,13 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       availableWhen: _isNotDisabled,
       fields: [
         AdminActionField.constant(key: 'disabled', value: true),
+        // How long. The first choice is the default the form opens on, and
+        // it is the cautious one: a suspension that ends on its own.
+        AdminActionField.choice(
+          key: 'disabled_for_days',
+          label: _lSuspendFor,
+          choices: _suspensionLengths,
+        ),
         AdminActionField.text(
           key: 'reason',
           label: _lFieldReason,
@@ -294,6 +376,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
     AdminRecordAction(
       id: 'restore',
+      bulk: true,
       label: _lRestoreAccount,
       icon: Icons.lock_open_rounded,
       permission: AppPermissions.userManage,
@@ -369,6 +452,26 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
         ),
       ],
     ),
+    // One owner per conversation. Whoever takes it is the one whose phone
+    // rings when she writes back, and nobody else answers over her.
+    AdminRecordAction(
+      id: 'claim',
+      bulk: true,
+      label: _lClaimTicket,
+      icon: Icons.front_hand_outlined,
+      permission: AppPermissions.supportWrite,
+      availableWhen: _ticketIsUnowned,
+      fields: [AdminActionField.constant(key: 'claim', value: true)],
+    ),
+    AdminRecordAction(
+      id: 'release',
+      bulk: true,
+      label: _lReleaseTicket,
+      icon: Icons.undo_rounded,
+      permission: AppPermissions.supportWrite,
+      availableWhen: _ticketIsOwned,
+      fields: [AdminActionField.constant(key: 'claim', value: false)],
+    ),
     // The answer itself. Posted into the conversation the customer's app
     // shows, and she is notified; the ticket moves to «بانتظارها».
     AdminRecordAction(
@@ -393,6 +496,9 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       label: _lDecideCase,
       icon: Icons.gavel_outlined,
       permission: AppPermissions.contentModerate,
+      // A decision is enforced on the target — an upheld report takes the
+      // post down — so a decided case is closed and is not offered again.
+      availableWhen: _caseIsUndecided,
       fields: [
         AdminActionField.choice(
           key: 'status',
@@ -446,17 +552,29 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
   ],
   'settings': [
+    // Opens the setting's history rather than a form; the section screen
+    // knows this id. Each version can be put back from there.
+    AdminRecordAction(
+      id: 'history',
+      label: _lSettingHistory,
+      icon: Icons.history_rounded,
+      permission: AppPermissions.authorizationManage,
+    ),
     AdminRecordAction(
       id: 'edit',
       label: _lEditSetting,
       icon: Icons.tune_rounded,
       permission: AppPermissions.authorizationManage,
       fields: [
+        // The key is which setting this is. Editable, a typo here did not
+        // rename the setting — it quietly created a second one and left the
+        // real one unchanged.
         AdminActionField.text(
           key: 'key',
           label: _lFieldSettingKey,
           isRequired: true,
           seedFrom: 'key',
+          locked: true,
         ),
         AdminActionField.text(
           key: 'value',
@@ -524,12 +642,76 @@ const adminSectionCreateActions = <String, AdminRecordAction>{
   ),
 };
 
+/// The role form can only show a role it offers. On an account holding one it
+/// does not — `SUPER_ADMIN` — the dropdown fell back to its first choice, so
+/// opening the form and pressing apply demoted the super administrator to a
+/// shopper. The action is simply not offered there.
+bool _roleIsGrantable(AdminRecord record) {
+  final role = (record.field('role') ?? '').toUpperCase();
+  return role.isEmpty || _grantableRoles.any((choice) => choice.value == role);
+}
 bool _isDisabled(AdminRecord record) => record.flag('is_disabled') ?? false;
 bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
 /// The server refuses a reply to a closed conversation, so the console does
 /// not offer one.
 bool _ticketAcceptsReplies(AdminRecord record) =>
     (record.field('status') ?? '').toUpperCase() != 'CLOSED';
+/// A parcel support may still call off: nothing has left the boutique, or
+/// the courier gave up on it. Mirrors the ADMIN edges in the server's table.
+const _cancellableParcelStates = {
+  'new',
+  'awaiting_seller_confirmation',
+  'preparing',
+  'ready_to_ship',
+  'delivery_failed',
+};
+
+/// A parcel that ended without being delivered and may still owe money back.
+const _refundOwedParcelStates = {
+  'cancelled_by_customer',
+  'cancelled_by_seller',
+  'rejected_on_delivery',
+  'refund_pending',
+};
+
+Iterable<String> _parcelStates(AdminRecord record) {
+  final parcels = record.raw['seller_orders'];
+  if (parcels is! List) return const [];
+  return parcels.whereType<Map<String, dynamic>>().map(
+    (parcel) => '${parcel['status'] ?? ''}'.toLowerCase(),
+  );
+}
+
+bool _orderHasCancellableParcel(AdminRecord record) =>
+    _parcelStates(record).any(_cancellableParcelStates.contains);
+
+bool _orderOwesRefund(AdminRecord record) =>
+    (record.field('payment_status') ?? '').toLowerCase() == 'paid' &&
+    _parcelStates(record).any(_refundOwedParcelStates.contains);
+
+/// `''` is "until restored": sent as nothing, so the server keeps no end.
+const _suspensionLengths = [
+  AdminChoice('1', _lSuspendOneDay),
+  AdminChoice('7', _lSuspendOneWeek),
+  AdminChoice('30', _lSuspendOneMonth),
+  AdminChoice('', _lSuspendUntilRestored),
+];
+
+const _cancelOnBehalf = [
+  AdminChoice('customer', _lOnBehalfCustomer),
+  AdminChoice('seller', _lOnBehalfSeller),
+];
+
+bool _approvalIsPending(AdminRecord record) =>
+    (record.field('status') ?? '').toUpperCase() == 'PENDING';
+bool _ticketIsOwned(AdminRecord record) =>
+    (record.field('assigned_to') ?? '').isNotEmpty;
+bool _ticketIsUnowned(AdminRecord record) =>
+    !_ticketIsOwned(record) && _ticketAcceptsReplies(record);
+bool _caseIsUndecided(AdminRecord record) {
+  final status = (record.field('status') ?? '').toUpperCase();
+  return status != 'APPROVED' && status != 'REJECTED';
+}
 /// The commissions payload is one list of two kinds of row. Only a ledger
 /// entry has a settlement status to move; a rule is a rate, not a payment.
 bool _isLedgerEntry(AdminRecord record) => record.field('kind') == 'ledger';
@@ -575,7 +757,23 @@ String _lSuspendAccount(AppLocalizations l) => l.adminActionSuspendAccount;
 String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
+String _lApprove(AppLocalizations l) => l.adminApprovalApprove;
+String _lSettingHistory(AppLocalizations l) => l.adminSettingHistory;
+String _lSuspendFor(AppLocalizations l) => l.adminSuspendFor;
+String _lSuspendOneDay(AppLocalizations l) => l.adminSuspendOneDay;
+String _lSuspendOneWeek(AppLocalizations l) => l.adminSuspendOneWeek;
+String _lSuspendOneMonth(AppLocalizations l) => l.adminSuspendOneMonth;
+String _lSuspendUntilRestored(AppLocalizations l) => l.adminSuspendUntilRestored;
+String _lCancelOrder(AppLocalizations l) => l.adminOrderCancel;
+String _lRetryRefund(AppLocalizations l) => l.adminOrderRetryRefund;
+String _lCancelOnBehalf(AppLocalizations l) => l.adminOrderCancelOnBehalf;
+String _lOnBehalfCustomer(AppLocalizations l) => l.adminOrderOnBehalfCustomer;
+String _lOnBehalfSeller(AppLocalizations l) => l.adminOrderOnBehalfSeller;
+String _lCancelReasonHint(AppLocalizations l) => l.adminOrderCancelReasonHint;
+String _lRefuse(AppLocalizations l) => l.adminApprovalRefuse;
 String _lTriage(AppLocalizations l) => l.adminActionTriage;
+String _lClaimTicket(AppLocalizations l) => l.adminActionClaimTicket;
+String _lReleaseTicket(AppLocalizations l) => l.adminActionReleaseTicket;
 String _lReplyToCustomer(AppLocalizations l) => l.adminActionReplyToCustomer;
 String _lFieldReply(AppLocalizations l) => l.adminFieldReply;
 String _lDecideCase(AppLocalizations l) => l.adminActionDecideCase;
@@ -653,6 +851,7 @@ String adminStatusLabel(AppLocalizations l10n, String token) {
     'DELIVERED' => l10n.orderStateDelivered,
     'PARTIALLY_CANCELLED' => l10n.orderStatePartiallyCancelled,
     'CANCELLED' => l10n.orderStateCancelled,
+    'EXPIRED' => l10n.adminStatusExpired,
     'REFUNDED' => l10n.adminStatusRefunded,
     // Audit severities.
     'INFO' => l10n.adminStatusInfo,
@@ -734,6 +933,14 @@ String adminRecordTitle(
   String section,
   AdminRecord record,
 ) {
+  if (section == 'approvals') {
+    return switch (record.field('action')) {
+      'user.grant_role' => l10n.adminApprovalGrantRole,
+      'commission.mark_paid' => l10n.adminApprovalMarkPaid,
+      'setting.change_sensitive' => l10n.adminApprovalSensitiveSetting,
+      _ => record.title,
+    };
+  }
   if (section != 'audit') return record.title;
   return switch (record.title) {
     'login' => l10n.adminAuditLogin,
@@ -784,6 +991,12 @@ String adminRecordSubtitle(
   String section,
   AdminRecord record,
 ) => switch ((section, record.subtitle)) {
+  // What is being asked for, and by whom.
+  ('approvals', _) => [
+    record.field('summary') ?? '',
+    if ((record.field('requester_name') ?? '').isNotEmpty)
+      l10n.adminApprovalRequestedBy(record.field('requester_name')!),
+  ].where((part) => part.isNotEmpty).join(' · '),
   ('audit', 'auth') => l10n.adminAuditAreaAuth,
   ('audit', 'account') => l10n.adminAuditAreaAccount,
   ('reports', 'sales') => l10n.adminReportTypeSales,

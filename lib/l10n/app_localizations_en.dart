@@ -16303,4 +16303,216 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rateApp => 'Rate the app';
+
+  @override
+  String get adminActionClaimTicket => 'Take this ticket';
+
+  @override
+  String get adminActionReleaseTicket => 'Put back in the queue';
+
+  @override
+  String adminTicketOwner(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String adminTicketWaiting(String since) {
+    return 'Waiting since $since';
+  }
+
+  @override
+  String get adminCampaignConfirmTitle => 'Run this campaign?';
+
+  @override
+  String adminCampaignConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It will reach $count accounts. It cannot be recalled once sent.',
+      one: 'It will reach one account. It cannot be recalled once sent.',
+      zero: 'This campaign reaches no accounts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCampaignSend => 'Send';
+
+  @override
+  String get adminApprovals => 'Approvals';
+
+  @override
+  String get adminApprovalApprove => 'Approve';
+
+  @override
+  String get adminApprovalRefuse => 'Refuse';
+
+  @override
+  String get adminApprovalSent =>
+      'Sent for a second person to approve — nothing has changed yet.';
+
+  @override
+  String get adminApprovalGrantRole => 'Grant a staff role';
+
+  @override
+  String get adminApprovalMarkPaid => 'Mark commission paid';
+
+  @override
+  String get adminApprovalSensitiveSetting => 'Change a sensitive setting';
+
+  @override
+  String adminApprovalRequestedBy(String name) {
+    return 'Asked by $name';
+  }
+
+  @override
+  String get adminStatusExpired => 'Expired';
+
+  @override
+  String get adminOrderCancel => 'Cancel order';
+
+  @override
+  String get adminOrderRetryRefund => 'Complete refund';
+
+  @override
+  String get adminOrderCancelOnBehalf => 'At whose request?';
+
+  @override
+  String get adminOrderOnBehalfCustomer => 'The customer asked';
+
+  @override
+  String get adminOrderOnBehalfSeller => 'The boutique cannot fulfil it';
+
+  @override
+  String get adminOrderCancelReasonHint =>
+      'The customer and the boutique both read this on the order.';
+
+  @override
+  String get adminJumpRecords => 'Records';
+
+  @override
+  String get adminSuspendFor => 'For how long';
+
+  @override
+  String get adminSuspendOneDay => 'One day';
+
+  @override
+  String get adminSuspendOneWeek => 'One week';
+
+  @override
+  String get adminSuspendOneMonth => 'One month';
+
+  @override
+  String get adminSuspendUntilRestored => 'Until someone restores it';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return 'Suspended until $date';
+  }
+
+  @override
+  String get adminBulkSelect => 'Select several';
+
+  @override
+  String get adminBulkSelectAll => 'Select all';
+
+  @override
+  String adminBulkSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: 'One selected',
+      zero: 'Nothing selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminBulkResult(int done, int total) {
+    return 'Done $done of $total';
+  }
+
+  @override
+  String adminBulkLimit(int limit) {
+    return 'You can select up to $limit rows at a time';
+  }
+
+  @override
+  String get adminAuditVerify => 'Verify the trail';
+
+  @override
+  String get adminAuditExport => 'Export the trail';
+
+  @override
+  String get adminAuditExportFailed => 'Could not save the file';
+
+  @override
+  String get adminAuditIntact => 'The trail is intact';
+
+  @override
+  String get adminAuditNotIntact => 'The trail has been tampered with';
+
+  @override
+  String adminAuditChecked(int lines, int pruned) {
+    return 'Checked $lines lines and $pruned removed by retention';
+  }
+
+  @override
+  String adminAuditAltered(String seq) {
+    return 'First edited line: #$seq';
+  }
+
+  @override
+  String adminAuditBroken(String seq) {
+    return 'First break in the chain: #$seq';
+  }
+
+  @override
+  String adminAuditRemoved(String seq) {
+    return 'First unexplained removal: #$seq';
+  }
+
+  @override
+  String adminAuditUnchained(int count) {
+    return '$count lines without a hash';
+  }
+
+  @override
+  String get adminAuditHead =>
+      'Hash of the newest line — keep it outside the system to compare later';
+
+  @override
+  String get adminAuditCopyHead => 'Copy hash';
+
+  @override
+  String get adminAuditHeadCopied => 'Hash copied';
+
+  @override
+  String get adminSettingHistory => 'History';
+
+  @override
+  String adminSettingHistoryTitle(String key) {
+    return 'Earlier values of “$key”';
+  }
+
+  @override
+  String get adminSettingCurrent => 'Current';
+
+  @override
+  String get adminSettingRestore => 'Restore this value';
+
+  @override
+  String get adminSettingRestored => 'Value restored';
+
+  @override
+  String get adminSettingHidden => 'Sensitive value — not shown';
+
+  @override
+  String adminSettingChangedBy(String name) {
+    return 'Changed by $name';
+  }
+
+  @override
+  String get adminSettingWasRollback => 'A rollback to an earlier value';
 }

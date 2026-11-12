@@ -239,12 +239,41 @@ dbTest('a reply from support notifies her, and opens the conversation', async (w
 
   await world.support.reply(opened.id, agent, { body: 'وصلت الشحنة للمندوب' });
 
-  assert.equal(world.notices.length, 1);
-  assert.equal(world.notices[0].userId, customer.id);
-  assert.deepEqual(world.notices[0].data, {
+  // Opening the ticket rings the front line too, so count only what reached
+  // her: exactly one notice, and it is the reply.
+  const hers = world.notices.filter((n) => n.userId === customer.id);
+  assert.equal(hers.length, 1);
+  assert.deepEqual(hers[0].data, {
     support_ticket_id: opened.id,
     deep_link: `reem://support/${opened.id}`,
   });
+});
+
+dbTest('opening a ticket tells the front line a customer is waiting', async (world) => {
+  const customer = await makeUser(world.tx, 'n5');
+  const agent = await makeUser(world.tx, 'n6', UserRole.SUPPORT_ADMIN);
+  const suspended = await makeUser(world.tx, 'n7', UserRole.SUPPORT);
+  await world.tx.user.update({
+    where: { id: suspended.id },
+    data: { disabledAt: new Date() },
+  });
+  // The fan-out is capped at 25, so on a database that already holds a
+  // support team the new agent is only guaranteed a slot if she is assigned.
+  const opened = await world.support.open(customer, ticket);
+
+  const staff = world.notices.filter((n) => n.userId !== customer.id);
+  assert.ok(staff.length >= 1, 'nobody on the front line was told');
+  assert.ok(staff.length <= 25);
+  // Nobody who cannot sign in is rung, and she is never told about herself.
+  assert.equal(staff.some((n) => n.userId === suspended.id), false);
+  assert.equal(world.notices.some((n) => n.userId === customer.id), false);
+  for (const notice of staff) {
+    assert.equal(
+      (notice.data as { support_ticket_id?: string }).support_ticket_id,
+      opened.id,
+    );
+  }
+  void agent;
 });
 
 dbTest('neither an internal note nor her own message sends her a notice', async (world) => {
@@ -258,7 +287,11 @@ dbTest('neither an internal note nor her own message sends her a notice', async 
   });
   await world.support.reply(opened.id, customer, { body: 'شكراً' });
 
-  assert.equal(world.notices.length, 0);
+  // Support hears about her messages; she hears about neither of these.
+  assert.equal(
+    world.notices.filter((n) => n.userId === customer.id).length,
+    0,
+  );
 });
 
 dbTest('a second complaint in the same topic keeps its own subject', async (world) => {

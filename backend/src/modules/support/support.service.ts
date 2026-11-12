@@ -178,6 +178,16 @@ export class SupportService {
       },
     });
 
+    // Whoever answers first owns the conversation, unless somebody already
+    // does. Conditional on it still being unowned, so two agents answering in
+    // the same second do not take turns overwriting each other.
+    if (isStaff && !input.internal && ticket.userId !== author.id) {
+      await this.prisma.supportTicket.updateMany({
+        where: { id: ticketId, assignedTo: null },
+        data: { assignedTo: author.id },
+      });
+    }
+
     // An answer she is not told about is an answer she reads a day late.
     // Only a staff reply to someone else's ticket: an internal note is not an
     // answer, and support writing on its own ticket has nobody to tell.
@@ -222,13 +232,24 @@ export class SupportService {
   ) {
     if (!this.notifications) return;
     try {
-      const recipients = assignedTo
-        ? [assignedTo]
+      // An owner who has since been suspended or deleted cannot answer; a
+      // ticket that rings only her phone rings nobody. Fall back to the line.
+      const owner = assignedTo
+        ? await this.prisma.user.findFirst({
+            where: { id: assignedTo, deletedAt: null, disabledAt: null },
+            select: { id: true },
+          })
+        : null;
+      const recipients = owner
+        ? [owner.id]
         : (
             await this.prisma.user.findMany({
               where: {
                 role: { in: [UserRole.SUPPORT, UserRole.SUPPORT_ADMIN] },
                 deletedAt: null,
+                // A suspended agent cannot sign in to answer; ringing her
+                // phone only spends one of the capped slots on nobody.
+                disabledAt: null,
               },
               select: { id: true },
               take: 25,

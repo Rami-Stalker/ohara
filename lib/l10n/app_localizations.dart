@@ -27864,6 +27864,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate the app'**
   String get rateApp;
+
+  /// Row action: the agent takes ownership of a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Take this ticket'**
+  String get adminActionClaimTicket;
+
+  /// Row action: release ownership of a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in the queue'**
+  String get adminActionReleaseTicket;
+
+  /// Pill on a support row naming the agent who owns the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String adminTicketOwner(String name);
+
+  /// Pill on a support row: how long the customer has waited for support
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting since {since}'**
+  String adminTicketWaiting(String since);
+
+  /// Title of the confirmation before a campaign is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Run this campaign?'**
+  String get adminCampaignConfirmTitle;
+
+  /// Body of the campaign confirmation, with the audience size
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{This campaign reaches no accounts.} =1{It will reach one account. It cannot be recalled once sent.} other{It will reach {count} accounts. It cannot be recalled once sent.}}'**
+  String adminCampaignConfirmBody(int count);
+
+  /// Confirm button of the campaign confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get adminCampaignSend;
+
+  /// Admin section: changes waiting for a second person
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get adminApprovals;
+
+  /// Row action: approve a held change
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprovalApprove;
+
+  /// Row action: refuse or withdraw a held change
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get adminApprovalRefuse;
+
+  /// Snack shown when a change was held for two-person approval
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for a second person to approve — nothing has changed yet.'**
+  String get adminApprovalSent;
+
+  /// Title of an approval request to grant a privileged role
+  ///
+  /// In en, this message translates to:
+  /// **'Grant a staff role'**
+  String get adminApprovalGrantRole;
+
+  /// Title of an approval request to mark commission paid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark commission paid'**
+  String get adminApprovalMarkPaid;
+
+  /// Title of an approval request to change a sensitive setting
+  ///
+  /// In en, this message translates to:
+  /// **'Change a sensitive setting'**
+  String get adminApprovalSensitiveSetting;
+
+  /// Who opened an approval request
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by {name}'**
+  String adminApprovalRequestedBy(String name);
+
+  /// Status of an approval request nobody answered in time
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get adminStatusExpired;
+
+  /// Row action: support cancels what can still be cancelled in an order
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get adminOrderCancel;
+
+  /// Row action: finish refunds that are owed and stuck
+  ///
+  /// In en, this message translates to:
+  /// **'Complete refund'**
+  String get adminOrderRetryRefund;
+
+  /// Field: whose decision the cancellation is
+  ///
+  /// In en, this message translates to:
+  /// **'At whose request?'**
+  String get adminOrderCancelOnBehalf;
+
+  /// Choice: the customer asked to cancel
+  ///
+  /// In en, this message translates to:
+  /// **'The customer asked'**
+  String get adminOrderOnBehalfCustomer;
+
+  /// Choice: the boutique cannot fulfil the order
+  ///
+  /// In en, this message translates to:
+  /// **'The boutique cannot fulfil it'**
+  String get adminOrderOnBehalfSeller;
+
+  /// Hint under the cancellation reason
+  ///
+  /// In en, this message translates to:
+  /// **'The customer and the boutique both read this on the order.'**
+  String get adminOrderCancelReasonHint;
+
+  /// Heading over records found by the console search, below the sections
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get adminJumpRecords;
+
+  /// Field: how long a suspension lasts
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get adminSuspendFor;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One day'**
+  String get adminSuspendOneDay;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One week'**
+  String get adminSuspendOneWeek;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One month'**
+  String get adminSuspendOneMonth;
+
+  /// Suspension length: indefinite
+  ///
+  /// In en, this message translates to:
+  /// **'Until someone restores it'**
+  String get adminSuspendUntilRestored;
+
+  /// Pill on a user row whose suspension lifts on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended until {date}'**
+  String adminSuspendedUntil(String date);
+
+  /// Tooltip: enter selection mode for a bulk action
+  ///
+  /// In en, this message translates to:
+  /// **'Select several'**
+  String get adminBulkSelect;
+
+  /// Button: select every row shown (up to the limit)
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get adminBulkSelectAll;
+
+  /// How many rows are picked for a bulk action
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{One selected} other{{count} selected}}'**
+  String adminBulkSelected(int count);
+
+  /// Result of a bulk action: how many rows it went through for
+  ///
+  /// In en, this message translates to:
+  /// **'Done {done} of {total}'**
+  String adminBulkResult(int done, int total);
+
+  /// Refusal when selecting beyond the bulk limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {limit} rows at a time'**
+  String adminBulkLimit(int limit);
+
+  /// Tooltip: check the audit trail hash chain
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the trail'**
+  String get adminAuditVerify;
+
+  /// Tooltip: export the audit trail as CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Export the trail'**
+  String get adminAuditExport;
+
+  /// Error when the exported audit file cannot be saved or shared
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file'**
+  String get adminAuditExportFailed;
+
+  /// Verdict: the hash chain closes
+  ///
+  /// In en, this message translates to:
+  /// **'The trail is intact'**
+  String get adminAuditIntact;
+
+  /// Verdict: the hash chain does not close
+  ///
+  /// In en, this message translates to:
+  /// **'The trail has been tampered with'**
+  String get adminAuditNotIntact;
+
+  /// How much of the trail was checked
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {lines} lines and {pruned} removed by retention'**
+  String adminAuditChecked(int lines, int pruned);
+
+  /// Fault: a line no longer matches its hash
+  ///
+  /// In en, this message translates to:
+  /// **'First edited line: #{seq}'**
+  String adminAuditAltered(String seq);
+
+  /// Fault: a line does not point at the one before
+  ///
+  /// In en, this message translates to:
+  /// **'First break in the chain: #{seq}'**
+  String adminAuditBroken(String seq);
+
+  /// Fault: a line removed outside the retention policy
+  ///
+  /// In en, this message translates to:
+  /// **'First unexplained removal: #{seq}'**
+  String adminAuditRemoved(String seq);
+
+  /// Fault: lines written without a hash
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines without a hash'**
+  String adminAuditUnchained(int count);
+
+  /// Label over the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Hash of the newest line — keep it outside the system to compare later'**
+  String get adminAuditHead;
+
+  /// Button: copy the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Copy hash'**
+  String get adminAuditCopyHead;
+
+  /// Confirmation after copying the head hash
+  ///
+  /// In en, this message translates to:
+  /// **'Hash copied'**
+  String get adminAuditHeadCopied;
+
+  /// Row action: a setting's earlier values
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get adminSettingHistory;
+
+  /// Title of the setting history sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier values of “{key}”'**
+  String adminSettingHistoryTitle(String key);
+
+  /// Pill on the current version of a setting
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get adminSettingCurrent;
+
+  /// Button: roll a setting back to this version
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this value'**
+  String get adminSettingRestore;
+
+  /// Confirmation after a rollback
+  ///
+  /// In en, this message translates to:
+  /// **'Value restored'**
+  String get adminSettingRestored;
+
+  /// Placeholder for a sensitive version's value
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive value — not shown'**
+  String get adminSettingHidden;
+
+  /// Who wrote a setting version
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by {name}'**
+  String adminSettingChangedBy(String name);
+
+  /// Marks a version that was itself a rollback
+  ///
+  /// In en, this message translates to:
+  /// **'A rollback to an earlier value'**
+  String get adminSettingWasRollback;
 }
 
 class _AppLocalizationsDelegate

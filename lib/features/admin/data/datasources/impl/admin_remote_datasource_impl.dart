@@ -8,6 +8,7 @@ import 'package:ohara/features/admin/data/models/admin_console_model.dart';
 import 'package:ohara/features/admin/data/models/admin_stats_model.dart';
 import 'package:ohara/features/admin/data/models/analytics_dashboard_model.dart';
 import 'package:ohara/features/admin/data/models/notification_analytics_model.dart';
+import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 
 final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
     implements AdminRemoteDataSource {
@@ -108,8 +109,106 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
-  Future<void> updateUser(String id, Map<String, dynamic> payload) async {
-    await patchJson(ApiEndpoints.adminUser(id), body: payload);
+  Future<int> getCampaignAudience(String campaignId) async {
+    final json = await getJson(
+      ApiEndpoints.notificationAdminCampaignAudience(campaignId),
+    );
+    return (json['recipients'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<bool> updateUser(String id, Map<String, dynamic> payload) async {
+    return _held(await patchJson(ApiEndpoints.adminUser(id), body: payload));
+  }
+
+  /// The server answers a held change with `approval_required` instead of
+  /// the changed record.
+  bool _held(Map<String, dynamic> json) => json['approval_required'] == true;
+
+  @override
+  Future<void> cancelOrder(String id, Map<String, dynamic> payload) async {
+    await postJson(ApiEndpoints.adminOrderCancel(id), body: payload);
+  }
+
+  @override
+  Future<List<AdminSettingVersion>> settingHistory(String key) async {
+    final json = await getJson(ApiEndpoints.adminSystemSettingHistory(key));
+    final items = json['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(AdminSettingVersion.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<bool> rollbackSetting(String key, String versionId) async => _held(
+    await postJson(
+      ApiEndpoints.adminSystemSettingRollback(key),
+      body: {'version_id': versionId},
+    ),
+  );
+
+  @override
+  Future<AdminAuditVerdict> verifyAuditChain() async =>
+      AdminAuditVerdict.fromJson(await getJson(ApiEndpoints.adminAuditVerify));
+
+  @override
+  Future<AdminExportFile> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) async {
+    try {
+      final response = await dio.get<List<int>>(
+        ApiEndpoints.adminAuditExport,
+        queryParameters: {
+          if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+          if (severity != null && severity.isNotEmpty) 'status': severity,
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final disposition =
+          // l10n-ignore: an HTTP header name
+          response.headers.value('content-disposition') ?? '';
+      final name = RegExp(r'filename="?([^";]+)"?').firstMatch(disposition);
+      return AdminExportFile(
+        bytes: response.data ?? const <int>[],
+        // l10n-ignore: a file name, not copy
+        filename: name?.group(1) ?? 'ohara-audit.csv',
+      );
+    } on DioException catch (error) {
+      throw ErrorMapper.fromDio(error);
+    }
+  }
+
+  @override
+  Future<List<AdminSearchHit>> search(String query) async {
+    final json = await getJson(ApiEndpoints.adminSearch, query: {'q': query});
+    final hits = json['hits'];
+    if (hits is! List) return const [];
+    return hits
+        .whereType<Map<String, dynamic>>()
+        .map(AdminSearchHit.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> refundOrder(String id) async {
+    await postJson(ApiEndpoints.adminOrderRefund(id));
+  }
+
+  @override
+  Future<void> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) async {
+    await postJson(
+      approve
+          ? ApiEndpoints.adminApprovalApprove(id)
+          : ApiEndpoints.adminApprovalReject(id),
+      body: {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+    );
   }
 
   @override
@@ -144,16 +243,20 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
-  Future<void> updateCommissionLedger(
+  Future<bool> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
   ) async {
-    await patchJson(ApiEndpoints.adminCommissionLedger(id), body: payload);
+    return _held(
+      await patchJson(ApiEndpoints.adminCommissionLedger(id), body: payload),
+    );
   }
 
   @override
-  Future<void> upsertSystemSetting(Map<String, dynamic> payload) async {
-    await postJson(ApiEndpoints.adminSystemSettings, body: payload);
+  Future<bool> upsertSystemSetting(Map<String, dynamic> payload) async {
+    return _held(
+      await postJson(ApiEndpoints.adminSystemSettings, body: payload),
+    );
   }
 
   @override

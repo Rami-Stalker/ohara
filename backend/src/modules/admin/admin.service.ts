@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -33,6 +34,7 @@ import { AuditService } from '../auth/audit.service';
 import { PRIVILEGED_ROLES, TotpService } from '../auth/totp/totp.service';
 import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import {
+  AdminAuditQueryDto,
   AdminListQueryDto,
   CreateCommissionRuleDto,
   UpdateCommissionLedgerDto,
@@ -109,6 +111,64 @@ function pageOf<T>(
     total,
     has_more: query.page * query.limit < total,
   };
+}
+
+/**
+ * How far up the staff ladder each role sits.
+ *
+ * `user:manage` is held by five roles, and until this existed it let every
+ * one of them do anything to any account: a support lead could promote a
+ * friend to `SUPER_ADMIN`, or suspend the super administrator who hired her.
+ * The permission says she may manage accounts; this says *which* — those
+ * strictly below her, into roles strictly below her. `SUPER_ADMIN` sits
+ * above the ladder and is the only role that may grant or touch its own rank.
+ */
+export const ROLE_RANK: Readonly<Record<UserRole, number>> = Object.freeze({
+  [UserRole.SUPER_ADMIN]: 100,
+  [UserRole.ADMIN]: 80,
+  [UserRole.OPERATIONS_ADMIN]: 70,
+  [UserRole.SUPPORT_ADMIN]: 50,
+  [UserRole.FINANCE_ADMIN]: 50,
+  [UserRole.CONTENT_MODERATOR]: 50,
+  [UserRole.SUPPORT]: 40,
+  [UserRole.SELLER]: 0,
+  [UserRole.CUSTOMER]: 0,
+});
+
+/**
+ * Whether [actor] may change an account that holds [target], into [next].
+ * Exported so the rule can be pinned by a test without a database.
+ */
+export function mayAdminister(
+  actor: UserRole,
+  target: UserRole,
+  next?: UserRole,
+): boolean {
+  if (actor === UserRole.SUPER_ADMIN) return true;
+  const rank = ROLE_RANK[actor] ?? 0;
+  if ((ROLE_RANK[target] ?? 0) >= rank) return false;
+  if (next !== undefined && (ROLE_RANK[next] ?? 0) >= rank) return false;
+  return true;
+}
+
+/** Who may take over, or release, a ticket somebody else owns. */
+const SUPPORT_LEAD_ROLES: UserRole[] = [
+  UserRole.SUPER_ADMIN,
+  UserRole.ADMIN,
+  UserRole.SUPPORT_ADMIN,
+];
+
+/** A ceiling on one export; the filters narrow a larger trail. */
+const AUDIT_EXPORT_LIMIT = 10_000;
+
+/**
+ * One spreadsheet cell. A cell that opens with `=`, `+`, `-` or `@` is a
+ * formula to Excel, and metadata carries text people typed — so those are
+ * prefixed with an apostrophe rather than executed on an auditor's machine.
+ */
+function csvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /** How many of a ticket's latest messages the support queue shows. */
@@ -221,9 +281,10 @@ export class AdminService {
     const primary = (
       rows: { currency: Currency; _sum: { itemsSubtotal: Prisma.Decimal | null } }[],
     ) =>
+      // SYP or nothing. Falling back to whatever currency came first compared
+      // a month of dollars against a month of pounds and called it a trend.
       Money.of(
         rows.find((row) => row.currency === Currency.SYP)?._sum.itemsSubtotal ??
-          rows[0]?._sum.itemsSubtotal ??
           0,
         Currency.SYP,
       ).toUnsafeNumber();
@@ -462,12 +523,36 @@ export class AdminService {
   }
 
   async updateUser(actorId: string, id: string, dto: UpdateUserAdminDto) {
+    const before = await this.checkUserChange(actorId, id, dto);
+    return this.applyUserChange(actorId, id, dto, before);
+  }
+
+  /**
+   * Everything that can refuse an account change, without making it.
+   *
+   * Separate from the write so a change that needs a second person can be
+   * refused when it is *asked for* — a request that could never be carried
+   * out should not sit in the approvals queue waiting to fail.
+   */
+  async checkUserChange(actorId: string, id: string, dto: UpdateUserAdminDto) {
     // Suspending yourself locks the console with nobody inside it, and
     // demoting yourself is the same door closing more slowly.
     if (actorId === id) {
       throw new BadRequestException({
         code: 'CANNOT_ADMINISTER_SELF',
         message: 'Ask another administrator to change your own account',
+      });
+    }
+    if (dto.role === undefined && dto.disabled === undefined) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: 'Send a role, a suspension, or both',
+      });
+    }
+    if (dto.disabled_for_days !== undefined && dto.disabled !== true) {
+      throw new BadRequestException({
+        code: 'DURATION_WITHOUT_SUSPENSION',
+        message: 'A duration only applies to a suspension',
       });
     }
     // A privileged account is only as strong as its weakest sign-in path, and
@@ -485,11 +570,35 @@ export class AdminService {
       }
     }
 
-    const before = await this.prisma.user.findUnique({
-      where: { id },
-      select: { role: true, disabledAt: true, deletedAt: true },
-    });
+    const [actor, before] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: actorId },
+        select: { role: true, disabledAt: true },
+      }),
+      this.prisma.user.findUnique({
+        where: { id },
+        select: {
+          role: true,
+          disabledAt: true,
+          deletedAt: true,
+          name: true,
+          phone: true,
+        },
+      }),
+    ]);
     if (!before) throw new NotFoundException('User not found');
+    // Read from the database rather than the token: a role that was taken
+    // away a minute ago must not still be wielded by an unexpired session.
+    if (!actor || actor.disabledAt) {
+      throw new ForbiddenException('Your account cannot administer others');
+    }
+    if (!mayAdminister(actor.role, before.role, dto.role)) {
+      throw new ForbiddenException({
+        code: 'ROLE_OUTRANKS_ACTOR',
+        message:
+          'You can only manage accounts, and grant roles, below your own',
+      });
+    }
     // She deleted it. Re-enabling would hand an emptied shell a working
     // account, and granting it a role would do the same with staff powers.
     if (before.deletedAt) {
@@ -498,7 +607,20 @@ export class AdminService {
         message: 'This account was deleted by its owner and cannot be changed',
       });
     }
+    return {
+      role: before.role,
+      disabledAt: before.disabledAt,
+      name: before.name,
+      phone: before.phone,
+    };
+  }
 
+  private async applyUserChange(
+    actorId: string,
+    id: string,
+    dto: UpdateUserAdminDto,
+    before: { role: UserRole; disabledAt: Date | null },
+  ) {
     const user = await this.prisma.user.update({
       where: { id },
       data: {
@@ -508,6 +630,12 @@ export class AdminService {
         }),
         ...(dto.disabled !== undefined && {
           disabledAt: dto.disabled ? new Date() : null,
+          // Restoring clears the end too; suspending again replaces it, so an
+          // indefinite suspension never inherits an old one's lift date.
+          disabledUntil:
+            dto.disabled && dto.disabled_for_days
+              ? new Date(Date.now() + dto.disabled_for_days * 24 * 60 * 60_000)
+              : null,
         }),
       },
     });
@@ -525,6 +653,7 @@ export class AdminService {
         ...(dto.disabled !== undefined && {
           disabled_from: before.disabledAt !== null,
           disabled_to: dto.disabled,
+          disabled_for_days: dto.disabled_for_days ?? null,
         }),
       },
       // Granting a privileged role or locking an account out are the two
@@ -543,6 +672,16 @@ export class AdminService {
     id: string,
     dto: UpdateProductAdminDto,
   ) {
+    if (
+      dto.status === undefined &&
+      dto.is_featured === undefined &&
+      dto.show_in_feed === undefined
+    ) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: 'Send a status or a curation flag to change',
+      });
+    }
     const before = await this.prisma.product.findUnique({
       where: { id },
       select: { status: true, isFeatured: true, showInFeed: true },
@@ -794,12 +933,18 @@ export class AdminService {
     // The rules ride along on page one, so they count toward the total too —
     // otherwise the console's "showing 8 of 68" describes eight rows of which
     // three are not in the sixty-eight.
+    //
+    // Paging, though, is over the ledger alone: the rules are extra rows on
+    // page one, not slots taken from it. Counting them toward `has_more` told
+    // the console there was a next page when every ledger row had already
+    // been shown, and the page it then asked for came back empty.
     return {
       ...pageOf<Record<string, unknown>>(
         [...ruleRows, ...ledgerRows],
         ledgerCount + rules.length,
         query,
       ),
+      has_more: query.page * query.limit < ledgerCount,
       pending_commission: (pendingAgg._sum.commission ?? 0).toString(),
       rules_count: rules.length,
     };
@@ -829,6 +974,87 @@ export class AdminService {
     return rule;
   }
 
+  /** Whether a settlement may be asked for at all; see `checkUserChange`. */
+  async checkCommissionLedgerChange(id: string, dto: UpdateCommissionLedgerDto) {
+    const before = await this.prisma.commissionLedger.findUnique({
+      where: { id },
+      select: { status: true, sellerId: true, commission: true, net: true },
+    });
+    if (!before) throw new NotFoundException('Commission entry not found');
+    await assertCommissionLedgerChange(this.prisma, id, before.status, dto.status);
+    if (before.status === dto.status) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: `This entry is already ${dto.status.toLowerCase()}`,
+      });
+    }
+    return before;
+  }
+
+  /**
+   * What a setting has been, newest first. A version written while the
+   * setting was sensitive lists without its value — the history is read by
+   * the same people as the list, and the list masks it.
+   */
+  async systemSettingHistory(key: string) {
+    const versions = await this.prisma.systemSettingVersion.findMany({
+      where: { settingKey: key },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    if (versions.length === 0) {
+      throw new NotFoundException('No history for this setting');
+    }
+    const names = await this.staffNames(versions.map((v) => v.changedBy));
+    return {
+      key,
+      items: versions.map((version, index) => ({
+        id: version.id,
+        value: version.sensitive ? null : version.value,
+        sensitive: version.sensitive,
+        changed_by: version.changedBy,
+        changed_by_name: version.changedBy
+          ? (names.get(version.changedBy) ?? null)
+          : null,
+        restored_from: version.restoredFrom,
+        current: index === 0,
+        created_at: version.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  /** The version a rollback would restore, checked to belong to [key]. */
+  async systemSettingVersion(key: string, versionId: string) {
+    const version = await this.prisma.systemSettingVersion.findUnique({
+      where: { id: versionId },
+    });
+    if (!version || version.settingKey !== key) {
+      throw new NotFoundException('Version not found for this setting');
+    }
+    const latest = await this.prisma.systemSettingVersion.findFirst({
+      where: { settingKey: key },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    if (latest?.id === version.id) {
+      throw new BadRequestException({
+        code: 'ALREADY_CURRENT',
+        message: 'This is already the current value',
+      });
+    }
+    return version;
+  }
+
+  /** Whether writing this key touches a value flagged sensitive. */
+  async settingIsSensitive(dto: UpsertSystemSettingDto): Promise<boolean> {
+    if (dto.sensitive === true) return true;
+    const existing = await this.prisma.systemSetting.findUnique({
+      where: { key: dto.key.trim() },
+      select: { sensitive: true },
+    });
+    return existing?.sensitive === true;
+  }
+
   async updateCommissionLedger(
     actorId: string,
     id: string,
@@ -840,13 +1066,30 @@ export class AdminService {
     });
     if (!before) throw new NotFoundException('Commission entry not found');
     await assertCommissionLedgerChange(this.prisma, id, before.status, dto.status);
+    if (before.status === dto.status) {
+      throw new BadRequestException({
+        code: 'NOTHING_TO_CHANGE',
+        message: `This entry is already ${dto.status.toLowerCase()}`,
+      });
+    }
 
-    const entry = await this.prisma.commissionLedger.update({
-      where: { id },
+    // Conditional on the status that was checked: two operators settling
+    // the same entry at once must not both pass the guard and both write.
+    const moved = await this.prisma.commissionLedger.updateMany({
+      where: { id, status: before.status },
       data: {
         status: dto.status,
         ...(dto.status === CommissionStatus.PAID && { paidAt: new Date() }),
       },
+    });
+    if (moved.count === 0) {
+      throw new ConflictException({
+        code: 'COMMISSION_CHANGED_CONCURRENTLY',
+        message: 'This entry was changed by someone else — reload and try again',
+      });
+    }
+    const entry = await this.prisma.commissionLedger.findUniqueOrThrow({
+      where: { id },
     });
     await this.trace(
       actorId,
@@ -881,10 +1124,25 @@ export class AdminService {
       }),
     };
 
+    const filter = statusIn(SupportTicketStatus, query.status);
+    const archived =
+      filter === SupportTicketStatus.RESOLVED ||
+      filter === SupportTicketStatus.CLOSED;
+
     const [tickets, total, open] = await Promise.all([
       this.prisma.supportTicket.findMany({
         where,
-        orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+        // The live queue is worked oldest-first within a priority, and the
+        // tickets waiting on support (`OPEN`) come before those waiting on
+        // her. Sorted newest-first, the customer who had waited longest was
+        // the one furthest down. The archive reads the other way round.
+        orderBy: archived
+          ? [{ updatedAt: 'desc' }]
+          : [
+              { priority: 'desc' },
+              { status: 'asc' },
+              { lastMessageAt: { sort: 'asc', nulls: 'first' } },
+            ],
         skip: this.skip(query),
         take: query.limit,
         include: {
@@ -905,14 +1163,81 @@ export class AdminService {
         where: { status: { in: ['OPEN', 'PENDING'] } },
       }),
     ]);
+    const owners = await this.staffNames(
+      tickets.map((ticket) => ticket.assignedTo),
+    );
     return {
       ...pageOf(
-        tickets.map((ticket) => this.serializeSupportTicket(ticket)),
+        tickets.map((ticket) => ({
+          ...this.serializeSupportTicket(ticket),
+          assigned_name: ticket.assignedTo
+            ? (owners.get(ticket.assignedTo) ?? null)
+            : null,
+        })),
         total,
         query,
       ),
       open,
     };
+  }
+
+  /**
+   * Taking a ticket, or putting it back.
+   *
+   * Race-safe by construction: the claim is one conditional write, so of two
+   * agents pressing «استلمتُها» in the same second exactly one owns it and
+   * the other is told who does. A lead may take a ticket over or release
+   * somebody else's — a ticket owned by an agent on leave must not be stuck.
+   */
+  async claimSupportTicket(
+    actor: { id: string; role: UserRole },
+    id: string,
+    claim: boolean,
+  ) {
+    const isLead = SUPPORT_LEAD_ROLES.includes(actor.role);
+    const before = await this.prisma.supportTicket.findUnique({
+      where: { id },
+      select: { assignedTo: true, userId: true },
+    });
+    if (!before) throw new NotFoundException('Support ticket not found');
+    const ownedByOther =
+      before.assignedTo !== null && before.assignedTo !== actor.id;
+
+    if (!claim) {
+      if (before.assignedTo === null) return;
+      if (ownedByOther && !isLead) {
+        throw new ForbiddenException({
+          code: 'TICKET_NOT_YOURS',
+          message: 'Only its owner or a support lead can release this ticket',
+        });
+      }
+      await this.prisma.supportTicket.updateMany({
+        where: { id, assignedTo: before.assignedTo },
+        data: { assignedTo: null },
+      });
+    } else {
+      if (before.assignedTo === actor.id) return;
+      const taken = await this.prisma.supportTicket.updateMany({
+        where: {
+          id,
+          ...(isLead ? {} : { assignedTo: null }),
+        },
+        data: { assignedTo: actor.id },
+      });
+      if (taken.count === 0) {
+        throw new ConflictException({
+          code: 'TICKET_ALREADY_CLAIMED',
+          message: 'Another agent has already taken this ticket',
+        });
+      }
+    }
+
+    await this.trace(actor.id, claim ? 'support_ticket_claimed' : 'support_ticket_released', {
+      ticket_id: id,
+      subject_user_id: before.userId,
+      owner_from: before.assignedTo,
+      owner_to: claim ? actor.id : null,
+    });
   }
 
   async updateSupportTicket(
@@ -932,6 +1257,9 @@ export class AdminService {
         ...(dto.status && { status: dto.status }),
         ...(dto.priority && { priority: dto.priority }),
       },
+      // The serializer reads the name and number off the account; without
+      // them the row the console swaps in after a save lost both.
+      include: { user: true, _count: { select: { messages: true } } },
     });
     await this.trace(actorId, 'support_ticket_updated', {
       ticket_id: id,
@@ -983,6 +1311,8 @@ export class AdminService {
     actorId: string,
     id: string,
     dto: UpdateModerationCaseDto,
+    /** What the decision did to the target; see `ModerationDecisionService`. */
+    enforcement: string = 'none',
   ) {
     const before = await this.prisma.moderationCase.findUnique({
       where: { id },
@@ -992,7 +1322,12 @@ export class AdminService {
 
     const moderationCase = await this.prisma.moderationCase.update({
       where: { id },
-      data: { status: dto.status, resolution: dto.resolution },
+      data: {
+        status: dto.status,
+        resolution: dto.resolution,
+        // Whoever decided it owns the decision.
+        assignedTo: actorId,
+      },
     });
     await this.trace(
       actorId,
@@ -1004,6 +1339,7 @@ export class AdminService {
         status_from: before.status,
         status_to: dto.status,
         resolution: dto.resolution ?? null,
+        enforcement,
       },
       AuditSeverity.WARNING,
     );
@@ -1060,43 +1396,263 @@ export class AdminService {
     return this.serializeAdminReport(report);
   }
 
-  async auditLogs(query: AdminListQueryDto = new AdminListQueryDto()) {
-    const where: Prisma.AuditLogWhereInput = query.q
-      ? {
-          OR: [
-            { action: { contains: query.q, mode: 'insensitive' } },
-            { category: { contains: query.q, mode: 'insensitive' } },
-            { actor: { name: { contains: query.q, mode: 'insensitive' } } },
-          ],
-        }
-      : {};
+  private auditWhere(query: AdminAuditQueryDto): Prisma.AuditLogWhereInput {
+    const severity = statusIn(AuditSeverity, query.status);
+    const createdAt: Prisma.DateTimeFilter = {
+      ...(query.from && { gte: new Date(query.from) }),
+      ...(query.to && { lte: new Date(query.to) }),
+    };
+    return {
+      ...(severity && { severity }),
+      ...(query.category && { category: query.category }),
+      ...(query.actor_id && { actorId: query.actor_id }),
+      // The indexed column first, then the older lines that only carried
+      // the subject inside their metadata.
+      ...(query.target_id && {
+        OR: [
+          { targetId: query.target_id },
+          { metadata: { path: ['user_id'], equals: query.target_id } },
+          { metadata: { path: ['order_id'], equals: query.target_id } },
+          { metadata: { path: ['ticket_id'], equals: query.target_id } },
+          { metadata: { path: ['case_id'], equals: query.target_id } },
+        ],
+      }),
+      ...(Object.keys(createdAt).length > 0 && { createdAt }),
+      ...(query.q && {
+        AND: [
+          {
+            OR: [
+              { action: { contains: query.q, mode: 'insensitive' } },
+              { category: { contains: query.q, mode: 'insensitive' } },
+              { actor: { name: { contains: query.q, mode: 'insensitive' } } },
+            ],
+          },
+        ],
+      }),
+    };
+  }
 
+  private serializeAuditLog(log: {
+    id: string;
+    action: string;
+    category: string;
+    outcome: string;
+    severity: AuditSeverity;
+    actorId: string | null;
+    actor?: { name: string } | null;
+    targetType: string | null;
+    targetId: string | null;
+    ipAddress: string | null;
+    metadata: Prisma.JsonValue;
+    createdAt: Date;
+    chainSeq: bigint | null;
+    rowHash: string | null;
+  }) {
+    return {
+      id: log.id,
+      action: log.action,
+      category: log.category,
+      outcome: log.outcome,
+      severity: log.severity.toLowerCase(),
+      actor_id: log.actorId,
+      actor_name: log.actor?.name ?? null,
+      target_type: log.targetType,
+      target_id: log.targetId,
+      ip_address: log.ipAddress,
+      metadata: log.metadata,
+      created_at: log.createdAt.toISOString(),
+      // A string: a JSON number cannot carry a bigint past 2^53.
+      chain_seq: log.chainSeq?.toString() ?? null,
+      row_hash: log.rowHash,
+    };
+  }
+
+  async auditLogs(query: AdminAuditQueryDto = new AdminAuditQueryDto()) {
+    const where = this.auditWhere(query);
     const [logs, total] = await Promise.all([
       this.prisma.auditLog.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: this.skip(query),
         take: query.limit,
-        include: { actor: true },
+        include: { actor: { select: { name: true } } },
       }),
       this.prisma.auditLog.count({ where }),
     ]);
     return pageOf(
-      logs.map((log) => ({
-        id: log.id,
-        action: log.action,
-        category: log.category,
-        outcome: log.outcome,
-        severity: log.severity.toLowerCase(),
-        actor_id: log.actorId,
-        actor_name: log.actor?.name ?? null,
-        ip_address: log.ipAddress,
-        metadata: log.metadata,
-        created_at: log.createdAt.toISOString(),
-      })),
+      logs.map((log) => this.serializeAuditLog(log)),
       total,
       query,
     );
+  }
+
+  /**
+   * Walks the whole hash chain and says whether it still closes.
+   *
+   * Three ways it can fail, each reported by the first line where it does:
+   *  - `altered`: a line's stored hash no longer matches its own fields —
+   *    it was edited after it was written.
+   *  - `broken`: a line does not point at the line before it — one was
+   *    slipped in, or removed without leaving its tombstone.
+   *  - `unexplained_removal`: a line was removed that the retention policy
+   *    would not have removed (anything but INFO, or under 400 days old).
+   *
+   * `head_hash` is the hash of the newest line. Written down somewhere
+   * outside the database, it lets a later check prove the chain was not
+   * rewritten from the start — the one thing a chain inside the database
+   * cannot prove about itself.
+   */
+  async verifyAuditChain() {
+    const [row] = await this.prisma.$queryRaw<
+      Array<{
+        live: bigint;
+        pruned: bigint;
+        unchained: bigint;
+        altered_at: bigint | null;
+        broken_at: bigint | null;
+        unexplained_removal_at: bigint | null;
+        head_seq: bigint | null;
+        head_hash: string | null;
+        oldest_at: Date | null;
+      }>
+    >`
+      WITH chain AS (
+        SELECT a."chain_seq", a."row_hash", a."prev_hash",
+               "audit_row_hash"(a."prev_hash", a) AS recomputed,
+               false AS pruned, a."severity", a."created_at",
+               NULL::timestamp AS pruned_at
+          FROM "audit_logs" a
+         WHERE a."chain_seq" IS NOT NULL
+        UNION ALL
+        SELECT p."chain_seq", p."row_hash", NULL, p."row_hash",
+               true, p."severity", p."created_at", p."pruned_at"
+          FROM "audit_log_pruned" p
+      ),
+      ordered AS (
+        SELECT *,
+               lag("row_hash") OVER (ORDER BY "chain_seq") AS expected_prev,
+               row_number() OVER (ORDER BY "chain_seq") AS rn
+          FROM chain
+      )
+      SELECT
+        count(*) FILTER (WHERE NOT pruned) AS live,
+        count(*) FILTER (WHERE pruned) AS pruned,
+        (SELECT count(*) FROM "audit_logs" WHERE "chain_seq" IS NULL OR "row_hash" IS NULL) AS unchained,
+        min("chain_seq") FILTER (
+          WHERE NOT pruned AND "row_hash" IS DISTINCT FROM recomputed
+        ) AS altered_at,
+        min("chain_seq") FILTER (
+          WHERE NOT pruned AND rn > 1 AND "prev_hash" IS DISTINCT FROM expected_prev
+        ) AS broken_at,
+        min("chain_seq") FILTER (
+          WHERE pruned AND (
+            "severity" <> 'INFO'
+            OR "created_at" > "pruned_at" - interval '399 days'
+          )
+        ) AS unexplained_removal_at,
+        max("chain_seq") AS head_seq,
+        (array_agg("row_hash" ORDER BY "chain_seq" DESC))[1] AS head_hash,
+        min("created_at") FILTER (WHERE NOT pruned) AS oldest_at
+      FROM ordered
+    `;
+    const seq = (value: bigint | null) => (value === null ? null : value.toString());
+    const intact =
+      row.altered_at === null &&
+      row.broken_at === null &&
+      row.unexplained_removal_at === null &&
+      Number(row.unchained) === 0;
+    return {
+      intact,
+      lines: Number(row.live),
+      pruned: Number(row.pruned),
+      unchained: Number(row.unchained),
+      altered_at: seq(row.altered_at),
+      broken_at: seq(row.broken_at),
+      unexplained_removal_at: seq(row.unexplained_removal_at),
+      head_seq: seq(row.head_seq),
+      head_hash: row.head_hash,
+      oldest_at: row.oldest_at?.toISOString() ?? null,
+      checked_at: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * The trail as a spreadsheet, hashes included — so a copy taken today can
+   * be checked line by line against the database later.
+   */
+  async exportAuditLogs(actorId: string, query: AdminAuditQueryDto) {
+    const where = this.auditWhere(query);
+    const logs = await this.prisma.auditLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: AUDIT_EXPORT_LIMIT,
+      include: { actor: { select: { name: true } } },
+    });
+    const header = [
+      'chain_seq',
+      'created_at',
+      'severity',
+      'category',
+      'action',
+      'outcome',
+      'actor_id',
+      'actor_name',
+      'target_type',
+      'target_id',
+      'ip_address',
+      'metadata',
+      'row_hash',
+    ];
+    const lines = logs.map((log) =>
+      [
+        log.chainSeq?.toString() ?? '',
+        log.createdAt.toISOString(),
+        log.severity,
+        log.category,
+        log.action,
+        log.outcome,
+        log.actorId ?? '',
+        log.actor?.name ?? '',
+        log.targetType ?? '',
+        log.targetId ?? '',
+        log.ipAddress ?? '',
+        log.metadata === null ? '' : JSON.stringify(log.metadata),
+        log.rowHash ?? '',
+      ]
+        .map(csvCell)
+        .join(','),
+    );
+
+    // Taking the trail away is itself something the trail should say.
+    await this.trace(
+      actorId,
+      'audit_log_exported',
+      {
+        rows: logs.length,
+        truncated: logs.length === AUDIT_EXPORT_LIMIT,
+        filters: {
+          severity: query.status ?? null,
+          category: query.category ?? null,
+          actor_id: query.actor_id ?? null,
+          target_id: query.target_id ?? null,
+          from: query.from ?? null,
+          to: query.to ?? null,
+          q: query.q ?? null,
+        },
+      },
+      AuditSeverity.WARNING,
+    );
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    return {
+      filename: `ohara-audit-${stamp}.csv`,
+      contentType: 'text/csv; charset=utf-8',
+      // The byte-order mark makes Excel read Arabic names as UTF-8.
+      buffer: Buffer.concat([
+        Buffer.from([0xef, 0xbb, 0xbf]),
+        Buffer.from([header.join(','), ...lines].join('\r\n'), 'utf8'),
+      ]),
+    };
   }
 
   async systemSettings() {
@@ -1118,25 +1674,60 @@ export class AdminService {
     };
   }
 
-  async upsertSystemSetting(actorId: string, dto: UpsertSystemSettingDto) {
+  async upsertSystemSetting(
+    actorId: string,
+    dto: UpsertSystemSettingDto,
+    /** The version a rollback restores; recorded on the new version. */
+    restoredFrom?: string,
+  ) {
+    // `@Allow()` lets any JSON through, including none at all; a missing
+    // value reached Prisma as a required column left empty and came back 500.
+    if (dto.value === undefined || dto.value === null) {
+      throw new BadRequestException({
+        code: 'SETTING_VALUE_REQUIRED',
+        message: 'A setting needs a value',
+      });
+    }
+    const key = dto.key.trim();
+    if (!key) {
+      throw new BadRequestException({
+        code: 'SETTING_KEY_REQUIRED',
+        message: 'A setting needs a key',
+      });
+    }
+    dto = { ...dto, key };
     const before = await this.prisma.systemSetting.findUnique({
       where: { key: dto.key },
       select: { sensitive: true },
     });
 
-    const setting = await this.prisma.systemSetting.upsert({
-      where: { key: dto.key },
-      create: {
-        key: dto.key,
-        value: dto.value as Prisma.InputJsonValue,
-        sensitive: dto.sensitive ?? false,
-        updatedBy: actorId,
-      },
-      update: {
-        value: dto.value as Prisma.InputJsonValue,
-        sensitive: dto.sensitive,
-        updatedBy: actorId,
-      },
+    // The setting and its version together, so the history never misses a
+    // value the setting held.
+    const setting = await this.prisma.$transaction(async (tx) => {
+      const written = await tx.systemSetting.upsert({
+        where: { key: dto.key },
+        create: {
+          key: dto.key,
+          value: dto.value as Prisma.InputJsonValue,
+          sensitive: dto.sensitive ?? false,
+          updatedBy: actorId,
+        },
+        update: {
+          value: dto.value as Prisma.InputJsonValue,
+          sensitive: dto.sensitive,
+          updatedBy: actorId,
+        },
+      });
+      await tx.systemSettingVersion.create({
+        data: {
+          settingKey: written.key,
+          value: written.value as Prisma.InputJsonValue,
+          sensitive: written.sensitive,
+          changedBy: actorId,
+          restoredFrom: restoredFrom ?? null,
+        },
+      });
+      return written;
     });
     await this.trace(
       actorId,
@@ -1144,13 +1735,78 @@ export class AdminService {
       {
         key: dto.key,
         created: before === null,
+        ...(restoredFrom && { restored_from: restoredFrom }),
         // The value itself is deliberately absent for a sensitive key: the
         // audit log is read by more people than the setting is.
         ...(setting.sensitive ? {} : { value: setting.value }),
       },
       AuditSeverity.WARNING,
     );
-    return setting;
+    // The same shape the list speaks, and the same masking: the response to a
+    // write is read by whatever logs the response.
+    return {
+      id: setting.id,
+      key: setting.key,
+      value: setting.sensitive ? null : setting.value,
+      sensitive: setting.sensitive,
+      updated_by: setting.updatedBy,
+      updated_at: setting.updatedAt.toISOString(),
+    };
+  }
+
+  /** Names for a page of owner ids, in one query. */
+  private async staffNames(ids: Array<string | null>) {
+    const wanted = [...new Set(ids.filter((id): id is string => !!id))];
+    if (wanted.length === 0) return new Map<string, string>();
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: wanted } },
+      select: { id: true, name: true },
+    });
+    return new Map(users.map((user) => [user.id, user.name]));
+  }
+
+  /**
+   * Lifts the suspensions whose time is up.
+   *
+   * One conditional write per account, re-checking the end it read: an
+   * operator who extended or made a suspension indefinite a second ago must
+   * not be overruled by a sweep that loaded the old date. An account its
+   * owner deleted is never lifted — that `disabledAt` is not a suspension.
+   */
+  async liftExpiredSuspensions(now = new Date()): Promise<number> {
+    const due = await this.prisma.user.findMany({
+      where: {
+        disabledAt: { not: null },
+        disabledUntil: { lte: now },
+        deletedAt: null,
+      },
+      select: { id: true, disabledUntil: true },
+      take: 500,
+    });
+    let lifted = 0;
+    for (const user of due) {
+      const done = await this.prisma.user.updateMany({
+        where: {
+          id: user.id,
+          disabledUntil: user.disabledUntil,
+          deletedAt: null,
+        },
+        data: { disabledAt: null, disabledUntil: null },
+      });
+      if (done.count === 0) continue;
+      lifted += 1;
+      await this.audit.record({
+        action: 'user_suspension_lifted',
+        category: 'admin',
+        outcome: 'success',
+        severity: AuditSeverity.INFO,
+        metadata: {
+          user_id: user.id,
+          scheduled_for: user.disabledUntil?.toISOString() ?? null,
+        },
+      });
+    }
+    return lifted;
   }
 
   async ensureProduct(id: string) {
@@ -1168,11 +1824,13 @@ export class AdminService {
    */
   private serializeAdminUser(user: Parameters<typeof serializeUser>[0] & {
     disabledAt?: Date | null;
+    disabledUntil?: Date | null;
     totpRequired?: boolean;
   }) {
     return {
       ...serializeUser(user),
       disabled_at: user.disabledAt?.toISOString() ?? null,
+      disabled_until: user.disabledUntil?.toISOString() ?? null,
       is_disabled: user.disabledAt != null,
       totp_required: user.totpRequired ?? false,
     };
@@ -1219,6 +1877,12 @@ export class AdminService {
       customer: ticket.user?.name ?? null,
       phone: ticket.user?.phone ?? null,
       assigned_to: ticket.assignedTo,
+      // Since when she has been waiting on support — only while it is
+      // support's turn. The console turns this into the age on the row.
+      waiting_since:
+        ticket.status === SupportTicketStatus.OPEN
+          ? ((ticket.lastMessageAt ?? ticket.createdAt)?.toISOString() ?? null)
+          : null,
       messages_count: ticket._count?.messages ?? 0,
       ...(Array.isArray(ticket.messages) && {
         conversation: this.supportConversation(ticket),

@@ -149,11 +149,17 @@ export class NotificationsController {
   @Roles(...BROADCAST_ROLES)
   @Post('admin/dispatch')
   @HttpCode(HttpStatus.OK)
-  dispatch(
+  async dispatch(
     @CurrentUser('id') actorId: string,
     @Body() dto: DispatchNotificationDto,
   ) {
-    return this.notifications.dispatch(actorId, dto);
+    const result = await this.notifications.dispatch(actorId, dto);
+    await this.notifications.auditBroadcast(actorId, 'notification_dispatched', {
+      title: dto.title,
+      channels: dto.channels,
+      recipients: result.recipients,
+    });
+    return result;
   }
 
   @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.SUPPORT)
@@ -165,26 +171,54 @@ export class NotificationsController {
   @Roles(...BROADCAST_ROLES)
   @Post('admin/campaigns')
   @HttpCode(HttpStatus.CREATED)
-  createCampaign(
+  async createCampaign(
     @CurrentUser('id') actorId: string,
     @Body() dto: CreateCampaignDto,
   ) {
-    return this.notifications.createCampaign(actorId, dto);
+    const campaign = await this.notifications.createCampaign(actorId, dto);
+    await this.notifications.auditBroadcast(actorId, 'campaign_created', {
+      campaign_id: campaign.id,
+      name: dto.name,
+      channels: dto.channels,
+      scheduled_at: dto.scheduled_at ?? null,
+    });
+    return campaign;
   }
 
   @Roles(...BROADCAST_ROLES)
   @Patch('admin/campaigns/:id/status')
-  updateCampaignStatus(
+  async updateCampaignStatus(
+    @CurrentUser('id') actorId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCampaignStatusDto,
   ) {
-    return this.notifications.updateCampaignStatus(id, dto);
+    const campaign = await this.notifications.updateCampaignStatus(id, dto);
+    await this.notifications.auditBroadcast(actorId, 'campaign_status_changed', {
+      campaign_id: id,
+      status_to: dto.status,
+    });
+    return campaign;
+  }
+
+  /** The size of the audience, before anyone presses run. */
+  @Roles(...BROADCAST_ROLES)
+  @Get('admin/campaigns/:id/audience')
+  campaignAudience(@Param('id', ParseUUIDPipe) id: string) {
+    return this.notifications.campaignAudience(id);
   }
 
   @Roles(...BROADCAST_ROLES)
   @Post('admin/campaigns/:id/run')
   @HttpCode(HttpStatus.OK)
-  runCampaign(@Param('id', ParseUUIDPipe) id: string) {
-    return this.notifications.runCampaign(id);
+  async runCampaign(
+    @CurrentUser('id') actorId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const result = await this.notifications.runCampaign(id);
+    await this.notifications.auditBroadcast(actorId, 'campaign_run', {
+      campaign_id: id,
+      recipients: result.recipients,
+    });
+    return result;
   }
 }

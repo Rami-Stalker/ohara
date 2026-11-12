@@ -345,6 +345,7 @@ abstract final class RoutePaths {
   static const adminModeration = '/admin/moderation';
   static const adminSupport = '/admin/support';
   static const adminAuditLogs = '/admin/audit-logs';
+  static const adminApprovals = '/admin/approvals';
   static const adminSystemSettings = '/admin/system-settings';
 
   /// Running Ohara Value: the guarantee, the ladder, the cost, and the policy.

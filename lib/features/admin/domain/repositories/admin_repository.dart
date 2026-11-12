@@ -26,7 +26,13 @@ abstract interface class AdminRepository {
 
   Future<Result<void>> runNotificationCampaign(String campaignId);
 
-  Future<Result<void>> updateUser(String id, Map<String, dynamic> payload);
+  /// How many accounts the campaign would reach, without sending it.
+  Future<Result<int>> getCampaignAudience(String campaignId);
+
+  /// `true` when the change was not made but sent to a second person — see
+  /// [decideApproval]. The same holds for a commission settlement and a
+  /// sensitive setting.
+  Future<Result<bool>> updateUser(String id, Map<String, dynamic> payload);
 
   Future<Result<void>> updateProduct(String id, Map<String, dynamic> payload);
 
@@ -44,12 +50,37 @@ abstract interface class AdminRepository {
 
   Future<Result<void>> createCommissionRule(Map<String, dynamic> payload);
 
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
   );
 
-  Future<Result<void>> upsertSystemSetting(Map<String, dynamic> payload);
+  Future<Result<bool>> upsertSystemSetting(Map<String, dynamic> payload);
+
+  Future<Result<void>> cancelOrder(String id, Map<String, dynamic> payload);
+
+  Future<Result<void>> refundOrder(String id);
+
+  Future<Result<List<AdminSearchHit>>> search(String query);
+
+  Future<Result<AdminAuditVerdict>> verifyAuditChain();
+
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key);
+
+  /// `Success(true)` when the rollback waits for a second person.
+  Future<Result<bool>> rollbackSetting(String key, String versionId);
+
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  });
+
+  /// A second person's answer to a held change.
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  });
 
   Future<Result<Map<String, dynamic>>> getSellerApplication(String id);
 

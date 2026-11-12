@@ -59,7 +59,13 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
-  Future<Result<void>> updateUser(String id, Map<String, dynamic> payload) =>
+  Future<Result<int>> getCampaignAudience(String campaignId) => guard(
+    () => remote.getCampaignAudience(campaignId),
+    operation: 'read campaign audience',
+  );
+
+  @override
+  Future<Result<bool>> updateUser(String id, Map<String, dynamic> payload) =>
       guard(() => remote.updateUser(id, payload), operation: 'update account');
 
   @override
@@ -108,7 +114,7 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
       );
 
   @override
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
   ) => guard(
@@ -117,7 +123,54 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
-  Future<Result<void>> upsertSystemSetting(Map<String, dynamic> payload) =>
+  Future<Result<void>> cancelOrder(String id, Map<String, dynamic> payload) =>
+      guard(() => remote.cancelOrder(id, payload), operation: 'cancel order');
+
+  @override
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key) =>
+      guard(() => remote.settingHistory(key), operation: 'load setting history');
+
+  @override
+  Future<Result<bool>> rollbackSetting(String key, String versionId) => guard(
+    () => remote.rollbackSetting(key, versionId),
+    operation: 'roll back setting',
+  );
+
+  @override
+  Future<Result<AdminAuditVerdict>> verifyAuditChain() => guard(
+    () => remote.verifyAuditChain(),
+    operation: 'verify the audit trail',
+  );
+
+  @override
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) => guard(
+    () => remote.exportAuditLogs(query: query, severity: severity),
+    operation: 'export the audit trail',
+  );
+
+  @override
+  Future<Result<List<AdminSearchHit>>> search(String query) =>
+      guard(() => remote.search(query), operation: 'search the console');
+
+  @override
+  Future<Result<void>> refundOrder(String id) =>
+      guard(() => remote.refundOrder(id), operation: 'refund order');
+
+  @override
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) => guard(
+    () => remote.decideApproval(id, approve: approve, note: note),
+    operation: 'decide approval request',
+  );
+
+  @override
+  Future<Result<bool>> upsertSystemSetting(Map<String, dynamic> payload) =>
       guard(
         () => remote.upsertSystemSetting(payload),
         operation: 'save system setting',

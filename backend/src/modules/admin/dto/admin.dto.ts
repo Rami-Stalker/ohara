@@ -2,13 +2,17 @@ import { Transform } from 'class-transformer';
 import {
   Allow,
   IsBoolean,
+  IsIn,
   IsEnum,
+  IsISO8601,
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import {
   CommissionStatus,
@@ -76,6 +80,19 @@ export class UpdateUserAdminDto extends AdminReasonDto {
   @IsOptional()
   @IsBoolean()
   disabled?: boolean;
+
+  /**
+   * With `disabled: true`, how many days until the suspension lifts on its
+   * own. Absent, it lasts until somebody restores the account.
+   */
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null || value === undefined ? undefined : Number(value),
+  )
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  disabled_for_days?: number;
 }
 
 export class UpdateProductAdminDto extends AdminReasonDto {
@@ -114,6 +131,15 @@ export class UpdateSupportTicketDto {
   @IsString()
   @MaxLength(2000)
   reply?: string;
+
+  /**
+   * `true` takes the ticket — «استلمتُها» — and `false` puts it back on the
+   * line. Without an owner every new message rings the whole front line and
+   * two agents can answer the same customer.
+   */
+  @IsOptional()
+  @IsBoolean()
+  claim?: boolean;
 }
 
 export class UpdateModerationCaseDto {
@@ -180,4 +206,61 @@ export class UpsertSystemSettingDto {
   @IsOptional()
   @IsBoolean()
   sensitive?: boolean;
+}
+
+/** A second person's answer to a request, with an optional word on why. */
+export class DecideApprovalDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
+/**
+ * Support calling off an order. `on_behalf` says whose decision it was —
+ * the customer asked, or the boutique cannot fulfil it — because the two land
+ * on different statuses and count against different people's records.
+ */
+export class AdminCancelOrderDto {
+  @IsString()
+  @MinLength(10)
+  @MaxLength(500)
+  reason!: string;
+
+  @IsIn(['customer', 'seller'])
+  on_behalf!: 'customer' | 'seller';
+}
+
+/**
+ * The audit trail's filters. `status` (inherited) is the severity — INFO,
+ * WARNING, CRITICAL — because that is the one queue filter this list has.
+ */
+export class AdminAuditQueryDto extends AdminListQueryDto {
+  @IsOptional()
+  @IsISO8601()
+  from?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  category?: string;
+
+  @IsOptional()
+  @IsUUID()
+  actor_id?: string;
+
+  /** Everything that happened to one record — an order, an account. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  target_id?: string;
+}
+
+export class RollbackSystemSettingDto {
+  @IsUUID()
+  version_id!: string;
 }

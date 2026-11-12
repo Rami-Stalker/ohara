@@ -55,6 +55,7 @@ export const OrderEventCopy = {
   backWithSeller: 'عاد الطرد إلى البائعة',
   carrierReturned: 'أعادت شركة التوصيل الطرد',
   cancelledBySeller: 'ألغت البائعة الطلب',
+  cancelledBySupport: 'ألغى فريق الدعم الطلب',
 
   // ── Returns and exchanges ───────────────────────────────────────────────
   returnRequested: 'طلب إرجاع',

@@ -162,7 +162,13 @@ dbTest('a boutique she follows comes before a like one she does not', async (db,
 });
 
 dbTest('what she was already shown gives way to what she was not', async (db, ranking) => {
-  const { a, b, shopper } = await twoLikePosts(db);
+  const { a, shopper } = await twoLikePosts(db);
+  // Where it stands before she has seen it — the same seed, so the only
+  // thing that differs between the two rankings is what she was shown.
+  const fresh = await ranking.rank('feed', shopper, 'test');
+  const before = fresh.ids.indexOf(a.id);
+  assert.ok(before >= 0, 'the post is a candidate');
+
   for (let i = 0; i < 3; i++) await ranking.markServed(shopper, [a.id]);
   const served = await db.feedSeen.findUnique({
     where: { userId_contentId: { userId: shopper, contentId: a.id } },
@@ -170,7 +176,16 @@ dbTest('what she was already shown gives way to what she was not', async (db, ra
   assert.equal(served?.servedCount, 3);
 
   const session = await ranking.rank('feed', shopper, 'test');
-  assert.ok(session.ids.indexOf(b.id) < session.ids.indexOf(a.id));
+  const after = session.ids.indexOf(a.id);
+  // Measured against itself, not against one other post. The two used to be
+  // compared directly, but where a single post of another boutique lands is
+  // decided by same-author spacing as much as by score — so on a fuller feed
+  // the unseen post could sit lower for a reason this case is not about.
+  // Sunk, or off the page altogether; either way it gave way.
+  assert.ok(
+    after === -1 || after > before,
+    `served three times, it moved from ${before} to ${after}`,
+  );
 });
 
 dbTest('a muted boutique never reaches her ranked feed', async (db, ranking) => {

@@ -412,11 +412,14 @@ applications, `open` on the support, moderation and report queues.
 | Method | Path | Permission | Notes |
 |--------|------|------------|-------|
 | GET | `/admin/stats` | `admin:dashboard` | Platform counters and 30-day trends |
+| GET | `/admin/search` | `account:read` | `?q=` (3+ characters in the console). Accounts, orders, products and tickets at once, 5 of each, each kind only for a seat that may open its section. Phone numbers match however they are typed (`0944 123…` finds `+963944123…`). Each hit names the `query` its section should open on |
 | GET | `/admin/orders` | `order:read` | Searchable by number, recipient, phone |
+| POST | `/admin/orders/:id/cancel` | `order:manage` | `{ reason (10+), on_behalf: customer\|seller }`. Cancels every parcel that can still be cancelled (not yet handed to a courier, or delivery failed), returns stock, cancels an uncollected shipment, refunds what was paid, tells each boutique. Parcels already on the road are left alone |
+| POST | `/admin/orders/:id/refund` | `finance:write` | Finishes refunds owed on cancelled or refused parcels of a paid order. Idempotent: a second call finds nothing owed |
 | GET | `/admin/products` | `product:manage` | Searchable by title, slug, GTIN |
 | PATCH | `/admin/products/:id` | `product:manage` | `{ status?, is_featured?, show_in_feed?, reason? }` |
 | GET | `/admin/users` | `user:manage` | Rows carry `is_disabled` / `disabled_at` |
-| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, reason? }`; refuses self-administration |
+| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, disabled_for_days? (1–365, with `disabled: true`), reason? }`; a timed suspension is lifted by the admin scheduler within five minutes of its end (`disabled_until` on the row); refuses self-administration, and reaches only accounts and roles ranked below the actor. Granting a staff role by anyone but `SUPER_ADMIN` is held: answers `{ approval_required: true, request }` |
 | GET | `/admin/sellers` | `seller_verification:review` | Sellers with verification status |
 | GET | `/admin/seller-applications` | `seller_verification:review` | Pending first; `pending` count included |
 | GET | `/admin/seller-applications/:id` | `seller_verification:review` | Full application + review history |
@@ -425,16 +428,23 @@ applications, `open` on the support, moderation and report queues.
 | GET | `/admin/financials` | `finance:read` | Gross, refunds, net, payments, recent ledger |
 | GET | `/admin/commissions` | `finance:read` | Rules and ledger entries as one list, each row tagged `kind` |
 | POST | `/admin/commissions/rules` | `finance:write` | `{ name, rate_bps, category?, seller_tier? }` |
-| PATCH | `/admin/commissions/:id` | `finance:write` | `{ status }` on a ledger entry |
-| GET | `/admin/support` | `support:read` | Priority first, then recency |
-| PATCH | `/admin/support/:id` | `support:write` | `{ status?, priority? }` |
+| PATCH | `/admin/commissions/:id` | `finance:write` | `{ status }` on a ledger entry. `PAID` by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/support` | `support:read` | Priority first, then longest wait. Rows carry `assigned_to`, `assigned_name`, `waiting_since` |
+| PATCH | `/admin/support/:id` | `support:write` | `{ status?, priority?, reply?, claim? }`. `claim: true` takes the ticket (409 `TICKET_ALREADY_CLAIMED` if another agent owns it; a lead may take over), `false` releases it |
 | GET | `/admin/moderation` | `content:moderate` | |
-| PATCH | `/admin/moderation/:id` | `content:moderate` | `{ status, resolution? }` |
+| PATCH | `/admin/moderation/:id` | `content:moderate` | `{ status, resolution? }`. `APPROVED` upholds the report and takes the target down (content removed, comment hidden, product archived); `REJECTED` dismisses it. Both need a `resolution` of 10+ characters. A decided case answers 409 `CASE_ALREADY_DECIDED` |
 | GET | `/admin/reports` | `support:read` | |
 | PATCH | `/admin/reports/:id` | `support:write` | `{ status }` |
-| GET | `/admin/audit-logs` | `audit:read` | Searchable by action, category, actor |
+| GET | `/admin/audit-logs` | `audit:read` | Filters: `status` (severity), `category`, `actor_id`, `target_id`, `from`, `to`, `q`. Rows carry `chain_seq` and `row_hash` |
+| GET | `/admin/audit-logs/verify` | `audit:read` | Walks the hash chain: `{ intact, lines, pruned, altered_at, broken_at, unexplained_removal_at, head_seq, head_hash }`. Record `head_hash` outside the database to prove later the chain was not rewritten |
+| GET | `/admin/audit-logs/export` | `audit:read` | CSV (UTF-8 with BOM), same filters, up to 10,000 lines with hashes. The export itself is audited |
 | GET | `/admin/system-settings` | `authorization:manage` | A sensitive setting lists with `value: null` |
-| POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }` |
+| POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }`. A sensitive value written by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/system-settings/:key/history` | `authorization:manage` | Every value the setting has held, newest first (50); a sensitive version lists with `value: null` |
+| POST | `/admin/system-settings/:key/rollback` | `authorization:manage` | `{ version_id }`. Writes that version's stored value back as a new version (`restored_from`). A sensitive rollback by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/approvals` | `audit:read` | Changes held for a second person. `status` filter; `pending` count beside the page. The payload is never returned |
+| POST | `/admin/approvals/:id/approve` | `audit:read` | Carries the change out as the approver, who must hold the permission the change demands and must not be its author. `{ note? }` |
+| POST | `/admin/approvals/:id/reject` | `audit:read` | Refuses it; its author withdraws it with the same call. `{ note? }` |
 
 ### The audit trail
 

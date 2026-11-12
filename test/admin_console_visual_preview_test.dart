@@ -547,6 +547,78 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<void>> cancelOrder(
+    String id,
+    Map<String, dynamic> payload,
+  ) async => const Success(null);
+
+  @override
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key) async =>
+      Success([
+        AdminSettingVersion(
+          id: 'v2',
+          value: const {'rate': 99},
+          sensitive: false,
+          changedByName: 'ريم',
+          restoredFrom: null,
+          current: true,
+          createdAt: DateTime(2026, 11, 12),
+        ),
+        AdminSettingVersion(
+          id: 'v1',
+          value: const {'rate': 10},
+          sensitive: false,
+          changedByName: 'سلمى',
+          restoredFrom: null,
+          current: false,
+          createdAt: DateTime(2026, 11, 1),
+        ),
+      ]);
+
+  @override
+  Future<Result<bool>> rollbackSetting(String key, String versionId) async =>
+      const Success(false);
+
+  @override
+  Future<Result<AdminAuditVerdict>> verifyAuditChain() async => const Success(
+    AdminAuditVerdict(
+      intact: true,
+      lines: 0,
+      pruned: 0,
+      unchained: 0,
+      headHash: null,
+      headSeq: null,
+      alteredAt: null,
+      brokenAt: null,
+      unexplainedRemovalAt: null,
+    ),
+  );
+
+  @override
+  Future<Result<AdminExportFile>> exportAuditLogs({
+    String? query,
+    String? severity,
+  }) async => const Success(AdminExportFile(bytes: [], filename: 'a.csv'));
+
+  @override
+  Future<Result<List<AdminSearchHit>>> search(String query) async =>
+      const Success(<AdminSearchHit>[]);
+
+  @override
+  Future<Result<void>> refundOrder(String id) async => const Success(null);
+
+  @override
+  Future<Result<void>> decideApproval(
+    String id, {
+    required bool approve,
+    String? note,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<int>> getCampaignAudience(String campaignId) async =>
+      const Success(0);
+
+  @override
   Future<Result<void>> runNotificationCampaign(String campaignId) async =>
       const Success(null);
 
@@ -554,10 +626,10 @@ final class _FakeAdminRepository implements AdminRepository {
   // `admin_console_actions_test.dart`; this fake exists to paint pixels, so
   // every write is a no-op that simply must not throw.
   @override
-  Future<Result<void>> updateUser(
+  Future<Result<bool>> updateUser(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<void>> updateProduct(
@@ -589,15 +661,15 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
-  Future<Result<void>> updateCommissionLedger(
+  Future<Result<bool>> updateCommissionLedger(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
-  Future<Result<void>> upsertSystemSetting(
+  Future<Result<bool>> upsertSystemSetting(
     Map<String, dynamic> payload,
-  ) async => const Success(null);
+  ) async => const Success(false);
 
   @override
   Future<Result<Map<String, dynamic>>> getSellerApplication(String id) async =>

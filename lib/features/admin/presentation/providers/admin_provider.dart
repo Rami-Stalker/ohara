@@ -22,6 +22,7 @@ import 'package:ohara/features/admin/presentation/providers/admin_actions.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_dashboard_notifier.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_state.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
 
 final adminRemoteDataSourceProvider = Provider<AdminRemoteDataSource>(
   (ref) => AdminRemoteDataSourceImpl(ref.watch(dioProvider)),
@@ -68,6 +69,31 @@ final adminBriefingProvider = FutureProvider<AdminBriefing>((ref) async {
   return ref.watch(adminRemoteDataSourceProvider).getBriefing(windowDays: 30);
 });
 
+/// Whether this operator may read the briefing at all.
+///
+/// The home is opened with `admin:dashboard`; the briefing behind it is served
+/// under `analytics:read`, and a content moderator holds the first without the
+/// second. She was asked for it anyway, refused, and greeted every morning by
+/// «تعذّر تحميل الموجز» — a failure notice for something that was never hers
+/// to read. An empty set is "we were not told", as everywhere else here.
+final adminBriefingAccessProvider = Provider<bool>((ref) {
+  final permissions = ref.watch(currentPermissionsProvider);
+  return permissions.isEmpty ||
+      permissions.contains(AppPermissions.analyticsRead);
+});
+
+/// The console's search box, as the jump palette calls it. A failure is an
+/// empty answer: the palette still offers the sections, and a search that
+/// could not be run is not worth an error over a dialog she is typing in.
+final adminRecordSearchProvider =
+    Provider<Future<List<AdminSearchHit>> Function(String)>((ref) {
+      final repository = ref.watch(adminRepositoryProvider);
+      return (query) async => (await repository.search(query)).when(
+        success: (hits) => hits,
+        error: (_) => const <AdminSearchHit>[],
+      );
+    });
+
 /// How many are waiting behind one of the console's doors.
 ///
 /// Each review queue already reports its own backlog beside the page it
@@ -105,6 +131,7 @@ final adminQueueDepthProvider = FutureProvider.autoDispose
 const adminQueueSummaryKeys = {
   'sellerApplications': 'pending',
   'accountVerifications': 'pending',
+  'approvals': 'pending',
   'moderation': 'open',
   'support': 'open',
   'reports': 'open',
@@ -292,11 +319,24 @@ const adminSectionConfigs = {
     writePermission: AppPermissions.supportWrite,
     statusFilters: ['OPEN', 'PENDING', 'RESOLVED', 'CLOSED'],
   ),
+  // «الموافقات» — changes one person asked for and a second must allow.
+  // Readable with the audit trail; answering one is judged by the server on
+  // the permission the change itself demands.
+  'approvals': AdminSectionConfig(
+    key: 'approvals',
+    title: 'Approvals',
+    endpoint: ApiEndpoints.adminApprovals,
+    permission: AppPermissions.auditRead,
+    writePermission: AppPermissions.auditRead,
+    statusFilters: ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'EXPIRED'],
+    defaultStatus: 'PENDING',
+  ),
   'audit': AdminSectionConfig(
     key: 'audit',
     title: 'Audit logs',
     endpoint: ApiEndpoints.adminAuditLogs,
     permission: AppPermissions.auditRead,
+    statusFilters: ['CRITICAL', 'WARNING', 'INFO'],
   ),
   'settings': AdminSectionConfig(
     key: 'settings',
@@ -462,49 +502,72 @@ class AdminMutations {
 
   final AdminRepository _repository;
 
-  Future<Result<void>> submit({
+  /// `Success(true)` means the change was not made: the server held it for a
+  /// second person, and the screen must say so rather than «تم».
+  Future<Result<bool>> submit({
     required String sectionKey,
     required String recordId,
     required Map<String, dynamic> payload,
   }) {
+    Future<Result<bool>> done(Future<Result<void>> write) async =>
+        (await write).map((_) => false);
+
     return switch (sectionKey) {
       'users' => _repository.updateUser(recordId, payload),
-      'products' => _repository.updateProduct(recordId, payload),
-      'support' => _repository.updateSupportTicket(recordId, payload),
-      'moderation' => _repository.updateModerationCase(recordId, payload),
-      'reports' => _repository.updateReport(recordId, payload),
+      // Two actions on one section; the form says which as a constant field,
+      // and it is not part of what the API is sent.
+      'orders' => done(
+        payload['intent'] == 'refund'
+            ? _repository.refundOrder(recordId)
+            : _repository.cancelOrder(
+                recordId,
+                Map.of(payload)..remove('intent'),
+              ),
+      ),
+      'products' => done(_repository.updateProduct(recordId, payload)),
+      'support' => done(_repository.updateSupportTicket(recordId, payload)),
+      'moderation' => done(
+        _repository.updateModerationCase(recordId, payload),
+      ),
+      'reports' => done(_repository.updateReport(recordId, payload)),
       'commissions' => _repository.updateCommissionLedger(recordId, payload),
       'settings' => _repository.upsertSystemSetting(payload),
-      'sellerApplications' => _repository.reviewSellerApplication(
-        recordId,
-        payload,
+      'sellerApplications' => done(
+        _repository.reviewSellerApplication(recordId, payload),
       ),
-      'accountVerifications' => _repository.decideAccountVerification(
-        recordId,
-        payload,
+      'accountVerifications' => done(
+        _repository.decideAccountVerification(recordId, payload),
+      ),
+      // The form sends which way the decision went as a constant field.
+      'approvals' => done(
+        _repository.decideApproval(
+          recordId,
+          approve: payload['decision'] == 'approve',
+          note: payload['note'] as String?,
+        ),
       ),
       // A code, not a sentence: this notifier has no `BuildContext`, and a
       // section with no handler is a gap in the console rather than something
       // the operator did wrong. The screen turns the code into her language.
       _ => Future.value(
-        const Error<void>(
+        const Error<bool>(
           ValidationFailure('', code: AdminFailureCodes.sectionHasNoActions),
         ),
       ),
     };
   }
 
-  Future<Result<void>> create({
+  Future<Result<bool>> create({
     required String sectionKey,
     required Map<String, dynamic> payload,
-  }) {
+  }) async {
     return switch (sectionKey) {
-      'commissions' => _repository.createCommissionRule(payload),
-      'settings' => _repository.upsertSystemSetting(payload),
-      _ => Future.value(
-        const Error<void>(
-          ValidationFailure('', code: AdminFailureCodes.sectionHasNoCreate),
-        ),
+      'commissions' => (await _repository.createCommissionRule(
+        payload,
+      )).map((_) => false),
+      'settings' => await _repository.upsertSystemSetting(payload),
+      _ => const Error<bool>(
+        ValidationFailure('', code: AdminFailureCodes.sectionHasNoCreate),
       ),
     };
   }

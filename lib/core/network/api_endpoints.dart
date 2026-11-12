@@ -791,6 +791,9 @@ abstract final class ApiEndpoints {
   static String adminDeliveryDispatchRetry(String id) =>
       '/admin/delivery/dispatches/$id/retry';
   static const adminOrders = '/admin/orders';
+  static const adminSearch = '/admin/search';
+  static String adminOrderCancel(String id) => '/admin/orders/$id/cancel';
+  static String adminOrderRefund(String id) => '/admin/orders/$id/refund';
   static const adminProducts = '/admin/products';
   static const adminUsers = '/admin/users';
   static const adminSellers = '/admin/sellers';
@@ -814,7 +817,18 @@ abstract final class ApiEndpoints {
   static const adminSupport = '/admin/support';
   static String adminSupportTicket(String id) => '/admin/support/$id';
   static const adminAuditLogs = '/admin/audit-logs';
+  static const adminAuditVerify = '/admin/audit-logs/verify';
+  static const adminAuditExport = '/admin/audit-logs/export';
+  static const adminApprovals = '/admin/approvals';
+  static String adminApprovalApprove(String id) =>
+      '/admin/approvals/$id/approve';
+  static String adminApprovalReject(String id) =>
+      '/admin/approvals/$id/reject';
   static const adminSystemSettings = '/admin/system-settings';
+  static String adminSystemSettingHistory(String key) =>
+      '/admin/system-settings/${Uri.encodeComponent(key)}/history';
+  static String adminSystemSettingRollback(String key) =>
+      '/admin/system-settings/${Uri.encodeComponent(key)}/rollback';
   static String adminUser(String id) => '/admin/users/$id';
   static String adminProduct(String id) => '/admin/products/$id';
   static const adminSellerApplications = '/admin/seller-applications';
@@ -825,6 +839,8 @@ abstract final class ApiEndpoints {
   static const notificationAdminAnalytics = '/notifications/admin/analytics';
   static const notificationAdminCampaigns = '/notifications/admin/campaigns';
   static const notificationAdminDispatch = '/notifications/admin/dispatch';
+  static String notificationAdminCampaignAudience(String id) =>
+      '/notifications/admin/campaigns/$id/audience';
   static String notificationAdminCampaignRun(String id) =>
       '/notifications/admin/campaigns/$id/run';
 
