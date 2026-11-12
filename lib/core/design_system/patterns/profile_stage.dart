@@ -7,19 +7,19 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 
-/// The profile register: **a portrait in an arch**.
+/// The profile register: **a portrait in a soft frame**.
 ///
 /// A page on Ohara is a woman, or a boutique, framed the way the sign-in
-/// journey frames the brand — in the soft rounded arch of a vanity mirror,
+/// journey frames the brand — in Ohara's soft frame (see [DsSoftFrame]),
 /// standing in slow light. The pieces here are the vocabulary every profile is
 /// built from:
 ///
 /// * [ProfileHero] — the living ground, the floating chrome and the portrait.
-/// * [ProfilePortrait] — the photograph cut to the arch, with a turning thread
+/// * [ProfilePortrait] — the photograph cut to the soft frame, with a turning thread
 ///   that quickens and brightens while there is a story to watch.
 /// * [ProfileNameplate] — name in the display serif, handle and role seal.
 /// * [ProfileQuote] — a bio set as something she said.
-/// * [ProfileArchStats] — counts in a row of small arches.
+/// * [ProfileStatTiles] — counts in a row of soft-frame tiles.
 /// * [ProfileAwning] — a boutique's figures under a scalloped shop awning.
 /// * [ProfileTabBar] — icons that open into a lit pill when chosen.
 ///
@@ -32,7 +32,7 @@ enum ProfileTone { shopper, boutique }
 // ---------------------------------------------------------------------------
 
 /// The top of a profile: aurora ground, a row of floating glass buttons, and
-/// the arch portrait settled at the foot where the ground fades into the page.
+/// the framed portrait settled at the foot where the ground fades into the page.
 class ProfileHero extends StatelessWidget {
   const ProfileHero({
     super.key,
@@ -157,11 +157,11 @@ class ProfileCircleButton extends StatelessWidget {
 // Portrait
 // ---------------------------------------------------------------------------
 
-/// Her photograph cut to the arch.
+/// Her photograph cut to the soft frame.
 ///
 /// Framed by a thread that turns slowly: rose for a shopper, champagne for a
 /// boutique. While there is a story to watch the thread thickens, turns three
-/// times as fast and two sparkles orbit — the arch's version of the story ring,
+/// times as fast and two sparkles orbit — the frame's version of the story ring,
 /// and like the ring it is the thing to tap. With "reduce motion" on it holds
 /// still and the thickness alone carries the meaning.
 class ProfilePortrait extends StatefulWidget {
@@ -181,7 +181,7 @@ class ProfilePortrait extends StatefulWidget {
   final bool hasStory;
   final VoidCallback? onTap;
 
-  /// The arch's width; its height is proportional.
+  /// The frame's width; its height is proportional.
   final double width;
 
   @override
@@ -220,7 +220,7 @@ class _ProfilePortraitState extends State<ProfilePortrait>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final boutique = widget.tone == ProfileTone.boutique;
     final archWidth = widget.width;
-    final archHeight = archWidth * 1.24;
+    final archHeight = archWidth * 1.16;
     final canvas = Size(archWidth * 1.6, archHeight + 36);
     final arch = Rect.fromLTWH(
       (canvas.width - archWidth) / 2,
@@ -261,7 +261,7 @@ class _ProfilePortraitState extends State<ProfilePortrait>
           Positioned.fromRect(
             rect: photo,
             child: ClipPath(
-              clipper: const DsArchClipper(),
+              clipper: DsFrameClipper(radius: photo.width * _portraitRatio),
               child: _PortraitImage(
                 name: widget.name,
                 imageUrl: widget.imageUrl,
@@ -405,7 +405,7 @@ class _PortraitImage extends StatelessWidget {
         ),
       ),
       child: Align(
-        alignment: const Alignment(0, 0.25),
+        alignment: const Alignment(0, 0.05),
         child: letters.isEmpty
             ? Icon(
                 Icons.person_rounded,
@@ -455,20 +455,20 @@ class _PortraitBackPainter extends CustomPainter {
     final t = animation.value;
 
     canvas.drawPath(
-      dsArchPath(arch.inflate(6)),
+      _portraitPath(arch.inflate(6)),
       Paint()
         ..color = glow
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28),
     );
     canvas.drawPath(
-      dsArchPath(arch),
+      _portraitPath(arch),
       Paint()
         ..shader = SweepGradient(
           colors: colors,
           transform: GradientRotation(math.pi * 2 * t * speed),
         ).createShader(arch),
     );
-    canvas.drawPath(dsArchPath(arch.deflate(thread)), Paint()..color = gap);
+    canvas.drawPath(_portraitPath(arch.deflate(thread)), Paint()..color = gap);
   }
 
   @override
@@ -501,9 +501,9 @@ class _PortraitFrontPainter extends CustomPainter {
     final t = animation.value;
     const tau = math.pi * 2;
 
-    // Light through the glass: a pearl sheen down from the crown.
+    // Light through the glass: a pearl sheen down from the top.
     canvas.save();
-    canvas.clipPath(dsArchPath(photo));
+    canvas.clipPath(_portraitPath(photo));
     canvas.drawRect(
       photo,
       Paint()
@@ -517,14 +517,14 @@ class _PortraitFrontPainter extends CustomPainter {
 
     // A fine pearl line just inside the photograph.
     canvas.drawPath(
-      dsArchPath(photo.deflate(6)),
+      _portraitPath(photo.deflate(6)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..color = const Color(0x59FFFFFF),
     );
 
-    // The keystone.
+    // The sparkle at the top.
     final pulse = (math.sin(tau * t * 4) + 1) / 2;
     _star(
       canvas,
@@ -558,6 +558,13 @@ class _PortraitFrontPainter extends CustomPainter {
       old.orbit != orbit ||
       old.sparkle != sparkle;
 }
+
+/// The portrait's corners: rounder than a tile's, because it holds a face.
+const double _portraitRatio = 0.28;
+
+/// The portrait's frame in [r], its corners kept in proportion to its width.
+Path _portraitPath(Rect r) =>
+    dsFramePath(r, radius: r.width * _portraitRatio);
 
 /// The four-point couture star.
 void _star(Canvas canvas, Offset centre, double size, Color colour) {
@@ -803,18 +810,36 @@ class ProfileQuote extends StatelessWidget {
 /// One count on a profile.
 @immutable
 class ProfileStatItem {
-  const ProfileStatItem({required this.value, required this.label, this.onTap});
+  const ProfileStatItem({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.accent = DsHaloAccent.none,
+    this.onTap,
+  });
 
   final String value;
   final String label;
+
+  /// The mark above the figure, resting on a blush halo. None leaves the
+  /// figure alone in its tile.
+  final IconData? icon;
+
+  /// The small detail beside the [icon]: a heart, sparkles, a glint.
+  final DsHaloAccent accent;
 
   /// What the count opens. A count that cannot be opened reads as decoration.
   final VoidCallback? onTap;
 }
 
-/// Counts in a row of small arches, each a window onto what it counts.
-class ProfileArchStats extends StatelessWidget {
-  const ProfileArchStats({
+/// Counts in a row of soft-frame tiles.
+///
+/// Each tile is a [DsSoftFrame] with its own corner flourish (a sprig, a
+/// blossom, a fold of silk), so the row reads as a set rather than three
+/// copies. Inside: the icon on its halo, the figure in the display serif, a
+/// heart between two threads, and the label.
+class ProfileStatTiles extends StatelessWidget {
+  const ProfileStatTiles({
     super.key,
     required this.items,
     this.tone = ProfileTone.shopper,
@@ -827,133 +852,96 @@ class ProfileArchStats extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) DsGaps.hSm,
-            Expanded(
-              child: _ArchStat(item: items[i], tone: tone),
-            ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) DsGaps.hSm,
+              Expanded(
+                child: _StatTile(
+                  item: items[i],
+                  tone: tone,
+                  flourish: DsFrameFlourish.cycle(i),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ArchStat extends StatelessWidget {
-  const _ArchStat({required this.item, required this.tone});
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.item,
+    required this.tone,
+    required this.flourish,
+  });
 
   final ProfileStatItem item;
   final ProfileTone tone;
+  final DsFrameFlourish flourish;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.dsColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final boutique = tone == ProfileTone.boutique;
-    final rim = boutique
-        ? [DsColors.gold300, DsColors.gold500.withValues(alpha: 0.4)]
-        : [DsColors.primary300, colors.secondary.withValues(alpha: 0.35)];
+    final frameTone = tone == ProfileTone.boutique
+        ? DsFrameTone.champagne
+        : DsFrameTone.rose;
+    final ink = DsSoftFrameColors.of(context, frameTone).ink;
+    final icon = item.icon;
 
-    final tile = CustomPaint(
-      painter: _ArchTilePainter(
-        fill: (isDark ? colors.surfaceElevated : colors.surface).withValues(
-          alpha: isDark ? 0.8 : 0.88,
-        ),
-        rim: rim,
-        shadow: colors.shadow,
+    return DsSoftFrame(
+      tone: frameTone,
+      flourish: flourish,
+      onTap: item.onTap,
+      semanticLabel: '${item.label} ${item.value}',
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.xs,
+        DsSpacing.sm,
+        DsSpacing.xs,
+        DsSpacing.md,
       ),
-      child: SizedBox(
-        height: 104,
-        child: Padding(
-          padding: const EdgeInsets.only(
-            top: DsSpacing.xl,
-            bottom: DsSpacing.sm,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              FittedBox(
-                child: Text(
-                  item.value,
-                  style: context.dsText.sectionTitle.displayFamily.bold
-                      .copyWith(
-                        color: boutique ? DsColors.gold600 : colors.primary,
-                        height: 1,
-                      ),
-                ),
-              ),
-              DsGaps.vXxs,
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.dsText.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    return Semantics(
-      button: item.onTap != null,
-      label: '${item.label} ${item.value}',
-      excludeSemantics: true,
-      child: item.onTap == null
-          ? tile
-          : GestureDetector(
-              onTap: item.onTap,
-              behavior: HitTestBehavior.opaque,
-              child: tile,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[
+            DsIconHalo(
+              icon: icon,
+              tone: frameTone,
+              size: 34,
+              accent: item.accent,
             ),
+            DsGaps.vXxs,
+          ] else
+            DsGaps.vSm,
+          FittedBox(
+            child: Text(
+              item.value,
+              style: context.dsText.sectionTitle.displayFamily.bold.copyWith(
+                color: ink,
+                height: 1,
+              ),
+            ),
+          ),
+          DsGaps.vXs,
+          DsHeartDivider(color: ink, heartSize: 8, width: 64),
+          DsGaps.vXs,
+          Text(
+            item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.dsText.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
-}
-
-class _ArchTilePainter extends CustomPainter {
-  const _ArchTilePainter({
-    required this.fill,
-    required this.rim,
-    required this.shadow,
-  });
-
-  final Color fill;
-  final List<Color> rim;
-  final Color shadow;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // A squatter arch than the portrait's: the crown is drawn from the width,
-    // so the tile keeps the window's shape at stat-tile proportions.
-    final rect = (Offset.zero & size).deflate(1);
-    final path = dsArchPath(rect);
-    canvas.drawPath(
-      path.shift(const Offset(0, 8)),
-      Paint()
-        ..color = shadow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-    );
-    canvas.drawPath(path, Paint()..color = fill);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: rim,
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ArchTilePainter old) =>
-      old.fill != fill || old.shadow != shadow || old.rim != rim;
 }
 
 // ---------------------------------------------------------------------------

@@ -53,9 +53,9 @@ class ManagedProductCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The piece, cut to Ohara's arch.
+          // The piece, cut to Ohara's soft frame.
           ClipPath(
-            clipper: const DsArchClipper(),
+            clipper: const DsFrameClipper(),
             child: SizedBox(
               width: 72,
               height: 90,

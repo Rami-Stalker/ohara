@@ -15,7 +15,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 /// * [PulseRose] — the fountain at the centre: the month's four vital signs as
 ///   the petals of one rose, each growing with its trend, so the *shape* of
 ///   the month reads before any number does.
-/// * [CourtDoor] — the doors around the court, cut to Ohara's arch. A door with
+/// * [CourtDoor] — the doors around the court, cut to Ohara's soft frame. A door with
 ///   someone waiting behind it is lit; a quiet one is not. She can see where
 ///   the work is before reading a word.
 /// * [CourtThreadBead] — the day's thread: what happened, strung as beads on
@@ -31,8 +31,8 @@ import 'package:ohara/core/design_system/design_system.dart';
 /// The night over the courtyard.
 ///
 /// A deep plum ground with a rose bloom at the crown, a faint lattice of
-/// eight-pointed stars — the geometry of a Damascene ceiling — and a tall arch
-/// window of light on the far side. Copy on it is set in [DsColors.onMedia]:
+/// eight-pointed stars — the geometry of a Damascene ceiling — and a tall
+/// soft-framed window of light on the far side. Copy on it is set in [DsColors.onMedia]:
 /// the sky does not change with the theme, the way a photograph does not.
 class CourtSky extends StatelessWidget {
   const CourtSky({
@@ -45,9 +45,9 @@ class CourtSky extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  /// Whether the arch window and its moon are drawn. A page header turns it
-  /// off: its controls stand where the window would, and its own emblem is
-  /// already an arch.
+  /// Whether the framed window and its moon are drawn. A page header turns
+  /// it off: its controls stand where the window would, and its own emblem
+  /// is already framed.
   final bool window;
 
   @override
@@ -153,12 +153,13 @@ class _SkyPainter extends CustomPainter {
 
     if (!window) return;
 
-    // The arch window: tall, on the far side, holding a moon.
+    // The window: a tall soft frame on the far side, holding a moon.
     final archHeight = size.height * 1.1;
     final archWidth = math.min(size.width * 0.22, archHeight * 0.55);
     final archLeft = rtl ? size.width * 0.06 : size.width * 0.94 - archWidth;
-    final arch = dsArchPath(
+    final arch = dsFramePath(
       Rect.fromLTWH(archLeft, size.height * 0.12, archWidth, archHeight),
+      radius: archWidth * 0.32,
     );
     canvas.drawPath(
       arch,
@@ -463,7 +464,7 @@ class _RosePainter extends CustomPainter {
 // The doors
 // ---------------------------------------------------------------------------
 
-/// A door off the courtyard, cut to Ohara's arch.
+/// A door off the courtyard, cut to Ohara's soft frame.
 ///
 /// [lit] is the whole point: a door with someone waiting behind it glows from
 /// inside, in champagne light on plum, and the count is set large in the
@@ -513,7 +514,7 @@ class CourtDoor extends StatelessWidget {
               ? constraints.maxWidth
               : DsSizes.railCardWidth;
           return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: width * 1.22),
+            constraints: BoxConstraints(minHeight: width * 1.05),
             child: CustomPaint(
               painter: _DoorPainter(
                 lit: lit,
@@ -528,8 +529,8 @@ class CourtDoor extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   DsSpacing.sm,
-                  width * 0.28,
-                  DsSpacing.xs,
+                  DsSpacing.lg,
+                  DsSpacing.sm,
                   DsSpacing.md,
                 ),
                 child: Column(
@@ -609,7 +610,8 @@ class _DoorPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final arch = dsArchPath(rect);
+    final radius = DsFrame.radiusFor(size);
+    final arch = dsFramePath(rect, radius: radius);
 
     // A soft footprint, so the door stands on the page.
     canvas.drawPath(
@@ -668,8 +670,12 @@ class _DoorPainter extends CustomPainter {
       );
     }
 
-    // The inner frame: a second arch, set in, like a carved reveal.
-    final reveal = dsArchPath(rect.deflate(size.width * 0.07));
+    // The inner frame: a second line, set in, like a carved reveal.
+    final inset = size.width * 0.07;
+    final reveal = dsFramePath(
+      rect.deflate(inset),
+      radius: DsFrame.nested(radius, inset),
+    );
     canvas.drawPath(
       reveal,
       Paint()
@@ -867,13 +873,13 @@ class _LatticePainter extends CustomPainter {
   bool shouldRepaint(_LatticePainter oldDelegate) => false;
 }
 
-/// A small arch holding an icon — the console's emblem for a room.
+/// A small soft tile holding an icon — the console's emblem for a room.
 ///
 /// [lit] draws it the way a lit door is drawn: plum night with champagne
 /// light. Unlit, it is a soft tint of [color] (the console's action accent by
 /// default), for rows and panels on the page.
-class CourtArchMedallion extends StatelessWidget {
-  const CourtArchMedallion({
+class CourtMedallion extends StatelessWidget {
+  const CourtMedallion({
     super.key,
     required this.icon,
     this.size = DsSizes.controlMd,
@@ -892,17 +898,14 @@ class CourtArchMedallion extends StatelessWidget {
     final tint = color ?? palette.primary;
     return SizedBox(
       width: size,
-      height: size * 1.18,
+      height: size,
       child: CustomPaint(
         painter: _MedallionPainter(lit: lit, tint: tint, night: palette.nav),
-        child: Padding(
-          padding: EdgeInsets.only(top: size * 0.22),
-          child: Center(
-            child: Icon(
-              icon,
-              size: size * 0.46,
-              color: lit ? DsColors.gold100 : tint,
-            ),
+        child: Center(
+          child: Icon(
+            icon,
+            size: size * 0.5,
+            color: lit ? DsColors.gold100 : tint,
           ),
         ),
       ),
@@ -924,7 +927,8 @@ class _MedallionPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final arch = dsArchPath(rect);
+    // Rounder than a tile: at this size it reads as a soft bead.
+    final arch = dsFramePath(rect, radius: size.shortestSide * 0.32);
     if (lit) {
       canvas.drawPath(
         arch,
@@ -970,7 +974,7 @@ class CourtHighlight {
 
 /// The top of every console page: a band of the courtyard's sky.
 ///
-/// The room's arch emblem, its name in the display serif, a line on what the
+/// The room's emblem, its name in the display serif, a line on what the
 /// room is for, and — when the room keeps a queue — its figures lit in
 /// champagne, so «١١ مفتوحة» is the first thing read, not a pill under the
 /// title. [actions] sit on the sky; icon buttons among them are recoloured
@@ -997,7 +1001,7 @@ class CourtSkyHeader extends StatelessWidget {
     final titleBlock = Row(
       children: [
         if (icon != null) ...[
-          CourtArchMedallion(
+          CourtMedallion(
             icon: icon!,
             lit: true,
             size: compact ? DsSizes.controlMd : DsSizes.controlXl,
@@ -1535,7 +1539,7 @@ class CourtStatusPill extends StatelessWidget {
   }
 }
 
-/// A quiet room: nothing to show, said plainly, under a small empty arch.
+/// A quiet room: nothing to show, said plainly, beside a small soft tile.
 class CourtQuietNote extends StatelessWidget {
   const CourtQuietNote({
     super.key,
@@ -1557,7 +1561,7 @@ class CourtQuietNote extends StatelessWidget {
       accent: color,
       child: Row(
         children: [
-          CourtArchMedallion(icon: icon, color: color ?? palette.positive),
+          CourtMedallion(icon: icon, color: color ?? palette.positive),
           DsGaps.hMd,
           Expanded(
             child: Column(

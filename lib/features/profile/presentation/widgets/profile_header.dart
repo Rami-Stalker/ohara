@@ -8,7 +8,7 @@ import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/services/share_service.dart';
 
-/// The top of her own profile: her portrait in the arch, her name, where her
+/// The top of her own profile: her portrait in the soft frame, her name, where her
 /// account stands, the three counts she can open, and the way to edit it all.
 ///
 /// It replaces the gradient cover, the identity block and the stat strip,
@@ -102,21 +102,27 @@ class ProfileHeader extends StatelessWidget {
         ],
         DsGaps.vXl,
         // Each count opens what it counts.
-        ProfileArchStats(
+        ProfileStatTiles(
           items: [
             ProfileStatItem(
               value: _compact(user.followingCount),
               label: l10n.following,
+              icon: Icons.favorite_border_rounded,
+              accent: DsHaloAccent.sparkles,
               onTap: () => context.push(RoutePaths.followingOf(user.id)),
             ),
             ProfileStatItem(
               value: _compact(user.followersCount),
               label: l10n.followers,
+              icon: Icons.people_alt_rounded,
+              accent: DsHaloAccent.heart,
               onTap: () => context.push(RoutePaths.followersOf(user.id)),
             ),
             ProfileStatItem(
               value: _compact(savedCount),
               label: l10n.wishlist,
+              icon: Icons.shopping_bag_outlined,
+              accent: DsHaloAccent.glint,
               onTap: () => context.push(RoutePaths.favorites),
             ),
           ],

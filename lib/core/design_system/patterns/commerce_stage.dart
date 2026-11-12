@@ -11,11 +11,11 @@ import 'package:ohara/core/design_system/design_system.dart';
 ///
 /// * [BoutiqueBag] — one bag per boutique, rope handles and all, with its name
 ///   on a hanging gift tag. The cart is the bags she is carrying.
-/// * [ArchFrame] — a piece's photograph cut to Ohara's arch.
+/// * [SoftPhotoFrame] — a piece's photograph cut to Ohara's soft frame.
 /// * [TicketBar] — the floating ticket the total and the next step ride on,
 ///   notched at both ends like a stub.
 /// * [JourneyStep] — checkout as stations on one silk thread, each marked by
-///   a small arch that fills once the station is done.
+///   a small soft tile that fills once the station is done.
 /// * [PerforatedTicket] — a coupon, cut out along its perforations.
 /// * [ReceiptCard] — the summary on paper with a torn, zigzag foot.
 
@@ -328,12 +328,13 @@ class _TagPainter extends CustomPainter {
 }
 
 // ---------------------------------------------------------------------------
-// Arch frame
+// Photo frame
 // ---------------------------------------------------------------------------
 
-/// A piece's photograph cut to the arch, with a fine champagne line inside.
-class ArchFrame extends StatelessWidget {
-  const ArchFrame({
+/// A piece's photograph cut to Ohara's soft frame, with a fine pearl line
+/// inside, like the bevel on a glass tile.
+class SoftPhotoFrame extends StatelessWidget {
+  const SoftPhotoFrame({
     super.key,
     required this.child,
     this.width = 76,
@@ -350,7 +351,7 @@ class ArchFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = width * 1.28;
     Widget picture = ClipPath(
-      clipper: const DsArchClipper(),
+      clipper: const DsFrameClipper(),
       child: SizedBox(width: width, height: height, child: child),
     );
     if (dimmed) {
@@ -368,7 +369,7 @@ class ArchFrame extends StatelessWidget {
       width: width,
       height: height,
       child: CustomPaint(
-        foregroundPainter: _ArchLinePainter(
+        foregroundPainter: _FrameLinePainter(
           colour: DsColors.onMedia.withValues(alpha: 0.55),
         ),
         child: picture,
@@ -377,15 +378,18 @@ class ArchFrame extends StatelessWidget {
   }
 }
 
-class _ArchLinePainter extends CustomPainter {
-  const _ArchLinePainter({required this.colour});
+class _FrameLinePainter extends CustomPainter {
+  const _FrameLinePainter({required this.colour});
 
   final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
-      dsArchPath((Offset.zero & size).deflate(4)),
+      dsFramePath(
+        (Offset.zero & size).deflate(4),
+        radius: DsFrame.nested(DsFrame.radiusFor(size), 4),
+      ),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
@@ -394,7 +398,7 @@ class _ArchLinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArchLinePainter old) => old.colour != colour;
+  bool shouldRepaint(_FrameLinePainter old) => old.colour != colour;
 }
 
 // ---------------------------------------------------------------------------
@@ -602,7 +606,7 @@ class DashedRule extends StatelessWidget {
 // Journey
 // ---------------------------------------------------------------------------
 
-/// One station on the checkout's thread: an arch marker with its number — a
+/// One station on the checkout's thread: a soft-tile marker with its number — a
 /// tick once the station is done — a title, and what is asked there.
 ///
 /// The thread runs down from each marker to the next, rose where she has
@@ -633,7 +637,7 @@ class JourneyStep extends StatelessWidget {
         if (!isLast)
           PositionedDirectional(
             start: _rail / 2 - 1,
-            top: 44,
+            top: _rail,
             bottom: 0,
             width: 2,
             child: AnimatedContainer(
@@ -693,7 +697,7 @@ class _StepMarker extends StatelessWidget {
     final colors = context.dsColors;
     return SizedBox(
       width: JourneyStep._rail,
-      height: 44,
+      height: JourneyStep._rail,
       child: CustomPaint(
         painter: _MarkerPainter(
           fill: complete ? null : colors.surface,
@@ -701,7 +705,7 @@ class _StepMarker extends StatelessWidget {
           edge: complete ? colors.primary : colors.outline,
         ),
         child: Align(
-          alignment: const Alignment(0, 0.3),
+          alignment: Alignment.center,
           child: AnimatedSwitcher(
             duration: DsMotion.moderate,
             transitionBuilder: (child, animation) =>
@@ -741,7 +745,8 @@ class _MarkerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(1);
-    final path = dsArchPath(rect);
+    // Rounder than a tile: at this size the marker reads as a soft bead.
+    final path = dsFramePath(rect, radius: rect.shortestSide * 0.3);
     final paint = Paint();
     if (gradient != null) {
       paint.shader = gradient!.createShader(rect);

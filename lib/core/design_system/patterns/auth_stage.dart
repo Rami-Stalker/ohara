@@ -14,8 +14,8 @@ import 'package:ohara/core/router/open_route.dart';
 ///
 /// * [AuthAurora] — a slow, living ground of rose, orchid and champagne light,
 ///   crossed by two silk ribbons and a handful of twinkling sparkles.
-/// * [AuthEmblem] — the brand mark set inside a soft rounded arch, the shape of a
-///   boutique vanity mirror, framed by a turning rose-to-champagne thread.
+/// * [AuthEmblem] — the brand mark set inside Ohara's soft frame, the
+///   shape every tile in the app shares, framed by a turning rose-to-champagne thread.
 /// * [AuthPanel] — the frosted card the form sits on.
 /// * [AuthCodeField] — six separate cells for a one-time code.
 ///
@@ -574,12 +574,12 @@ void _sparkle(Canvas canvas, Offset centre, double size, Color colour) {
 // Emblem
 // ---------------------------------------------------------------------------
 
-/// The brand mark in an arch.
+/// The brand mark in Ohara's soft frame.
 ///
-/// A soft rounded arch — the shape of a boutique vanity mirror — filled with the
+/// The continuous-cornered frame every tile shares ([dsFramePath]), filled with the
 /// rose signature blend and framed twice: a turning rose → orchid → champagne
 /// thread outside, a fine pearl hairline inside. Two sparkles orbit it and a
-/// third sits on the keystone. It floats a few pixels up and down, slowly.
+/// third sits at the top. It floats a few pixels up and down, slowly.
 ///
 /// Give it a [monogram] for the front door, or an [icon] for a step.
 class AuthEmblem extends StatefulWidget {
@@ -589,7 +589,7 @@ class AuthEmblem extends StatefulWidget {
   final IconData? icon;
   final String? monogram;
 
-  /// The arch's width; its height is proportional.
+  /// The frame's width; its height is proportional.
   final double size;
 
   @override
@@ -627,7 +627,7 @@ class _AuthEmblemState extends State<AuthEmblem>
     final colors = context.dsColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final archWidth = widget.size;
-    final archHeight = widget.size * 1.24;
+    final archHeight = widget.size * 1.08;
     final canvasWidth = archWidth * 1.8;
     final canvasHeight = archHeight * 1.32;
     final archRect = Rect.fromCenter(
@@ -669,7 +669,7 @@ class _AuthEmblemState extends State<AuthEmblem>
           );
 
     // Centred here so a stretching column cannot pull the canvas wide and
-    // leave the arch painted off to one side.
+    // leave the frame painted off to one side.
     return ExcludeSemantics(
       child: Center(
         child: SizedBox(
@@ -698,7 +698,7 @@ class _AuthEmblemState extends State<AuthEmblem>
                 Positioned.fromRect(
                   rect: archRect,
                   child: Align(
-                    alignment: const Alignment(0, 0.24),
+                    alignment: Alignment.center,
                     child: content,
                   ),
                 ),
@@ -710,6 +710,9 @@ class _AuthEmblemState extends State<AuthEmblem>
     );
   }
 }
+
+/// The emblem's frame: rounder than a tile's, so the mark reads as a jewel.
+Path _emblemPath(Rect r) => dsFramePath(r, radius: r.width * 0.3);
 
 class _EmblemPainter extends CustomPainter {
   _EmblemPainter({
@@ -739,14 +742,14 @@ class _EmblemPainter extends CustomPainter {
 
     // Halo.
     canvas.drawPath(
-      dsArchPath(arch.inflate(4)),
+      _emblemPath(arch.inflate(4)),
       Paint()
         ..color = glow
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26),
     );
 
     // Turning thread.
-    final outer = dsArchPath(arch);
+    final outer = _emblemPath(arch);
     canvas.drawPath(
       outer,
       Paint()
@@ -757,7 +760,7 @@ class _EmblemPainter extends CustomPainter {
     );
 
     // The window itself.
-    final inner = dsArchPath(arch.deflate(3.5));
+    final inner = _emblemPath(arch.deflate(3.5));
     canvas.drawPath(
       inner,
       Paint()
@@ -804,14 +807,14 @@ class _EmblemPainter extends CustomPainter {
 
     // Inner pearl hairline.
     canvas.drawPath(
-      dsArchPath(arch.deflate(9)),
+      _emblemPath(arch.deflate(9)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..color = const Color(0x66FFFFFF),
     );
 
-    // Keystone sparkle.
+    // The sparkle at the top.
     final pulse = (math.sin(tau * t * 2) + 1) / 2;
     _sparkle(
       canvas,
@@ -820,7 +823,7 @@ class _EmblemPainter extends CustomPainter {
       sparkle.withValues(alpha: 0.55 + 0.45 * pulse),
     );
 
-    // Two orbiting sparkles on an ellipse around the arch.
+    // Two orbiting sparkles on an ellipse around the frame.
     final rx = arch.width * 0.82;
     final ry = arch.height * 0.56;
     for (var i = 0; i < 2; i++) {
@@ -829,7 +832,7 @@ class _EmblemPainter extends CustomPainter {
         arch.center.dx + rx * math.cos(angle),
         arch.center.dy + ry * math.sin(angle) * 0.9,
       );
-      // Dimmer when it passes "behind" the arch.
+      // Dimmer when it passes "behind" the frame.
       final depth = (math.sin(angle) + 1) / 2;
       _sparkle(
         canvas,

@@ -21,7 +21,7 @@ import 'package:ohara/features/store_ads/presentation/widgets/ads_entry_card.dar
 /// Ohara may sell perfume, flowers, jewellery, make-up or clothes, so the page
 /// is drawn from what every women's shop shares. It opens on a length of plum
 /// satin saying good morning to her shop by name, with today's takings set
-/// large and the month's goal as Ohara's arch filling with gold. Then the one
+/// large and the month's goal as Ohara's soft frame filling with gold. Then the one
 /// thing to do first, and the few after it; the order path, the stages
 /// waiting on her lit in gold; her tools as pearl buttons; the shelf of what
 /// sells and what is running out, each piece with a gift tag; and the rhythm
