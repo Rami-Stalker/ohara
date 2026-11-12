@@ -37,6 +37,9 @@ abstract interface class AdminRemoteDataSource {
 
   Future<void> runNotificationCampaign(String campaignId);
 
+  /// How many accounts the campaign would reach, without sending it.
+  Future<int> getCampaignAudience(String campaignId);
+
   // Governance actions. Each mirrors one write route on AdminController.
 
   Future<void> updateUser(String id, Map<String, dynamic> payload);

@@ -547,6 +547,10 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<int>> getCampaignAudience(String campaignId) async =>
+      const Success(0);
+
+  @override
   Future<Result<void>> runNotificationCampaign(String campaignId) async =>
       const Success(null);
 

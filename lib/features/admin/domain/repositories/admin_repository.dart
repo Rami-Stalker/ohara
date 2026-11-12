@@ -26,6 +26,9 @@ abstract interface class AdminRepository {
 
   Future<Result<void>> runNotificationCampaign(String campaignId);
 
+  /// How many accounts the campaign would reach, without sending it.
+  Future<Result<int>> getCampaignAudience(String campaignId);
+
   Future<Result<void>> updateUser(String id, Map<String, dynamic> payload);
 
   Future<Result<void>> updateProduct(String id, Map<String, dynamic> payload);

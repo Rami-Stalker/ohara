@@ -16288,4 +16288,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rateApp => 'Rate the app';
+
+  @override
+  String get adminActionClaimTicket => 'Take this ticket';
+
+  @override
+  String get adminActionReleaseTicket => 'Put back in the queue';
+
+  @override
+  String adminTicketOwner(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String adminTicketWaiting(String since) {
+    return 'Waiting since $since';
+  }
+
+  @override
+  String get adminCampaignConfirmTitle => 'Run this campaign?';
+
+  @override
+  String adminCampaignConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It will reach $count accounts. It cannot be recalled once sent.',
+      one: 'It will reach one account. It cannot be recalled once sent.',
+      zero: 'This campaign reaches no accounts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCampaignSend => 'Send';
 }

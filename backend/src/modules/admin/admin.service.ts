@@ -150,6 +150,13 @@ export function mayAdminister(
   return true;
 }
 
+/** Who may take over, or release, a ticket somebody else owns. */
+const SUPPORT_LEAD_ROLES: UserRole[] = [
+  UserRole.SUPER_ADMIN,
+  UserRole.ADMIN,
+  UserRole.SUPPORT_ADMIN,
+];
+
 /** How many of a ticket's latest messages the support queue shows. */
 const SUPPORT_CONVERSATION_TAIL = 10;
 
@@ -972,10 +979,25 @@ export class AdminService {
       }),
     };
 
+    const filter = statusIn(SupportTicketStatus, query.status);
+    const archived =
+      filter === SupportTicketStatus.RESOLVED ||
+      filter === SupportTicketStatus.CLOSED;
+
     const [tickets, total, open] = await Promise.all([
       this.prisma.supportTicket.findMany({
         where,
-        orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+        // The live queue is worked oldest-first within a priority, and the
+        // tickets waiting on support (`OPEN`) come before those waiting on
+        // her. Sorted newest-first, the customer who had waited longest was
+        // the one furthest down. The archive reads the other way round.
+        orderBy: archived
+          ? [{ updatedAt: 'desc' }]
+          : [
+              { priority: 'desc' },
+              { status: 'asc' },
+              { lastMessageAt: { sort: 'asc', nulls: 'first' } },
+            ],
         skip: this.skip(query),
         take: query.limit,
         include: {
@@ -996,14 +1018,81 @@ export class AdminService {
         where: { status: { in: ['OPEN', 'PENDING'] } },
       }),
     ]);
+    const owners = await this.staffNames(
+      tickets.map((ticket) => ticket.assignedTo),
+    );
     return {
       ...pageOf(
-        tickets.map((ticket) => this.serializeSupportTicket(ticket)),
+        tickets.map((ticket) => ({
+          ...this.serializeSupportTicket(ticket),
+          assigned_name: ticket.assignedTo
+            ? (owners.get(ticket.assignedTo) ?? null)
+            : null,
+        })),
         total,
         query,
       ),
       open,
     };
+  }
+
+  /**
+   * Taking a ticket, or putting it back.
+   *
+   * Race-safe by construction: the claim is one conditional write, so of two
+   * agents pressing «استلمتُها» in the same second exactly one owns it and
+   * the other is told who does. A lead may take a ticket over or release
+   * somebody else's — a ticket owned by an agent on leave must not be stuck.
+   */
+  async claimSupportTicket(
+    actor: { id: string; role: UserRole },
+    id: string,
+    claim: boolean,
+  ) {
+    const isLead = SUPPORT_LEAD_ROLES.includes(actor.role);
+    const before = await this.prisma.supportTicket.findUnique({
+      where: { id },
+      select: { assignedTo: true, userId: true },
+    });
+    if (!before) throw new NotFoundException('Support ticket not found');
+    const ownedByOther =
+      before.assignedTo !== null && before.assignedTo !== actor.id;
+
+    if (!claim) {
+      if (before.assignedTo === null) return;
+      if (ownedByOther && !isLead) {
+        throw new ForbiddenException({
+          code: 'TICKET_NOT_YOURS',
+          message: 'Only its owner or a support lead can release this ticket',
+        });
+      }
+      await this.prisma.supportTicket.updateMany({
+        where: { id, assignedTo: before.assignedTo },
+        data: { assignedTo: null },
+      });
+    } else {
+      if (before.assignedTo === actor.id) return;
+      const taken = await this.prisma.supportTicket.updateMany({
+        where: {
+          id,
+          ...(isLead ? {} : { assignedTo: null }),
+        },
+        data: { assignedTo: actor.id },
+      });
+      if (taken.count === 0) {
+        throw new ConflictException({
+          code: 'TICKET_ALREADY_CLAIMED',
+          message: 'Another agent has already taken this ticket',
+        });
+      }
+    }
+
+    await this.trace(actor.id, claim ? 'support_ticket_claimed' : 'support_ticket_released', {
+      ticket_id: id,
+      subject_user_id: before.userId,
+      owner_from: before.assignedTo,
+      owner_to: claim ? actor.id : null,
+    });
   }
 
   async updateSupportTicket(
@@ -1077,6 +1166,8 @@ export class AdminService {
     actorId: string,
     id: string,
     dto: UpdateModerationCaseDto,
+    /** What the decision did to the target; see `ModerationDecisionService`. */
+    enforcement: string = 'none',
   ) {
     const before = await this.prisma.moderationCase.findUnique({
       where: { id },
@@ -1086,7 +1177,12 @@ export class AdminService {
 
     const moderationCase = await this.prisma.moderationCase.update({
       where: { id },
-      data: { status: dto.status, resolution: dto.resolution },
+      data: {
+        status: dto.status,
+        resolution: dto.resolution,
+        // Whoever decided it owns the decision.
+        assignedTo: actorId,
+      },
     });
     await this.trace(
       actorId,
@@ -1098,6 +1194,7 @@ export class AdminService {
         status_from: before.status,
         status_to: dto.status,
         resolution: dto.resolution ?? null,
+        enforcement,
       },
       AuditSeverity.WARNING,
     );
@@ -1272,6 +1369,17 @@ export class AdminService {
     };
   }
 
+  /** Names for a page of owner ids, in one query. */
+  private async staffNames(ids: Array<string | null>) {
+    const wanted = [...new Set(ids.filter((id): id is string => !!id))];
+    if (wanted.length === 0) return new Map<string, string>();
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: wanted } },
+      select: { id: true, name: true },
+    });
+    return new Map(users.map((user) => [user.id, user.name]));
+  }
+
   async ensureProduct(id: string) {
     const product = await this.prisma.product.findUnique({ where: { id } });
     if (!product) throw new NotFoundException('Product not found');
@@ -1338,6 +1446,12 @@ export class AdminService {
       customer: ticket.user?.name ?? null,
       phone: ticket.user?.phone ?? null,
       assigned_to: ticket.assignedTo,
+      // Since when she has been waiting on support — only while it is
+      // support's turn. The console turns this into the age on the row.
+      waiting_since:
+        ticket.status === SupportTicketStatus.OPEN
+          ? ((ticket.lastMessageAt ?? ticket.createdAt)?.toISOString() ?? null)
+          : null,
       messages_count: ticket._count?.messages ?? 0,
       ...(Array.isArray(ticket.messages) && {
         conversation: this.supportConversation(ticket),

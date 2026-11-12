@@ -266,6 +266,81 @@ dbTest('commission paging is over the ledger, not the rules beside it', () =>
   }),
 );
 
+dbTest('a ticket has one owner: the second claim is refused, a lead may take over', () =>
+  inRolledBackTx(async (tx) => {
+    const customer = await makeUser(tx, 'tk-c');
+    const first = await makeUser(tx, 'tk-a', UserRole.SUPPORT);
+    const second = await makeUser(tx, 'tk-b', UserRole.SUPPORT);
+    const lead = await makeUser(tx, 'tk-l', UserRole.SUPPORT_ADMIN);
+    const service = serviceFor(tx);
+    const ticket = await tx.supportTicket.create({
+      data: { userId: customer.id, subject: 'طلبي لم يصل' },
+    });
+
+    await service.claimSupportTicket(first, ticket.id, true);
+    await assert.rejects(
+      () => service.claimSupportTicket(second, ticket.id, true),
+      /already taken/i,
+    );
+    // Nor may she release what is not hers.
+    await assert.rejects(
+      () => service.claimSupportTicket(second, ticket.id, false),
+      /owner or a support lead/i,
+    );
+    let row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, first.id);
+
+    // An owner on leave must not strand the customer.
+    await service.claimSupportTicket(lead, ticket.id, true);
+    row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, lead.id);
+
+    await service.claimSupportTicket(lead, ticket.id, false);
+    row = await tx.supportTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+    assert.equal(row.assignedTo, null);
+
+    const actions = (await auditEntries(tx, lead.id)).map((e) => e.action);
+    assert.deepEqual(actions.sort(), [
+      'support_ticket_claimed',
+      'support_ticket_released',
+    ]);
+  }),
+);
+
+dbTest('the support queue puts the longest wait first and names the owner', () =>
+  inRolledBackTx(async (tx) => {
+    const customer = await makeUser(tx, 'q-c');
+    const agent = await makeUser(tx, 'q-a', UserRole.SUPPORT);
+    const service = serviceFor(tx);
+    const marker = `wait ${unique('q')}`;
+    const older = await tx.supportTicket.create({
+      data: {
+        userId: customer.id,
+        subject: `${marker} older`,
+        lastMessageAt: new Date(Date.now() - 3 * 3600_000),
+        assignedTo: agent.id,
+      },
+    });
+    await tx.supportTicket.create({
+      data: {
+        userId: customer.id,
+        subject: `${marker} newer`,
+        lastMessageAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    const query = new AdminListQueryDto();
+    query.q = marker;
+    const page = await service.support(query);
+
+    assert.equal(page.items.length, 2);
+    assert.equal(page.items[0].id, older.id);
+    assert.equal(page.items[0].assigned_name, 'adm-q-a');
+    assert.ok(page.items[0].waiting_since);
+    assert.equal(page.items[1].assigned_name, null);
+  }),
+);
+
 dbTest('a settings change is attributed and does not leak a secret', () =>
   inRolledBackTx(async (tx) => {
     const admin = await makeUser(tx, 'settings', UserRole.SUPER_ADMIN);

@@ -114,6 +114,15 @@ export class UpdateSupportTicketDto {
   @IsString()
   @MaxLength(2000)
   reply?: string;
+
+  /**
+   * `true` takes the ticket — «استلمتُها» — and `false` puts it back on the
+   * line. Without an owner every new message rings the whole front line and
+   * two agents can answer the same customer.
+   */
+  @IsOptional()
+  @IsBoolean()
+  claim?: boolean;
 }
 
 export class UpdateModerationCaseDto {

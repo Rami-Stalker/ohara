@@ -16,6 +16,7 @@ import {
   SessionStatus,
   UserRole,
   NotificationCategory,
+  AuditSeverity,
 } from '@prisma/client';
 import { createHash } from 'crypto';
 import { buildMeta, PaginationDto } from '../../common/dto/pagination.dto';
@@ -434,6 +435,64 @@ export class NotificationsService {
     return this.serializeCampaign(campaign, campaign._count.deliveries);
   }
 
+  /**
+   * How many accounts a campaign would reach, without sending anything.
+   *
+   * "Run" used to be one tap with no number on it. The operator learned the
+   * size of the audience from the response, after it had been queued.
+   */
+  async campaignAudience(id: string) {
+    const campaign = await this.prisma.notificationCampaign.findUnique({
+      where: { id },
+    });
+    if (!campaign) throw new NotFoundException('Campaign not found');
+    const segment = campaign.segment as Record<string, unknown>;
+    const recipients = Array.isArray(segment.user_ids)
+      ? segment.user_ids.length
+      : (await this.recipientsFor(segment)).length;
+    return {
+      id: campaign.id,
+      status: campaign.status.toLowerCase(),
+      channels: campaign.channels,
+      recipients,
+      runnable:
+        campaign.status === NotificationCampaignStatus.DRAFT ||
+        campaign.status === NotificationCampaignStatus.SCHEDULED,
+    };
+  }
+
+  /**
+   * The trail for a broadcast.
+   *
+   * A campaign reaches up to every account on the platform, and until now
+   * creating one, cancelling one and running one left nothing behind that
+   * said who did it. Written straight to the audit table, swallowing its own
+   * failure, exactly as `AuditService.record` does — the auth module is not a
+   * dependency this one should grow for five lines.
+   */
+  async auditBroadcast(
+    actorId: string,
+    action: string,
+    metadata: Prisma.InputJsonValue,
+  ): Promise<void> {
+    try {
+      await this.prisma.auditLog.create({
+        data: {
+          actorId,
+          action,
+          category: 'admin',
+          outcome: 'success',
+          severity: AuditSeverity.WARNING,
+          metadata,
+        },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to audit ${action}: ${(error as Error).message}`,
+      );
+    }
+  }
+
   async runCampaign(id: string) {
     const campaign = await this.prisma.notificationCampaign.findUnique({
       where: { id },
@@ -467,19 +526,33 @@ export class NotificationsService {
     }
 
     const segment = campaign.segment as Record<string, unknown>;
-    const recipients = Array.isArray(segment.user_ids)
-      ? segment.user_ids.map(String)
-      : await this.recipientsFor(segment);
-    const queued = await this.enqueueForRecipients({
-      campaignId: campaign.id,
-      recipients,
-      channels: campaign.channels,
-      title: campaign.title,
-      body: campaign.body,
-      type: NotificationType.promo,
-      payload: { campaign_id: campaign.id, deep_link: campaign.deepLink },
-      scheduledAt: new Date(),
-    });
+    let recipients: string[];
+    let queued: Awaited<ReturnType<typeof this.enqueueForRecipients>>;
+    try {
+      recipients = Array.isArray(segment.user_ids)
+        ? segment.user_ids.map(String)
+        : await this.recipientsFor(segment);
+      queued = await this.enqueueForRecipients({
+        campaignId: campaign.id,
+        recipients,
+        channels: campaign.channels,
+        title: campaign.title,
+        body: campaign.body,
+        type: NotificationType.promo,
+        payload: { campaign_id: campaign.id, deep_link: campaign.deepLink },
+        scheduledAt: new Date(),
+      });
+    } catch (error) {
+      // A failure here used to leave the campaign RUNNING for ever: not
+      // finished, not runnable, not cancellable. Cancelled rather than put
+      // back, because part of the audience may already be queued and a
+      // second run would send to them twice.
+      await this.prisma.notificationCampaign.updateMany({
+        where: { id, status: NotificationCampaignStatus.RUNNING },
+        data: { status: NotificationCampaignStatus.CANCELLED },
+      });
+      throw error;
+    }
 
     await this.prisma.notificationCampaign.update({
       where: { id },
@@ -1177,6 +1250,9 @@ export class NotificationsService {
           ],
         }),
         disabledAt: null,
+        // An account its owner deleted is an emptied shell; a campaign has
+        // nobody to reach there and no business trying.
+        deletedAt: null,
       },
       select: { id: true },
       take: 100_000,

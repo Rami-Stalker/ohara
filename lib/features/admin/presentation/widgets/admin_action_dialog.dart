@@ -135,6 +135,9 @@ class _AdminActionDialogState extends State<_AdminActionDialog> {
         hint: field.hint?.call(l10n),
         maxLines: field.maxLines,
         minLines: field.maxLines > 1 ? field.maxLines : null,
+        // Only when there is a record to identify; a locked field on an
+        // empty form would be a box nobody can fill.
+        readOnly: field.locked && widget.record != null,
       ),
       AdminFieldKind.choice => DropdownButtonFormField<String>(
         initialValue: _choice[field.key],

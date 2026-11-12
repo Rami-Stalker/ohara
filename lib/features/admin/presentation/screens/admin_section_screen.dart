@@ -205,7 +205,9 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                     onOpen: _showRecordSheet,
                     onAction: (action, record) =>
                         unawaited(_runAction(action, record)),
-                    onRunCampaign: config.key == 'campaigns'
+                    // Sending is `BROADCAST_ROLES` on the server; a support
+                    // seat reads this list and is not offered the button.
+                    onRunCampaign: config.key == 'campaigns' && canWrite
                         ? (id) => unawaited(_runCampaign(id))
                         : null,
                   ),
@@ -492,6 +494,41 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
   Future<void> _runCampaign(String id) async {
     final l10n = context.l10n;
     if (id.isEmpty) return;
+    // The number first. One tap used to send to the whole audience and tell
+    // her how many that was afterwards.
+    final audience = await ref
+        .read(adminRepositoryProvider)
+        .getCampaignAudience(id);
+    if (!mounted) return;
+    final count = audience.when<int?>(
+      success: (data) => data,
+      error: (failure) {
+        _showSnack(_failureText(failure), isError: true);
+        return null;
+      },
+    );
+    if (count == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.adminCampaignConfirmTitle),
+        content: Text(l10n.adminCampaignConfirmBody(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          if (count > 0)
+            PrimaryButton(
+              label: l10n.adminCampaignSend,
+              isExpanded: false,
+              onPressed: () => Navigator.pop(dialogContext, true),
+            ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     final result = await ref
         .read(adminRepositoryProvider)
         .runNotificationCampaign(id);
@@ -739,7 +776,10 @@ class _RecordsList extends StatelessWidget {
                   .toList(),
               onOpen: () => onOpen(entry.value),
               onAction: (action) => onAction(action, entry.value),
-              onRunCampaign: onRunCampaign == null
+              // A campaign runs once; the server refuses a second run, so
+              // the button is only on the ones still waiting to go.
+              onRunCampaign:
+                  onRunCampaign == null || !_campaignIsRunnable(entry.value)
                   ? null
                   : () => onRunCampaign!(entry.value.id),
               ),
@@ -749,6 +789,11 @@ class _RecordsList extends StatelessWidget {
         ],
     );
   }
+}
+
+bool _campaignIsRunnable(AdminRecord record) {
+  final status = record.status.toUpperCase();
+  return status == 'DRAFT' || status == 'SCHEDULED';
 }
 
 class _RecordTile extends StatelessWidget {
@@ -864,6 +909,14 @@ class _RecordBadges extends StatelessWidget {
     final l10n = context.l10n;
     final palette = context.console;
     final isDisabled = record.flag('is_disabled') ?? false;
+    final owner = record.field('assigned_name');
+    final waitingSince = DateTime.tryParse(
+      record.field('waiting_since') ?? '',
+    )?.toLocal();
+    // A day without an answer is the line between a queue and a complaint.
+    final overdue =
+        waitingSince != null &&
+        DateTime.now().difference(waitingSince) > const Duration(hours: 24);
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -880,6 +933,15 @@ class _RecordBadges extends StatelessWidget {
           label: adminStatusLabel(l10n, record.status),
           color: context.toneColor(adminStatusTone(record.status)),
         ),
+        if (waitingSince != null)
+          CourtStatusPill(
+            label: l10n.adminTicketWaiting(
+              formatRelativeTime(l10n, waitingSince),
+            ),
+            color: overdue ? palette.critical : palette.caution,
+          ),
+        if (owner != null && owner.isNotEmpty)
+          AdminMetricPill(label: l10n.adminTicketOwner(owner)),
         // A suspended account reads as "customer" like any other unless the
         // suspension is said out loud, which is the one fact an operator
         // scanning this list most needs.

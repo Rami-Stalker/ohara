@@ -59,6 +59,12 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
   );
 
   @override
+  Future<Result<int>> getCampaignAudience(String campaignId) => guard(
+    () => remote.getCampaignAudience(campaignId),
+    operation: 'read campaign audience',
+  );
+
+  @override
   Future<Result<void>> updateUser(String id, Map<String, dynamic> payload) =>
       guard(() => remote.updateUser(id, payload), operation: 'update account');
 

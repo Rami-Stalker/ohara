@@ -108,6 +108,14 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<int> getCampaignAudience(String campaignId) async {
+    final json = await getJson(
+      ApiEndpoints.notificationAdminCampaignAudience(campaignId),
+    );
+    return (json['recipients'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
   Future<void> updateUser(String id, Map<String, dynamic> payload) async {
     await patchJson(ApiEndpoints.adminUser(id), body: payload);
   }

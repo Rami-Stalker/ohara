@@ -79,6 +79,45 @@ void main() {
       expect(roleAction.appliesTo(shopper), isTrue);
     });
 
+    test('a ticket is taken once, and only its owner row offers release', () {
+      final actions = adminSectionConfigs['support']!.actions;
+      final claim = actions.firstWhere((action) => action.id == 'claim');
+      final release = actions.firstWhere((action) => action.id == 'release');
+
+      final free = _record(raw: const {'id': 't1', 'status': 'OPEN'});
+      final owned = _record(
+        raw: const {'id': 't2', 'status': 'OPEN', 'assigned_to': 'agent-1'},
+      );
+      final closed = _record(raw: const {'id': 't3', 'status': 'CLOSED'});
+
+      expect(claim.appliesTo(free), isTrue);
+      expect(release.appliesTo(free), isFalse);
+      expect(claim.appliesTo(owned), isFalse);
+      expect(release.appliesTo(owned), isTrue);
+      // Nothing to own in a conversation nobody can answer.
+      expect(claim.appliesTo(closed), isFalse);
+    });
+
+    test('a decided moderation case is not offered for a second decision', () {
+      final decide = adminSectionConfigs['moderation']!.actions.single;
+
+      expect(decide.appliesTo(_record(raw: const {'status': 'OPEN'})), isTrue);
+      expect(
+        decide.appliesTo(_record(raw: const {'status': 'ESCALATED'})),
+        isTrue,
+      );
+      // The decision was enforced on the post; flipping it here would not
+      // put the post back.
+      expect(
+        decide.appliesTo(_record(raw: const {'status': 'APPROVED'})),
+        isFalse,
+      );
+      expect(
+        decide.appliesTo(_record(raw: const {'status': 'REJECTED'})),
+        isFalse,
+      );
+    });
+
     test('offers suspend and restore to opposite rows, never both', () {
       final actions = adminSectionConfigs['users']!.actions;
       final suspend = actions.firstWhere((action) => action.id == 'suspend');
@@ -304,6 +343,10 @@ final class _RecordingAdminRepository implements AdminRepository {
   Future<Result<void>> createNotificationCampaign(
     Map<String, dynamic> payload,
   ) async => const Success(null);
+
+  @override
+  Future<Result<int>> getCampaignAudience(String campaignId) async =>
+      const Success(0);
 
   @override
   Future<Result<void>> runNotificationCampaign(String campaignId) async =>

@@ -825,6 +825,8 @@ abstract final class ApiEndpoints {
   static const notificationAdminAnalytics = '/notifications/admin/analytics';
   static const notificationAdminCampaigns = '/notifications/admin/campaigns';
   static const notificationAdminDispatch = '/notifications/admin/dispatch';
+  static String notificationAdminCampaignAudience(String id) =>
+      '/notifications/admin/campaigns/$id/audience';
   static String notificationAdminCampaignRun(String id) =>
       '/notifications/admin/campaigns/$id/run';
 

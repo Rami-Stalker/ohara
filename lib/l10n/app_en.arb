@@ -17557,5 +17557,48 @@
   "appLockOn": "App lock is on",
   "appLockOff": "App lock is off",
   "appLockFailed": "We couldn't confirm it's you",
-  "rateApp": "Rate the app"
+  "rateApp": "Rate the app",
+  "adminActionClaimTicket": "Take this ticket",
+  "@adminActionClaimTicket": {
+    "description": "Row action: the agent takes ownership of a support ticket"
+  },
+  "adminActionReleaseTicket": "Put back in the queue",
+  "@adminActionReleaseTicket": {
+    "description": "Row action: release ownership of a support ticket"
+  },
+  "adminTicketOwner": "With {name}",
+  "@adminTicketOwner": {
+    "description": "Pill on a support row naming the agent who owns the ticket",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTicketWaiting": "Waiting since {since}",
+  "@adminTicketWaiting": {
+    "description": "Pill on a support row: how long the customer has waited for support",
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCampaignConfirmTitle": "Run this campaign?",
+  "@adminCampaignConfirmTitle": {
+    "description": "Title of the confirmation before a campaign is sent"
+  },
+  "adminCampaignConfirmBody": "{count, plural, =0{This campaign reaches no accounts.} =1{It will reach one account. It cannot be recalled once sent.} other{It will reach {count} accounts. It cannot be recalled once sent.}}",
+  "@adminCampaignConfirmBody": {
+    "description": "Body of the campaign confirmation, with the audience size",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminCampaignSend": "Send",
+  "@adminCampaignSend": {
+    "description": "Confirm button of the campaign confirmation"
+  }
 }

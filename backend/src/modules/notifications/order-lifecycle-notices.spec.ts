@@ -230,7 +230,10 @@ test('the buyer’s own order notice still opens her order', () => {
 
 // ── Support is told a customer is waiting ──────────────────────────────────
 
-function supportWorld(ticket: { assignedTo: string | null }) {
+function supportWorld(ticket: {
+  assignedTo: string | null;
+  ownerSuspended?: boolean;
+}) {
   const told: string[] = [];
   const prisma = {
     supportTicket: {
@@ -244,6 +247,7 @@ function supportWorld(ticket: { assignedTo: string | null }) {
       }),
       create: async () => ({ id: 't-1' }),
       update: async () => ({}),
+      updateMany: async () => ({ count: 1 }),
     },
     supportMessage: {
       create: async (args: { data: { body: string } }) => ({
@@ -256,6 +260,9 @@ function supportWorld(ticket: { assignedTo: string | null }) {
     },
     user: {
       findMany: async () => [{ id: 'agent-1' }, { id: 'agent-2' }],
+      // The owner, if she can still sign in.
+      findFirst: async (args: { where: { id: string } }) =>
+        ticket.ownerSuspended ? null : { id: args.where.id },
     },
   };
   const notices = {
@@ -280,6 +287,15 @@ test('her reply on an owned ticket rings only its owner', async () => {
   const { service, told } = supportWorld({ assignedTo: 'agent-2' });
   await service.reply('t-1', customer, { body: 'لسا ما وصل' });
   assert.deepEqual(told, ['agent-2']);
+});
+
+test('a ticket whose owner is suspended rings the line instead of nobody', async () => {
+  const { service, told } = supportWorld({
+    assignedTo: 'agent-2',
+    ownerSuspended: true,
+  });
+  await service.reply('t-1', customer, { body: 'لسا ما وصل' });
+  assert.deepEqual(told, ['agent-1', 'agent-2']);
 });
 
 test('support answering tells her, not support', async () => {

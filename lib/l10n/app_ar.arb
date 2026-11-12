@@ -4892,5 +4892,12 @@
   "appLockOn": "تفعّل قفل التطبيق",
   "appLockOff": "انطفى قفل التطبيق",
   "appLockFailed": "ما قدرنا نتأكد إنّو إنتِ",
-  "rateApp": "قيّمي التطبيق"
+  "rateApp": "قيّمي التطبيق",
+  "adminActionClaimTicket": "استلمتُها",
+  "adminActionReleaseTicket": "رجّعيها عالدور",
+  "adminTicketOwner": "عند {name}",
+  "adminTicketWaiting": "ناطرة من {since}",
+  "adminCampaignConfirmTitle": "تشغيل الحملة؟",
+  "adminCampaignConfirmBody": "{count, plural, =0{ما في ولا حساب بيوصله هالحملة.} =1{رح توصل لحساب واحد. ما في تراجع بعد الإرسال.} =2{رح توصل لحسابين. ما في تراجع بعد الإرسال.} few{رح توصل لـ {count} حسابات. ما في تراجع بعد الإرسال.} many{رح توصل لـ {count} حساب. ما في تراجع بعد الإرسال.} other{رح توصل لـ {count} حساب. ما في تراجع بعد الإرسال.}}",
+  "adminCampaignSend": "إرسال"
 }

@@ -35,6 +35,7 @@ class AdminActionField {
     this.seedFrom,
     this.constantValue,
     this.hint,
+    this.locked = false,
   });
 
   /// Choice field, seeded from the record's own current value.
@@ -47,7 +48,8 @@ class AdminActionField {
   }) : kind = AdminFieldKind.choice,
        maxLines = 1,
        constantValue = null,
-       hint = null;
+       hint = null,
+       locked = false;
 
   const AdminActionField.text({
     required this.key,
@@ -56,6 +58,7 @@ class AdminActionField {
     this.maxLines = 1,
     this.seedFrom,
     this.hint,
+    this.locked = false,
   }) : kind = AdminFieldKind.text,
        choices = const [],
        constantValue = null;
@@ -69,7 +72,8 @@ class AdminActionField {
        isRequired = false,
        maxLines = 1,
        constantValue = null,
-       hint = null;
+       hint = null,
+       locked = false;
 
   /// A value the action always sends, with nothing for the operator to fill in.
   const AdminActionField.constant({required this.key, required Object value})
@@ -80,7 +84,8 @@ class AdminActionField {
       maxLines = 1,
       seedFrom = null,
       constantValue = value,
-      hint = null;
+      hint = null,
+      locked = false;
 
   final String key;
   final AdminFieldKind kind;
@@ -94,6 +99,9 @@ class AdminActionField {
   final String? seedFrom;
   final Object? constantValue;
   final String Function(AppLocalizations)? hint;
+
+  /// Shown and sent, but not editable: the value identifies the record.
+  final bool locked;
 
   bool get isHidden => constantValue != null;
 
@@ -370,6 +378,24 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
         ),
       ],
     ),
+    // One owner per conversation. Whoever takes it is the one whose phone
+    // rings when she writes back, and nobody else answers over her.
+    AdminRecordAction(
+      id: 'claim',
+      label: _lClaimTicket,
+      icon: Icons.front_hand_outlined,
+      permission: AppPermissions.supportWrite,
+      availableWhen: _ticketIsUnowned,
+      fields: [AdminActionField.constant(key: 'claim', value: true)],
+    ),
+    AdminRecordAction(
+      id: 'release',
+      label: _lReleaseTicket,
+      icon: Icons.undo_rounded,
+      permission: AppPermissions.supportWrite,
+      availableWhen: _ticketIsOwned,
+      fields: [AdminActionField.constant(key: 'claim', value: false)],
+    ),
     // The answer itself. Posted into the conversation the customer's app
     // shows, and she is notified; the ticket moves to «بانتظارها».
     AdminRecordAction(
@@ -394,6 +420,9 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       label: _lDecideCase,
       icon: Icons.gavel_outlined,
       permission: AppPermissions.contentModerate,
+      // A decision is enforced on the target — an upheld report takes the
+      // post down — so a decided case is closed and is not offered again.
+      availableWhen: _caseIsUndecided,
       fields: [
         AdminActionField.choice(
           key: 'status',
@@ -453,11 +482,15 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       icon: Icons.tune_rounded,
       permission: AppPermissions.authorizationManage,
       fields: [
+        // The key is which setting this is. Editable, a typo here did not
+        // rename the setting — it quietly created a second one and left the
+        // real one unchanged.
         AdminActionField.text(
           key: 'key',
           label: _lFieldSettingKey,
           isRequired: true,
           seedFrom: 'key',
+          locked: true,
         ),
         AdminActionField.text(
           key: 'value',
@@ -539,6 +572,14 @@ bool _isNotDisabled(AdminRecord record) => !_isDisabled(record);
 /// not offer one.
 bool _ticketAcceptsReplies(AdminRecord record) =>
     (record.field('status') ?? '').toUpperCase() != 'CLOSED';
+bool _ticketIsOwned(AdminRecord record) =>
+    (record.field('assigned_to') ?? '').isNotEmpty;
+bool _ticketIsUnowned(AdminRecord record) =>
+    !_ticketIsOwned(record) && _ticketAcceptsReplies(record);
+bool _caseIsUndecided(AdminRecord record) {
+  final status = (record.field('status') ?? '').toUpperCase();
+  return status != 'APPROVED' && status != 'REJECTED';
+}
 /// The commissions payload is one list of two kinds of row. Only a ledger
 /// entry has a settlement status to move; a rule is a rate, not a payment.
 bool _isLedgerEntry(AdminRecord record) => record.field('kind') == 'ledger';
@@ -585,6 +626,8 @@ String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
 String _lTriage(AppLocalizations l) => l.adminActionTriage;
+String _lClaimTicket(AppLocalizations l) => l.adminActionClaimTicket;
+String _lReleaseTicket(AppLocalizations l) => l.adminActionReleaseTicket;
 String _lReplyToCustomer(AppLocalizations l) => l.adminActionReplyToCustomer;
 String _lFieldReply(AppLocalizations l) => l.adminFieldReply;
 String _lDecideCase(AppLocalizations l) => l.adminActionDecideCase;

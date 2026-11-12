@@ -16480,4 +16480,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rateApp => 'قيّمي التطبيق';
+
+  @override
+  String get adminActionClaimTicket => 'استلمتُها';
+
+  @override
+  String get adminActionReleaseTicket => 'رجّعيها عالدور';
+
+  @override
+  String adminTicketOwner(String name) {
+    return 'عند $name';
+  }
+
+  @override
+  String adminTicketWaiting(String since) {
+    return 'ناطرة من $since';
+  }
+
+  @override
+  String get adminCampaignConfirmTitle => 'تشغيل الحملة؟';
+
+  @override
+  String adminCampaignConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رح توصل لـ $count حساب. ما في تراجع بعد الإرسال.',
+      many: 'رح توصل لـ $count حساب. ما في تراجع بعد الإرسال.',
+      few: 'رح توصل لـ $count حسابات. ما في تراجع بعد الإرسال.',
+      two: 'رح توصل لحسابين. ما في تراجع بعد الإرسال.',
+      one: 'رح توصل لحساب واحد. ما في تراجع بعد الإرسال.',
+      zero: 'ما في ولا حساب بيوصله هالحملة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCampaignSend => 'إرسال';
 }

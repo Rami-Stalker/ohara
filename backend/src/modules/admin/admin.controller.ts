@@ -18,6 +18,7 @@ import { Authorize } from '../../common/decorators/authorize.decorator';
 import { AppPermission } from '../../common/permissions';
 import { ReviewSellerVerificationDto } from '../auth/dto/account.dto';
 import { AdminService } from './admin.service';
+import { ModerationDecisionService } from './moderation-decision.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
 import { SupportService } from '../support/support.service';
 import {
@@ -64,6 +65,7 @@ export class AdminController {
     private readonly admin: AdminService,
     private readonly codTrustAdmin: CodTrustAdminService,
     private readonly supportTickets: SupportService,
+    private readonly moderationDecisions: ModerationDecisionService,
   ) {}
 
   @Authorize({
@@ -281,11 +283,16 @@ export class AdminController {
     // message — and the same notification — as a reply from anywhere else.
     // It moves the ticket to PENDING; a status in the same request wins.
     const reply = dto.reply?.trim();
-    if (!reply && !dto.status && !dto.priority) {
+    if (!reply && !dto.status && !dto.priority && dto.claim === undefined) {
       throw new BadRequestException({
         code: 'NOTHING_TO_CHANGE',
-        message: 'Send a reply, a status, or a priority',
+        message: 'Send a reply, a status, a priority, or a claim',
       });
+    }
+    // Ownership first: a claim that loses the race must refuse before a
+    // reply is posted under it.
+    if (dto.claim !== undefined) {
+      await this.admin.claimSupportTicket(user, id, dto.claim);
     }
     if (reply) await this.supportTickets.reply(id, user, { body: reply });
     return this.admin.updateSupportTicket(user.id, id, dto);
@@ -312,7 +319,7 @@ export class AdminController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateModerationCaseDto,
   ) {
-    return this.admin.updateModeration(user.id, id, dto);
+    return this.moderationDecisions.decide(user, id, dto);
   }
 
   @Authorize({

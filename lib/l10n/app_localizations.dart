@@ -27840,6 +27840,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate the app'**
   String get rateApp;
+
+  /// Row action: the agent takes ownership of a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Take this ticket'**
+  String get adminActionClaimTicket;
+
+  /// Row action: release ownership of a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in the queue'**
+  String get adminActionReleaseTicket;
+
+  /// Pill on a support row naming the agent who owns the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String adminTicketOwner(String name);
+
+  /// Pill on a support row: how long the customer has waited for support
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting since {since}'**
+  String adminTicketWaiting(String since);
+
+  /// Title of the confirmation before a campaign is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Run this campaign?'**
+  String get adminCampaignConfirmTitle;
+
+  /// Body of the campaign confirmation, with the audience size
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{This campaign reaches no accounts.} =1{It will reach one account. It cannot be recalled once sent.} other{It will reach {count} accounts. It cannot be recalled once sent.}}'**
+  String adminCampaignConfirmBody(int count);
+
+  /// Confirm button of the campaign confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get adminCampaignSend;
 }
 
 class _AppLocalizationsDelegate
