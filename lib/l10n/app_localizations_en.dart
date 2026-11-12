@@ -16374,4 +16374,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminJumpRecords => 'Records';
+
+  @override
+  String get adminSuspendFor => 'For how long';
+
+  @override
+  String get adminSuspendOneDay => 'One day';
+
+  @override
+  String get adminSuspendOneWeek => 'One week';
+
+  @override
+  String get adminSuspendOneMonth => 'One month';
+
+  @override
+  String get adminSuspendUntilRestored => 'Until someone restores it';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return 'Suspended until $date';
+  }
+
+  @override
+  String get adminBulkSelect => 'Select several';
+
+  @override
+  String get adminBulkSelectAll => 'Select all';
+
+  @override
+  String adminBulkSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: 'One selected',
+      zero: 'Nothing selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminBulkResult(int done, int total) {
+    return 'Done $done of $total';
+  }
+
+  @override
+  String adminBulkLimit(int limit) {
+    return 'You can select up to $limit rows at a time';
+  }
 }

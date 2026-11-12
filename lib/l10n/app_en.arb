@@ -17669,5 +17669,72 @@
   "adminJumpRecords": "Records",
   "@adminJumpRecords": {
     "description": "Heading over records found by the console search, below the sections"
+  },
+  "adminSuspendFor": "For how long",
+  "@adminSuspendFor": {
+    "description": "Field: how long a suspension lasts"
+  },
+  "adminSuspendOneDay": "One day",
+  "@adminSuspendOneDay": {
+    "description": "Suspension length"
+  },
+  "adminSuspendOneWeek": "One week",
+  "@adminSuspendOneWeek": {
+    "description": "Suspension length"
+  },
+  "adminSuspendOneMonth": "One month",
+  "@adminSuspendOneMonth": {
+    "description": "Suspension length"
+  },
+  "adminSuspendUntilRestored": "Until someone restores it",
+  "@adminSuspendUntilRestored": {
+    "description": "Suspension length: indefinite"
+  },
+  "adminSuspendedUntil": "Suspended until {date}",
+  "@adminSuspendedUntil": {
+    "description": "Pill on a user row whose suspension lifts on its own",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminBulkSelect": "Select several",
+  "@adminBulkSelect": {
+    "description": "Tooltip: enter selection mode for a bulk action"
+  },
+  "adminBulkSelectAll": "Select all",
+  "@adminBulkSelectAll": {
+    "description": "Button: select every row shown (up to the limit)"
+  },
+  "adminBulkSelected": "{count, plural, =0{Nothing selected} =1{One selected} other{{count} selected}}",
+  "@adminBulkSelected": {
+    "description": "How many rows are picked for a bulk action",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminBulkResult": "Done {done} of {total}",
+  "@adminBulkResult": {
+    "description": "Result of a bulk action: how many rows it went through for",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminBulkLimit": "You can select up to {limit} rows at a time",
+  "@adminBulkLimit": {
+    "description": "Refusal when selecting beyond the bulk limit",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -535,6 +535,12 @@ export class AdminService {
         message: 'Send a role, a suspension, or both',
       });
     }
+    if (dto.disabled_for_days !== undefined && dto.disabled !== true) {
+      throw new BadRequestException({
+        code: 'DURATION_WITHOUT_SUSPENSION',
+        message: 'A duration only applies to a suspension',
+      });
+    }
     // A privileged account is only as strong as its weakest sign-in path, and
     // every other factor in this system arrives over a network that Syria can
     // lose for a day. Granting the role before the authenticator exists would
@@ -610,6 +616,12 @@ export class AdminService {
         }),
         ...(dto.disabled !== undefined && {
           disabledAt: dto.disabled ? new Date() : null,
+          // Restoring clears the end too; suspending again replaces it, so an
+          // indefinite suspension never inherits an old one's lift date.
+          disabledUntil:
+            dto.disabled && dto.disabled_for_days
+              ? new Date(Date.now() + dto.disabled_for_days * 24 * 60 * 60_000)
+              : null,
         }),
       },
     });
@@ -627,6 +639,7 @@ export class AdminService {
         ...(dto.disabled !== undefined && {
           disabled_from: before.disabledAt !== null,
           disabled_to: dto.disabled,
+          disabled_for_days: dto.disabled_for_days ?? null,
         }),
       },
       // Granting a privileged role or locking an account out are the two
@@ -1444,6 +1457,50 @@ export class AdminService {
     return new Map(users.map((user) => [user.id, user.name]));
   }
 
+  /**
+   * Lifts the suspensions whose time is up.
+   *
+   * One conditional write per account, re-checking the end it read: an
+   * operator who extended or made a suspension indefinite a second ago must
+   * not be overruled by a sweep that loaded the old date. An account its
+   * owner deleted is never lifted — that `disabledAt` is not a suspension.
+   */
+  async liftExpiredSuspensions(now = new Date()): Promise<number> {
+    const due = await this.prisma.user.findMany({
+      where: {
+        disabledAt: { not: null },
+        disabledUntil: { lte: now },
+        deletedAt: null,
+      },
+      select: { id: true, disabledUntil: true },
+      take: 500,
+    });
+    let lifted = 0;
+    for (const user of due) {
+      const done = await this.prisma.user.updateMany({
+        where: {
+          id: user.id,
+          disabledUntil: user.disabledUntil,
+          deletedAt: null,
+        },
+        data: { disabledAt: null, disabledUntil: null },
+      });
+      if (done.count === 0) continue;
+      lifted += 1;
+      await this.audit.record({
+        action: 'user_suspension_lifted',
+        category: 'admin',
+        outcome: 'success',
+        severity: AuditSeverity.INFO,
+        metadata: {
+          user_id: user.id,
+          scheduled_for: user.disabledUntil?.toISOString() ?? null,
+        },
+      });
+    }
+    return lifted;
+  }
+
   async ensureProduct(id: string) {
     const product = await this.prisma.product.findUnique({ where: { id } });
     if (!product) throw new NotFoundException('Product not found');
@@ -1459,11 +1516,13 @@ export class AdminService {
    */
   private serializeAdminUser(user: Parameters<typeof serializeUser>[0] & {
     disabledAt?: Date | null;
+    disabledUntil?: Date | null;
     totpRequired?: boolean;
   }) {
     return {
       ...serializeUser(user),
       disabled_at: user.disabledAt?.toISOString() ?? null,
+      disabled_until: user.disabledUntil?.toISOString() ?? null,
       is_disabled: user.disabledAt != null,
       totp_required: user.totpRequired ?? false,
     };

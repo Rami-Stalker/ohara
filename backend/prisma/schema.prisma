@@ -1031,6 +1031,8 @@ model User {
   lockedUntil                DateTime?          @map("locked_until")
   lastLoginAt                DateTime?          @map("last_login_at")
   disabledAt                 DateTime?          @map("disabled_at")
+  /// When a suspension lifts on its own; null for one that waits for a person.
+  disabledUntil              DateTime?          @map("disabled_until")
   /// When she deleted her own account. Set together with `disabledAt`, and
   /// unlike a suspension it is never lifted: the row survives only because
   /// orders, invoices and the ledger point at it, and everything that said

@@ -4915,5 +4915,16 @@
   "adminOrderOnBehalfCustomer": "الزبونة طلبت",
   "adminOrderOnBehalfSeller": "البائعة ما بتقدر تجهّزه",
   "adminOrderCancelReasonHint": "الزبونة والبائعة رح يقروا هالسبب عالطلب.",
-  "adminJumpRecords": "سجلات"
+  "adminJumpRecords": "سجلات",
+  "adminSuspendFor": "لمدة",
+  "adminSuspendOneDay": "يوم واحد",
+  "adminSuspendOneWeek": "أسبوع",
+  "adminSuspendOneMonth": "شهر",
+  "adminSuspendUntilRestored": "لحتى حدا يرجّعه",
+  "adminSuspendedUntil": "معلّق لـ {date}",
+  "adminBulkSelect": "تحديد عدة صفوف",
+  "adminBulkSelectAll": "تحديد الكل",
+  "adminBulkSelected": "{count, plural, =0{ما في شي محدد} =1{صف واحد محدد} =2{صفّين محددين} few{{count} صفوف محددة} many{{count} صف محدد} other{{count} صف محدد}}",
+  "adminBulkResult": "تم {done} من {total}",
+  "adminBulkLimit": "بتقدري تحددي لحد {limit} صف بالمرة"
 }

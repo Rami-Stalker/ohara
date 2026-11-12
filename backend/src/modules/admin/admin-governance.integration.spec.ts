@@ -341,6 +341,80 @@ dbTest('the support queue puts the longest wait first and names the owner', () =
   }),
 );
 
+dbTest('a timed suspension lifts on its own, and only the one that is due', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'timed', UserRole.ADMIN);
+    const brief = await makeUser(tx, 'timed-brief');
+    const long = await makeUser(tx, 'timed-long');
+    const forever = await makeUser(tx, 'timed-forever');
+    const service = serviceFor(tx);
+
+    const suspended = await service.updateUser(admin.id, brief.id, {
+      disabled: true,
+      disabled_for_days: 1,
+      reason: 'Cooling off',
+    });
+    assert.ok(suspended.disabled_until);
+    await service.updateUser(admin.id, long.id, {
+      disabled: true,
+      disabled_for_days: 30,
+    });
+    await service.updateUser(admin.id, forever.id, { disabled: true });
+
+    // Two days on: the one-day suspension is over, the others are not.
+    const later = new Date(Date.now() + 2 * 24 * 60 * 60_000);
+    await service.liftExpiredSuspensions(later);
+
+    const [b, l, f] = await Promise.all(
+      [brief, long, forever].map((u) =>
+        tx.user.findUniqueOrThrow({ where: { id: u.id } }),
+      ),
+    );
+    assert.equal(b.disabledAt, null);
+    assert.equal(b.disabledUntil, null);
+    assert.ok(l.disabledAt);
+    assert.ok(f.disabledAt);
+    assert.equal(f.disabledUntil, null);
+
+    // Restoring by hand clears the end with the suspension.
+    await service.updateUser(admin.id, long.id, { disabled: false });
+    const restored = await tx.user.findUniqueOrThrow({ where: { id: long.id } });
+    assert.equal(restored.disabledUntil, null);
+  }),
+);
+
+dbTest('an account its owner deleted is never lifted by the sweep', () =>
+  inRolledBackTx(async (tx) => {
+    const gone = await makeUser(tx, 'timed-gone');
+    await tx.user.update({
+      where: { id: gone.id },
+      data: {
+        disabledAt: new Date(),
+        disabledUntil: new Date(Date.now() - 1000),
+        deletedAt: new Date(),
+      },
+    });
+    await serviceFor(tx).liftExpiredSuspensions();
+    const row = await tx.user.findUniqueOrThrow({ where: { id: gone.id } });
+    assert.ok(row.disabledAt);
+  }),
+);
+
+dbTest('a duration without a suspension is refused', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'timed-bad', UserRole.ADMIN);
+    const shopper = await makeUser(tx, 'timed-bad-s');
+    await assert.rejects(
+      () =>
+        serviceFor(tx).updateUser(admin.id, shopper.id, {
+          disabled: false,
+          disabled_for_days: 3,
+        }),
+      /only applies to a suspension/,
+    );
+  }),
+);
+
 dbTest('a settings change is attributed and does not leak a secret', () =>
   inRolledBackTx(async (tx) => {
     const admin = await makeUser(tx, 'settings', UserRole.SUPER_ADMIN);

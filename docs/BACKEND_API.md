@@ -419,7 +419,7 @@ applications, `open` on the support, moderation and report queues.
 | GET | `/admin/products` | `product:manage` | Searchable by title, slug, GTIN |
 | PATCH | `/admin/products/:id` | `product:manage` | `{ status?, is_featured?, show_in_feed?, reason? }` |
 | GET | `/admin/users` | `user:manage` | Rows carry `is_disabled` / `disabled_at` |
-| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, reason? }`; refuses self-administration, and reaches only accounts and roles ranked below the actor. Granting a staff role by anyone but `SUPER_ADMIN` is held: answers `{ approval_required: true, request }` |
+| PATCH | `/admin/users/:id` | `user:manage` | `{ role?, disabled?, disabled_for_days? (1–365, with `disabled: true`), reason? }`; a timed suspension is lifted by the admin scheduler within five minutes of its end (`disabled_until` on the row); refuses self-administration, and reaches only accounts and roles ranked below the actor. Granting a staff role by anyone but `SUPER_ADMIN` is held: answers `{ approval_required: true, request }` |
 | GET | `/admin/sellers` | `seller_verification:review` | Sellers with verification status |
 | GET | `/admin/seller-applications` | `seller_verification:review` | Pending first; `pending` count included |
 | GET | `/admin/seller-applications/:id` | `seller_verification:review` | Full application + review history |

@@ -78,6 +78,19 @@ export class UpdateUserAdminDto extends AdminReasonDto {
   @IsOptional()
   @IsBoolean()
   disabled?: boolean;
+
+  /**
+   * With `disabled: true`, how many days until the suspension lifts on its
+   * own. Absent, it lasts until somebody restores the account.
+   */
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null || value === undefined ? undefined : Number(value),
+  )
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  disabled_for_days?: number;
 }
 
 export class UpdateProductAdminDto extends AdminReasonDto {

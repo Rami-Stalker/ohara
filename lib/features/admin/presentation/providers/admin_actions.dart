@@ -117,6 +117,7 @@ class AdminRecordAction {
     this.fields = const [],
     this.destructive = false,
     this.availableWhen,
+    this.bulk = false,
   });
 
   final String id;
@@ -129,6 +130,11 @@ class AdminRecordAction {
   /// Actions that only make sense for some rows — "restore" on an account that
   /// is not suspended is noise, and offering it invites a pointless request.
   final bool Function(AdminRecord record)? availableWhen;
+
+  /// Offered on a selection of rows as well as on one. Only for actions
+  /// whose form means the same for every row — a suspension, taking a
+  /// ticket — never for one seeded from a row's own values.
+  final bool bulk;
 
   bool appliesTo(AdminRecord record) =>
       availableWhen == null || availableWhen!(record);
@@ -345,6 +351,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
     AdminRecordAction(
       id: 'suspend',
+      bulk: true,
       label: _lSuspendAccount,
       icon: Icons.block_outlined,
       permission: AppPermissions.userManage,
@@ -352,6 +359,13 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
       availableWhen: _isNotDisabled,
       fields: [
         AdminActionField.constant(key: 'disabled', value: true),
+        // How long. The first choice is the default the form opens on, and
+        // it is the cautious one: a suspension that ends on its own.
+        AdminActionField.choice(
+          key: 'disabled_for_days',
+          label: _lSuspendFor,
+          choices: _suspensionLengths,
+        ),
         AdminActionField.text(
           key: 'reason',
           label: _lFieldReason,
@@ -362,6 +376,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
     AdminRecordAction(
       id: 'restore',
+      bulk: true,
       label: _lRestoreAccount,
       icon: Icons.lock_open_rounded,
       permission: AppPermissions.userManage,
@@ -441,6 +456,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     // rings when she writes back, and nobody else answers over her.
     AdminRecordAction(
       id: 'claim',
+      bulk: true,
       label: _lClaimTicket,
       icon: Icons.front_hand_outlined,
       permission: AppPermissions.supportWrite,
@@ -449,6 +465,7 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
     AdminRecordAction(
       id: 'release',
+      bulk: true,
       label: _lReleaseTicket,
       icon: Icons.undo_rounded,
       permission: AppPermissions.supportWrite,
@@ -664,6 +681,14 @@ bool _orderOwesRefund(AdminRecord record) =>
     (record.field('payment_status') ?? '').toLowerCase() == 'paid' &&
     _parcelStates(record).any(_refundOwedParcelStates.contains);
 
+/// `''` is "until restored": sent as nothing, so the server keeps no end.
+const _suspensionLengths = [
+  AdminChoice('1', _lSuspendOneDay),
+  AdminChoice('7', _lSuspendOneWeek),
+  AdminChoice('30', _lSuspendOneMonth),
+  AdminChoice('', _lSuspendUntilRestored),
+];
+
 const _cancelOnBehalf = [
   AdminChoice('customer', _lOnBehalfCustomer),
   AdminChoice('seller', _lOnBehalfSeller),
@@ -725,6 +750,11 @@ String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
 String _lApprove(AppLocalizations l) => l.adminApprovalApprove;
+String _lSuspendFor(AppLocalizations l) => l.adminSuspendFor;
+String _lSuspendOneDay(AppLocalizations l) => l.adminSuspendOneDay;
+String _lSuspendOneWeek(AppLocalizations l) => l.adminSuspendOneWeek;
+String _lSuspendOneMonth(AppLocalizations l) => l.adminSuspendOneMonth;
+String _lSuspendUntilRestored(AppLocalizations l) => l.adminSuspendUntilRestored;
 String _lCancelOrder(AppLocalizations l) => l.adminOrderCancel;
 String _lRetryRefund(AppLocalizations l) => l.adminOrderRetryRefund;
 String _lCancelOnBehalf(AppLocalizations l) => l.adminOrderCancelOnBehalf;

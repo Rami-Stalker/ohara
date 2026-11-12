@@ -27978,6 +27978,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records'**
   String get adminJumpRecords;
+
+  /// Field: how long a suspension lasts
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get adminSuspendFor;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One day'**
+  String get adminSuspendOneDay;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One week'**
+  String get adminSuspendOneWeek;
+
+  /// Suspension length
+  ///
+  /// In en, this message translates to:
+  /// **'One month'**
+  String get adminSuspendOneMonth;
+
+  /// Suspension length: indefinite
+  ///
+  /// In en, this message translates to:
+  /// **'Until someone restores it'**
+  String get adminSuspendUntilRestored;
+
+  /// Pill on a user row whose suspension lifts on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended until {date}'**
+  String adminSuspendedUntil(String date);
+
+  /// Tooltip: enter selection mode for a bulk action
+  ///
+  /// In en, this message translates to:
+  /// **'Select several'**
+  String get adminBulkSelect;
+
+  /// Button: select every row shown (up to the limit)
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get adminBulkSelectAll;
+
+  /// How many rows are picked for a bulk action
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{One selected} other{{count} selected}}'**
+  String adminBulkSelected(int count);
+
+  /// Result of a bulk action: how many rows it went through for
+  ///
+  /// In en, this message translates to:
+  /// **'Done {done} of {total}'**
+  String adminBulkResult(int done, int total);
+
+  /// Refusal when selecting beyond the bulk limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {limit} rows at a time'**
+  String adminBulkLimit(int limit);
 }
 
 class _AppLocalizationsDelegate

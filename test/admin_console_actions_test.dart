@@ -266,6 +266,43 @@ void main() {
       expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
     });
 
+    testWidgets('suspends several accounts with one form, one request each', (
+      tester,
+    ) async {
+      final repository = _RecordingAdminRepository();
+      await _pumpSection(
+        tester,
+        repository: repository,
+        permissions: const {AppPermissions.userManage},
+        section: 'users',
+      );
+
+      await tester.tap(find.byIcon(Icons.checklist_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('سلمى'));
+      await tester.tap(find.text('ريم'));
+      await tester.pumpAndSettle();
+
+      // Restore is not offered: it fits neither of the two picked.
+      expect(find.widgetWithText(OutlinedButton, 'استعادة الحساب'), findsNothing);
+      await tester.tap(find.widgetWithIcon(OutlinedButton, Icons.block_outlined));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'Spam wave from one device');
+      await tester.tap(find.text('تطبيق'));
+      await tester.pumpAndSettle();
+
+      expect(repository.userCalls.map((c) => c.$1), ['u1', 'u2']);
+      for (final (_, payload) in repository.userCalls) {
+        expect(payload['disabled'], isTrue);
+        expect(payload['reason'], 'Spam wave from one device');
+        // The cautious default: a suspension that ends on its own.
+        expect(payload['disabled_for_days'], '1');
+      }
+      // The selection is over once the sweep is done.
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
     testWidgets('sends the decision the operator filled in', (tester) async {
       final repository = _RecordingAdminRepository();
       await _pumpSection(
@@ -325,12 +362,13 @@ Future<void> _pumpSection(
   required _RecordingAdminRepository repository,
   required Set<String> permissions,
   bool readOnly = false,
+  String section = 'moderation',
 }) async {
   tester.view.physicalSize = const Size(1600, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final config = adminSectionConfigs['moderation']!;
+  final config = adminSectionConfigs[section]!;
 
   await tester.pumpWidget(
     ProviderScope(
@@ -364,6 +402,35 @@ Future<void> _pumpSection(
 /// Records what the console asked of the API instead of talking to one.
 final class _RecordingAdminRepository implements AdminRepository {
   final moderationCalls = <(String, Map<String, dynamic>)>[];
+  final userCalls = <(String, Map<String, dynamic>)>[];
+
+  /// The users section: three accounts, one already suspended.
+  static const _accounts = [
+    AdminRecord(
+      id: 'u1',
+      title: 'سلمى',
+      subtitle: '',
+      status: 'customer',
+      metrics: {},
+      raw: {'id': 'u1', 'role': 'customer', 'is_disabled': false},
+    ),
+    AdminRecord(
+      id: 'u2',
+      title: 'ريم',
+      subtitle: '',
+      status: 'customer',
+      metrics: {},
+      raw: {'id': 'u2', 'role': 'customer', 'is_disabled': false},
+    ),
+    AdminRecord(
+      id: 'u3',
+      title: 'هند',
+      subtitle: '',
+      status: 'customer',
+      metrics: {},
+      raw: {'id': 'u3', 'role': 'customer', 'is_disabled': true},
+    ),
+  ];
 
   @override
   Future<Result<AdminConsoleSection>> getSection({
@@ -378,8 +445,8 @@ final class _RecordingAdminRepository implements AdminRepository {
     AdminConsoleSection(
       key: key,
       title: title,
-      total: 1,
-      records: const [
+      total: key == 'users' ? _accounts.length : 1,
+      records: key == 'users' ? _accounts : const [
         AdminRecord(
           id: 'case-1',
           title: 'صورة مخالفة',
@@ -449,7 +516,10 @@ final class _RecordingAdminRepository implements AdminRepository {
   Future<Result<bool>> updateUser(
     String id,
     Map<String, dynamic> payload,
-  ) async => const Success(false);
+  ) async {
+    userCalls.add((id, payload));
+    return const Success(false);
+  }
 
   @override
   Future<Result<void>> updateProduct(

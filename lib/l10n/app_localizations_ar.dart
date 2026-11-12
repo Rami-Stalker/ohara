@@ -16569,4 +16569,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminJumpRecords => 'سجلات';
+
+  @override
+  String get adminSuspendFor => 'لمدة';
+
+  @override
+  String get adminSuspendOneDay => 'يوم واحد';
+
+  @override
+  String get adminSuspendOneWeek => 'أسبوع';
+
+  @override
+  String get adminSuspendOneMonth => 'شهر';
+
+  @override
+  String get adminSuspendUntilRestored => 'لحتى حدا يرجّعه';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return 'معلّق لـ $date';
+  }
+
+  @override
+  String get adminBulkSelect => 'تحديد عدة صفوف';
+
+  @override
+  String get adminBulkSelectAll => 'تحديد الكل';
+
+  @override
+  String adminBulkSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صف محدد',
+      many: '$count صف محدد',
+      few: '$count صفوف محددة',
+      two: 'صفّين محددين',
+      one: 'صف واحد محدد',
+      zero: 'ما في شي محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminBulkResult(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String adminBulkLimit(int limit) {
+    return 'بتقدري تحددي لحد $limit صف بالمرة';
+  }
 }

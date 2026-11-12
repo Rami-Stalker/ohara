@@ -209,7 +209,11 @@ class _AdminActionDialogState extends State<_AdminActionDialog> {
           }
           payload[field.key] = raw;
         case AdminFieldKind.choice:
-          payload[field.key] = _choice[field.key];
+          // An empty choice is "none of these" — sent as absent, so the
+          // server applies its default rather than parsing an empty string.
+          final choice = _choice[field.key];
+          if (choice == null || choice.isEmpty) continue;
+          payload[field.key] = choice;
         case AdminFieldKind.toggle:
           payload[field.key] = _toggle[field.key] ?? false;
       }

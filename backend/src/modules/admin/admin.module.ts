@@ -8,6 +8,7 @@ import { ModerationDecisionService } from './moderation-decision.service';
 import { ApprovalsService } from './approvals.service';
 import { OrderInterventionService } from './order-intervention.service';
 import { AdminSearchService } from './admin-search.service';
+import { AdminScheduler } from './admin.scheduler';
 import { FinanceModule } from '../finance/finance.module';
 import { OrderWorkflowModule } from '../orders/workflow/order-workflow.module';
 import { AdminController } from './admin.controller';
@@ -30,6 +31,7 @@ import { AdminService } from './admin.service';
     ApprovalsService,
     OrderInterventionService,
     AdminSearchService,
+    AdminScheduler,
   ],
 })
 export class AdminModule {}
