@@ -14,8 +14,8 @@ import 'package:ohara/core/router/open_route.dart';
 ///
 /// * [AuthAurora] — a slow, living ground of rose, orchid and champagne light,
 ///   crossed by two silk ribbons and a handful of twinkling sparkles.
-/// * [AuthEmblem] — the brand mark set inside a pointed arch, the shape of a
-///   Levantine window, framed by a turning rose-to-champagne thread.
+/// * [AuthEmblem] — the brand mark set inside a soft rounded arch, the shape of a
+///   boutique vanity mirror, framed by a turning rose-to-champagne thread.
 /// * [AuthPanel] — the frosted card the form sits on.
 /// * [AuthCodeField] — six separate cells for a one-time code.
 ///
@@ -576,7 +576,7 @@ void _sparkle(Canvas canvas, Offset centre, double size, Color colour) {
 
 /// The brand mark in an arch.
 ///
-/// A pointed arch — the window shape of old Damascus houses — filled with the
+/// A soft rounded arch — the shape of a boutique vanity mirror — filled with the
 /// rose signature blend and framed twice: a turning rose → orchid → champagne
 /// thread outside, a fine pearl hairline inside. Two sparkles orbit it and a
 /// third sits on the keystone. It floats a few pixels up and down, slowly.
