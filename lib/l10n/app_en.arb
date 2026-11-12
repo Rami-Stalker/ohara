@@ -17816,5 +17816,47 @@
   "adminAuditHeadCopied": "Hash copied",
   "@adminAuditHeadCopied": {
     "description": "Confirmation after copying the head hash"
+  },
+  "adminSettingHistory": "History",
+  "@adminSettingHistory": {
+    "description": "Row action: a setting's earlier values"
+  },
+  "adminSettingHistoryTitle": "Earlier values of “{key}”",
+  "@adminSettingHistoryTitle": {
+    "description": "Title of the setting history sheet",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSettingCurrent": "Current",
+  "@adminSettingCurrent": {
+    "description": "Pill on the current version of a setting"
+  },
+  "adminSettingRestore": "Restore this value",
+  "@adminSettingRestore": {
+    "description": "Button: roll a setting back to this version"
+  },
+  "adminSettingRestored": "Value restored",
+  "@adminSettingRestored": {
+    "description": "Confirmation after a rollback"
+  },
+  "adminSettingHidden": "Sensitive value — not shown",
+  "@adminSettingHidden": {
+    "description": "Placeholder for a sensitive version's value"
+  },
+  "adminSettingChangedBy": "Changed by {name}",
+  "@adminSettingChangedBy": {
+    "description": "Who wrote a setting version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSettingWasRollback": "A rollback to an earlier value",
+  "@adminSettingWasRollback": {
+    "description": "Marks a version that was itself a rollback"
   }
 }

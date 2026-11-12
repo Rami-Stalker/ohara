@@ -34,6 +34,21 @@ test.before(async () => {
   }
 });
 
+/** Nested transactions flattened onto the one the test rolls back. */
+function flatten(tx: unknown): PrismaService {
+  return new Proxy(tx as Record<string, unknown>, {
+    get(target, prop, receiver) {
+      if (prop === '$transaction') {
+        return async (fn: unknown) => {
+          if (Array.isArray(fn)) return Promise.all(fn);
+          return (fn as (inner: unknown) => unknown)(tx);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  }) as unknown as PrismaService;
+}
+
 class Rollback extends Error {}
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -53,7 +68,7 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
       await prisma.$transaction(
         async (tx) => {
           try {
-            const db = tx as unknown as PrismaService;
+            const db = flatten(tx);
             const audit = new AuditService(db);
             const admin = new AdminService(
               db,
@@ -277,6 +292,38 @@ dbTest('whoever asked may withdraw; a lapsed request cannot be approved', async 
   );
   // The payload never leaves the server.
   assert.equal('payload' in queue.items[0], false);
+});
+
+dbTest('rolling back a sensitive setting waits for a second person too', async ({ tx, approvals }) => {
+  const root = await makeUser(tx, UserRole.SUPER_ADMIN);
+  const admin = await makeUser(tx, UserRole.ADMIN);
+  const other = await makeUser(tx, UserRole.ADMIN);
+  // `authorization:manage` is SUPER_ADMIN's by default; these two hold it
+  // through an assignment, as a real deployment grants it.
+  const key = `test.rollback.${Date.now()}`;
+  await approvals.upsertSystemSetting(root, { key, value: 'old-secret', sensitive: true });
+  await approvals.upsertSystemSetting(root, { key, value: 'new-secret', sensitive: true });
+  const versions = await tx.systemSettingVersion.findMany({
+    where: { settingKey: key },
+    orderBy: { createdAt: 'asc' },
+  });
+
+  const held = await approvals.rollbackSystemSetting(admin, key, versions[0].id);
+  isRequest(held);
+  let setting = await tx.systemSetting.findUniqueOrThrow({ where: { key } });
+  assert.equal(setting.value, 'new-secret');
+
+  // Approved by a holder of the permission, it is the stored value that
+  // comes back, and the new version says which one it restored.
+  await approvals.approve(root, held.request.id);
+  setting = await tx.systemSetting.findUniqueOrThrow({ where: { key } });
+  assert.equal(setting.value, 'old-secret');
+  const latest = await tx.systemSettingVersion.findFirstOrThrow({
+    where: { settingKey: key },
+    orderBy: { createdAt: 'desc' },
+  });
+  assert.equal(latest.restoredFrom, versions[0].id);
+  void other;
 });
 
 test('the three gated actions are named once', () => {

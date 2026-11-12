@@ -4939,5 +4939,13 @@
   "adminAuditUnchained": "{count} سطر بلا بصمة",
   "adminAuditHead": "بصمة آخر سطر — احتفظي فيها برا النظام لتقارني لاحقاً",
   "adminAuditCopyHead": "نسخ البصمة",
-  "adminAuditHeadCopied": "انسخت البصمة"
+  "adminAuditHeadCopied": "انسخت البصمة",
+  "adminSettingHistory": "السجل",
+  "adminSettingHistoryTitle": "قيم «{key}» السابقة",
+  "adminSettingCurrent": "الحالية",
+  "adminSettingRestore": "إرجاع هالقيمة",
+  "adminSettingRestored": "رجعت القيمة",
+  "adminSettingHidden": "قيمة حسّاسة — ما بتنعرض",
+  "adminSettingChangedBy": "غيّرتها {name}",
+  "adminSettingWasRollback": "إرجاع لقيمة سابقة"
 }

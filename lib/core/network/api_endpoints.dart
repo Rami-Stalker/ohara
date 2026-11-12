@@ -825,6 +825,10 @@ abstract final class ApiEndpoints {
   static String adminApprovalReject(String id) =>
       '/admin/approvals/$id/reject';
   static const adminSystemSettings = '/admin/system-settings';
+  static String adminSystemSettingHistory(String key) =>
+      '/admin/system-settings/${Uri.encodeComponent(key)}/history';
+  static String adminSystemSettingRollback(String key) =>
+      '/admin/system-settings/${Uri.encodeComponent(key)}/rollback';
   static String adminUser(String id) => '/admin/users/$id';
   static String adminProduct(String id) => '/admin/products/$id';
   static const adminSellerApplications = '/admin/seller-applications';

@@ -991,6 +991,60 @@ export class AdminService {
     return before;
   }
 
+  /**
+   * What a setting has been, newest first. A version written while the
+   * setting was sensitive lists without its value — the history is read by
+   * the same people as the list, and the list masks it.
+   */
+  async systemSettingHistory(key: string) {
+    const versions = await this.prisma.systemSettingVersion.findMany({
+      where: { settingKey: key },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    if (versions.length === 0) {
+      throw new NotFoundException('No history for this setting');
+    }
+    const names = await this.staffNames(versions.map((v) => v.changedBy));
+    return {
+      key,
+      items: versions.map((version, index) => ({
+        id: version.id,
+        value: version.sensitive ? null : version.value,
+        sensitive: version.sensitive,
+        changed_by: version.changedBy,
+        changed_by_name: version.changedBy
+          ? (names.get(version.changedBy) ?? null)
+          : null,
+        restored_from: version.restoredFrom,
+        current: index === 0,
+        created_at: version.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  /** The version a rollback would restore, checked to belong to [key]. */
+  async systemSettingVersion(key: string, versionId: string) {
+    const version = await this.prisma.systemSettingVersion.findUnique({
+      where: { id: versionId },
+    });
+    if (!version || version.settingKey !== key) {
+      throw new NotFoundException('Version not found for this setting');
+    }
+    const latest = await this.prisma.systemSettingVersion.findFirst({
+      where: { settingKey: key },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    if (latest?.id === version.id) {
+      throw new BadRequestException({
+        code: 'ALREADY_CURRENT',
+        message: 'This is already the current value',
+      });
+    }
+    return version;
+  }
+
   /** Whether writing this key touches a value flagged sensitive. */
   async settingIsSensitive(dto: UpsertSystemSettingDto): Promise<boolean> {
     if (dto.sensitive === true) return true;
@@ -1620,7 +1674,12 @@ export class AdminService {
     };
   }
 
-  async upsertSystemSetting(actorId: string, dto: UpsertSystemSettingDto) {
+  async upsertSystemSetting(
+    actorId: string,
+    dto: UpsertSystemSettingDto,
+    /** The version a rollback restores; recorded on the new version. */
+    restoredFrom?: string,
+  ) {
     // `@Allow()` lets any JSON through, including none at all; a missing
     // value reached Prisma as a required column left empty and came back 500.
     if (dto.value === undefined || dto.value === null) {
@@ -1642,19 +1701,33 @@ export class AdminService {
       select: { sensitive: true },
     });
 
-    const setting = await this.prisma.systemSetting.upsert({
-      where: { key: dto.key },
-      create: {
-        key: dto.key,
-        value: dto.value as Prisma.InputJsonValue,
-        sensitive: dto.sensitive ?? false,
-        updatedBy: actorId,
-      },
-      update: {
-        value: dto.value as Prisma.InputJsonValue,
-        sensitive: dto.sensitive,
-        updatedBy: actorId,
-      },
+    // The setting and its version together, so the history never misses a
+    // value the setting held.
+    const setting = await this.prisma.$transaction(async (tx) => {
+      const written = await tx.systemSetting.upsert({
+        where: { key: dto.key },
+        create: {
+          key: dto.key,
+          value: dto.value as Prisma.InputJsonValue,
+          sensitive: dto.sensitive ?? false,
+          updatedBy: actorId,
+        },
+        update: {
+          value: dto.value as Prisma.InputJsonValue,
+          sensitive: dto.sensitive,
+          updatedBy: actorId,
+        },
+      });
+      await tx.systemSettingVersion.create({
+        data: {
+          settingKey: written.key,
+          value: written.value as Prisma.InputJsonValue,
+          sensitive: written.sensitive,
+          changedBy: actorId,
+          restoredFrom: restoredFrom ?? null,
+        },
+      });
+      return written;
     });
     await this.trace(
       actorId,
@@ -1662,6 +1735,7 @@ export class AdminService {
       {
         key: dto.key,
         created: before === null,
+        ...(restoredFrom && { restored_from: restoredFrom }),
         // The value itself is deliberately absent for a sensitive key: the
         // audit log is read by more people than the setting is.
         ...(setting.sensitive ? {} : { value: setting.value }),

@@ -552,6 +552,14 @@ const adminSectionActions = <String, List<AdminRecordAction>>{
     ),
   ],
   'settings': [
+    // Opens the setting's history rather than a form; the section screen
+    // knows this id. Each version can be put back from there.
+    AdminRecordAction(
+      id: 'history',
+      label: _lSettingHistory,
+      icon: Icons.history_rounded,
+      permission: AppPermissions.authorizationManage,
+    ),
     AdminRecordAction(
       id: 'edit',
       label: _lEditSetting,
@@ -750,6 +758,7 @@ String _lRestoreAccount(AppLocalizations l) => l.adminActionRestoreAccount;
 String _lSetStatus(AppLocalizations l) => l.adminActionSetStatus;
 String _lCuration(AppLocalizations l) => l.adminActionCuration;
 String _lApprove(AppLocalizations l) => l.adminApprovalApprove;
+String _lSettingHistory(AppLocalizations l) => l.adminSettingHistory;
 String _lSuspendFor(AppLocalizations l) => l.adminSuspendFor;
 String _lSuspendOneDay(AppLocalizations l) => l.adminSuspendOneDay;
 String _lSuspendOneWeek(AppLocalizations l) => l.adminSuspendOneWeek;

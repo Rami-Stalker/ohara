@@ -6370,6 +6370,22 @@ model AuditLogPruned {
   @@map("audit_log_pruned")
 }
 
+/// Every value a setting has held, newest last — so a bad change can be seen
+/// for what it replaced and put back. Written with each write of the setting.
+model SystemSettingVersion {
+  id           String   @id @default(uuid()) @db.Uuid
+  settingKey   String   @map("setting_key")
+  value        Json
+  sensitive    Boolean
+  changedBy    String?  @map("changed_by") @db.Uuid
+  /// Set when this version is a rollback, to the version it restored.
+  restoredFrom String?  @map("restored_from") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([settingKey, createdAt])
+  @@map("system_setting_versions")
+}
+
 model SystemSetting {
   id        String   @id @default(uuid()) @db.Uuid
   key       String   @unique

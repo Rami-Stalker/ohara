@@ -440,6 +440,8 @@ applications, `open` on the support, moderation and report queues.
 | GET | `/admin/audit-logs/export` | `audit:read` | CSV (UTF-8 with BOM), same filters, up to 10,000 lines with hashes. The export itself is audited |
 | GET | `/admin/system-settings` | `authorization:manage` | A sensitive setting lists with `value: null` |
 | POST | `/admin/system-settings` | `authorization:manage` | `{ key, value, sensitive? }`. A sensitive value written by anyone but `SUPER_ADMIN` is held for approval |
+| GET | `/admin/system-settings/:key/history` | `authorization:manage` | Every value the setting has held, newest first (50); a sensitive version lists with `value: null` |
+| POST | `/admin/system-settings/:key/rollback` | `authorization:manage` | `{ version_id }`. Writes that version's stored value back as a new version (`restored_from`). A sensitive rollback by anyone but `SUPER_ADMIN` is held for approval |
 | GET | `/admin/approvals` | `audit:read` | Changes held for a second person. `status` filter; `pending` count beside the page. The payload is never returned |
 | POST | `/admin/approvals/:id/approve` | `audit:read` | Carries the change out as the approver, who must hold the permission the change demands and must not be its author. `{ note? }` |
 | POST | `/admin/approvals/:id/reject` | `audit:read` | Refuses it; its author withdraws it with the same call. `{ note? }` |

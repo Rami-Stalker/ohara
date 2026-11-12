@@ -47,6 +47,21 @@ function dbTest(name: string, body: () => Promise<void>): void {
   });
 }
 
+/** Nested transactions flattened onto the one the test rolls back. */
+function flatten(tx: unknown): PrismaService {
+  return new Proxy(tx as Record<string, unknown>, {
+    get(target, prop, receiver) {
+      if (prop === '$transaction') {
+        return async (fn: unknown) => {
+          if (Array.isArray(fn)) return Promise.all(fn);
+          return (fn as (inner: unknown) => unknown)(tx);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  }) as unknown as PrismaService;
+}
+
 class Rollback extends Error {}
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -79,7 +94,7 @@ async function inRolledBackTx(body: (tx: Tx) => Promise<void>): Promise<void> {
  * here through the role it refuses.
  */
 function serviceFor(tx: Tx): AdminService {
-  const prismaLike = tx as unknown as PrismaService;
+  const prismaLike = flatten(tx);
   return new AdminService(
     prismaLike,
     {} as unknown as AuthService,
@@ -412,6 +427,63 @@ dbTest('a duration without a suspension is refused', () =>
         }),
       /only applies to a suspension/,
     );
+  }),
+);
+
+dbTest('a setting remembers what it was, and a rollback puts it back', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'hist', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+    const key = `test.${unique('h')}`;
+
+    await service.upsertSystemSetting(admin.id, { key, value: { rate: 10 } });
+    await service.upsertSystemSetting(admin.id, { key, value: { rate: 99 } });
+
+    const history = await service.systemSettingHistory(key);
+    assert.deepEqual(
+      history.items.map((v) => v.value),
+      [{ rate: 99 }, { rate: 10 }],
+    );
+    assert.equal(history.items[0].current, true);
+
+    const good = history.items[1];
+    const restoredFrom = (await service.systemSettingVersion(key, good.id)).id;
+    await service.upsertSystemSetting(
+      admin.id,
+      { key, value: { rate: 10 }, sensitive: false },
+      restoredFrom,
+    );
+
+    const setting = await tx.systemSetting.findUniqueOrThrow({ where: { key } });
+    assert.deepEqual(setting.value, { rate: 10 });
+    const after = await service.systemSettingHistory(key);
+    assert.equal(after.items.length, 3);
+    assert.equal(after.items[0].restored_from, good.id);
+
+    // The current value is not a rollback target.
+    await assert.rejects(
+      () => service.systemSettingVersion(key, after.items[0].id),
+      /already the current value/,
+    );
+  }),
+);
+
+dbTest('a sensitive setting\'s history lists without its values', () =>
+  inRolledBackTx(async (tx) => {
+    const admin = await makeUser(tx, 'hist2', UserRole.SUPER_ADMIN);
+    const service = serviceFor(tx);
+    const key = `test.${unique('h')}`;
+    await service.upsertSystemSetting(admin.id, {
+      key,
+      value: { token: 'one' },
+      sensitive: true,
+    });
+    await service.upsertSystemSetting(admin.id, {
+      key,
+      value: { token: 'two' },
+    });
+    const history = await service.systemSettingHistory(key);
+    assert.ok(history.items.every((v) => v.value === null && v.sensitive));
   }),
 );
 

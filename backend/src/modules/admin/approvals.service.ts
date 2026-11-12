@@ -109,6 +109,40 @@ export class ApprovalsService {
     });
   }
 
+  /**
+   * Puts back an earlier value of a setting.
+   *
+   * A rollback is a write like any other: a sensitive one waits for a second
+   * person, and the value restored is the stored version's, not anything the
+   * request could carry.
+   */
+  async rollbackSystemSetting(actor: AuthUser, key: string, versionId: string) {
+    const version = await this.admin.systemSettingVersion(key, versionId);
+    const dto: UpsertSystemSettingDto = {
+      key,
+      value: version.value,
+      sensitive: version.sensitive,
+    };
+    if (
+      !this.needsSecondPerson(actor) ||
+      !(await this.admin.settingIsSensitive(dto))
+    ) {
+      return this.admin.upsertSystemSetting(actor.id, dto, version.id);
+    }
+    return this.open(actor, {
+      action: ApprovalAction.changeSensitiveSetting,
+      permission: AppPermission.authorizationManage,
+      targetId: key,
+      payload: {
+        key,
+        value: version.value as Prisma.InputJsonValue,
+        sensitive: version.sensitive,
+        restored_from: version.id,
+      },
+      summary: `${key} ↩`,
+    });
+  }
+
   /** A setting; held for approval when the value is flagged sensitive. */
   async upsertSystemSetting(actor: AuthUser, dto: UpsertSystemSettingDto) {
     if (
@@ -420,12 +454,17 @@ export class ApprovalsService {
           payload as unknown as UpdateCommissionLedgerDto,
         );
         return;
-      case ApprovalAction.changeSensitiveSetting:
+      case ApprovalAction.changeSensitiveSetting: {
+        const { restored_from: restoredFrom, ...setting } = payload as {
+          restored_from?: string;
+        } & Record<string, unknown>;
         await this.admin.upsertSystemSetting(
           actor.id,
-          payload as unknown as UpsertSystemSettingDto,
+          setting as unknown as UpsertSystemSettingDto,
+          restoredFrom,
         );
         return;
+      }
       default:
         throw new BadRequestException('Unknown approval action');
     }

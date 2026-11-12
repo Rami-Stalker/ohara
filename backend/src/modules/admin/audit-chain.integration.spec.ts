@@ -30,6 +30,21 @@ test.before(async () => {
   }
 });
 
+/** Nested transactions flattened onto the one the test rolls back. */
+function flatten(tx: unknown): PrismaService {
+  return new Proxy(tx as Record<string, unknown>, {
+    get(target, prop, receiver) {
+      if (prop === '$transaction') {
+        return async (fn: unknown) => {
+          if (Array.isArray(fn)) return Promise.all(fn);
+          return (fn as (inner: unknown) => unknown)(tx);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  }) as unknown as PrismaService;
+}
+
 class Rollback extends Error {}
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -44,7 +59,7 @@ function dbTest(name: string, body: (tx: Tx, admin: AdminService) => Promise<voi
       await prisma.$transaction(
         async (tx) => {
           try {
-            const db = tx as unknown as PrismaService;
+            const db = flatten(tx);
             await body(
               tx,
               new AdminService(

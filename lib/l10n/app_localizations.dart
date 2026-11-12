@@ -28122,6 +28122,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hash copied'**
   String get adminAuditHeadCopied;
+
+  /// Row action: a setting's earlier values
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get adminSettingHistory;
+
+  /// Title of the setting history sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier values of “{key}”'**
+  String adminSettingHistoryTitle(String key);
+
+  /// Pill on the current version of a setting
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get adminSettingCurrent;
+
+  /// Button: roll a setting back to this version
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this value'**
+  String get adminSettingRestore;
+
+  /// Confirmation after a rollback
+  ///
+  /// In en, this message translates to:
+  /// **'Value restored'**
+  String get adminSettingRestored;
+
+  /// Placeholder for a sensitive version's value
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive value — not shown'**
+  String get adminSettingHidden;
+
+  /// Who wrote a setting version
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by {name}'**
+  String adminSettingChangedBy(String name);
+
+  /// Marks a version that was itself a rollback
+  ///
+  /// In en, this message translates to:
+  /// **'A rollback to an earlier value'**
+  String get adminSettingWasRollback;
 }
 
 class _AppLocalizationsDelegate

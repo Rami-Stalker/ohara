@@ -67,6 +67,11 @@ abstract interface class AdminRemoteDataSource {
 
   Future<AdminAuditVerdict> verifyAuditChain();
 
+  Future<List<AdminSettingVersion>> settingHistory(String key);
+
+  /// `true` when the rollback was held for a second person.
+  Future<bool> rollbackSetting(String key, String versionId);
+
   /// The trail as a CSV, under the filters the screen is showing.
   Future<AdminExportFile> exportAuditLogs({String? query, String? severity});
 

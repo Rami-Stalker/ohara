@@ -39,6 +39,7 @@ import {
   UpdateReportDto,
   UpdateSupportTicketDto,
   UpdateUserAdminDto,
+  RollbackSystemSettingDto,
   UpsertSystemSettingDto,
 } from './dto/admin.dto';
 
@@ -509,6 +510,31 @@ export class AdminController {
   @Get('system-settings')
   systemSettings() {
     return this.admin.systemSettings();
+  }
+
+  @Authorize({
+    action: 'read',
+    resource: 'admin',
+    permissions: [AppPermission.authorizationManage],
+  })
+  @Get('system-settings/:key/history')
+  systemSettingHistory(@Param('key') key: string) {
+    return this.admin.systemSettingHistory(key);
+  }
+
+  @Authorize({
+    action: 'write',
+    resource: 'admin',
+    permissions: [AppPermission.authorizationManage],
+  })
+  @Post('system-settings/:key/rollback')
+  @HttpCode(HttpStatus.OK)
+  rollbackSystemSetting(
+    @CurrentUser() user: AuthUser,
+    @Param('key') key: string,
+    @Body() dto: RollbackSystemSettingDto,
+  ) {
+    return this.approvals.rollbackSystemSetting(user, key, dto.version_id);
   }
 
   @Authorize({

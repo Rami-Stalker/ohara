@@ -162,3 +162,37 @@ class AdminExportFile {
   final List<int> bytes;
   final String filename;
 }
+
+/// One value a setting has held.
+class AdminSettingVersion {
+  const AdminSettingVersion({
+    required this.id,
+    required this.value,
+    required this.sensitive,
+    required this.changedByName,
+    required this.restoredFrom,
+    required this.current,
+    required this.createdAt,
+  });
+
+  factory AdminSettingVersion.fromJson(Map<String, dynamic> json) =>
+      AdminSettingVersion(
+        id: '${json['id'] ?? ''}',
+        value: json['value'],
+        sensitive: json['sensitive'] == true,
+        changedByName: json['changed_by_name'] as String?,
+        restoredFrom: json['restored_from'] as String?,
+        current: json['current'] == true,
+        createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal(),
+      );
+
+  final String id;
+
+  /// Null for a version written while the setting was sensitive.
+  final Object? value;
+  final bool sensitive;
+  final String? changedByName;
+  final String? restoredFrom;
+  final bool current;
+  final DateTime? createdAt;
+}

@@ -16670,4 +16670,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminAuditHeadCopied => 'انسخت البصمة';
+
+  @override
+  String get adminSettingHistory => 'السجل';
+
+  @override
+  String adminSettingHistoryTitle(String key) {
+    return 'قيم «$key» السابقة';
+  }
+
+  @override
+  String get adminSettingCurrent => 'الحالية';
+
+  @override
+  String get adminSettingRestore => 'إرجاع هالقيمة';
+
+  @override
+  String get adminSettingRestored => 'رجعت القيمة';
+
+  @override
+  String get adminSettingHidden => 'قيمة حسّاسة — ما بتنعرض';
+
+  @override
+  String adminSettingChangedBy(String name) {
+    return 'غيّرتها $name';
+  }
+
+  @override
+  String get adminSettingWasRollback => 'إرجاع لقيمة سابقة';
 }

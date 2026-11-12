@@ -65,6 +65,11 @@ abstract interface class AdminRepository {
 
   Future<Result<AdminAuditVerdict>> verifyAuditChain();
 
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key);
+
+  /// `Success(true)` when the rollback waits for a second person.
+  Future<Result<bool>> rollbackSetting(String key, String versionId);
+
   Future<Result<AdminExportFile>> exportAuditLogs({
     String? query,
     String? severity,

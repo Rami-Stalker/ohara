@@ -16,6 +16,7 @@ import 'package:ohara/features/admin/presentation/widgets/admin_audit_tools.dart
 import 'package:ohara/features/admin/presentation/widgets/admin_labels.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_page_header.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_record_details.dart';
+import 'package:ohara/features/admin/presentation/widgets/admin_setting_history.dart';
 import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
 
 /// One screen, twelve consoles.
@@ -374,6 +375,16 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
   }
 
   Future<void> _runAction(AdminRecordAction action, AdminRecord record) async {
+    if (config.key == 'settings' && action.id == 'history') {
+      final changed = await showAdminSettingHistory(
+        context: context,
+        settingKey: record.field('key') ?? record.id,
+      );
+      if (changed == true && mounted) {
+        unawaited(ref.read(_notifier.notifier).load());
+      }
+      return;
+    }
     final payload = await showAdminActionDialog(
       context: context,
       action: action,

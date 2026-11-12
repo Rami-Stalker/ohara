@@ -323,6 +323,31 @@ void main() {
       expect(find.text('a1b2c3'), findsOneWidget);
     });
 
+    testWidgets('a setting shows what it was, and puts back the version '
+        'chosen', (tester) async {
+      final repository = _RecordingAdminRepository();
+      await _pumpSection(
+        tester,
+        repository: repository,
+        permissions: const {AppPermissions.authorizationManage},
+        section: 'settings',
+      );
+
+      await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('السجل').last);
+      await tester.pumpAndSettle();
+
+      // Newest first; the current one cannot be "restored".
+      expect(find.text('الحالية'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'إرجاع هالقيمة'), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'إرجاع هالقيمة'));
+      await tester.pumpAndSettle();
+
+      expect(repository.rollbacks.single.$2, 'v1');
+      expect(find.text('الحالية'), findsNothing, reason: 'the sheet closes');
+    });
+
     testWidgets('sends the decision the operator filled in', (tester) async {
       final repository = _RecordingAdminRepository();
       await _pumpSection(
@@ -509,6 +534,37 @@ final class _RecordingAdminRepository implements AdminRepository {
     String id,
     Map<String, dynamic> payload,
   ) async => const Success(null);
+
+  @override
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key) async =>
+      Success([
+        AdminSettingVersion(
+          id: 'v2',
+          value: const {'rate': 99},
+          sensitive: false,
+          changedByName: 'ريم',
+          restoredFrom: null,
+          current: true,
+          createdAt: DateTime(2026, 11, 12),
+        ),
+        AdminSettingVersion(
+          id: 'v1',
+          value: const {'rate': 10},
+          sensitive: false,
+          changedByName: 'سلمى',
+          restoredFrom: null,
+          current: false,
+          createdAt: DateTime(2026, 11, 1),
+        ),
+      ]);
+
+  @override
+  Future<Result<bool>> rollbackSetting(String key, String versionId) async {
+    rollbacks.add((key, versionId));
+    return const Success(false);
+  }
+
+  final rollbacks = <(String, String)>[];
 
   @override
   Future<Result<AdminAuditVerdict>> verifyAuditChain() async => const Success(

@@ -16472,4 +16472,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAuditHeadCopied => 'Hash copied';
+
+  @override
+  String get adminSettingHistory => 'History';
+
+  @override
+  String adminSettingHistoryTitle(String key) {
+    return 'Earlier values of “$key”';
+  }
+
+  @override
+  String get adminSettingCurrent => 'Current';
+
+  @override
+  String get adminSettingRestore => 'Restore this value';
+
+  @override
+  String get adminSettingRestored => 'Value restored';
+
+  @override
+  String get adminSettingHidden => 'Sensitive value — not shown';
+
+  @override
+  String adminSettingChangedBy(String name) {
+    return 'Changed by $name';
+  }
+
+  @override
+  String get adminSettingWasRollback => 'A rollback to an earlier value';
 }

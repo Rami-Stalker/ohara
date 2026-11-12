@@ -127,6 +127,16 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
       guard(() => remote.cancelOrder(id, payload), operation: 'cancel order');
 
   @override
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key) =>
+      guard(() => remote.settingHistory(key), operation: 'load setting history');
+
+  @override
+  Future<Result<bool>> rollbackSetting(String key, String versionId) => guard(
+    () => remote.rollbackSetting(key, versionId),
+    operation: 'roll back setting',
+  );
+
+  @override
   Future<Result<AdminAuditVerdict>> verifyAuditChain() => guard(
     () => remote.verifyAuditChain(),
     operation: 'verify the audit trail',

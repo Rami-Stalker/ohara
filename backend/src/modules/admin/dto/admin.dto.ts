@@ -259,3 +259,8 @@ export class AdminAuditQueryDto extends AdminListQueryDto {
   @MaxLength(80)
   target_id?: string;
 }
+
+export class RollbackSystemSettingDto {
+  @IsUUID()
+  version_id!: string;
+}

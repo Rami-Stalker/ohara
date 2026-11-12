@@ -131,6 +131,25 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<List<AdminSettingVersion>> settingHistory(String key) async {
+    final json = await getJson(ApiEndpoints.adminSystemSettingHistory(key));
+    final items = json['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(AdminSettingVersion.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<bool> rollbackSetting(String key, String versionId) async => _held(
+    await postJson(
+      ApiEndpoints.adminSystemSettingRollback(key),
+      body: {'version_id': versionId},
+    ),
+  );
+
+  @override
   Future<AdminAuditVerdict> verifyAuditChain() async =>
       AdminAuditVerdict.fromJson(await getJson(ApiEndpoints.adminAuditVerify));
 

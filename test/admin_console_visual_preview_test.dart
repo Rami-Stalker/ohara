@@ -553,6 +553,33 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<List<AdminSettingVersion>>> settingHistory(String key) async =>
+      Success([
+        AdminSettingVersion(
+          id: 'v2',
+          value: const {'rate': 99},
+          sensitive: false,
+          changedByName: 'ريم',
+          restoredFrom: null,
+          current: true,
+          createdAt: DateTime(2026, 11, 12),
+        ),
+        AdminSettingVersion(
+          id: 'v1',
+          value: const {'rate': 10},
+          sensitive: false,
+          changedByName: 'سلمى',
+          restoredFrom: null,
+          current: false,
+          createdAt: DateTime(2026, 11, 1),
+        ),
+      ]);
+
+  @override
+  Future<Result<bool>> rollbackSetting(String key, String versionId) async =>
+      const Success(false);
+
+  @override
   Future<Result<AdminAuditVerdict>> verifyAuditChain() async => const Success(
     AdminAuditVerdict(
       intact: true,
