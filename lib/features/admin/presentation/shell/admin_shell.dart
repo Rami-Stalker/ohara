@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +30,10 @@ class AdminShell extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      AdminQueuePulse(child: _shell(context, ref));
+
+  Widget _shell(BuildContext context, WidgetRef ref) {
     final palette = context.console;
     final l10n = context.l10n;
     final path = GoRouterState.of(context).uri.path;
@@ -156,6 +161,7 @@ _NavGroup? _groupOf(String path) => switch (path) {
   RoutePaths.adminAnalytics ||
   RoutePaths.adminTrends ||
   RoutePaths.adminValue => _NavGroup.insight,
+  RoutePaths.adminApprovals ||
   RoutePaths.adminAuditLogs ||
   RoutePaths.adminPolicies ||
   RoutePaths.adminSystemSettings => _NavGroup.house,
@@ -178,8 +184,82 @@ String? _queueOf(String path) => switch (path) {
   RoutePaths.adminModeration => 'moderation',
   RoutePaths.adminSupport => 'support',
   RoutePaths.adminReports => 'reports',
+  RoutePaths.adminApprovals => 'approvals',
   _ => null,
 };
+
+/// Keeps the console's queue counts current while it is open.
+///
+/// Every thirty seconds while the app is in the foreground, and at once when
+/// she comes back to it — a support queue read from a count taken before
+/// lunch says nobody is waiting when somebody is. Each refresh asks for one
+/// row per queue, and a queue nothing on screen is showing is not asked at
+/// all: invalidating a provider nobody watches only marks it stale.
+///
+/// A refresh rather than a push: the realtime socket belongs to chat, and the
+/// count is the operator's own permission-scoped read either way.
+class AdminQueuePulse extends ConsumerStatefulWidget {
+  const AdminQueuePulse({super.key, required this.child});
+
+  final Widget child;
+
+  /// How often the counts are re-read while the console is in front.
+  static const interval = Duration(seconds: 30);
+
+  @override
+  ConsumerState<AdminQueuePulse> createState() => _AdminQueuePulseState();
+}
+
+class _AdminQueuePulseState extends ConsumerState<AdminQueuePulse>
+    with WidgetsBindingObserver {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _start();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _timer?.cancel();
+    _timer = Timer.periodic(AdminQueuePulse.interval, (_) => _refresh());
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    for (final queue in adminQueueSummaryKeys.keys) {
+      ref.invalidate(adminQueueDepthProvider(queue));
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _refresh();
+        _start();
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.detached:
+        // Nobody is looking; a phone in a pocket should not poll.
+        _timer?.cancel();
+        _timer = null;
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
 
 class _AdminNavigation extends StatelessWidget {
   const _AdminNavigation({
