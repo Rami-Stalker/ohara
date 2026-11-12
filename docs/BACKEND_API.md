@@ -412,6 +412,7 @@ applications, `open` on the support, moderation and report queues.
 | Method | Path | Permission | Notes |
 |--------|------|------------|-------|
 | GET | `/admin/stats` | `admin:dashboard` | Platform counters and 30-day trends |
+| GET | `/admin/search` | `account:read` | `?q=` (3+ characters in the console). Accounts, orders, products and tickets at once, 5 of each, each kind only for a seat that may open its section. Phone numbers match however they are typed (`0944 123…` finds `+963944123…`). Each hit names the `query` its section should open on |
 | GET | `/admin/orders` | `order:read` | Searchable by number, recipient, phone |
 | POST | `/admin/orders/:id/cancel` | `order:manage` | `{ reason (10+), on_behalf: customer\|seller }`. Cancels every parcel that can still be cancelled (not yet handed to a courier, or delivery failed), returns stock, cancels an uncollected shipment, refunds what was paid, tells each boutique. Parcels already on the road are left alone |
 | POST | `/admin/orders/:id/refund` | `finance:write` | Finishes refunds owed on cancelled or refused parcels of a paid order. Idempotent: a second call finds nothing owed |

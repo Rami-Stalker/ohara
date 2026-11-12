@@ -16566,4 +16566,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adminOrderCancelReasonHint =>
       'الزبونة والبائعة رح يقروا هالسبب عالطلب.';
+
+  @override
+  String get adminJumpRecords => 'سجلات';
 }

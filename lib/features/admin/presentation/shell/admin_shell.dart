@@ -55,6 +55,9 @@ class AdminShell extends ConsumerWidget {
         showAdminJumpPalette(
       context,
       adminJumpDestinations(permissions, l10n, role: role),
+      search: (query) async => adminSearchDestinations(
+        await ref.read(adminRecordSearchProvider)(query),
+      ),
     );
 
     final shortcuts = <ShortcutActivator, VoidCallback>{

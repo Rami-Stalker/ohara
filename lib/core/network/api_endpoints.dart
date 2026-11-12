@@ -791,6 +791,7 @@ abstract final class ApiEndpoints {
   static String adminDeliveryDispatchRetry(String id) =>
       '/admin/delivery/dispatches/$id/retry';
   static const adminOrders = '/admin/orders';
+  static const adminSearch = '/admin/search';
   static String adminOrderCancel(String id) => '/admin/orders/$id/cancel';
   static String adminOrderRefund(String id) => '/admin/orders/$id/refund';
   static const adminProducts = '/admin/products';

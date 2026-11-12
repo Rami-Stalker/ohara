@@ -3,6 +3,7 @@ import 'package:ohara/features/admin/data/models/admin_console_model.dart';
 import 'package:ohara/features/admin/data/models/admin_stats_model.dart';
 import 'package:ohara/features/admin/data/models/analytics_dashboard_model.dart';
 import 'package:ohara/features/admin/data/models/notification_analytics_model.dart';
+import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 
 abstract interface class AdminRemoteDataSource {
   /// What needs attention today, ordered by how much.
@@ -63,6 +64,9 @@ abstract interface class AdminRemoteDataSource {
 
   /// Support calling off what can still be called off, refunding what was paid.
   Future<void> cancelOrder(String id, Map<String, dynamic> payload);
+
+  /// The console's one search box, across the sections this seat may open.
+  Future<List<AdminSearchHit>> search(String query);
 
   /// Finishing refunds that are owed and stuck.
   Future<void> refundOrder(String id);

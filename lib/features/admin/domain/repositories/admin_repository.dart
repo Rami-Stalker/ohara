@@ -61,6 +61,8 @@ abstract interface class AdminRepository {
 
   Future<Result<void>> refundOrder(String id);
 
+  Future<Result<List<AdminSearchHit>>> search(String query);
+
   /// A second person's answer to a held change.
   Future<Result<void>> decideApproval(
     String id, {

@@ -8,6 +8,7 @@ import 'package:ohara/features/admin/data/models/admin_console_model.dart';
 import 'package:ohara/features/admin/data/models/admin_stats_model.dart';
 import 'package:ohara/features/admin/data/models/analytics_dashboard_model.dart';
 import 'package:ohara/features/admin/data/models/notification_analytics_model.dart';
+import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 
 final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
     implements AdminRemoteDataSource {
@@ -127,6 +128,17 @@ final class AdminRemoteDataSourceImpl extends BaseRemoteDataSource
   @override
   Future<void> cancelOrder(String id, Map<String, dynamic> payload) async {
     await postJson(ApiEndpoints.adminOrderCancel(id), body: payload);
+  }
+
+  @override
+  Future<List<AdminSearchHit>> search(String query) async {
+    final json = await getJson(ApiEndpoints.adminSearch, query: {'q': query});
+    final hits = json['hits'];
+    if (hits is! List) return const [];
+    return hits
+        .whereType<Map<String, dynamic>>()
+        .map(AdminSearchHit.fromJson)
+        .toList(growable: false);
   }
 
   @override

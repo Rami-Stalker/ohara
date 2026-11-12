@@ -82,6 +82,18 @@ final adminBriefingAccessProvider = Provider<bool>((ref) {
       permissions.contains(AppPermissions.analyticsRead);
 });
 
+/// The console's search box, as the jump palette calls it. A failure is an
+/// empty answer: the palette still offers the sections, and a search that
+/// could not be run is not worth an error over a dialog she is typing in.
+final adminRecordSearchProvider =
+    Provider<Future<List<AdminSearchHit>> Function(String)>((ref) {
+      final repository = ref.watch(adminRepositoryProvider);
+      return (query) async => (await repository.search(query)).when(
+        success: (hits) => hits,
+        error: (_) => const <AdminSearchHit>[],
+      );
+    });
+
 /// How many are waiting behind one of the console's doors.
 ///
 /// Each review queue already reports its own backlog beside the page it

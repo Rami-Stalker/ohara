@@ -27972,6 +27972,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The customer and the boutique both read this on the order.'**
   String get adminOrderCancelReasonHint;
+
+  /// Heading over records found by the console search, below the sections
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get adminJumpRecords;
 }
 
 class _AppLocalizationsDelegate

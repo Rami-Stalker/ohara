@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/errors/failure.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -43,6 +44,25 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+  }
+
+  /// The query this screen was opened with — `/admin/users?q=0944…` from the
+  /// console's search box — so she lands on the record, not the queue's top.
+  String? _openedWith;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final q = GoRouter.maybeOf(context)?.state.uri.queryParameters['q']?.trim();
+    if (q == null || q.isEmpty || q == _openedWith) return;
+    _openedWith = q;
+    _searchController.text = q;
+    // After this frame: the notifier is read, not watched, and a provider
+    // must not be modified while the tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(_notifier.notifier).search(q));
+    });
   }
 
   @override

@@ -17665,5 +17665,9 @@
   "adminOrderCancelReasonHint": "The customer and the boutique both read this on the order.",
   "@adminOrderCancelReasonHint": {
     "description": "Hint under the cancellation reason"
+  },
+  "adminJumpRecords": "Records",
+  "@adminJumpRecords": {
+    "description": "Heading over records found by the console search, below the sections"
   }
 }

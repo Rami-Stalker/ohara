@@ -80,3 +80,31 @@ class AdminConsoleSection {
     );
   }
 }
+
+/// One answer from the console's search box.
+class AdminSearchHit {
+  const AdminSearchHit({
+    required this.section,
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.query,
+  });
+
+  factory AdminSearchHit.fromJson(Map<String, dynamic> json) => AdminSearchHit(
+    section: '${json['section'] ?? ''}',
+    id: '${json['id'] ?? ''}',
+    title: '${json['title'] ?? ''}',
+    subtitle: json['subtitle'] as String?,
+    query: '${json['query'] ?? ''}',
+  );
+
+  /// The section key that opens it — `users`, `orders`, `products`, `support`.
+  final String section;
+  final String id;
+  final String title;
+  final String? subtitle;
+
+  /// What the section is searched for once it opens.
+  final String query;
+}

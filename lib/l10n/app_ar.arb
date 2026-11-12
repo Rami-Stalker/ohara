@@ -4914,5 +4914,6 @@
   "adminOrderCancelOnBehalf": "بطلب مين؟",
   "adminOrderOnBehalfCustomer": "الزبونة طلبت",
   "adminOrderOnBehalfSeller": "البائعة ما بتقدر تجهّزه",
-  "adminOrderCancelReasonHint": "الزبونة والبائعة رح يقروا هالسبب عالطلب."
+  "adminOrderCancelReasonHint": "الزبونة والبائعة رح يقروا هالسبب عالطلب.",
+  "adminJumpRecords": "سجلات"
 }

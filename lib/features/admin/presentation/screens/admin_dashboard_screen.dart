@@ -70,7 +70,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       context.l10n,
       role: ref.read(currentUserRoleProvider),
     );
-    showAdminJumpPalette(context, destinations);
+    showAdminJumpPalette(
+      context,
+      destinations,
+      search: (query) async => adminSearchDestinations(
+        await ref.read(adminRecordSearchProvider)(query),
+      ),
+    );
   }
 
   @override

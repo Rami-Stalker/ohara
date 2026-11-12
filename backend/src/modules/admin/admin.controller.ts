@@ -21,6 +21,7 @@ import { AdminService } from './admin.service';
 import { ModerationDecisionService } from './moderation-decision.service';
 import { ApprovalsService } from './approvals.service';
 import { OrderInterventionService } from './order-intervention.service';
+import { AdminSearchService } from './admin-search.service';
 import { CodTrustAdminService } from '../cod-trust/cod-trust.admin.service';
 import { SupportService } from '../support/support.service';
 import {
@@ -72,6 +73,7 @@ export class AdminController {
     private readonly moderationDecisions: ModerationDecisionService,
     private readonly approvals: ApprovalsService,
     private readonly orderInterventions: OrderInterventionService,
+    private readonly adminSearch: AdminSearchService,
   ) {}
 
   /**
@@ -120,6 +122,20 @@ export class AdminController {
     @Body() dto: DecideApprovalDto,
   ) {
     return this.approvals.reject(user, id, dto.note);
+  }
+
+  /**
+   * The console's one search box. Every staff role holds `account:read`;
+   * what each finds is narrowed in the service to the sections she may open.
+   */
+  @Authorize({
+    action: 'read',
+    resource: 'admin',
+    permissions: [AppPermission.accountRead],
+  })
+  @Get('search')
+  search(@CurrentUser() user: AuthUser, @Query() query: AdminListQueryDto) {
+    return this.adminSearch.search(user, query.q ?? '');
   }
 
   @Authorize({

@@ -127,6 +127,10 @@ class AdminRepositoryImpl with RepositoryHandler implements AdminRepository {
       guard(() => remote.cancelOrder(id, payload), operation: 'cancel order');
 
   @override
+  Future<Result<List<AdminSearchHit>>> search(String query) =>
+      guard(() => remote.search(query), operation: 'search the console');
+
+  @override
   Future<Result<void>> refundOrder(String id) =>
       guard(() => remote.refundOrder(id), operation: 'refund order');
 

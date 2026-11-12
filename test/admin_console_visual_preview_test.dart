@@ -553,6 +553,10 @@ final class _FakeAdminRepository implements AdminRepository {
   ) async => const Success(null);
 
   @override
+  Future<Result<List<AdminSearchHit>>> search(String query) async =>
+      const Success(<AdminSearchHit>[]);
+
+  @override
   Future<Result<void>> refundOrder(String id) async => const Success(null);
 
   @override

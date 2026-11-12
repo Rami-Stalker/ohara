@@ -16371,4 +16371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminOrderCancelReasonHint =>
       'The customer and the boutique both read this on the order.';
+
+  @override
+  String get adminJumpRecords => 'Records';
 }
