@@ -33,7 +33,11 @@ class ProductSellerCard extends StatelessWidget {
     final c = context.dsColors;
     final l10n = context.l10n;
 
-    return SurfaceCard(
+    // The boutique behind the piece, on the pearl decorative card: a sprig
+    // and a blossom in the free top corner, her mark in a champagne ring.
+    return OharaDecorativeCard(
+      style: OharaCardStyle.pearl,
+      density: OharaDecorationDensity.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,11 +51,27 @@ class ProductSellerCard extends StatelessWidget {
           const SizedBox(height: DsSpacing.sm),
           Row(
             children: [
-              DsAvatar(
-                imageUrl: seller.imageUrl,
-                name: seller.name,
-                size: 52,
-                onTap: () => context.push(RoutePaths.userProfileOf(seller.id)),
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      DsColors.gold200,
+                      DsColors.primary300,
+                      DsColors.gold300,
+                    ],
+                  ),
+                ),
+                child: DsAvatar(
+                  imageUrl: seller.imageUrl,
+                  name: seller.name,
+                  size: 52,
+                  onTap: () =>
+                      context.push(RoutePaths.userProfileOf(seller.id)),
+                ),
               ),
               const SizedBox(width: DsSpacing.md),
               Expanded(

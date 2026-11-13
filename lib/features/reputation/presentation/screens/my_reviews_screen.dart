@@ -240,7 +240,7 @@ class _Pearl extends StatelessWidget {
 }
 
 /// One review, as a note tucked into the mirror's frame: pinned with a gold
-/// pearl, the piece or boutique in a small arched window, her words, and —
+/// pearl, the piece or boutique in a small soft-framed tile, her words, and —
 /// when there is one — the seller's answer folded in under it.
 class _ReviewCard extends StatelessWidget {
   const _ReviewCard({required this.review});
@@ -469,7 +469,7 @@ class _Thumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A boutique is a person, so it gets the round avatar treatment; a piece
-    // sits in a small arched window.
+    // sits in a small soft-framed tile.
     if (!review.isAboutProduct) {
       return DsAvatar(
         imageUrl: review.subject.imageUrl,
@@ -481,7 +481,7 @@ class _Thumb extends StatelessWidget {
     final palette = context.boutique;
     final url = review.subject.imageUrl;
     return ClipPath(
-      clipper: const DsArchClipper(),
+      clipper: const DsFrameClipper(),
       child: SizedBox(
         width: 52,
         height: 62,

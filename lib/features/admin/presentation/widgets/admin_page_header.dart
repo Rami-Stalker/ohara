@@ -8,7 +8,7 @@ import 'package:ohara/core/router/route_paths.dart';
 /// The top of a console page: a band of the courtyard's sky.
 ///
 /// Every page under the rail opens the same way the home does — the room's
-/// arch emblem, its name in the display serif, what it is for, and, where the
+/// emblem, its name in the display serif, what it is for, and, where the
 /// room keeps a queue, its figures lit in champagne. The emblem is the rail's
 /// own icon for the page, found from the route, so a page and its rail entry
 /// cannot disagree; [icon] overrides it.

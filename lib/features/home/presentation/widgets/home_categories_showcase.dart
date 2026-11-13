@@ -12,19 +12,19 @@ import 'package:ohara/features/home/domain/entities/home_category.dart';
 import 'package:ohara/features/home/presentation/providers/home_content_provider.dart';
 import 'package:ohara/features/home/presentation/widgets/home_section_header.dart';
 
-/// "Shop by category" — a rail of landscape merchandising tiles.
+/// "Shop by category": a rail of small decorative category cards.
 ///
-/// These used to be circular medallions, which read as *stories*: the same
-/// shape, the same size, the same ring, sitting two sections above the actual
-/// stories rail. A department is not a person and has nothing to watch, so the
-/// shape now says shelf instead — a wide framed plate with the department name
-/// and its piece count set over the photo. Featured departments keep a
-/// champagne hairline as the only carry-over.
+/// These used to be circular medallions, which read as *stories*, and then
+/// wide photo plates with the name over the picture. They now follow the
+/// brand's card board: each department is an [OharaDecorativeCard] with its
+/// picture on a clear plate and its name and piece count under it, so the
+/// photograph is never hidden behind copy or ornament. Neighbouring cards take
+/// different styles; a featured department is rose-gold.
 class HomeCategoriesShowcase extends ConsumerWidget {
   const HomeCategoriesShowcase({super.key});
 
-  static const double _width = 138;
-  static const double _height = 92;
+  static const double _width = 112;
+  static const double _height = 150;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,17 +48,24 @@ class HomeCategoriesShowcase extends ConsumerWidget {
           onSeeAll: () => context.push(RoutePaths.categories),
         ),
         SizedBox(
-          height: _height,
+          height: _height + DsSpacing.md,
           child: isLoading
               ? _skeleton()
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                  // Room under the cards for their soft shadow.
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpacing.lg,
+                    0,
+                    DsSpacing.lg,
+                    DsSpacing.md,
+                  ),
                   itemCount: categories.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: DsSpacing.sm),
                   itemBuilder: (context, i) => _CategoryTile(
                     category: categories[i],
+                    index: i,
                     onTap: () =>
                         context.push(RoutePaths.categoryOf(categories[i].slug)),
                   ),
@@ -73,7 +80,12 @@ class HomeCategoriesShowcase extends ConsumerWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          DsSpacing.lg,
+          0,
+          DsSpacing.lg,
+          DsSpacing.md,
+        ),
         itemCount: 5,
         separatorBuilder: (_, _) => const SizedBox(width: DsSpacing.sm),
         itemBuilder: (_, _) => const DsSkeleton.box(
@@ -87,101 +99,90 @@ class HomeCategoriesShowcase extends ConsumerWidget {
 }
 
 class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({required this.category, required this.onTap});
+  const _CategoryTile({
+    required this.category,
+    required this.index,
+    required this.onTap,
+  });
 
   final HomeCategory category;
+  final int index;
   final VoidCallback onTap;
+
+  /// Neighbours never share a style; a featured department is rose-gold.
+  static const _styles = [
+    OharaCardStyle.pearl,
+    OharaCardStyle.blossom,
+    OharaCardStyle.lavender,
+    OharaCardStyle.satin,
+  ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
+    final style = category.isFeatured
+        ? OharaCardStyle.roseGold
+        : _styles[index % _styles.length];
+    final palette = OharaCardPalette.of(context, style);
 
-    final tile = Container(
+    // The reference board's category card: a clear picture on its own plate,
+    // the department's name under it, and only a corner of ornament.
+    return SizedBox(
       width: HomeCategoriesShowcase._width,
-      height: HomeCategoriesShowcase._height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: c.surfaceVariant,
-        borderRadius: BorderRadius.circular(DsRadius.xl),
-        boxShadow: context.shadowSoft,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CachedNetworkImage(
-            imageUrl: MediaVariants.thumb(category.imageUrl),
-            memCacheWidth: MediaDecode.widthFor(
-              context,
-              HomeCategoriesShowcase._width,
-            ),
-            fit: BoxFit.cover,
-            fadeInDuration: DsMotion.normal,
-            placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
-            errorWidget: (_, _, _) => ColoredBox(color: c.surfaceVariant),
-          ),
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(gradient: context.imageScrim),
-            ),
-          ),
-          if (category.isFeatured)
-            PositionedDirectional(
-              top: DsSpacing.xs,
-              end: DsSpacing.xs,
-              child: DsSparkle(size: 11, color: c.accent),
-            ),
-          PositionedDirectional(
-            start: DsSpacing.sm,
-            end: DsSpacing.xs,
-            bottom: DsSpacing.xs + 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  category.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.dsText.labelLarge.copyWith(
-                    color: DsColors.onMedia,
-                    fontWeight: DsTypography.bold,
-                    height: 1.2,
-                    shadows: const [
-                      Shadow(blurRadius: 8, color: DsColors.mediaScrim),
-                    ],
+      child: OharaDecorativeCard(
+        style: style,
+        density: OharaDecorationDensity.subtle,
+        ornamentCorner: index.isEven ? OharaCorner.topEnd : OharaCorner.topStart,
+        radius: DsRadius.xl,
+        padding: const EdgeInsets.fromLTRB(
+          DsSpacing.xs,
+          DsSpacing.xs,
+          DsSpacing.xs,
+          DsSpacing.xs,
+        ),
+        onTap: onTap,
+        child: Column(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DsRadius.lg),
+                child: CachedNetworkImage(
+                  imageUrl: MediaVariants.thumb(category.imageUrl),
+                  memCacheWidth: MediaDecode.widthFor(
+                    context,
+                    HomeCategoriesShowcase._width,
                   ),
-                ),
-                if (category.productCount > 0)
-                  Text(
-                    context.l10n.piecesCount(_compact(category.productCount)),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dsText.caption.copyWith(
-                      color: DsColors.onMedia.withValues(alpha: 0.86),
-                      shadows: const [
-                        Shadow(blurRadius: 8, color: DsColors.mediaScrim),
-                      ],
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  fadeInDuration: DsMotion.normal,
+                  placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
+                  errorWidget: (_, _, _) => ColoredBox(
+                    color: palette.accentSoft,
+                    child: Icon(
+                      Icons.local_florist_outlined,
+                      color: palette.accent,
                     ),
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-        ],
+            DsGaps.vXs,
+            Text(
+              category.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.dsText.labelLarge.bold.tint(palette.ink),
+            ),
+            if (category.productCount > 0)
+              Text(
+                context.l10n.piecesCount(_compact(category.productCount)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.dsText.caption.tint(palette.inkSoft),
+              ),
+          ],
+        ),
       ),
-    );
-
-    return DsScaleAnimations.tapScale(
-      pressedScale: 0.97,
-      onTap: onTap,
-      child: category.isFeatured
-          ? DsGradientBorder(
-              radius: DsRadius.xl + 1.4,
-              width: 1.4,
-              gradient: context.champagneGradient,
-              backgroundColor: c.surfaceVariant,
-              child: tile,
-            )
-          : tile,
     );
   }
 

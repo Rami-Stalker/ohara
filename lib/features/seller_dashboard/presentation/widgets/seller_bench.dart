@@ -142,7 +142,7 @@ class BenchHero extends ConsumerWidget {
         : Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ArchGauge(
+              GlowGauge(
                 progress: progress,
                 width: compact ? 52 : 64,
                 semanticLabel: '${goal.label} ${(progress * 100).round()}%',

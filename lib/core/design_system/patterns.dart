@@ -4,7 +4,7 @@ export 'package:ohara/core/design_system/patterns/admin_console.dart';
 export 'package:ohara/core/design_system/patterns/armoire_stage.dart';
 // The seller's home: the atelier workbench — cloth, spool, seam, rail.
 export 'package:ohara/core/design_system/patterns/atelier_workbench.dart';
-// The sign-in journey's stage: aurora ground, arch emblem, frosted panel.
+// The sign-in journey's stage: aurora ground, framed emblem, frosted panel.
 export 'package:ohara/core/design_system/patterns/auth_stage.dart';
 // Buying: the boutique bag, the ticket, the receipt.
 export 'package:ohara/core/design_system/patterns/commerce_stage.dart';
@@ -29,7 +29,7 @@ export 'package:ohara/core/design_system/patterns/product_grid.dart';
 export 'package:ohara/core/design_system/patterns/product_mosaic.dart';
 export 'package:ohara/core/design_system/patterns/product_rail.dart';
 export 'package:ohara/core/design_system/patterns/product_shape.dart';
-// Every profile, a shopper's or a boutique's: the portrait in an arch.
+// Every profile, a shopper's or a boutique's: the portrait in a soft frame.
 export 'package:ohara/core/design_system/patterns/profile_stage.dart';
 // Reactions: the catalogue, the long-press bar, the summary, the button.
 export 'package:ohara/core/design_system/patterns/reactions.dart';

@@ -87,16 +87,14 @@ class CategoriesScreen extends ConsumerWidget {
   }
 }
 
-/// Colour and icon by position, cycled so the grid never runs out.
-const _palette = <Gradient>[
-  DsGradients.primarySoft,
-  DsGradients.roseMauveBlush,
-  DsGradients.sunset,
-  DsGradients.champagne,
-  DsGradients.rewards,
-  DsGradients.accent,
-  DsGradients.primary,
-  DsGradients.soft,
+/// Style and icon by position, cycled so neighbours never match.
+const _styles = <OharaCardStyle>[
+  OharaCardStyle.blossom,
+  OharaCardStyle.lavender,
+  OharaCardStyle.pearl,
+  OharaCardStyle.satin,
+  OharaCardStyle.roseGold,
+  OharaCardStyle.glass,
 ];
 
 const _icons = <IconData>[
@@ -110,6 +108,8 @@ const _icons = <IconData>[
   Icons.spa_rounded,
 ];
 
+/// One department as a decorative card: its icon on a badge, the name and
+/// what sits under it, with a little ornament in a top corner.
 class _DepartmentCard extends StatelessWidget {
   const _DepartmentCard({required this.department, required this.index});
 
@@ -119,7 +119,8 @@ class _DepartmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.dsText;
-    final gradient = _palette[index % _palette.length];
+    final style = _styles[index % _styles.length];
+    final palette = OharaCardPalette.of(context, style);
     final icon = _icons[index % _icons.length];
     // What sits under a department: its own children, or the pieces in it.
     final subtitle = department.children.isEmpty
@@ -128,7 +129,15 @@ class _DepartmentCard extends StatelessWidget {
 
     return DsStaggerAnimations.item(
       index: index,
-      child: SurfaceCard(
+      child: OharaDecorativeCard(
+        style: style,
+        density: OharaDecorationDensity.subtle,
+        // Alternate the corner down the two columns, so the grid's ornaments
+        // do not line up in a stripe.
+        ornamentCorner: (index ~/ 2).isEven == index.isEven
+            ? OharaCorner.topEnd
+            : OharaCorner.topStart,
+        padding: const EdgeInsets.all(DsSpacing.md),
         // The slug, like everywhere else that opens a category. The display
         // name went to free-text search and matched whatever it happened to.
         onTap: () =>
@@ -136,27 +145,19 @@ class _DepartmentCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: DsSizes.avatarXl,
-              height: DsSizes.avatarXl,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: gradient,
-                boxShadow: [
-                  BoxShadow(
-                    color: gradient.colors.first.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Icon(icon, size: DsSizes.iconLg, color: DsColors.onMedia),
+            OharaIconBadge(
+              icon: icon,
+              style: style,
+              size: DsSizes.avatarLg,
+              filled: index.isEven,
             ),
             DsGaps.vMd,
             Text(
               department.name,
               textAlign: TextAlign.center,
-              style: text.tileTitle.bold,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.tileTitle.bold.tint(palette.ink),
             ),
             DsGaps.vXxs,
             Text(
@@ -164,7 +165,7 @@ class _DepartmentCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: text.caption,
+              style: text.caption.tint(palette.inkSoft),
             ),
           ],
         ),

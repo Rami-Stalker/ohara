@@ -203,6 +203,39 @@ looked like a different app.
 | A full-screen photo | `MediaLightbox.open(context, url: ...)` |
 | A horizontal product rail | `ProductRail` |
 
+## Decorative cards
+
+`OharaDecorativeCard` (`components/cards/ohara_decorative_card.dart`) is the
+brand's decorated card, built from the client's reference board. Every style
+shares a soft gradient ground, a hairline border, a wide tinted shadow and a
+painted ornament kept to the corners and foot, so it never sits under copy.
+
+| Style | Ground | Ornament | Used on |
+|---|---|---|---|
+| `blossom` | rose blush | cherry blossoms, petals, satin, gold thread | shopper stats, flash deals, profile quote |
+| `satin` | ivory-peach | satin fold, small blossoms | shopper stats, departments |
+| `lavender` | lavender mist | violet leaves and a blossom | shopper stats, departments |
+| `pearl` | pearl ivory | sprig, blossom, pearl string | products (no ornament), stores, boutique stats |
+| `roseGold` | rose-gold blush | gold arcs and sparkles | points and rewards, featured department |
+| `glass` | translucent rose | bubbles and light | notifications |
+| `offer` | deep rose, white copy | blossoms, satin, sparkles | sponsored offers |
+
+- `density`: `rich` (corner ornament, second accent, satin foot) for the card
+  that is the point of its section; `subtle` (corner only) for cards among
+  many or with dense content; `showDecoration: false` for product cards,
+  whose photograph is never drawn over.
+- `ornamentCorner`: which top corner the main ornament takes, in reading
+  direction; the painter mirrors for RTL.
+- Content reads its colours from `OharaCardPalette.of(context, style)`
+  (`ink`, `inkSoft`, `accentDeep` for figures), so text matches its ground in
+  light and dark.
+- `OharaIconBadge` (filled rose gradient or soft tint) and `OharaGiftArt` (a
+  painted gift box) complete the board's stat and points cards.
+
+`test/ohara_cards_visual_preview_test.dart` and
+`test/home_cards_visual_preview_test.dart` render the cards and the screens
+that use them, at 360 and 430 points, in both themes, to `build/visual/`.
+
 ## Motion
 
 `DsMotion` carries the durations and curves; `DsStaggerAnimations.item` is the

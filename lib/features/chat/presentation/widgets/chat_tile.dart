@@ -10,7 +10,7 @@ import 'package:ohara/l10n/app_localizations.dart';
 /// One conversation in the inbox, as a letter.
 ///
 /// An unread letter is lit three ways at once and nowhere else: a rose ribbon
-/// down its leading edge, a thread round the arch portrait, and its count in a
+/// down its leading edge, a thread round the framed portrait, and its count in a
 /// wax seal. A list where every row is tinted stops distinguishing anything,
 /// so a read letter is quiet paper. The context caption («بخصوص طلب») is what
 /// tells her which of two conversations with the same boutique she is opening.
@@ -85,7 +85,7 @@ class ChatTile extends StatelessWidget {
                       padding: const EdgeInsets.all(DsSpacing.md),
                       child: Row(
                         children: [
-                          ArchAvatar(
+                          FrameAvatar(
                             name: title,
                             imageUrl: thread.avatarUrl.isEmpty
                                 ? null

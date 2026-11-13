@@ -181,6 +181,8 @@ Future<void> _render(
   tester.view.physicalSize = const Size(1125, 3300);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
+  debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
 
   await tester.pumpWidget(
     ProviderScope(

@@ -148,18 +148,18 @@ class CreateFormatTile extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         // Grows with its words rather than a fixed ratio: a larger text size,
-        // or a narrow phone, would otherwise push the hint out of the arch.
+        // or a narrow phone, would otherwise push the hint out of the tile.
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: compact ? 96 : 150),
           child: CustomPaint(
-            painter: _ArchTilePainter(
+            painter: _FrameTilePainter(
               gradient: light,
               glow: context.dsColors.shadow,
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 DsSpacing.xs,
-                compact ? DsSpacing.lg : DsSpacing.xxl,
+                compact ? DsSpacing.md : DsSpacing.lg,
                 DsSpacing.xs,
                 DsSpacing.sm,
               ),
@@ -209,10 +209,10 @@ class CreateFormatTile extends StatelessWidget {
   }
 }
 
-/// The tile's arch, filled with its light, with a pearl line inside and a
-/// soft shadow under.
-class _ArchTilePainter extends CustomPainter {
-  const _ArchTilePainter({required this.gradient, required this.glow});
+/// The tile's soft frame, filled with its light, with a pearl bevel inside
+/// and a soft shadow under.
+class _FrameTilePainter extends CustomPainter {
+  const _FrameTilePainter({required this.gradient, required this.glow});
 
   final Gradient gradient;
   final Color glow;
@@ -220,7 +220,8 @@ class _ArchTilePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(1);
-    final path = dsArchPath(rect);
+    final radius = DsFrame.radiusFor(rect.size);
+    final path = dsFramePath(rect, radius: radius);
     canvas.drawPath(
       path.shift(const Offset(0, 6)),
       Paint()
@@ -229,7 +230,7 @@ class _ArchTilePainter extends CustomPainter {
     );
     canvas.drawPath(path, Paint()..shader = gradient.createShader(rect));
     canvas.drawPath(
-      dsArchPath(rect.deflate(5)),
+      dsFramePath(rect.deflate(5), radius: DsFrame.nested(radius, 5)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
@@ -238,6 +239,6 @@ class _ArchTilePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArchTilePainter old) =>
+  bool shouldRepaint(_FrameTilePainter old) =>
       old.gradient != gradient || old.glow != glow;
 }

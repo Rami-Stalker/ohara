@@ -153,57 +153,68 @@ class _RewardsHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.dsColors;
+    final palette = OharaCardPalette.of(context, OharaCardStyle.roseGold);
     final membership = hub.membership;
     return Semantics(
       label: context.l10n
           .rewardsBalanceSemantics(hub.points, membership.tierName),
-      child: Container(
+      // The brand board's points card: rose-gold with gold arcs, the gift,
+      // and the balance in deep rose.
+      child: OharaDecorativeCard(
+        style: OharaCardStyle.roseGold,
+        radius: DsRadius.xxxl,
         padding: const EdgeInsets.all(DsSpacing.xl),
-        decoration: BoxDecoration(
-          gradient: context.rewardsGradient,
-          borderRadius: DsRadius.borderXxxl,
-          boxShadow: context.luxuryShadow,
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(Icons.workspace_premium_rounded,
-                    color: colors.onPrimary, size: 28),
+                    color: palette.accent, size: 28),
                 const SizedBox(width: DsSpacing.sm),
                 Expanded(
                   child: Text(
                     membership.vip
                         ? context.l10n.rewardsTierVip(membership.tierName)
                         : context.l10n.rewardsTierMember(membership.tierName),
-                    style: context.dsText.cardTitle.bold.tint(colors.onPrimary),
+                    style: context.dsText.cardTitle.bold.tint(palette.ink),
                   ),
                 ),
                 if (refreshing)
-                  DsLoadingIndicator.inline(color: colors.onPrimary),
+                  DsLoadingIndicator.inline(color: palette.accent),
               ],
             ),
             const SizedBox(height: DsSpacing.lg),
-            Text(
-              '${hub.points}',
-              style: context.dsText.hero
-                    .uiFamily
-                    .tint(colors.onPrimary)
-                    // ds-ignore: no-literal-font-sizes -- the single figure
-                    // the whole rewards card exists to show, above the scale.
-                    .copyWith(fontSize: 48, height: 1),
-            ),
-            Text(
-              context.l10n.rewardsAvailablePoints,
-              style: context.dsText.tileTitle.tint(colors.onPrimary.withValues(alpha: 0.88)),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${hub.points}',
+                        style: context.dsText.hero.displayFamily
+                            .tint(palette.accentDeep)
+                            // ds-ignore: no-literal-font-sizes -- the single
+                            // figure the whole rewards card exists to show,
+                            // above the scale.
+                            .copyWith(fontSize: 48, height: 1),
+                      ),
+                      Text(
+                        context.l10n.rewardsAvailablePoints,
+                        style: context.dsText.tileTitle.tint(palette.inkSoft),
+                      ),
+                    ],
+                  ),
+                ),
+                const OharaGiftArt(size: 96),
+              ],
             ),
             const SizedBox(height: DsSpacing.lg),
             _ProgressBar(
               value: membership.progress,
-              foreground: colors.onPrimary,
-              background: colors.onPrimary.withValues(alpha: 0.24),
+              foreground: palette.accent,
+              background: palette.accentSoft,
             ),
             const SizedBox(height: DsSpacing.sm),
             Text(
@@ -213,7 +224,7 @@ class _RewardsHero extends StatelessWidget {
                       (membership.progress * 100).round(),
                       membership.nextTierName!,
                     ),
-              style: context.dsText.body.medium.tint(colors.onPrimary.withValues(alpha: 0.86)),
+              style: context.dsText.body.medium.tint(palette.inkSoft),
             ),
             const SizedBox(height: DsSpacing.lg),
             Row(
@@ -255,12 +266,16 @@ class _HeroMetric extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.dsText.cardTitle.bold.tint(DsColors.onMedia),
+            style: context.dsText.cardTitle.bold.tint(
+              OharaCardPalette.of(context, OharaCardStyle.roseGold).accentDeep,
+            ),
           ),
           DsGaps.vXxxs,
           Text(
             label,
-            style: context.dsText.body.tint(DsColors.onMedia.withValues(alpha: 0.72)),
+            style: context.dsText.body.tint(
+              OharaCardPalette.of(context, OharaCardStyle.roseGold).inkSoft,
+            ),
           ),
         ],
       ),

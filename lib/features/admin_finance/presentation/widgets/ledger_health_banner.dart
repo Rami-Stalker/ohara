@@ -53,9 +53,9 @@ class LedgerHealthBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              // The verdict, in the court's arch: the ledger is a room of the
+              // The verdict, in the court's soft tile: the ledger is a room of the
               // house like any other, lit in the colour of its state.
-              CourtArchMedallion(icon: toned.icon, color: toned.accent),
+              CourtMedallion(icon: toned.icon, color: toned.accent),
               DsGaps.hMd,
               Expanded(
                 child: Column(

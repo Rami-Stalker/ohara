@@ -275,7 +275,7 @@ class _ApplicationTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CourtArchMedallion(
+              CourtMedallion(
                 icon: Icons.storefront_rounded,
                 color: tone,
                 size: DsSizes.controlSm,

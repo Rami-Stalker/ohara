@@ -16,7 +16,18 @@ class ProductCardCompact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.dsColors;
-    return GestureDetector(
+    // A pearl card around the piece: the photograph stays the whole top of
+    // it, with nothing painted behind or over it.
+    return OharaDecorativeCard(
+      style: OharaCardStyle.pearl,
+      showDecoration: false,
+      radius: DsRadius.xl,
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.xs - 2,
+        DsSpacing.xs - 2,
+        DsSpacing.xs - 2,
+        DsSpacing.xs,
+      ),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,7 +36,7 @@ class ProductCardCompact extends StatelessWidget {
           Stack(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(DsRadius.lg),
+                borderRadius: BorderRadius.circular(DsRadius.md + 2),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: product.coverUrl != null
