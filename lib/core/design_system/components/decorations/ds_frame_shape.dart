@@ -15,8 +15,8 @@ import 'package:flutter/widgets.dart';
 /// * **Proportion**: the shape keeps the same optical roundness at every size.
 ///   A 40-pt avatar and a 360-pt card read as one family.
 ///
-/// The surface treatment (pearl rim, blush glass, rose glow, corner flourish)
-/// lives in [DsSoftFrame]. This file only holds the geometry, so painters,
+/// Decorated cards are [OharaDecorativeCard]. This file only holds the
+/// geometry of the frame, so painters,
 /// clippers and Material shapes all cut the same outline.
 abstract final class DsFrame {
   /// Corner radius as a share of the shortest side.

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:ohara/core/design_system/components/badges/ds_badge.dart';
 import 'package:ohara/core/design_system/components/buttons/ds_icon_button.dart';
+import 'package:ohara/core/design_system/components/cards/ohara_decorative_card.dart';
 import 'package:ohara/core/design_system/components/loaders/ds_skeleton.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
-import 'package:ohara/core/design_system/foundation/theme/extensions/shadow_extension.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/typography_extension.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_constraints.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_radius.dart';
@@ -88,14 +88,13 @@ class DsProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dsColors;
 
-    final card = Container(
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: DsRadius.borderCard,
-        border: Border.all(color: c.border.withValues(alpha: 0.5)),
-        boxShadow: context.shadowSoft,
-      ),
-      clipBehavior: Clip.antiAlias,
+    // The quiet pearl decorative card: border, soft shadow, no ornament, so
+    // the photograph stays the hero.
+    final card = OharaDecorativeCard(
+      style: OharaCardStyle.pearl,
+      showDecoration: false,
+      padding: EdgeInsets.zero,
+      radius: DsRadius.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

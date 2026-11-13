@@ -18,6 +18,7 @@ export 'package:ohara/core/design_system/components/buttons/primary_button.dart'
 export 'package:ohara/core/design_system/components/buttons/secondary_button.dart';
 // Cards
 export 'package:ohara/core/design_system/components/cards/glass_card.dart';
+export 'package:ohara/core/design_system/components/cards/ohara_decorative_card.dart';
 export 'package:ohara/core/design_system/components/cards/post_card.dart';
 export 'package:ohara/core/design_system/components/cards/product_card.dart';
 export 'package:ohara/core/design_system/components/cards/product_card_luxe.dart';
@@ -28,7 +29,6 @@ export 'package:ohara/core/design_system/components/chips/ds_chip.dart';
 // Decorations & ornaments
 export 'package:ohara/core/design_system/components/decorations/ds_frame_shape.dart';
 export 'package:ohara/core/design_system/components/decorations/ds_ornaments.dart';
-export 'package:ohara/core/design_system/components/decorations/ds_soft_frame.dart';
 export 'package:ohara/core/design_system/components/dialogs/ds_dialog.dart';
 // Inputs & search
 export 'package:ohara/core/design_system/components/inputs/composer_field.dart';

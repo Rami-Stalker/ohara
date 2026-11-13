@@ -20,7 +20,7 @@ class HomeFeaturedStores extends ConsumerWidget {
   const HomeFeaturedStores({super.key});
 
   static const double _cardWidth = 272;
-  static const double _railHeight = 248;
+  static const double _railHeight = 216;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +54,13 @@ class HomeFeaturedStores extends ConsumerWidget {
               ? _skeleton(context)
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                  // Room under the cards for their soft shadow.
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpacing.lg,
+                    0,
+                    DsSpacing.lg,
+                    DsSpacing.md,
+                  ),
                   itemCount: stores.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: DsSpacing.md),
@@ -133,155 +139,160 @@ class _StoreCardState extends ConsumerState<_StoreCard> {
   Widget build(BuildContext context) {
     final c = context.dsColors;
     final store = widget.store;
+    final palette = OharaCardPalette.of(context, OharaCardStyle.pearl);
 
-    return SurfaceCard(
-      padding: EdgeInsets.zero,
-      elevation: DsCardElevation.medium,
+    // The reference board's store card: pearl ground with a sprig and a
+    // blossom in one top corner, the boutique's mark centred in a champagne
+    // ring, its name, line and rating, a strip of its pieces, and follow.
+    return OharaDecorativeCard(
+      style: OharaCardStyle.pearl,
+      density: OharaDecorationDensity.subtle,
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.md,
+        DsSpacing.md,
+        DsSpacing.md,
+        DsSpacing.md,
+      ),
       onTap: () => context.push(RoutePaths.userProfileOf(store.id)),
-      child: ClipRRect(
-        borderRadius: DsRadius.borderCard,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Cover + logo.
-            SizedBox(
-              height: 84,
-              width: double.infinity,
-              child: Stack(
-                clipBehavior: Clip.none,
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              _StoreMark(store: store),
+              DsGaps.vXs,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CachedNetworkImage(
-                    imageUrl: MediaVariants.at(
-                      store.coverUrl,
-                      MediaVariants.medium,
-                    ),
-                    memCacheWidth: MediaDecode.widthFor(
-                      context,
-                      HomeFeaturedStores._cardWidth,
-                    ),
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
-                    errorWidget: (_, _, _) =>
-                        ColoredBox(color: c.surfaceVariant),
-                  ),
-                  Positioned(
-                    left: DsSpacing.md,
-                    bottom: -22,
-                    child: Container(
-                      padding: const EdgeInsets.all(DsSpacing.xxxs),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.surface,
-                      ),
-                      child: DsAvatar(
-                        imageUrl: store.logoUrl,
-                        name: store.name,
-                        size: 48,
-                      ),
+                  Flexible(
+                    child: Text(
+                      store.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.dsText.tileTitle.bold.tint(palette.ink),
                     ),
                   ),
-                  // «متجر ماسي» — what her plan buys her on this rail.
-                  if (storeTierJewel(store.adTier) case final jewel?)
-                    PositionedDirectional(
-                      top: DsSpacing.xs,
-                      end: DsSpacing.xs,
-                      child: DsTierBadge(
-                        tier: jewel,
-                        label: storeTierLabel(context.l10n, store.adTier),
-                      ),
+                  if (store.isVerified) ...[
+                    DsGaps.hXxs,
+                    Icon(
+                      Icons.verified_rounded,
+                      size: 15,
+                      color: c.secondary,
                     ),
+                  ],
                 ],
               ),
-            ),
-            DsGaps.vXl,
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DsSpacing.md,
-                DsSpacing.xxxs,
-                DsSpacing.md,
-                DsSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          store.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.dsText.tileTitle.bold.tint(
-                            c.onSurface,
-                          ),
-                        ),
+                  // Only where customers have actually rated her. A shop
+                  // nobody has reviewed used to be labelled "0.0".
+                  if (store.rating != null) ...[
+                    Icon(Icons.star_rounded, size: 14, color: c.rating),
+                    DsGaps.hXxxs,
+                    Text(
+                      store.rating!.toStringAsFixed(1),
+                      style: context.dsText.labelMedium.semibold.tint(
+                        palette.ink,
                       ),
-                      if (store.isVerified) ...[
-                        DsGaps.hXxs,
-                        Icon(
-                          Icons.verified_rounded,
-                          size: 15,
-                          color: c.secondary,
-                        ),
-                      ],
-                      const Spacer(),
-                      // Only where customers have actually rated her. A shop
-                      // nobody has reviewed used to be labelled "0.0".
-                      if (store.rating != null) ...[
-                        Icon(Icons.star_rounded, size: 15, color: c.rating),
-                        DsGaps.hXxxs,
-                        Text(
-                          store.rating!.toStringAsFixed(1),
-                          style: context.dsText.labelMedium.semibold.tint(
-                            c.onSurface,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  DsGaps.vXxxs,
-                  Text(
-                    store.tagline,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dsText.caption.tint(c.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: DsSpacing.sm),
-                  Row(
-                    children: [
-                      for (final img in store.previewImages.take(3))
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: DsSpacing.xs,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: DsRadius.borderSm,
-                            child: CachedNetworkImage(
-                              imageUrl: MediaVariants.thumb(img),
-                              width: 38,
-                              height: 38,
-                              fit: BoxFit.cover,
-                              memCacheWidth: MediaDecode.widthFor(context, 38),
-                              placeholder: (_, _) =>
-                                  ColoredBox(color: c.shimmerBase),
-                              errorWidget: (_, _, _) =>
-                                  ColoredBox(color: c.surfaceVariant),
-                            ),
-                          ),
-                        ),
-                      const Spacer(),
-                      _FollowButton(
-                        following: _following,
-                        onTap: _toggleFollow,
-                      ),
-                    ],
+                    ),
+                    Text(' · ', style: context.dsText.caption),
+                  ],
+                  Flexible(
+                    child: Text(
+                      store.tagline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.dsText.caption.tint(palette.inkSoft),
+                    ),
                   ),
                 ],
               ),
+              const Spacer(),
+              Row(
+                children: [
+                  for (final img in store.previewImages.take(3))
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: DsSpacing.xs,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(1.5),
+                        decoration: BoxDecoration(
+                          color: DsColors.white,
+                          borderRadius: DsRadius.borderMd,
+                          border: Border.all(color: palette.border),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(DsRadius.md - 2),
+                          child: CachedNetworkImage(
+                            imageUrl: MediaVariants.thumb(img),
+                            width: 38,
+                            height: 38,
+                            fit: BoxFit.cover,
+                            memCacheWidth: MediaDecode.widthFor(context, 38),
+                            placeholder: (_, _) =>
+                                ColoredBox(color: c.shimmerBase),
+                            errorWidget: (_, _, _) =>
+                                ColoredBox(color: c.surfaceVariant),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const Spacer(),
+                  _FollowButton(following: _following, onTap: _toggleFollow),
+                ],
+              ),
+            ],
+          ),
+          // «متجر ماسي» — what her plan buys her on this rail, in the corner
+          // the ornament leaves free.
+          if (storeTierJewel(store.adTier) case final jewel?)
+            PositionedDirectional(
+              top: 0,
+              start: 0,
+              child: DsTierBadge(
+                tier: jewel,
+                label: storeTierLabel(context.l10n, store.adTier),
+              ),
             ),
-          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The boutique's mark in a champagne-to-rose ring.
+class _StoreMark extends StatelessWidget {
+  const _StoreMark({required this.store});
+
+  final FeaturedStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(2.5),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [DsColors.gold200, DsColors.primary300, DsColors.gold300],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: DsColors.primary300.withValues(alpha: 0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: DsColors.white,
+        ),
+        child: DsAvatar(imageUrl: store.logoUrl, name: store.name, size: 58),
       ),
     );
   }

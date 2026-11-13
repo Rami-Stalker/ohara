@@ -10,7 +10,7 @@ import 'package:ohara/core/media/media_variants.dart';
 /// The profile register: **a portrait in a soft frame**.
 ///
 /// A page on Ohara is a woman, or a boutique, framed the way the sign-in
-/// journey frames the brand — in Ohara's soft frame (see [DsSoftFrame]),
+/// journey frames the brand — in Ohara's soft frame,
 /// standing in slow light. The pieces here are the vocabulary every profile is
 /// built from:
 ///
@@ -19,7 +19,7 @@ import 'package:ohara/core/media/media_variants.dart';
 ///   that quickens and brightens while there is a story to watch.
 /// * [ProfileNameplate] — name in the display serif, handle and role seal.
 /// * [ProfileQuote] — a bio set as something she said.
-/// * [ProfileStatTiles] — counts in a row of soft-frame tiles.
+/// * [ProfileStatTiles] — counts in a row of decorative cards.
 /// * [ProfileAwning] — a boutique's figures under a scalloped shop awning.
 /// * [ProfileTabBar] — icons that open into a lit pill when chosen.
 ///
@@ -767,37 +767,47 @@ class ProfileQuote extends StatelessWidget {
       color: mark,
     );
 
+    // Her words on a soft decorative card: rose blossom for a shopper, pearl
+    // for a boutique, with the ornament kept to the corner the closing quote
+    // mark does not use.
+    final style = tone == ProfileTone.boutique
+        ? OharaCardStyle.pearl
+        : OharaCardStyle.blossom;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xl),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            top: -DsSpacing.sm,
-            start: -DsSpacing.md,
-            child: ExcludeSemantics(child: Text('“', style: markStyle)),
-          ),
-          PositionedDirectional(
-            bottom: -DsSpacing.xxl,
-            end: -DsSpacing.md,
-            child: ExcludeSemantics(child: Text('”', style: markStyle)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DsSpacing.sm,
-              vertical: DsSpacing.xs,
+      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+      child: OharaDecorativeCard(
+        style: style,
+        density: OharaDecorationDensity.subtle,
+        padding: EdgeInsets.zero,
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: -DsSpacing.xxs,
+              start: DsSpacing.sm,
+              child: ExcludeSemantics(child: Text('“', style: markStyle)),
             ),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: context.dsText.body.copyWith(
-                color: colors.onSurface,
-                height: 1.65,
-                fontStyle: FontStyle.italic,
+            PositionedDirectional(
+              bottom: -DsSpacing.xl,
+              end: DsSpacing.sm,
+              child: ExcludeSemantics(child: Text('”', style: markStyle)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DsSpacing.xxl,
+                vertical: DsSpacing.lg,
+              ),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: context.dsText.body.copyWith(
+                  color: OharaCardPalette.of(context, style).ink,
+                  height: 1.65,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -814,30 +824,26 @@ class ProfileStatItem {
     required this.value,
     required this.label,
     this.icon,
-    this.accent = DsHaloAccent.none,
     this.onTap,
   });
 
   final String value;
   final String label;
 
-  /// The mark above the figure, resting on a blush halo. None leaves the
-  /// figure alone in its tile.
+  /// The mark above the figure, on a round badge.
   final IconData? icon;
-
-  /// The small detail beside the [icon]: a heart, sparkles, a glint.
-  final DsHaloAccent accent;
 
   /// What the count opens. A count that cannot be opened reads as decoration.
   final VoidCallback? onTap;
 }
 
-/// Counts in a row of soft-frame tiles.
+/// Counts in a row of [OharaDecorativeCard]s.
 ///
-/// Each tile is a [DsSoftFrame] with its own corner flourish (a sprig, a
-/// blossom, a fold of silk), so the row reads as a set rather than three
-/// copies. Inside: the icon on its halo, the figure in the display serif, a
-/// heart between two threads, and the label.
+/// The row varies the way the brand reference does: a shopper's counts are
+/// rose blossom, lavender and satin; a boutique's are pearl, rose-gold and
+/// blossom. The first card's flowers grow from the start corner and the rest
+/// from the end, so the row reads as a set. Inside: the icon on its badge,
+/// the figure in the display serif, and the label.
 class ProfileStatTiles extends StatelessWidget {
   const ProfileStatTiles({
     super.key,
@@ -848,8 +854,20 @@ class ProfileStatTiles extends StatelessWidget {
   final List<ProfileStatItem> items;
   final ProfileTone tone;
 
+  static const _shopper = [
+    OharaCardStyle.blossom,
+    OharaCardStyle.lavender,
+    OharaCardStyle.satin,
+  ];
+  static const _boutique = [
+    OharaCardStyle.pearl,
+    OharaCardStyle.roseGold,
+    OharaCardStyle.blossom,
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final styles = tone == ProfileTone.boutique ? _boutique : _shopper;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
       child: IntrinsicHeight(
@@ -859,10 +877,13 @@ class ProfileStatTiles extends StatelessWidget {
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0) DsGaps.hSm,
               Expanded(
-                child: _StatTile(
+                child: _StatCard(
                   item: items[i],
-                  tone: tone,
-                  flourish: DsFrameFlourish.cycle(i),
+                  style: styles[i % styles.length],
+                  // The last style is the soft one: its badge is a tint, not
+                  // a solid, as in the reference.
+                  filled: i % styles.length != styles.length - 1,
+                  corner: i == 0 ? OharaCorner.topStart : OharaCorner.topEnd,
                 ),
               ),
             ],
@@ -873,70 +894,58 @@ class ProfileStatTiles extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
+class _StatCard extends StatelessWidget {
+  const _StatCard({
     required this.item,
-    required this.tone,
-    required this.flourish,
+    required this.style,
+    required this.filled,
+    required this.corner,
   });
 
   final ProfileStatItem item;
-  final ProfileTone tone;
-  final DsFrameFlourish flourish;
+  final OharaCardStyle style;
+  final bool filled;
+  final OharaCorner corner;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.dsColors;
-    final frameTone = tone == ProfileTone.boutique
-        ? DsFrameTone.champagne
-        : DsFrameTone.rose;
-    final ink = DsSoftFrameColors.of(context, frameTone).ink;
+    final palette = OharaCardPalette.of(context, style);
     final icon = item.icon;
-
-    return DsSoftFrame(
-      tone: frameTone,
-      flourish: flourish,
+    return OharaDecorativeCard(
+      style: style,
+      ornamentCorner: corner,
+      radius: DsRadius.xxl,
       onTap: item.onTap,
       semanticLabel: '${item.label} ${item.value}',
       padding: const EdgeInsets.fromLTRB(
         DsSpacing.xs,
-        DsSpacing.sm,
-        DsSpacing.xs,
         DsSpacing.md,
+        DsSpacing.xs,
+        DsSpacing.lg,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            DsIconHalo(
-              icon: icon,
-              tone: frameTone,
-              size: 34,
-              accent: item.accent,
-            ),
-            DsGaps.vXxs,
-          ] else
-            DsGaps.vSm,
+            OharaIconBadge(icon: icon, style: style, size: 40, filled: filled),
+            DsGaps.vXs,
+          ],
           FittedBox(
             child: Text(
               item.value,
               style: context.dsText.sectionTitle.displayFamily.bold.copyWith(
-                color: ink,
-                height: 1,
+                color: palette.accentDeep,
+                height: 1.1,
               ),
             ),
           ),
-          DsGaps.vXs,
-          DsHeartDivider(color: ink, heartSize: 8, width: 64),
-          DsGaps.vXs,
+          DsGaps.vXxs,
           Text(
             item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.dsText.caption.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
+            style: context.dsText.labelMedium.copyWith(color: palette.inkSoft),
           ),
         ],
       ),

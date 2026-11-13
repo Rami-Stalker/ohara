@@ -7,11 +7,12 @@ import 'package:ohara/core/shared/entities/product.dart';
 /// The catalogue card the client picked in Q80: *«صورة كبيرة بلا إطار — بصري
 /// وأنيق، معلومات أقل»*.
 ///
-/// Deliberately frameless — no border, no card fill. The image carries the
-/// card and the page background shows through, which is what makes a grid of
-/// these read as an editorial spread rather than a price list. Everything
-/// below the image is trimmed to the three things a shopper actually scans:
-/// name, price, and a discount if there is one.
+/// The picture still carries the card: it fills the whole top, and nothing is
+/// painted behind or over it. Since the brand's decorative-card reference it
+/// sits on a quiet pearl [OharaDecorativeCard] (fine border, soft rose
+/// shadow, no ornament) instead of the bare page. Everything below the image
+/// is trimmed to the three things a shopper actually scans: name, price, and
+/// a discount if there is one.
 ///
 /// The image is 4:5 ([Product] photography is mandated at that ratio, Q132).
 class ProductCardLuxe extends StatelessWidget {
@@ -27,15 +28,27 @@ class ProductCardLuxe extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.dsColors;
 
-    return GestureDetector(
+    // A pearl card with the photograph as its whole top: a fine border, a
+    // soft rose shadow and nothing drawn behind or over the picture. The
+    // reference board's product card, kept quiet so a grid of them still
+    // reads as an editorial spread.
+    return OharaDecorativeCard(
+      style: OharaCardStyle.pearl,
+      showDecoration: false,
+      radius: DsRadius.xxl,
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.xs - 1,
+        DsSpacing.xs - 1,
+        DsSpacing.xs - 1,
+        DsSpacing.sm,
+      ),
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           _Image(product: product),
-          const SizedBox(height: DsSpacing.sm),
+          const SizedBox(height: DsSpacing.xs),
           // The grid hands every tile the same fixed height, and the 4:5 plate
           // claims most of it. Letting the caption flex means a tall price line
           // (or a larger text scale) gives way quietly instead of painting an
@@ -79,7 +92,7 @@ class _Image extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(DsRadius.image),
+      borderRadius: BorderRadius.circular(DsRadius.lg + 1),
       child: AspectRatio(
         aspectRatio: ProductCardLuxe.imageAspectRatio,
         child: Stack(
