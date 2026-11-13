@@ -17862,5 +17862,125 @@
   "adminSettingWasRollback": "A rollback to an earlier value",
   "@adminSettingWasRollback": {
     "description": "Marks a version that was itself a rollback"
+  },
+  "payoutStepUpBlocked": "Your payout method cannot be changed right now. Try again later.",
+  "@payoutStepUpBlocked": {
+    "description": "Shown when the identity check for a payout account change could not be offered"
+  },
+  "payoutFrozenBecausePhone": "Your phone number changed recently.",
+  "@payoutFrozenBecausePhone": {
+    "description": "Why payouts are frozen: phone change"
+  },
+  "payoutFrozenBecauseAccount": "Where you are paid changed recently.",
+  "@payoutFrozenBecauseAccount": {
+    "description": "Why payouts are frozen: payout account change"
+  },
+  "payoutFrozenNotMe": "This wasn’t me — contact support",
+  "@payoutFrozenNotMe": {
+    "description": "Action under a payout freeze: report an account change she did not make"
+  },
+  "sellerBenchTagRunsOut": "{days, plural, =1{Runs out in a day} other{Runs out in {days} days}}",
+  "@sellerBenchTagRunsOut": {
+    "description": "Tag on a listing: days of stock left at its recent pace of sale",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "marketLaunchTitle": "A new drop",
+  "@marketLaunchTitle": {
+    "description": "Title of the launch-a-drop sheet"
+  },
+  "marketLaunchSubtitle": "We invite the shoppers most likely to want it when the drop opens.",
+  "@marketLaunchSubtitle": {
+    "description": "Subtitle of the launch sheet"
+  },
+  "marketLaunchName": "Drop name",
+  "@marketLaunchName": {
+    "description": "Field: the drop title"
+  },
+  "marketLaunchTitleRequired": "Give the drop a name",
+  "@marketLaunchTitleRequired": {
+    "description": "Validation: missing drop title"
+  },
+  "marketLaunchWho": "Who for?",
+  "@marketLaunchWho": {
+    "description": "Section: drop audience"
+  },
+  "marketLaunchEarlyAccess": "Invited first",
+  "@marketLaunchEarlyAccess": {
+    "description": "Audience: early access"
+  },
+  "marketLaunchEveryone": "Everyone",
+  "@marketLaunchEveryone": {
+    "description": "Audience: everyone"
+  },
+  "marketLaunchInviteOnly": "Invitation only",
+  "@marketLaunchInviteOnly": {
+    "description": "Audience: invite only"
+  },
+  "marketLaunchEarlyAccessHint": "Invited shoppers see it a day early, then it opens to all.",
+  "@marketLaunchEarlyAccessHint": {
+    "description": "Hint: early access"
+  },
+  "marketLaunchEveryoneHint": "Opens to all at once; invited shoppers are notified.",
+  "@marketLaunchEveryoneHint": {
+    "description": "Hint: everyone"
+  },
+  "marketLaunchInviteOnlyHint": "Only invited shoppers see it, for the whole run.",
+  "@marketLaunchInviteOnlyHint": {
+    "description": "Hint: invite only"
+  },
+  "marketLaunchWhen": "When does it open?",
+  "@marketLaunchWhen": {
+    "description": "Section: drop start"
+  },
+  "marketLaunchSoon": "Within the hour",
+  "@marketLaunchSoon": {
+    "description": "Start: soon"
+  },
+  "marketLaunchTomorrow": "Tomorrow",
+  "@marketLaunchTomorrow": {
+    "description": "Start: tomorrow"
+  },
+  "marketLaunchInThreeDays": "In three days",
+  "@marketLaunchInThreeDays": {
+    "description": "Start: three days"
+  },
+  "marketLaunched": "{count, plural, =0{Drop scheduled. No shoppers matched for invitations this time.} =1{Drop scheduled; one shopper will be invited.} other{Drop scheduled; {count} shoppers will be invited.}}",
+  "@marketLaunched": {
+    "description": "Confirmation after launching a drop",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketDropFunnel": "Invited {invited} · reached {notified} · opened {opened} · bought {converted}",
+  "@marketDropFunnel": {
+    "description": "A drop’s invitation funnel",
+    "placeholders": {
+      "invited": {
+        "type": "int"
+      },
+      "notified": {
+        "type": "int"
+      },
+      "opened": {
+        "type": "int"
+      },
+      "converted": {
+        "type": "int"
+      }
+    }
+  },
+  "marketDropCancel": "Cancel",
+  "@marketDropCancel": {
+    "description": "Action: cancel a draft or scheduled drop"
+  },
+  "marketDropEnd": "End",
+  "@marketDropEnd": {
+    "description": "Action: end a live drop"
   }
 }

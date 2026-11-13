@@ -77,6 +77,9 @@ const SALON_CARD_INCLUDE = {
  * entry, no escrow, no commission and no order. The price is frozen on the row
  * only so a salon raising its prices on Tuesday does not reprice Thursday.
  */
+/** How early a salon may mark a visit served — a customer seen ahead of time. */
+const EARLY_SERVICE_MS = 30 * 60_000;
+
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
@@ -439,6 +442,9 @@ export class AppointmentsService {
       to: AppointmentStatus.COMPLETED,
       stamp: { completedAt: new Date() },
       note: dto.note,
+      // A visit is served once it has begun — with a little room for a
+      // customer who arrived early and was seen early.
+      notBefore: (startsAt) => new Date(startsAt.getTime() - EARLY_SERVICE_MS),
     });
     await this.notify(appointment.customerId, {
       title: 'كيف كانت زيارتك؟',
@@ -454,6 +460,15 @@ export class AppointmentsService {
       to: AppointmentStatus.NO_SHOW,
       stamp: {},
       note: dto.note,
+      // Nobody has failed to turn up to a time that has not come. Marking a
+      // future booking as a no-show released her slot and told her nothing,
+      // so she arrived to find it given away.
+      notBefore: (startsAt) => startsAt,
+    });
+    await this.notify(appointment.customerId, {
+      title: 'سُجّل موعدك كغياب',
+      body: `${appointment.serviceName} — ${this.when(appointment.startsAt)}. إذا حضرتِ، تواصلي مع الصالون.`,
+      appointmentId: appointment.id,
     });
     return serializeAppointment(appointment);
   }
@@ -550,6 +565,8 @@ export class AppointmentsService {
       to: AppointmentStatus;
       stamp: Prisma.AppointmentUpdateInput;
       note?: string;
+      /** The earliest moment this move may be made, from the start time. */
+      notBefore?: (startsAt: Date) => Date;
     },
   ) {
     const appointment = await this.prisma.appointment.findUnique({
@@ -565,16 +582,30 @@ export class AppointmentsService {
         `An appointment that is ${appointment.status} cannot become ${options.to}`,
       );
     }
+    if (options.notBefore && Date.now() < options.notBefore(appointment.startsAt).getTime()) {
+      throw new ConflictException({
+        code: 'APPOINTMENT_NOT_STARTED',
+        message: 'الموعد لسا ما بلّش',
+      });
+    }
 
-    return this.prisma.appointment.update({
-      where: { id },
+    // Conditional on the status that was checked: the customer cancelling in
+    // the same second must not be overwritten by the salon's move.
+    const moved = await this.prisma.appointment.updateMany({
+      where: { id, status: { in: options.from } },
       data: {
-        ...options.stamp,
+        ...(options.stamp as Prisma.AppointmentUpdateManyMutationInput),
         status: options.to,
         ...(options.note === undefined
           ? {}
           : { salonNote: options.note.trim() || null }),
       },
+    });
+    if (moved.count === 0) {
+      throw new ConflictException('This appointment changed — reload it');
+    }
+    return this.prisma.appointment.findUniqueOrThrow({
+      where: { id },
       include: { ...SALON_CARD_INCLUDE, customer: true },
     });
   }

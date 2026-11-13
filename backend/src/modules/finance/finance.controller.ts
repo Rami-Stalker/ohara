@@ -1,3 +1,5 @@
+import { AssuranceLevel } from '@prisma/client';
+import { RequireStepUp } from '../../common/decorators/require-step-up.decorator';
 import {
   BadRequestException,
   Body,
@@ -193,8 +195,13 @@ export class FinanceController {
     return { account: await this.payoutAccounts.get(sellerId) };
   }
 
+  // Where her money goes is the account's most valuable setting, and the
+  // `payout_details` scope was declared for exactly this and never applied:
+  // a session that had been stolen could redirect the next payout with one
+  // request. AAL3, like the phone number it is just as dangerous as.
   @Put('seller/payout-account')
   @Roles(UserRole.SELLER)
+  @RequireStepUp(AssuranceLevel.AAL3, 'payout_details')
   savePayoutAccount(
     @CurrentUser('id') sellerId: string,
     @Body() dto: SavePayoutAccountDto,
@@ -204,6 +211,7 @@ export class FinanceController {
 
   @Delete('seller/payout-account')
   @Roles(UserRole.SELLER)
+  @RequireStepUp(AssuranceLevel.AAL3, 'payout_details')
   removePayoutAccount(@CurrentUser('id') sellerId: string) {
     return this.payoutAccounts.remove(sellerId);
   }

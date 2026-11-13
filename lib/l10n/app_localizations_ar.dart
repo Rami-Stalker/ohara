@@ -16712,4 +16712,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminSettingWasRollback => 'إرجاع لقيمة سابقة';
+
+  @override
+  String get payoutStepUpBlocked =>
+      'ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين.';
+
+  @override
+  String get payoutFrozenBecausePhone => 'تغيّر رقم هاتفكِ مؤخراً.';
+
+  @override
+  String get payoutFrozenBecauseAccount =>
+      'تغيّرت طريقة استلام أرباحكِ مؤخراً.';
+
+  @override
+  String get payoutFrozenNotMe => 'ما كنت أنا — تواصلي مع الدعم';
+
+  @override
+  String sellerBenchTagRunsOut(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بيخلص خلال $days يوم',
+      many: 'بيخلص خلال $days يوم',
+      few: 'بيخلص خلال $days أيام',
+      two: 'بيخلص خلال يومين',
+      one: 'بيخلص خلال يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketLaunchTitle => 'إطلاق جديد';
+
+  @override
+  String get marketLaunchSubtitle =>
+      'منبعت دعوة للزبونات الأقرب لهالقطعة لما يفتح الإطلاق.';
+
+  @override
+  String get marketLaunchName => 'اسم الإطلاق';
+
+  @override
+  String get marketLaunchTitleRequired => 'اكتبي اسم للإطلاق';
+
+  @override
+  String get marketLaunchWho => 'لمين؟';
+
+  @override
+  String get marketLaunchEarlyAccess => 'المدعوّات أولاً';
+
+  @override
+  String get marketLaunchEveryone => 'للكل';
+
+  @override
+  String get marketLaunchInviteOnly => 'بالدعوة فقط';
+
+  @override
+  String get marketLaunchEarlyAccessHint =>
+      'المدعوّات بيشوفوها قبل الكل بيوم، وبعدين بتنفتح للجميع.';
+
+  @override
+  String get marketLaunchEveryoneHint =>
+      'بتنفتح للكل بنفس الوقت، والمدعوّات بيوصلهن إشعار.';
+
+  @override
+  String get marketLaunchInviteOnlyHint =>
+      'ما بيشوفها غير المدعوّات طول مدة الإطلاق.';
+
+  @override
+  String get marketLaunchWhen => 'إيمتى بتنفتح؟';
+
+  @override
+  String get marketLaunchSoon => 'خلال ساعة';
+
+  @override
+  String get marketLaunchTomorrow => 'بكرا';
+
+  @override
+  String get marketLaunchInThreeDays => 'بعد ٣ أيام';
+
+  @override
+  String marketLaunched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انجدول الإطلاق، ورح ندعو $count زبونة.',
+      few: 'انجدول الإطلاق، ورح ندعو $count زبونات.',
+      two: 'انجدول الإطلاق، ورح ندعو زبونتين.',
+      one: 'انجدول الإطلاق، ورح ندعو زبونة وحدة.',
+      zero: 'انجدول الإطلاق. ما لقينا زبونات مناسبات للدعوة هالمرة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marketDropFunnel(
+    int invited,
+    int notified,
+    int opened,
+    int converted,
+  ) {
+    return 'دعينا $invited · وصل لـ$notified · فتحت $opened · اشترت $converted';
+  }
+
+  @override
+  String get marketDropCancel => 'إلغاء';
+
+  @override
+  String get marketDropEnd => 'إنهاء';
 }

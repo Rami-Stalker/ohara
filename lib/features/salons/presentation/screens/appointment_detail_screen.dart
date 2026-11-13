@@ -235,7 +235,17 @@ class _ActionsState extends ConsumerState<_Actions> {
           ),
         );
       }
-      if (appointment.status.isLive) {
+      // The same clock the server keeps: a visit is served once it has begun
+      // (half an hour early at most), and missed only once its time has come.
+      final now = DateTime.now();
+      final canServe =
+          appointment.status.isLive &&
+          !now.isBefore(
+            appointment.startsAt.subtract(salonEarlyServiceWindow),
+          );
+      final canMarkMissed =
+          appointment.status.isLive && !now.isBefore(appointment.startsAt);
+      if (canServe) {
         actions.addAll([
           DsGaps.vSm,
           DsButton(
@@ -248,6 +258,10 @@ class _ActionsState extends ConsumerState<_Actions> {
               context.l10n.salonVisitRecorded,
             ),
           ),
+        ]);
+      }
+      if (canMarkMissed) {
+        actions.addAll([
           DsGaps.vSm,
           DsButton(
             label: context.l10n.salonMarkNoShow,
@@ -479,3 +493,7 @@ class _Note extends StatelessWidget {
     );
   }
 }
+
+/// How early a salon may record a visit as served — the server's
+/// `EARLY_SERVICE_MS`.
+const salonEarlyServiceWindow = Duration(minutes: 30);

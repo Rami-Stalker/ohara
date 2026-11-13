@@ -2713,8 +2713,11 @@ model SellerOffer {
   minOrderQty Int  @default(1) @map("min_order_qty")
   maxOrderQty Int? @map("max_order_qty")
 
-  sku          String?
-  handlingDays Int     @default(1) @map("handling_days")
+  sku            String?
+  handlingDays   Int       @default(1) @map("handling_days")
+  /// When she was last told this listing is about to run out — at most once
+  /// every few days, so a forecast that stays true does not nag.
+  stockAlertedAt DateTime? @map("stock_alerted_at")
 
   /// Q30 — made-to-order goods (3D prints, flower arrangements).
   isMadeToOrder   Boolean  @default(false) @map("is_made_to_order")

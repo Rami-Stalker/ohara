@@ -137,6 +137,7 @@ final class _SellerDashboardMapper {
         stock: _int(json['stock']),
         threshold: _int(json['threshold'], fallback: 10),
         price: _double(json['price']),
+        daysLeft: _nullableDouble(json['days_left']),
       );
 
   SellerStoreScore _storeScore(Map<String, dynamic> json) => SellerStoreScore(

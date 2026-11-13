@@ -53,6 +53,10 @@ export class SellerProductsService {
 
   async create(user: AuthUser, dto: CreateProductDto) {
     await this.assertLeafCategory(dto.category_id, dto.attributes);
+    await this.media.assertOwnUploads(user.id, [
+      ...(dto.media?.map((media) => media.url) ?? []),
+      ...(dto.variants?.map((variant) => variant.image_url) ?? []),
+    ]);
 
     const slug = await this.uniqueSlug(dto.title);
     const blurHashes = await this.blurHashesFor(user, dto.media);
@@ -114,6 +118,13 @@ export class SellerProductsService {
 
   async update(user: AuthUser, id: string, dto: UpdateProductDto) {
     await this.assertMayEditCanonical(user, id);
+    if (dto.media !== undefined) {
+      await this.media.assertOwnUploads(
+        user.id,
+        dto.media.map((media) => media.url),
+        await this.imagesOn(id),
+      );
+    }
     if (dto.category_id) {
       await this.assertLeafCategory(dto.category_id, dto.attributes);
     }
@@ -210,6 +221,11 @@ export class SellerProductsService {
 
   async addVariant(user: AuthUser, productId: string, dto: CreateVariantDto) {
     await this.assertMayEditCanonical(user, productId);
+    await this.media.assertOwnUploads(
+      user.id,
+      [dto.image_url],
+      await this.imagesOn(productId),
+    );
     const variant = await this.repo.createVariant({
       product: { connect: { id: productId } },
       name: dto.name,
@@ -228,6 +244,13 @@ export class SellerProductsService {
   ) {
     await this.assertMayEditCanonical(user, productId);
     await this.variantOrThrow(productId, variantId);
+    if (dto.image_url !== undefined) {
+      await this.media.assertOwnUploads(
+        user.id,
+        [dto.image_url],
+        await this.imagesOn(productId),
+      );
+    }
 
     const variant = await this.repo.updateVariant(variantId, {
       ...(dto.name !== undefined && { name: dto.name }),
@@ -249,6 +272,23 @@ export class SellerProductsService {
   }
 
   // ── helpers ─────────────────────────────────────────────────────────────
+
+  /** Every image already on the product: these may be saved again as they are. */
+  private async imagesOn(productId: string): Promise<string[]> {
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: {
+        media: { select: { url: true } },
+        variants: { select: { imageUrl: true } },
+      },
+    });
+    return [
+      ...(product?.media.map((media) => media.url) ?? []),
+      ...(product?.variants
+        .map((variant) => variant.imageUrl)
+        .filter((url): url is string => !!url) ?? []),
+    ];
+  }
 
   private isAdmin(user: AuthUser): boolean {
     return ADMIN_ROLES.includes(user.role);

@@ -518,3 +518,53 @@ dbTest('a Sham Cash wallet takes the phone in any spelling', async (world) => {
     }),
   );
 });
+
+dbTest('redirecting where she is paid holds payouts and tells her; adding the first does not', async (
+  world,
+) => {
+  const told: Array<{ userId: string; body: string }> = [];
+  const accounts = new SellerPayoutAccountService(asPrisma(world.tx), audit, {
+    notifyAccount: async (n: { userId: string; body: string }) => {
+      told.push(n);
+    },
+  } as never);
+  const payouts = new SellerPayoutsService(asPrisma(world.tx), audit, accounts);
+  const seller = await makeSeller(world.tx);
+  await makeSale(world.tx, seller.id, { net: '300000' });
+
+  // Her first destination: nothing to protect yet, nothing held.
+  await accounts.save(seller.id, {
+    method: PayoutMethod.SHAM_CASH,
+    holder_name: 'ريم',
+    sham_cash_number: '0933118204',
+  });
+  assert.equal((await payouts.availability(seller.id)).can_request, true);
+  assert.equal(told.length, 0);
+
+  // A different wallet: exactly what a stolen session would do.
+  await accounts.save(seller.id, {
+    method: PayoutMethod.SHAM_CASH,
+    holder_name: 'ريم',
+    sham_cash_number: '0944000111',
+  });
+  const availability = await payouts.availability(seller.id);
+  assert.equal(availability.can_request, false);
+  assert.equal(availability.blocked_by, 'payout_frozen');
+  await assert.rejects(() => payouts.request(seller.id));
+  assert.equal(told.length, 1);
+  assert.equal(told[0].userId, seller.id);
+  assert.match(told[0].body, /8204/);
+  assert.match(told[0].body, /0111/);
+
+  const row = await world.tx.user.findUniqueOrThrow({ where: { id: seller.id } });
+  assert.equal(row.payoutFreezeReason, 'payout_account_changed');
+  // Extended, never shortened: a longer freeze already running keeps its end.
+  const later = new Date(Date.now() + 10 * 24 * 60 * 60_000);
+  await world.tx.user.update({
+    where: { id: seller.id },
+    data: { payoutFrozenUntil: later, payoutFreezeReason: 'phone_change' },
+  });
+  await accounts.remove(seller.id);
+  const kept = await world.tx.user.findUniqueOrThrow({ where: { id: seller.id } });
+  assert.equal(kept.payoutFrozenUntil?.getTime(), later.getTime());
+});

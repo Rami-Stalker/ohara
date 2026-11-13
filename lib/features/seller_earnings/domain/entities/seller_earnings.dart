@@ -208,6 +208,20 @@ enum PayoutBlocker {
   };
 }
 
+/// What set a payout freeze. Each is a change a thief would make first,
+/// which is why the freeze names it: if she did not make it, she knows to
+/// call support before anything can leave.
+enum PayoutFreezeReason {
+  phoneChange,
+  payoutAccountChanged;
+
+  static PayoutFreezeReason? fromWire(String? value) => switch (value) {
+    'phone_change' => PayoutFreezeReason.phoneChange,
+    'payout_account_changed' => PayoutFreezeReason.payoutAccountChanged,
+    _ => null,
+  };
+}
+
 /// What a withdrawal request would be worth this second, and what stops one.
 ///
 /// Read before the button is drawn, so a disabled «سحب» can say why instead
@@ -219,6 +233,7 @@ class PayoutAvailability extends Equatable {
     this.canRequest = false,
     this.blockedBy,
     this.frozenUntil,
+    this.freezeReason,
     this.openRequest,
     this.payoutAccount,
   });
@@ -230,6 +245,10 @@ class PayoutAvailability extends Equatable {
   final bool canRequest;
   final PayoutBlocker? blockedBy;
   final DateTime? frozenUntil;
+
+  /// Why withdrawals are paused, when they are: the account change that set
+  /// the freeze. Null for a reason this build does not know.
+  final PayoutFreezeReason? freezeReason;
   final PendingPayout? openRequest;
 
   /// Where a request made now would be sent; null until she sets one.
@@ -243,6 +262,7 @@ class PayoutAvailability extends Equatable {
     canRequest,
     blockedBy,
     frozenUntil,
+    freezeReason,
     openRequest,
   ];
 }

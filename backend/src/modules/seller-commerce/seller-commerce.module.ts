@@ -1,3 +1,6 @@
+import { NotificationsModule } from '../notifications/notifications.module';
+import { StockForecastService } from './stock-forecast.service';
+import { SellerCommerceScheduler } from './seller-commerce.scheduler';
 import { Module } from '@nestjs/common';
 import { SellerDeliverySettingsController } from './seller-delivery-settings.controller';
 
@@ -26,6 +29,7 @@ import { SellerRetentionController } from './seller-retention.controller';
     DeliveryModule,
     OrderWorkflowModule,
     FinanceModule,
+    NotificationsModule,
   ],
   controllers: [
     SellerCommerceController,
@@ -34,7 +38,13 @@ import { SellerRetentionController } from './seller-retention.controller';
     SellerRetentionController,
     SellerDeliverySettingsController,
   ],
-  providers: [SellerCommerceService, SellerOrdersService, SellerCrmService],
+  providers: [
+    SellerCommerceService,
+    SellerOrdersService,
+    SellerCrmService,
+    StockForecastService,
+    SellerCommerceScheduler,
+  ],
   exports: [SellerOrdersService, SellerCrmService],
 })
 export class SellerCommerceModule {}
