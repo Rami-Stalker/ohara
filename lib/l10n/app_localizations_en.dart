@@ -16789,4 +16789,69 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quickRepliesTitle => 'Ready replies';
+
+  @override
+  String get quickRepliesBlurb =>
+      'Pick one: it goes into your message, and you can change it before sending.';
+
+  @override
+  String get quickRepliesStarters => 'Start with one of these:';
+
+  @override
+  String get quickRepliesNew => 'New reply';
+
+  @override
+  String get quickRepliesEdit => 'Edit reply';
+
+  @override
+  String get quickRepliesEditAction => 'Edit';
+
+  @override
+  String quickRepliesLimit(int count) {
+    return 'You have reached the limit of $count replies';
+  }
+
+  @override
+  String quickRepliesNameHint(String token) {
+    return 'Write $token and the customer’s first name goes in its place.';
+  }
+
+  @override
+  String get quickRepliesFieldTitle => 'Name';
+
+  @override
+  String get quickRepliesFieldBody => 'Text';
+
+  @override
+  String get quickReplyStarterStockTitle => 'In stock';
+
+  @override
+  String quickReplyStarterStock(String token) {
+    return 'Hi $token! It’s in stock and ready — shall I confirm the order for you?';
+  }
+
+  @override
+  String get quickReplyStarterDeliveryTitle => 'Delivery';
+
+  @override
+  String get quickReplyStarterDelivery =>
+      'Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.';
+
+  @override
+  String get quickReplyStarterSizeTitle => 'Sizes';
+
+  @override
+  String get quickReplyStarterSize =>
+      'The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.';
+
+  @override
+  String get quickReplyStarterThanksTitle => 'Thank you';
+
+  @override
+  String quickReplyStarterThanks(String token) {
+    return 'Thank you so much, $token! If you need anything, I’m here.';
+  }
 }

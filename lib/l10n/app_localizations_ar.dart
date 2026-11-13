@@ -17004,4 +17004,69 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quickRepliesTitle => 'ردود جاهزة';
+
+  @override
+  String get quickRepliesBlurb =>
+      'اختاري رد، بينحط بالرسالة وفيكي تعدّليه قبل ما تبعتيه.';
+
+  @override
+  String get quickRepliesStarters => 'ابدئي بواحد من هدول:';
+
+  @override
+  String get quickRepliesNew => 'رد جديد';
+
+  @override
+  String get quickRepliesEdit => 'تعديل الرد';
+
+  @override
+  String get quickRepliesEditAction => 'تعديل';
+
+  @override
+  String quickRepliesLimit(int count) {
+    return 'وصلتي للحد: $count رد';
+  }
+
+  @override
+  String quickRepliesNameHint(String token) {
+    return 'اكتبي $token وبينحط مكانه اسم الزبونة.';
+  }
+
+  @override
+  String get quickRepliesFieldTitle => 'اسم الرد';
+
+  @override
+  String get quickRepliesFieldBody => 'نص الرد';
+
+  @override
+  String get quickReplyStarterStockTitle => 'متوفر';
+
+  @override
+  String quickReplyStarterStock(String token) {
+    return 'أهلين $token! القطعة متوفرة وجاهزة، بتحبي ثبتلك الطلب؟';
+  }
+
+  @override
+  String get quickReplyStarterDeliveryTitle => 'التوصيل';
+
+  @override
+  String get quickReplyStarterDelivery =>
+      'التوصيل بياخد من يومين لتلات أيام حسب المنطقة، وبيوصلك إشعار أول ما يطلع الطلب.';
+
+  @override
+  String get quickReplyStarterSizeTitle => 'المقاسات';
+
+  @override
+  String get quickReplyStarterSize =>
+      'المقاسات المتوفرة مكتوبة بصفحة القطعة، وإذا محتارة ابعتيلي طولك ووزنك وبساعدك تختاري.';
+
+  @override
+  String get quickReplyStarterThanksTitle => 'شكراً';
+
+  @override
+  String quickReplyStarterThanks(String token) {
+    return 'شكراً كتير $token، نوّرتينا! إذا احتجتي شي أنا موجودة.';
+  }
 }

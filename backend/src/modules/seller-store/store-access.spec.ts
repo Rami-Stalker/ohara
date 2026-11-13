@@ -12,6 +12,8 @@ test('an orders member works orders, returns and chats — not products', () => 
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/orders'), true);
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/orders/abc/confirm'), true);
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/chats/abc/messages'), true);
+  assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/quick-replies/abc/used'), true);
+  assert.equal(mayActFor(StoreTeamRole.CATALOG, '/seller/quick-replies'), false);
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/offers'), false);
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/store-settings/policies'), false);
 });

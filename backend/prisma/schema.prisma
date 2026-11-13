@@ -1098,6 +1098,7 @@ model User {
   notificationDeliveries    NotificationDelivery[]
   authoredProducts          Product[]                         @relation("SellerAuthoredProducts")
   sellerOffers              SellerOffer[]                     @relation("SellerOffers")
+  quickReplies              SellerQuickReply[]                @relation("SellerQuickReplies")
   sellerOrders              SellerOrder[]                     @relation("SellerSubOrders")
   courierProfile            Courier?                          @relation("CourierAccount")
 
@@ -5363,6 +5364,25 @@ model ChatBlock {
   @@unique([blockerId, blockedId])
   @@index([blockedId])
   @@map("chat_blocks")
+}
+
+/// A reply a shop keeps ready for the questions customers ask every day —
+/// «متوفر؟», «قديش التوصيل؟». Inserted into the composer, never sent by
+/// itself, so she can still change it before it goes.
+model SellerQuickReply {
+  id         String    @id @default(uuid()) @db.Uuid
+  sellerId   String    @map("seller_id") @db.Uuid
+  seller     User      @relation("SellerQuickReplies", fields: [sellerId], references: [id], onDelete: Cascade)
+  title      String
+  body       String
+  /// How often she reached for it, so the ones she uses float to the top.
+  usageCount Int       @default(0) @map("usage_count")
+  lastUsedAt DateTime? @map("last_used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@index([sellerId, usageCount])
+  @@map("seller_quick_replies")
 }
 
 model ChatReport {

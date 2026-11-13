@@ -15,6 +15,8 @@ const ORDERS = [
   '/seller/orders',
   '/returns',
   '/chats',
+  // Whoever answers the shop's chats keeps its ready replies.
+  '/seller/quick-replies',
   '/seller/customers',
 ];
 const CATALOG = [

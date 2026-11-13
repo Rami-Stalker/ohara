@@ -1,4 +1,3 @@
-import { PrepAlertsService } from './prep-alerts.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { StockForecastService } from './stock-forecast.service';
 import { SellerCommerceScheduler } from './seller-commerce.scheduler';
@@ -17,6 +16,9 @@ import { SellerOrdersService } from './seller-orders.service';
 import { SellerCrmController } from './seller-crm.controller';
 import { SellerCrmService } from './seller-crm.service';
 import { SellerRetentionController } from './seller-retention.controller';
+import { QuickRepliesController } from './quick-replies.controller';
+import { QuickRepliesService } from './quick-replies.service';
+import { PrepAlertsService } from './prep-alerts.service';
 
 /**
  * The seller's own commerce surface: the figures she reads and the orders she
@@ -38,6 +40,7 @@ import { SellerRetentionController } from './seller-retention.controller';
     SellerCrmController,
     SellerRetentionController,
     SellerDeliverySettingsController,
+    QuickRepliesController,
   ],
   providers: [
     SellerCommerceService,
@@ -45,6 +48,7 @@ import { SellerRetentionController } from './seller-retention.controller';
     SellerCrmService,
     StockForecastService,
     PrepAlertsService,
+    QuickRepliesService,
     SellerCommerceScheduler,
   ],
   exports: [SellerOrdersService, SellerCrmService],

@@ -292,6 +292,12 @@ abstract final class ApiEndpoints {
   static const sellerOffersLowStock = '/seller/offers/low-stock';
   static const sellerOffersBulk = '/seller/offers/bulk';
 
+  // Seller — ready chat replies
+  static const sellerQuickReplies = '/seller/quick-replies';
+  static String sellerQuickReply(String id) => '/seller/quick-replies/$id';
+  static String sellerQuickReplyUsed(String id) =>
+      '/seller/quick-replies/$id/used';
+
   /// Her live listings against rivals selling the same catalogue piece.
   static const sellerPricePositions = '/seller/intelligence/pricing';
 

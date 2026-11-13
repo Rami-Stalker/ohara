@@ -28554,6 +28554,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{and 1 sale ended because the price reached its was-price} other{and {count} sales ended because the price reached their was-price}}'**
   String sellerBulkClearedSale(int count);
+
+  /// Composer action and sheet title: saved chat replies
+  ///
+  /// In en, this message translates to:
+  /// **'Ready replies'**
+  String get quickRepliesTitle;
+
+  /// Ready replies sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one: it goes into your message, and you can change it before sending.'**
+  String get quickRepliesBlurb;
+
+  /// Heading over starter replies when she has none
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one of these:'**
+  String get quickRepliesStarters;
+
+  /// Button and sheet title: write a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'New reply'**
+  String get quickRepliesNew;
+
+  /// Sheet title: edit a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get quickRepliesEdit;
+
+  /// Row menu: edit a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get quickRepliesEditAction;
+
+  /// Under the new-reply button at the cap
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit of {count} replies'**
+  String quickRepliesLimit(int count);
+
+  /// Editor subtitle: the name token
+  ///
+  /// In en, this message translates to:
+  /// **'Write {token} and the customer’s first name goes in its place.'**
+  String quickRepliesNameHint(String token);
+
+  /// Field label: the reply’s short name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get quickRepliesFieldTitle;
+
+  /// Field label: the reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get quickRepliesFieldBody;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get quickReplyStarterStockTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {token}! It’s in stock and ready — shall I confirm the order for you?'**
+  String quickReplyStarterStock(String token);
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get quickReplyStarterDeliveryTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.'**
+  String get quickReplyStarterDelivery;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes'**
+  String get quickReplyStarterSizeTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.'**
+  String get quickReplyStarterSize;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get quickReplyStarterThanksTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you so much, {token}! If you need anything, I’m here.'**
+  String quickReplyStarterThanks(String token);
 }
 
 class _AppLocalizationsDelegate

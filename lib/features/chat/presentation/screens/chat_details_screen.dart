@@ -10,6 +10,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/core/media/media_limits.dart';
 import 'package:ohara/core/media/media_providers.dart';
+import 'package:ohara/core/network/interceptors/store_context_interceptor.dart';
 import 'package:ohara/core/platform/app_haptics.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/router/route_paths.dart';
@@ -35,6 +36,7 @@ import 'package:ohara/features/chat/presentation/widgets/message_delivery_status
 import 'package:ohara/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_recorder_bar.dart';
+import 'package:ohara/features/seller_quick_replies/presentation/widgets/quick_replies_sheet.dart';
 
 class ChatDetailsScreen extends ConsumerStatefulWidget {
   const ChatDetailsScreen({
@@ -412,6 +414,15 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                   onOrder: thread == null
                       ? null
                       : () => unawaited(_sendOrder()),
+                  // The shop side — the owner, or a team member working in
+                  // the shop — answers from its ready replies.
+                  onQuickReply:
+                      isSeller || StoreActingContext.storeId != null
+                      ? () => QuickRepliesSheet.show(
+                          context,
+                          customerName: thread?.peerName,
+                        )
+                      : null,
                   onSend: (text) => unawaited(_sendText(text)),
                 ),
               ],

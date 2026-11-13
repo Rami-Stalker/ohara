@@ -18186,5 +18186,97 @@
         "type": "int"
       }
     }
+  },
+  "quickRepliesTitle": "Ready replies",
+  "@quickRepliesTitle": {
+    "description": "Composer action and sheet title: saved chat replies"
+  },
+  "quickRepliesBlurb": "Pick one: it goes into your message, and you can change it before sending.",
+  "@quickRepliesBlurb": {
+    "description": "Ready replies sheet subtitle"
+  },
+  "quickRepliesStarters": "Start with one of these:",
+  "@quickRepliesStarters": {
+    "description": "Heading over starter replies when she has none"
+  },
+  "quickRepliesNew": "New reply",
+  "@quickRepliesNew": {
+    "description": "Button and sheet title: write a ready reply"
+  },
+  "quickRepliesEdit": "Edit reply",
+  "@quickRepliesEdit": {
+    "description": "Sheet title: edit a ready reply"
+  },
+  "quickRepliesEditAction": "Edit",
+  "@quickRepliesEditAction": {
+    "description": "Row menu: edit a ready reply"
+  },
+  "quickRepliesLimit": "You have reached the limit of {count} replies",
+  "@quickRepliesLimit": {
+    "description": "Under the new-reply button at the cap",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickRepliesNameHint": "Write {token} and the customer’s first name goes in its place.",
+  "@quickRepliesNameHint": {
+    "description": "Editor subtitle: the name token",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "quickRepliesFieldTitle": "Name",
+  "@quickRepliesFieldTitle": {
+    "description": "Field label: the reply’s short name"
+  },
+  "quickRepliesFieldBody": "Text",
+  "@quickRepliesFieldBody": {
+    "description": "Field label: the reply text"
+  },
+  "quickReplyStarterStockTitle": "In stock",
+  "@quickReplyStarterStockTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterStock": "Hi {token}! It’s in stock and ready — shall I confirm the order for you?",
+  "@quickReplyStarterStock": {
+    "description": "Starter reply text",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyStarterDeliveryTitle": "Delivery",
+  "@quickReplyStarterDeliveryTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterDelivery": "Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.",
+  "@quickReplyStarterDelivery": {
+    "description": "Starter reply text"
+  },
+  "quickReplyStarterSizeTitle": "Sizes",
+  "@quickReplyStarterSizeTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterSize": "The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.",
+  "@quickReplyStarterSize": {
+    "description": "Starter reply text"
+  },
+  "quickReplyStarterThanksTitle": "Thank you",
+  "@quickReplyStarterThanksTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterThanks": "Thank you so much, {token}! If you need anything, I’m here.",
+  "@quickReplyStarterThanks": {
+    "description": "Starter reply text",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
   }
 }
