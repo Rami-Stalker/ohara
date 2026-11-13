@@ -379,6 +379,38 @@ export class ReputationService {
    * product. Writing an empty reply removes it, which is the only way back for
    * a sentence written in anger.
    */
+  /**
+   * Whose review this is to answer.
+   *
+   * A product is a shared catalogue entry that several boutiques may list,
+   * and a review has one reply. Any of them could write it — so a competitor
+   * listing the same piece could answer, or overwrite, the reply on a review
+   * of somebody else's sale. A review from an order belongs to the boutique
+   * that sold the piece in it; one with no order only to a boutique that is
+   * the piece's sole seller.
+   */
+  private async soldTheReviewedPiece(
+    review: {
+      orderId: string | null;
+      productId: string;
+      product: { offers: { sellerId: string }[] };
+    },
+    sellerId: string,
+  ): Promise<boolean> {
+    if (review.orderId) {
+      const sold = await this.prisma.sellerOrder.count({
+        where: {
+          orderId: review.orderId,
+          sellerId,
+          items: { some: { productId: review.productId } },
+        },
+      });
+      return sold > 0;
+    }
+    const sellers = new Set(review.product.offers.map((offer) => offer.sellerId));
+    return sellers.size === 1 && sellers.has(sellerId);
+  }
+
   async replyToReview(
     sellerId: string,
     reviewId: string,
@@ -414,10 +446,12 @@ export class ReputationService {
       where: { id: reviewId },
       select: {
         status: true,
-        product: { select: { offers: { where: { sellerId }, take: 1 } } },
+        orderId: true,
+        productId: true,
+        product: { select: { offers: { select: { sellerId: true } } } },
       },
     });
-    if (!review || review.product.offers.length === 0) {
+    if (!review || !(await this.soldTheReviewedPiece(review, sellerId))) {
       throw new NotFoundException('التقييم غير موجود');
     }
     this.assertAnswerable(review.status);

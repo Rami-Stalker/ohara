@@ -4951,5 +4951,6 @@
   "adminSettingRestored": "رجعت القيمة",
   "adminSettingHidden": "قيمة حسّاسة — ما بتنعرض",
   "adminSettingChangedBy": "غيّرتها {name}",
-  "adminSettingWasRollback": "إرجاع لقيمة سابقة"
+  "adminSettingWasRollback": "إرجاع لقيمة سابقة",
+  "payoutStepUpBlocked": "ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين."
 }

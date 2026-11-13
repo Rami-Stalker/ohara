@@ -90,6 +90,21 @@ export class SellerOffersService {
 
   async update(user: AuthUser, offerId: string, dto: UpdateOfferDto) {
     const current = await this.ownedOrThrow(user, offerId);
+    this.assertPricing({
+      price: dto.price !== undefined ? this.decimal(dto.price, 'price') : current.price,
+      compareAt:
+        dto.compare_at_price === undefined
+          ? current.compareAtPrice
+          : dto.compare_at_price === null
+            ? null
+            : this.decimal(dto.compare_at_price, 'compare_at_price'),
+      wholesale:
+        dto.wholesale_price !== undefined
+          ? this.decimal(dto.wholesale_price, 'wholesale_price')
+          : current.wholesalePrice,
+      minQty: dto.min_order_qty ?? current.minOrderQty,
+      maxQty: dto.max_order_qty !== undefined ? dto.max_order_qty : current.maxOrderQty,
+    });
 
     const data: Prisma.SellerOfferUpdateInput = {
       ...(dto.currency !== undefined && { currency: dto.currency }),
@@ -154,24 +169,32 @@ export class SellerOffersService {
         where: { offerId_variantId: { offerId, variantId: dto.variant_id } },
       });
       if (!variantRow) throw new NotFoundException('Variant is not on this offer');
-      await this.prisma.sellerOfferVariant.update({
-        where: { id: variantRow.id },
-        data: { stock: Math.max(0, variantRow.stock + dto.delta) },
-      });
+      await this.prisma.$executeRaw`
+        UPDATE "seller_offer_variants"
+           SET "stock" = GREATEST(0, "stock" + ${dto.delta})
+         WHERE "id" = ${variantRow.id}::uuid`;
     }
 
-    const newStock = Math.max(0, current.stock + dto.delta);
+    // Adjusted in the database, against the stock as it is at that instant.
+    // This used to write back `current.stock + delta` from a read taken a
+    // moment earlier, so a sale the checkout claimed in between — itself an
+    // atomic decrement — was overwritten, and the same unit sold twice.
     const offer = await this.prisma.$transaction(async (tx) => {
+      const [{ stock: newStock }] = await tx.$queryRaw<{ stock: number }[]>`
+        UPDATE "seller_offers"
+           SET "stock" = GREATEST(0, "stock" + ${dto.delta})
+         WHERE "id" = ${offerId}::uuid
+        RETURNING "stock"`;
       const updated = await tx.sellerOffer.update({
         where: { id: offerId },
-        data: this.withDerivedStatus({ stock: newStock }, current.status, newStock),
+        data: this.withDerivedStatus({}, current.status, newStock),
         include: OFFER_INCLUDE,
       });
       await this.rollup.refreshAndSync(current.productId, tx);
       return updated;
     });
 
-    if (current.stock === 0 && newStock > 0) {
+    if (current.stock === 0 && offer.stock > 0) {
       await this.favorites.notifyBackInStock(current.productId);
     }
     return serializeOffer(offer);
@@ -276,9 +299,17 @@ export class SellerOffersService {
     dto: CreateOfferDto,
   ): Omit<Prisma.SellerOfferCreateInput, 'product' | 'seller' | 'variants'> {
     const price = this.decimal(dto.price, 'price');
-    if (price.lessThanOrEqualTo(0)) {
-      throw new BadRequestException('Price must be greater than zero');
-    }
+    this.assertPricing({
+      price,
+      compareAt: dto.compare_at_price
+        ? this.decimal(dto.compare_at_price, 'compare_at_price')
+        : null,
+      wholesale: dto.wholesale_price
+        ? this.decimal(dto.wholesale_price, 'wholesale_price')
+        : null,
+      minQty: dto.min_order_qty ?? 1,
+      maxQty: dto.max_order_qty ?? null,
+    });
     if (dto.wholesale_price && !dto.wholesale_min_qty) {
       throw new BadRequestException(
         'A wholesale price requires a minimum wholesale quantity',
@@ -368,14 +399,55 @@ export class SellerOffersService {
   }
 
   private decimal(value: string, field: string): Prisma.Decimal {
+    let parsed: Prisma.Decimal;
     try {
-      const parsed = new Decimal(value);
-      if (parsed.isNegative()) {
-        throw new BadRequestException(`${field} cannot be negative`);
-      }
-      return parsed;
+      parsed = new Decimal(value);
     } catch {
       throw new BadRequestException(`${field} is not a valid amount`);
+    }
+    if (!parsed.isFinite() || parsed.isNegative()) {
+      throw new BadRequestException(`${field} cannot be negative`);
+    }
+    return parsed;
+  }
+
+  /**
+   * The prices on one listing have to agree with each other, on every write.
+   *
+   * Only creation used to refuse a price of zero, so an edit could put any
+   * listing up for nothing. And nothing compared the crossed-out "was" price
+   * with the price: «كان ١٠٠ — الآن ٢٠٠» was a discount the shopper was shown.
+   */
+  private assertPricing(prices: {
+    price: Prisma.Decimal;
+    compareAt: Prisma.Decimal | null;
+    wholesale: Prisma.Decimal | null;
+    minQty: number;
+    maxQty: number | null;
+  }) {
+    if (prices.price.lessThanOrEqualTo(0)) {
+      throw new BadRequestException({
+        code: 'PRICE_MUST_BE_POSITIVE',
+        message: 'السعر لازم يكون أكبر من صفر',
+      });
+    }
+    if (prices.compareAt && !prices.compareAt.greaterThan(prices.price)) {
+      throw new BadRequestException({
+        code: 'COMPARE_AT_NOT_HIGHER',
+        message: 'السعر قبل الخصم لازم يكون أعلى من السعر الحالي',
+      });
+    }
+    if (prices.wholesale && !prices.wholesale.lessThan(prices.price)) {
+      throw new BadRequestException({
+        code: 'WHOLESALE_NOT_LOWER',
+        message: 'سعر الجملة لازم يكون أقل من سعر القطعة',
+      });
+    }
+    if (prices.maxQty !== null && prices.maxQty < prices.minQty) {
+      throw new BadRequestException({
+        code: 'ORDER_QTY_RANGE',
+        message: 'أكبر كمية للطلب لازم تكون أكبر من أو تساوي أقل كمية',
+      });
     }
   }
 

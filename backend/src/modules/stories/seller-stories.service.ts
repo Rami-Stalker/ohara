@@ -38,6 +38,8 @@ export class SellerStoriesService {
   ) {}
 
   async create(user: AuthUser, dto: CreateStoryDto) {
+    // Her own upload, served from here — see `MediaService.assertOwnUploads`.
+    await this.media.assertOwnUploads(user.id, [dto.media_url]);
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + STORY_TTL_HOURS);
 

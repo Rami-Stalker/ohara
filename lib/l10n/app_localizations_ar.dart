@@ -16712,4 +16712,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminSettingWasRollback => 'إرجاع لقيمة سابقة';
+
+  @override
+  String get payoutStepUpBlocked =>
+      'ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين.';
 }

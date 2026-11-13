@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { StoreTeamStatus, UserRole } from '@prisma/client';
 import { Request } from 'express';
 
@@ -37,7 +38,26 @@ export type DelegatedRequest = Request & {
  */
 @Injectable()
 export class StoreDelegationGuard implements CanActivate {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
+
+  /**
+   * The route as the role table spells it: without the global API prefix.
+   * With `API_PREFIX=api` every path arrives as `/api/seller/…`, matched no
+   * prefix in the table, and every delegated request was refused.
+   */
+  private routePath(path: string): string {
+    const prefix = (this.config.get<string>('apiPrefix') ?? '')
+      .trim()
+      .replace(/^\/+|\/+$/g, '');
+    if (!prefix) return path;
+    const lead = `/${prefix}`;
+    return path === lead || path.startsWith(`${lead}/`)
+      ? path.slice(lead.length) || '/'
+      : path;
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== 'http') return true;
@@ -57,7 +77,15 @@ export class StoreDelegationGuard implements CanActivate {
       select: {
         role: true,
         status: true,
-        store: { select: { id: true, phone: true, role: true } },
+        store: {
+          select: {
+            id: true,
+            phone: true,
+            role: true,
+            disabledAt: true,
+            deletedAt: true,
+          },
+        },
       },
     });
     if (
@@ -67,7 +95,18 @@ export class StoreDelegationGuard implements CanActivate {
     ) {
       throw new ForbiddenException('ما عندكِ صلاحية على هالمتجر');
     }
-    if (!mayActFor(membership.role, request.path)) {
+    // A shop the platform suspended, or one its owner deleted, does not trade
+    // through its team either. The owner's own requests are refused by the
+    // JWT strategy; these run on the member's session, which knew nothing of
+    // the shop's state — so a suspension stopped the owner and left her team
+    // confirming orders, editing the catalogue and talking to customers.
+    if (membership.store.disabledAt || membership.store.deletedAt) {
+      throw new ForbiddenException({
+        code: 'STORE_SUSPENDED',
+        message: 'هالمتجر موقوف حالياً، وما في شغل عليه لحتى يرجع',
+      });
+    }
+    if (!mayActFor(membership.role, this.routePath(request.path))) {
       throw new ForbiddenException('صلاحيتكِ بالفريق ما بتشمل هالقسم');
     }
 

@@ -500,3 +500,28 @@ dbTest('what is live is what a shopper is shown', async () => {
     await shop.destroy();
   }
 });
+
+dbTest('a boutique cannot file her own sale as paid for by the platform', async () => {
+  const { shop, seller, offer, service } = await openShop('100000');
+  try {
+    const sale = await service.create({
+      title: 'تخفيضات',
+      startsAt: minutes(-10),
+      endsAt: minutes(60),
+      actorId: seller.id,
+      actorRole: UserRole.SELLER,
+    });
+    shop.saleIds.push(sale.id);
+    const item = await service.addItem({
+      saleId: sale.id,
+      offerId: offer.id,
+      salePrice: 60000,
+      fundedBySeller: false,
+      actorId: seller.id,
+      actorRole: UserRole.SELLER,
+    });
+    assert.equal(item.funded_by_seller, true);
+  } finally {
+    await shop.destroy();
+  }
+});

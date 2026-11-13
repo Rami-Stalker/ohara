@@ -17862,5 +17862,9 @@
   "adminSettingWasRollback": "A rollback to an earlier value",
   "@adminSettingWasRollback": {
     "description": "Marks a version that was itself a rollback"
+  },
+  "payoutStepUpBlocked": "Your payout method cannot be changed right now. Try again later.",
+  "@payoutStepUpBlocked": {
+    "description": "Shown when the identity check for a payout account change could not be offered"
   }
 }

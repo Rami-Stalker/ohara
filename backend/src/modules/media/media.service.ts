@@ -443,6 +443,82 @@ export class MediaService {
     return result.count;
   }
 
+  /**
+   * Refuses any image a seller attaches that is not her own upload here.
+   *
+   * Every media field used to accept any `http(s)` URL, so a listing could
+   * point at a server its seller ran: it saw the address of every shopper
+   * who scrolled past, could swap the picture after moderation approved it,
+   * and could serve it over plain `http`. A competitor's photographs could
+   * be borrowed the same way. Now a URL must name a public upload on this
+   * platform, owned by [ownerId], at the address this platform serves it
+   * from — or be one of [keep], the URLs already on the record being edited,
+   * so a gallery saved before this rule (the demo dataset is full of
+   * external links) can still be re-saved unchanged.
+   */
+  async assertOwnUploads(
+    ownerId: string,
+    urls: readonly (string | null | undefined)[],
+    keep: Iterable<string> = [],
+  ): Promise<void> {
+    const kept = new Set(keep);
+    const keys = new Map<string, string>();
+    for (const url of urls) {
+      if (!url || kept.has(url)) continue;
+      const key = this.keyFromUrl(url);
+      if (!key || !this.servedFromHere(url, key)) throw this.notOurs();
+      keys.set(key, url);
+    }
+    if (keys.size === 0) return;
+    const owned = await this.prisma.mediaAsset.count({
+      where: {
+        storageKey: { in: [...keys.keys()] },
+        ownerId,
+        visibility: MediaVisibility.PUBLIC,
+      },
+    });
+    if (owned !== keys.size) throw this.notOurs();
+  }
+
+  private notOurs() {
+    return new BadRequestException({
+      code: 'MEDIA_NOT_UPLOADED',
+      message: 'الصور لازم تكون مرفوعة من جهازكِ على التطبيق',
+    });
+  }
+
+  /**
+   * Whether [url] is where this platform serves [key]. A CDN driver answers
+   * with one absolute URL and nothing else matches it; a driver this API
+   * serves itself matches its path on the configured origin, or — with no
+   * origin configured, as in development — on whatever address the request
+   * came in on, the asset lookup still binding it to a real upload.
+   */
+  private servedFromHere(url: string, key: string): boolean {
+    let canonical: string;
+    try {
+      canonical = this.storage.publicUrl(key);
+    } catch {
+      return false;
+    }
+    const given = url.split(/[?#]/)[0];
+    if (/^https?:\/\//i.test(canonical)) return given === canonical;
+    if (given === canonical) return true;
+    const configured = (this.config.get<string>('media.publicOrigin') ?? '')
+      .trim()
+      .replace(/\/+$/, '');
+    if (configured) return given === `${configured}${canonical}`;
+    try {
+      const parsed = new URL(given);
+      return (
+        (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+        parsed.pathname === canonical
+      );
+    } catch {
+      return false;
+    }
+  }
+
   // ── URLs ──────────────────────────────────────────────────────────────────
 
   /**

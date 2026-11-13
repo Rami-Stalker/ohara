@@ -248,7 +248,7 @@ dbTest('a seller cannot answer a review of goods she does not list', async (
   );
 });
 
-dbTest('listing the same product earns the right to answer', async (world) => {
+dbTest('the boutique that sold the piece answers its review; a rival listing it does not', async (world) => {
   const first = await makeUser(world.tx, UserRole.SELLER);
   const second = await makeUser(world.tx, UserRole.SELLER);
   const customer = await makeUser(world.tx);
@@ -257,7 +257,6 @@ dbTest('listing the same product earns the right to answer', async (world) => {
     first.id,
     customer.id,
   );
-
   await world.tx.sellerOffer.create({
     data: {
       productId: product.id,
@@ -267,16 +266,71 @@ dbTest('listing the same product earns the right to answer', async (world) => {
       stock: 3,
     },
   });
+  // She bought it from the first boutique.
+  const order = await world.tx.order.create({
+    data: {
+      number: `ORD-${Date.now()}${Math.floor(Math.random() * 1e6)}`,
+      userId: customer.id,
+      currency: Currency.SYP,
+      fxRate: '13000',
+      itemsSubtotal: '500000',
+      shippingTotal: '0',
+      grandTotal: '500000',
+      recipientName: 'ريم',
+      recipientPhone: '+963900000000',
+      governorate: 'دمشق',
+      city: 'دمشق',
+      addressLine: 'المزة',
+      sellerOrders: {
+        create: {
+          number: `SO-${Date.now()}${Math.floor(Math.random() * 1e6)}`,
+          sellerId: first.id,
+          currency: Currency.SYP,
+          itemsSubtotal: '500000',
+          shippingCost: '0',
+          commissionBase: '500000',
+          commissionAmount: '50000',
+          sellerNet: '450000',
+          items: {
+            create: {
+              productId: product.id,
+              titleSnapshot: 'فستان',
+              sellerSnapshot: 'بائعة',
+              currency: Currency.SYP,
+              unitPrice: '500000',
+              quantity: 1,
+              lineTotal: '500000',
+            },
+          },
+        },
+      },
+    },
+  });
+  await world.tx.productReview.update({
+    where: { id: review.id },
+    data: { orderId: order.id },
+  });
 
-  // Both list it, so both may answer — the review is of the product, and a
-  // competitor's page is a page she also sells from.
   const answered = (await world.reputation.replyToReview(
-    second.id,
+    first.id,
     review.id,
     ReviewTargetType.PRODUCT,
-    'عندي منه بمقاسات أوسع.',
+    'آسفين، منبدّلها بمقاس أكبر.',
   )) as { seller_reply: string | null };
-  assert.equal(answered.seller_reply, 'عندي منه بمقاسات أوسع.');
+  assert.equal(answered.seller_reply, 'آسفين، منبدّلها بمقاس أكبر.');
+
+  // One reply slot: a rival listing the same piece could overwrite the
+  // seller's answer, or advertise under her customer's review. Not hers.
+  await assert.rejects(() =>
+    world.reputation.replyToReview(
+      second.id,
+      review.id,
+      ReviewTargetType.PRODUCT,
+      'عندي منه بمقاسات أوسع.',
+    ),
+  );
+  const row = await world.tx.productReview.findUniqueOrThrow({ where: { id: review.id } });
+  assert.equal(row.sellerReply, 'آسفين، منبدّلها بمقاس أكبر.');
 });
 
 dbTest("a seller cannot answer another shop's review", async (world) => {

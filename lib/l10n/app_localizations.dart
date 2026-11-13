@@ -28194,6 +28194,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A rollback to an earlier value'**
   String get adminSettingWasRollback;
+
+  /// Shown when the identity check for a payout account change could not be offered
+  ///
+  /// In en, this message translates to:
+  /// **'Your payout method cannot be changed right now. Try again later.'**
+  String get payoutStepUpBlocked;
 }
 
 class _AppLocalizationsDelegate

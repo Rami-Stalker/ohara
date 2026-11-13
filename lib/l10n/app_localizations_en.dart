@@ -16515,4 +16515,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSettingWasRollback => 'A rollback to an earlier value';
+
+  @override
+  String get payoutStepUpBlocked =>
+      'Your payout method cannot be changed right now. Try again later.';
 }

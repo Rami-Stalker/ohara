@@ -1,3 +1,4 @@
+import { NotificationsModule } from '../notifications/notifications.module';
 import { Module, forwardRef } from '@nestjs/common';
 
 import { PrismaModule } from '../../prisma/prisma.module';
@@ -41,6 +42,7 @@ import { SellerReportsService } from './seller-reports.service';
  */
 @Module({
   imports: [
+    NotificationsModule,
     PrismaModule,
     LedgerModule,
     PricingModule,
