@@ -1,5 +1,6 @@
 import 'package:ohara/features/seller_products/data/models/managed_product_model.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_page_model.dart';
+import 'package:ohara/features/seller_products/domain/entities/bulk_update.dart';
 import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
@@ -19,6 +20,9 @@ abstract interface class SellerProductsRemoteDataSource {
 
   /// Where each live listing's price sits against rivals on the same piece.
   Future<List<PriceStanding>> pricePositions();
+
+  /// One change across several listings, all or nothing.
+  Future<BulkOutcome> bulkUpdate(List<String> offerIds, BulkChange change);
 
   Future<ManagedProductModel> getOffer(String offerId);
 

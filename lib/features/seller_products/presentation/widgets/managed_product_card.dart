@@ -31,7 +31,18 @@ class ManagedProductCard extends StatelessWidget {
     required this.isMutating,
     required this.onAction,
     this.standing,
+    this.selecting = false,
+    this.selected = false,
+    this.onToggleSelected,
   });
+
+  /// Picking listings for one change across all of them: a tap picks rather
+  /// than opens, and the row menu gives way to a check.
+  final bool selecting;
+  final bool selected;
+
+  /// Null for a listing that cannot be picked (an archived one).
+  final VoidCallback? onToggleSelected;
 
   final ManagedProduct product;
 
@@ -54,7 +65,10 @@ class ManagedProductCard extends StatelessWidget {
         : palette.positive;
 
     return GiftTagCard(
-      onTap: () => onAction(ProductCardAction.edit),
+      onTap: selecting
+          ? onToggleSelected
+          : () => onAction(ProductCardAction.edit),
+      onLongPress: selecting ? null : onToggleSelected,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -131,7 +145,24 @@ class ManagedProductCard extends StatelessWidget {
               ],
             ),
           ),
-          if (isMutating)
+          if (selecting)
+            Padding(
+              padding: const EdgeInsets.all(DsSpacing.sm),
+              child: Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: onToggleSelected == null
+                    ? palette.line
+                    : selected
+                    ? palette.primary
+                    : palette.muted,
+                semanticLabel: selected
+                    ? l10n.sellerBulkSelected
+                    : l10n.sellerBulkNotSelected,
+              ),
+            )
+          else if (isMutating)
             const Padding(
               padding: EdgeInsets.all(DsSpacing.sm),
               child: DsLoadingIndicator.inline(),

@@ -9,6 +9,7 @@ import 'package:ohara/features/seller_products/domain/entities/price_standing.da
 import 'package:ohara/features/seller_products/domain/repositories/seller_products_repository.dart';
 import 'package:ohara/features/seller_products/domain/usecases/adjust_stock_usecase.dart';
 import 'package:ohara/features/seller_products/domain/usecases/archive_listing_usecase.dart';
+import 'package:ohara/features/seller_products/domain/usecases/bulk_update_listings_usecase.dart';
 import 'package:ohara/features/seller_products/domain/usecases/create_product_usecase.dart';
 import 'package:ohara/features/seller_products/domain/usecases/get_low_stock_usecase.dart';
 import 'package:ohara/features/seller_products/domain/usecases/get_my_products_usecase.dart';
@@ -32,6 +33,10 @@ final sellerProductsRepositoryProvider = Provider<SellerProductsRepository>(
 
 final getMyProductsUseCaseProvider = Provider(
   (ref) => GetMyProductsUseCase(ref.watch(sellerProductsRepositoryProvider)),
+);
+final bulkUpdateListingsUseCaseProvider = Provider(
+  (ref) =>
+      BulkUpdateListingsUseCase(ref.watch(sellerProductsRepositoryProvider)),
 );
 final createProductUseCaseProvider = Provider(
   (ref) => CreateProductUseCase(ref.watch(sellerProductsRepositoryProvider)),
@@ -59,6 +64,7 @@ final myProductsNotifierProvider =
     archiveListing: ref.watch(archiveListingUseCaseProvider),
     setProductStatus: ref.watch(setProductStatusUseCaseProvider),
     adjustStock: ref.watch(adjustStockUseCaseProvider),
+    bulkUpdate: ref.watch(bulkUpdateListingsUseCaseProvider),
   )..load(),
 );
 

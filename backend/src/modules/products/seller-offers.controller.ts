@@ -23,6 +23,7 @@ import {
 import { SellerOffersService } from './seller-offers.service';
 import {
   AdjustOfferStockDto,
+  BulkOfferUpdateDto,
   CreateOfferDto,
   UpdateOfferDto,
 } from './dto/offer.dto';
@@ -68,6 +69,13 @@ export class SellerOffersController {
     @Query() query: SellerProductQueryDto,
   ) {
     return this.offers.listMine(user, query);
+  }
+
+  /** One price or stock change across up to 100 of her listings, atomically. */
+  @Post('bulk')
+  @HttpCode(HttpStatus.OK)
+  bulkUpdate(@CurrentUser() user: AuthUser, @Body() dto: BulkOfferUpdateDto) {
+    return this.offers.bulkUpdate(user, dto);
   }
 
   @Get('low-stock')

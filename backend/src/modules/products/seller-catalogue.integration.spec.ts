@@ -373,6 +373,77 @@ dbTest('a restock lands on the stock as it is, not as it was read', async (world
   assert.equal(after.stock, 10);
 });
 
+dbTest('one change across many listings keeps every price rule', async (world) => {
+  const user = await seller(world.tx);
+  const create = async () =>
+    ((await world.products.create(
+      user,
+      draftBody(await leafCategory(world.tx)),
+    )) as { my_offer: { id: string } }).my_offer.id;
+  const dress = await create();
+  const scarf = await create();
+  // The scarf sells wholesale too, and has a priced variant.
+  await world.tx.sellerOffer.update({
+    where: { id: scarf },
+    data: {
+      price: 100_000,
+      compareAtPrice: null,
+      wholesalePrice: 80_000,
+      wholesaleMinQty: 6,
+    },
+  });
+
+  // +10%: 850,000 → 935,000, still under the crossed-out 1,000,000.
+  const first = await world.offers.bulkUpdate(user, {
+    offer_ids: [dress, scarf],
+    price_percent: 10,
+  });
+  assert.equal(first.updated, 2);
+  assert.equal(first.cleared_compare_at, 0);
+  let [d, s] = await Promise.all([
+    world.tx.sellerOffer.findUniqueOrThrow({ where: { id: dress } }),
+    world.tx.sellerOffer.findUniqueOrThrow({ where: { id: scarf } }),
+  ]);
+  assert.equal(d.price.toFixed(), '935000');
+  assert.equal(d.compareAtPrice?.toFixed(), '1000000');
+  assert.equal(s.price.toFixed(), '110000');
+  assert.equal(s.wholesalePrice?.toFixed(), '88000', 'wholesale moves with it');
+
+  // Another +10% reaches the "was" price: that sale ends rather than lies.
+  const second = await world.offers.bulkUpdate(user, {
+    offer_ids: [dress],
+    price_percent: 10,
+  });
+  assert.equal(second.cleared_compare_at, 1);
+  d = await world.tx.sellerOffer.findUniqueOrThrow({ where: { id: dress } });
+  assert.equal(d.price.toFixed(), '1028500');
+  assert.equal(d.compareAtPrice, null);
+
+  // Stock moves atomically and the status follows it to empty.
+  await world.offers.bulkUpdate(user, {
+    offer_ids: [dress, scarf],
+    stock_delta: -50,
+  });
+  [d, s] = await Promise.all([
+    world.tx.sellerOffer.findUniqueOrThrow({ where: { id: dress } }),
+    world.tx.sellerOffer.findUniqueOrThrow({ where: { id: scarf } }),
+  ]);
+  assert.equal(d.stock, 0);
+  assert.equal(s.stock, 0);
+
+  // Nothing to change, and somebody else's listing, are both refused whole.
+  await assert.rejects(
+    () => world.offers.bulkUpdate(user, { offer_ids: [dress] }),
+    /اختاري تغيير/,
+  );
+  const rival = await seller(world.tx);
+  await assert.rejects(() =>
+    world.offers.bulkUpdate(rival, { offer_ids: [dress], price_percent: -10 }),
+  );
+  d = await world.tx.sellerOffer.findUniqueOrThrow({ where: { id: dress } });
+  assert.equal(d.price.toFixed(), '1028500', 'untouched by the refused call');
+});
+
 dbTest('her own listing is what the catalogue list hands back', async (world) => {
   const user = await seller(world.tx);
   await world.products.create(user, draftBody(await leafCategory(world.tx)));

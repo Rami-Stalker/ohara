@@ -1,6 +1,7 @@
 import 'package:ohara/core/base/repository_handler.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/seller_products/data/datasources/seller_products_remote_datasource.dart';
+import 'package:ohara/features/seller_products/domain/entities/bulk_update.dart';
 import 'package:ohara/features/seller_products/domain/entities/managed_product.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
@@ -58,7 +59,11 @@ class SellerProductsRepositoryImpl
         if (!listing.hasCompetition && _canonicalChanged(listing, draft)) {
           await remote.updateProduct(listing.productId, draft);
         }
-        return remote.updateOffer(listing.id, draft);
+        await remote.updateOffer(listing.id, draft);
+        // The PATCH answers with the offer alone; the screen she returns to
+        // needs the title and gallery too, possibly just edited. One read of
+        // the whole listing is the only answer that is right on both halves.
+        return remote.getOffer(listing.id);
       });
 
   @override
@@ -75,6 +80,12 @@ class SellerProductsRepositoryImpl
   @override
   Future<Result<ManagedProduct>> adjustStock(String offerId, int delta) =>
       guard(() => remote.adjustStock(offerId, delta));
+
+  @override
+  Future<Result<BulkOutcome>> bulkUpdate(
+    List<String> offerIds,
+    BulkChange change,
+  ) => guard(() => remote.bulkUpdate(offerIds, change));
 
   /// Whether anything on the shared entry differs from what is on screen.
   /// Skipping the call when nothing moved keeps a price edit from touching the

@@ -290,6 +290,7 @@ abstract final class ApiEndpoints {
   static String sellerOfferById(String id) => '/seller/offers/$id';
   static String sellerOfferStock(String id) => '/seller/offers/$id/stock';
   static const sellerOffersLowStock = '/seller/offers/low-stock';
+  static const sellerOffersBulk = '/seller/offers/bulk';
 
   /// Her live listings against rivals selling the same catalogue piece.
   static const sellerPricePositions = '/seller/intelligence/pricing';

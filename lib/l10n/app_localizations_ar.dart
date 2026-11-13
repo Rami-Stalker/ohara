@@ -16896,4 +16896,112 @@ class AppLocalizationsAr extends AppLocalizations {
   String sellerPriceRoomToRaise(String price) {
     return 'فيكي ترفعيه لـ$price وتضلّي الأرخص';
   }
+
+  @override
+  String get sellerBulkSelect => 'تعديل جماعي';
+
+  @override
+  String get sellerBulkSelected => 'محدد';
+
+  @override
+  String get sellerBulkNotSelected => 'غير محدد';
+
+  @override
+  String get sellerBulkSelectAll => 'تحديد الكل';
+
+  @override
+  String sellerBulkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عرض محدد',
+      many: '$count عرض محدد',
+      few: '$count عروض محددة',
+      two: 'عرضين محددين',
+      one: 'عرض واحد محدد',
+      zero: 'ما حددتي شي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkEdit => 'تعديل';
+
+  @override
+  String sellerBulkTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعديل $count عرض',
+      many: 'تعديل $count عرض',
+      few: 'تعديل $count عروض',
+      two: 'تعديل عرضين',
+      one: 'تعديل عرض واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkBlurb =>
+      'التغيير بينطبق على الكل مرة وحدة، أو ما بينطبق أبداً.';
+
+  @override
+  String get sellerBulkPrice => 'السعر';
+
+  @override
+  String get sellerBulkPercentLabel => 'نسبة التغيير ٪';
+
+  @override
+  String get sellerBulkPercentHint => 'مثلاً 10 أو ‎-5';
+
+  @override
+  String get sellerBulkPercentInvalid => 'اكتبي رقم';
+
+  @override
+  String get sellerBulkPercentRange => 'بين ‎-50٪ و +100٪';
+
+  @override
+  String sellerBulkPreview(String title, String before, String after) {
+    return '$title: من $before لـ $after';
+  }
+
+  @override
+  String get sellerBulkStock => 'المخزون';
+
+  @override
+  String get sellerBulkStockLabel => 'زيدي أو نقّصي قطع';
+
+  @override
+  String get sellerBulkStockHint => 'مثلاً 5 أو ‎-2';
+
+  @override
+  String get sellerBulkStockInvalid => 'رقم صحيح بين ‎-10000 و 10000';
+
+  @override
+  String get sellerBulkApply => 'طبّقي';
+
+  @override
+  String sellerBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتعدّلوا $count عرض',
+      many: 'اتعدّلوا $count عرض',
+      few: 'اتعدّلوا $count عروض',
+      two: 'اتعدّلوا عرضين',
+      one: 'اتعدّل عرض واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerBulkClearedSale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وانشال الخصم عن $count عروض لأن السعر وصل للسعر القديم',
+      one: 'وانشال الخصم عن عرض لأن السعر وصل للسعر القديم',
+    );
+    return '$_temp0';
+  }
 }

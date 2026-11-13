@@ -16689,4 +16689,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String sellerPriceRoomToRaise(String price) {
     return 'Raise it to $price and still be cheapest';
   }
+
+  @override
+  String get sellerBulkSelect => 'Edit several';
+
+  @override
+  String get sellerBulkSelected => 'Selected';
+
+  @override
+  String get sellerBulkNotSelected => 'Not selected';
+
+  @override
+  String get sellerBulkSelectAll => 'Select all';
+
+  @override
+  String sellerBulkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings selected',
+      one: '1 listing selected',
+      zero: 'Nothing selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkEdit => 'Edit';
+
+  @override
+  String sellerBulkTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edit $count listings',
+      one: 'Edit 1 listing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkBlurb =>
+      'The change applies to all of them at once, or to none.';
+
+  @override
+  String get sellerBulkPrice => 'Price';
+
+  @override
+  String get sellerBulkPercentLabel => 'Change in %';
+
+  @override
+  String get sellerBulkPercentHint => 'e.g. 10 or -5';
+
+  @override
+  String get sellerBulkPercentInvalid => 'Enter a number';
+
+  @override
+  String get sellerBulkPercentRange => 'Between -50% and +100%';
+
+  @override
+  String sellerBulkPreview(String title, String before, String after) {
+    return '$title: $before to $after';
+  }
+
+  @override
+  String get sellerBulkStock => 'Stock';
+
+  @override
+  String get sellerBulkStockLabel => 'Add or remove pieces';
+
+  @override
+  String get sellerBulkStockHint => 'e.g. 5 or -2';
+
+  @override
+  String get sellerBulkStockInvalid =>
+      'A whole number between -10000 and 10000';
+
+  @override
+  String get sellerBulkApply => 'Apply';
+
+  @override
+  String sellerBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings updated',
+      one: '1 listing updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerBulkClearedSale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count sales ended because the price reached their was-price',
+      one: 'and 1 sale ended because the price reached its was-price',
+    );
+    return '$_temp0';
+  }
 }

@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { OfferStatus, Prisma } from '@prisma/client';
+import { Currency, OfferStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { assertCanManage } from '../../common/authz';
@@ -17,6 +17,7 @@ import { CatalogRollupService } from './catalog-rollup.service';
 import { FavoritesService } from '../favorites/favorites.service';
 import {
   AdjustOfferStockDto,
+  BulkOfferUpdateDto,
   CreateOfferDto,
   OfferVariantPriceDto,
   UpdateOfferDto,
@@ -198,6 +199,119 @@ export class SellerOffersService {
       await this.favorites.notifyBackInStock(current.productId);
     }
     return serializeOffer(offer);
+  }
+
+  /**
+   * One change across many listings — «زيدي الأسعار ١٠٪», «ضيفي ٥ قطع لكل
+   * هدول» — in a single transaction: every listing changes, or none does.
+   *
+   * The same rules hold as for a single edit. A price change scales the
+   * variant overrides and the wholesale price with it, so wholesale stays
+   * under retail. A raise that reaches the crossed-out "was" price ends that
+   * sale rather than leaving a discount that is not one. Stock moves through
+   * the same atomic `GREATEST(0, stock + delta)` as a restock.
+   */
+  async bulkUpdate(user: AuthUser, dto: BulkOfferUpdateDto) {
+    const percent = dto.price_percent ?? 0;
+    const delta = dto.stock_delta ?? 0;
+    if (percent === 0 && delta === 0) {
+      throw new BadRequestException({
+        code: 'BULK_NOTHING_TO_CHANGE',
+        message: 'اختاري تغيير بالسعر أو بالمخزون',
+      });
+    }
+
+    const current = await this.prisma.sellerOffer.findMany({
+      where: { id: { in: dto.offer_ids } },
+      include: { variants: true },
+    });
+    if (current.length !== dto.offer_ids.length) {
+      throw new NotFoundException('Offer not found');
+    }
+    for (const offer of current) {
+      assertCanManage(offer.sellerId, user);
+      if (offer.status === OfferStatus.ARCHIVED) {
+        throw new BadRequestException({
+          code: 'BULK_ARCHIVED_OFFER',
+          message: 'في عرض محذوف بين اللي اخترتيهن',
+        });
+      }
+    }
+
+    const factor = new Decimal(100).plus(percent).div(100);
+    let clearedCompareAt = 0;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const rows = [];
+      for (const offer of current) {
+        const data: Prisma.SellerOfferUpdateInput = {};
+        if (percent !== 0) {
+          const price = roundFor(offer.price.mul(factor), offer.currency);
+          const wholesale = offer.wholesalePrice
+            ? roundFor(offer.wholesalePrice.mul(factor), offer.currency)
+            : null;
+          const keepsSale =
+            offer.compareAtPrice !== null && offer.compareAtPrice.gt(price);
+          if (offer.compareAtPrice !== null && !keepsSale) clearedCompareAt++;
+          this.assertPricing({
+            price,
+            compareAt: keepsSale ? offer.compareAtPrice : null,
+            // A rounded wholesale that meets retail on a tiny price is dropped
+            // by the same rule a single edit would refuse it with.
+            wholesale: wholesale && wholesale.lt(price) ? wholesale : null,
+            minQty: offer.minOrderQty,
+            maxQty: offer.maxOrderQty,
+          });
+          data.price = price;
+          if (!keepsSale) data.compareAtPrice = null;
+          if (offer.wholesalePrice) {
+            data.wholesalePrice = wholesale && wholesale.lt(price) ? wholesale : null;
+            if (!(wholesale && wholesale.lt(price))) data.wholesaleMinQty = null;
+          }
+          for (const variant of offer.variants) {
+            if (variant.price === null) continue;
+            await tx.sellerOfferVariant.update({
+              where: { id: variant.id },
+              data: { price: roundFor(variant.price.mul(factor), offer.currency) },
+            });
+          }
+        }
+
+        let nextStock: number | undefined;
+        if (delta !== 0) {
+          const [{ stock }] = await tx.$queryRaw<{ stock: number }[]>`
+            UPDATE "seller_offers"
+               SET "stock" = GREATEST(0, "stock" + ${delta})
+             WHERE "id" = ${offer.id}::uuid
+            RETURNING "stock"`;
+          nextStock = stock;
+        }
+
+        rows.push(
+          await tx.sellerOffer.update({
+            where: { id: offer.id },
+            data: this.withDerivedStatus(data, offer.status, nextStock),
+            include: OFFER_INCLUDE,
+          }),
+        );
+      }
+      for (const productId of new Set(current.map((o) => o.productId))) {
+        await this.rollup.refreshAndSync(productId, tx);
+      }
+      return rows;
+    });
+
+    // Watchers hear about it once the change is committed, as for one edit.
+    const before = new Map(current.map((offer) => [offer.id, offer]));
+    for (const offer of updated) {
+      await this.notifyWatchers(before.get(offer.id)!, offer);
+    }
+
+    return {
+      updated: updated.length,
+      cleared_compare_at: clearedCompareAt,
+      offers: updated.map((offer) => serializeOffer(offer)),
+    };
   }
 
   async remove(user: AuthUser, offerId: string) {
@@ -472,4 +586,12 @@ export class SellerOffersService {
         return [{ createdAt: 'desc' }];
     }
   }
+}
+
+/** Whole lira; cents for dollars. Half up, as a shopper would round it. */
+function roundFor(value: Prisma.Decimal, currency: Currency): Prisma.Decimal {
+  return value.toDecimalPlaces(
+    currency === Currency.SYP ? 0 : 2,
+    Prisma.Decimal.ROUND_HALF_UP,
+  );
 }

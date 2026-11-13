@@ -26,6 +26,7 @@ import 'package:ohara/features/seller_earnings/presentation/screens/seller_earni
 import 'package:ohara/features/seller_products/data/datasources/seller_products_remote_datasource.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_model.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_page_model.dart';
+import 'package:ohara/features/seller_products/domain/entities/bulk_update.dart';
 import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
@@ -103,6 +104,33 @@ void main() {
       );
       await _settle(tester);
       await _capture(tester, 'seller_products_${mode.name}');
+    });
+
+    testWidgets('renders bulk editing in ${mode.name}', (tester) async {
+      tester.view.physicalSize = const Size(1125, 2436);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _Preview(
+          themeMode: mode,
+          screen: const MyProductsScreen(),
+          path: '/seller/products',
+        ),
+      );
+      await _settle(tester);
+      await tester.tap(find.byIcon(Icons.checklist_rounded));
+      await _settle(tester);
+      await tester.tap(find.text('فستان حرير بماء الورد'));
+      await tester.tap(find.text('عطر زهر المخمل'));
+      await _settle(tester);
+      await _capture(tester, 'seller_products_selecting_${mode.name}');
+
+      await tester.tap(find.text('تعديل'));
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).first, '10');
+      await _settle(tester);
+      await _capture(tester, 'seller_products_bulk_sheet_${mode.name}');
     });
 
     testWidgets('renders the seller earnings page in ${mode.name}', (
@@ -236,6 +264,10 @@ final class _FakeProductsSource implements SellerProductsRemoteDataSource {
   @override
   Future<List<ManagedProductModel>> lowStock({int threshold = 5}) async =>
       const [];
+
+  @override
+  Future<BulkOutcome> bulkUpdate(List<String> offerIds, BulkChange change) =>
+      throw UnimplementedError();
 
   /// One listing in each position, so all three lines can be judged.
   @override

@@ -18071,5 +18071,120 @@
         "type": "String"
       }
     }
+  },
+  "sellerBulkSelect": "Edit several",
+  "@sellerBulkSelect": {
+    "description": "App bar action: start picking listings for one change"
+  },
+  "sellerBulkSelected": "Selected",
+  "@sellerBulkSelected": {
+    "description": "Accessibility label on a picked listing"
+  },
+  "sellerBulkNotSelected": "Not selected",
+  "@sellerBulkNotSelected": {
+    "description": "Accessibility label on an unpicked listing"
+  },
+  "sellerBulkSelectAll": "Select all",
+  "@sellerBulkSelectAll": {
+    "description": "Pick every listing shown"
+  },
+  "sellerBulkCount": "{count, plural, =0{Nothing selected} =1{1 listing selected} other{{count} listings selected}}",
+  "@sellerBulkCount": {
+    "description": "How many listings are picked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkEdit": "Edit",
+  "@sellerBulkEdit": {
+    "description": "Opens the bulk change sheet"
+  },
+  "sellerBulkTitle": "{count, plural, =1{Edit 1 listing} other{Edit {count} listings}}",
+  "@sellerBulkTitle": {
+    "description": "Bulk change sheet title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkBlurb": "The change applies to all of them at once, or to none.",
+  "@sellerBulkBlurb": {
+    "description": "Bulk change sheet subtitle"
+  },
+  "sellerBulkPrice": "Price",
+  "@sellerBulkPrice": {
+    "description": "Section heading: price change"
+  },
+  "sellerBulkPercentLabel": "Change in %",
+  "@sellerBulkPercentLabel": {
+    "description": "Field label: price change percent"
+  },
+  "sellerBulkPercentHint": "e.g. 10 or -5",
+  "@sellerBulkPercentHint": {
+    "description": "Field hint: price change percent"
+  },
+  "sellerBulkPercentInvalid": "Enter a number",
+  "@sellerBulkPercentInvalid": {
+    "description": "Error: percent is not a number"
+  },
+  "sellerBulkPercentRange": "Between -50% and +100%",
+  "@sellerBulkPercentRange": {
+    "description": "Error: percent out of range"
+  },
+  "sellerBulkPreview": "{title}: {before} to {after}",
+  "@sellerBulkPreview": {
+    "description": "Preview of the percent on one picked listing",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerBulkStock": "Stock",
+  "@sellerBulkStock": {
+    "description": "Section heading: stock change"
+  },
+  "sellerBulkStockLabel": "Add or remove pieces",
+  "@sellerBulkStockLabel": {
+    "description": "Field label: stock change"
+  },
+  "sellerBulkStockHint": "e.g. 5 or -2",
+  "@sellerBulkStockHint": {
+    "description": "Field hint: stock change"
+  },
+  "sellerBulkStockInvalid": "A whole number between -10000 and 10000",
+  "@sellerBulkStockInvalid": {
+    "description": "Error: stock change invalid"
+  },
+  "sellerBulkApply": "Apply",
+  "@sellerBulkApply": {
+    "description": "Bulk change confirm button"
+  },
+  "sellerBulkDone": "{count, plural, =1{1 listing updated} other{{count} listings updated}}",
+  "@sellerBulkDone": {
+    "description": "After a bulk change",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkClearedSale": "{count, plural, =1{and 1 sale ended because the price reached its was-price} other{and {count} sales ended because the price reached their was-price}}",
+  "@sellerBulkClearedSale": {
+    "description": "After a bulk raise reached crossed-out prices",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

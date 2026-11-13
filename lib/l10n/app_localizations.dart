@@ -28428,6 +28428,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Raise it to {price} and still be cheapest'**
   String sellerPriceRoomToRaise(String price);
+
+  /// App bar action: start picking listings for one change
+  ///
+  /// In en, this message translates to:
+  /// **'Edit several'**
+  String get sellerBulkSelect;
+
+  /// Accessibility label on a picked listing
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get sellerBulkSelected;
+
+  /// Accessibility label on an unpicked listing
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get sellerBulkNotSelected;
+
+  /// Pick every listing shown
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get sellerBulkSelectAll;
+
+  /// How many listings are picked
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{1 listing selected} other{{count} listings selected}}'**
+  String sellerBulkCount(int count);
+
+  /// Opens the bulk change sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get sellerBulkEdit;
+
+  /// Bulk change sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Edit 1 listing} other{Edit {count} listings}}'**
+  String sellerBulkTitle(int count);
+
+  /// Bulk change sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies to all of them at once, or to none.'**
+  String get sellerBulkBlurb;
+
+  /// Section heading: price change
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get sellerBulkPrice;
+
+  /// Field label: price change percent
+  ///
+  /// In en, this message translates to:
+  /// **'Change in %'**
+  String get sellerBulkPercentLabel;
+
+  /// Field hint: price change percent
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10 or -5'**
+  String get sellerBulkPercentHint;
+
+  /// Error: percent is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get sellerBulkPercentInvalid;
+
+  /// Error: percent out of range
+  ///
+  /// In en, this message translates to:
+  /// **'Between -50% and +100%'**
+  String get sellerBulkPercentRange;
+
+  /// Preview of the percent on one picked listing
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {before} to {after}'**
+  String sellerBulkPreview(String title, String before, String after);
+
+  /// Section heading: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get sellerBulkStock;
+
+  /// Field label: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'Add or remove pieces'**
+  String get sellerBulkStockLabel;
+
+  /// Field hint: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5 or -2'**
+  String get sellerBulkStockHint;
+
+  /// Error: stock change invalid
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number between -10000 and 10000'**
+  String get sellerBulkStockInvalid;
+
+  /// Bulk change confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get sellerBulkApply;
+
+  /// After a bulk change
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 listing updated} other{{count} listings updated}}'**
+  String sellerBulkDone(int count);
+
+  /// After a bulk raise reached crossed-out prices
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 sale ended because the price reached its was-price} other{and {count} sales ended because the price reached their was-price}}'**
+  String sellerBulkClearedSale(int count);
 }
 
 class _AppLocalizationsDelegate
