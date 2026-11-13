@@ -16540,4 +16540,81 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get marketLaunchTitle => 'A new drop';
+
+  @override
+  String get marketLaunchSubtitle =>
+      'We invite the shoppers most likely to want it when the drop opens.';
+
+  @override
+  String get marketLaunchName => 'Drop name';
+
+  @override
+  String get marketLaunchTitleRequired => 'Give the drop a name';
+
+  @override
+  String get marketLaunchWho => 'Who for?';
+
+  @override
+  String get marketLaunchEarlyAccess => 'Invited first';
+
+  @override
+  String get marketLaunchEveryone => 'Everyone';
+
+  @override
+  String get marketLaunchInviteOnly => 'Invitation only';
+
+  @override
+  String get marketLaunchEarlyAccessHint =>
+      'Invited shoppers see it a day early, then it opens to all.';
+
+  @override
+  String get marketLaunchEveryoneHint =>
+      'Opens to all at once; invited shoppers are notified.';
+
+  @override
+  String get marketLaunchInviteOnlyHint =>
+      'Only invited shoppers see it, for the whole run.';
+
+  @override
+  String get marketLaunchWhen => 'When does it open?';
+
+  @override
+  String get marketLaunchSoon => 'Within the hour';
+
+  @override
+  String get marketLaunchTomorrow => 'Tomorrow';
+
+  @override
+  String get marketLaunchInThreeDays => 'In three days';
+
+  @override
+  String marketLaunched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Drop scheduled; $count shoppers will be invited.',
+      one: 'Drop scheduled; one shopper will be invited.',
+      zero: 'Drop scheduled. No shoppers matched for invitations this time.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marketDropFunnel(
+    int invited,
+    int notified,
+    int opened,
+    int converted,
+  ) {
+    return 'Invited $invited · reached $notified · opened $opened · bought $converted';
+  }
+
+  @override
+  String get marketDropCancel => 'Cancel';
+
+  @override
+  String get marketDropEnd => 'End';
 }

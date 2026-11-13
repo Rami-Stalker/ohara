@@ -1,9 +1,11 @@
+import { NotificationsService } from '../../notifications/notifications.service';
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   DropAudience,
@@ -11,6 +13,9 @@ import {
   GraphEdge,
   GraphNode,
   MarketSubject,
+  NotificationCategory,
+  NotificationChannel,
+  NotificationType,
   OfferStatus,
   Prisma,
   ProductStatus,
@@ -43,6 +48,9 @@ import { launchPotential } from '../kernel/economics';
  * in here would turn the feature into a coupon engine, which Ohara has already
  * decided twice it does not want.
  */
+/** Invitations sent per drop per run; the rest go on the next run. */
+export const DROP_INVITE_BATCH = 300;
+
 @Injectable()
 export class DropsService {
   private readonly logger = new Logger(DropsService.name);
@@ -50,6 +58,9 @@ export class DropsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly economics: MarketEconomicsService,
+    // Optional so the suites that build this by hand keep working; Nest
+    // always provides it, and without it nobody is invited to anything.
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   // ── What to launch ─────────────────────────────────────────────────────
@@ -663,6 +674,94 @@ export class DropsService {
       throw new NotFoundException('Drop not found');
     }
     return drop;
+  }
+
+  /**
+   * Tells the invited that their drop is open to them.
+   *
+   * The audience used to be built and then left: `notifiedAt` was read by
+   * the performance numbers and written by nothing, so a seller who targeted
+   * three hundred women reached none of them. Now each invitation goes out
+   * when it means something — at early access for an early-access drop, at
+   * opening for the rest — the most likely buyers first, in batches.
+   *
+   * Through `dispatch` as MARKETING: it honours her preferences, the quiet
+   * hours and the weekly cap, so a busy week of launches does not become a
+   * busy week of buzzing. Each invitation is claimed before it is sent and
+   * the claim is conditional, so a catch-up run cannot send one twice.
+   */
+  async notifyInvites(now = new Date(), batch = DROP_INVITE_BATCH): Promise<number> {
+    if (!this.notifications) return 0;
+    const drops = await this.prisma.drop.findMany({
+      where: {
+        invites: { some: { notifiedAt: null } },
+        OR: [
+          {
+            audience: DropAudience.EARLY_ACCESS,
+            earlyAccessAt: { lte: now },
+            status: { in: [DropStatus.SCHEDULED, DropStatus.LIVE] },
+          },
+          { status: DropStatus.LIVE },
+        ],
+        // An ended drop is not news.
+        AND: [{ OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
+      },
+      select: {
+        id: true,
+        title: true,
+        sellerId: true,
+        audience: true,
+        status: true,
+        seller: { select: { name: true } },
+      },
+      take: 20,
+    });
+
+    let sent = 0;
+    for (const drop of drops) {
+      const pending = await this.prisma.dropInvite.findMany({
+        where: { dropId: drop.id, notifiedAt: null },
+        orderBy: { affinity: 'desc' },
+        select: { id: true, userId: true },
+        take: batch,
+      });
+      if (pending.length === 0) continue;
+      const claimed = await this.prisma.dropInvite.updateMany({
+        where: { id: { in: pending.map((row) => row.id) }, notifiedAt: null },
+        data: { notifiedAt: now },
+      });
+      if (claimed.count === 0) continue;
+
+      const early =
+        drop.audience === DropAudience.EARLY_ACCESS &&
+        drop.status === DropStatus.SCHEDULED;
+      const shop = drop.seller?.name ?? 'أوهارا';
+      try {
+        await this.notifications.dispatch(drop.sellerId ?? 'system', {
+          user_ids: pending.map((row) => row.userId),
+          channels: [NotificationChannel.IN_APP, NotificationChannel.PUSH],
+          type: NotificationType.promo,
+          category: NotificationCategory.MARKETING,
+          title: early ? `دعوة خاصة من ${shop}` : `${shop} فتحت إطلاق جديد`,
+          body: early
+            ? `«${drop.title}» — إلكِ قبل الكل.`
+            : `«${drop.title}» صار متاح هلّق.`,
+          payload: {
+            kind: 'drop_invite',
+            drop_id: drop.id,
+            deep_link: 'reem://market/drops',
+          },
+        });
+        sent += claimed.count;
+      } catch (error) {
+        // Claimed and not sent: better than sent twice, and the delivery
+        // table records the failure.
+        this.logger.warn(
+          `Drop ${drop.id} invitations failed: ${(error as Error).message}`,
+        );
+      }
+    }
+    return sent;
   }
 
   /**

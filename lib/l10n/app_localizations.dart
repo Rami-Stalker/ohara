@@ -28224,6 +28224,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =1{Runs out in a day} other{Runs out in {days} days}}'**
   String sellerBenchTagRunsOut(int days);
+
+  /// Title of the launch-a-drop sheet
+  ///
+  /// In en, this message translates to:
+  /// **'A new drop'**
+  String get marketLaunchTitle;
+
+  /// Subtitle of the launch sheet
+  ///
+  /// In en, this message translates to:
+  /// **'We invite the shoppers most likely to want it when the drop opens.'**
+  String get marketLaunchSubtitle;
+
+  /// Field: the drop title
+  ///
+  /// In en, this message translates to:
+  /// **'Drop name'**
+  String get marketLaunchName;
+
+  /// Validation: missing drop title
+  ///
+  /// In en, this message translates to:
+  /// **'Give the drop a name'**
+  String get marketLaunchTitleRequired;
+
+  /// Section: drop audience
+  ///
+  /// In en, this message translates to:
+  /// **'Who for?'**
+  String get marketLaunchWho;
+
+  /// Audience: early access
+  ///
+  /// In en, this message translates to:
+  /// **'Invited first'**
+  String get marketLaunchEarlyAccess;
+
+  /// Audience: everyone
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get marketLaunchEveryone;
+
+  /// Audience: invite only
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation only'**
+  String get marketLaunchInviteOnly;
+
+  /// Hint: early access
+  ///
+  /// In en, this message translates to:
+  /// **'Invited shoppers see it a day early, then it opens to all.'**
+  String get marketLaunchEarlyAccessHint;
+
+  /// Hint: everyone
+  ///
+  /// In en, this message translates to:
+  /// **'Opens to all at once; invited shoppers are notified.'**
+  String get marketLaunchEveryoneHint;
+
+  /// Hint: invite only
+  ///
+  /// In en, this message translates to:
+  /// **'Only invited shoppers see it, for the whole run.'**
+  String get marketLaunchInviteOnlyHint;
+
+  /// Section: drop start
+  ///
+  /// In en, this message translates to:
+  /// **'When does it open?'**
+  String get marketLaunchWhen;
+
+  /// Start: soon
+  ///
+  /// In en, this message translates to:
+  /// **'Within the hour'**
+  String get marketLaunchSoon;
+
+  /// Start: tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get marketLaunchTomorrow;
+
+  /// Start: three days
+  ///
+  /// In en, this message translates to:
+  /// **'In three days'**
+  String get marketLaunchInThreeDays;
+
+  /// Confirmation after launching a drop
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Drop scheduled. No shoppers matched for invitations this time.} =1{Drop scheduled; one shopper will be invited.} other{Drop scheduled; {count} shoppers will be invited.}}'**
+  String marketLaunched(int count);
+
+  /// A drop’s invitation funnel
+  ///
+  /// In en, this message translates to:
+  /// **'Invited {invited} · reached {notified} · opened {opened} · bought {converted}'**
+  String marketDropFunnel(int invited, int notified, int opened, int converted);
+
+  /// Action: cancel a draft or scheduled drop
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get marketDropCancel;
+
+  /// Action: end a live drop
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get marketDropEnd;
 }
 
 class _AppLocalizationsDelegate

@@ -426,3 +426,18 @@ class DropCandidate {
   final int stockUnits;
   final List<String> findings;
 }
+
+/// How a drop's invitations did: who was asked, told, looked, and bought.
+class DropPerformance {
+  const DropPerformance({
+    required this.invited,
+    required this.notified,
+    required this.opened,
+    required this.converted,
+  });
+
+  final int invited;
+  final int notified;
+  final int opened;
+  final int converted;
+}

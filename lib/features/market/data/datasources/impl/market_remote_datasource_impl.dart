@@ -247,4 +247,13 @@ final class MarketRemoteDataSourceImpl extends BaseRemoteDataSource
     );
     return dropFromJson(json['drop'] as Map<String, dynamic>? ?? const {});
   }
+
+  @override
+  Future<DropPerformance> dropPerformance(String dropId) async {
+    final json = await getJson(ApiEndpoints.sellerMarketDropPerformance(dropId));
+    final body = json['performance'];
+    return dropPerformanceFromJson(
+      body is Map ? body.cast<String, dynamic>() : const {},
+    );
+  }
 }

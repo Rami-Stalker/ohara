@@ -234,3 +234,13 @@ DropCandidate dropCandidateFromJson(Map<String, dynamic> json) => DropCandidate(
   stockUnits: _int(json['stock_units']),
   findings: _strings(json['findings']),
 );
+
+DropPerformance dropPerformanceFromJson(Map<String, dynamic> json) {
+  int count(String key) => (json[key] as num?)?.round() ?? 0;
+  return DropPerformance(
+    invited: count('invited'),
+    notified: count('notified'),
+    opened: count('opened'),
+    converted: count('converted'),
+  );
+}

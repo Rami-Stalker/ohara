@@ -512,6 +512,12 @@ class _FixtureRepository implements MarketRepository {
   @override
   Future<Result<Drop>> setDropStatus(String dropId, String status) async =>
       Success(_drops().first);
+
+  @override
+  Future<Result<DropPerformance>> dropPerformance(String dropId) async =>
+      const Success(
+        DropPerformance(invited: 120, notified: 120, opened: 48, converted: 9),
+      );
 }
 
 Future<void> _settle(WidgetTester tester) async {

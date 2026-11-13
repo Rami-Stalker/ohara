@@ -55,4 +55,5 @@ abstract interface class MarketRepository {
   });
   Future<Result<int>> buildDropAudience(String dropId, {int? limit});
   Future<Result<Drop>> setDropStatus(String dropId, String status);
+  Future<Result<DropPerformance>> dropPerformance(String dropId);
 }

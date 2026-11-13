@@ -796,3 +796,97 @@ dbTest('declining a mission is believed', async (world) => {
     'a declined mission came straight back',
   );
 });
+
+dbTest('the invited are told when the drop opens to them, best match first, once', async (world) => {
+  const product = await buyable(world.db);
+  if (!product) return;
+
+  const sent: Array<{ user_ids?: string[]; title: string; category?: string }> = [];
+  const drops = new DropsService(world.db, world.economics, {
+    dispatch: async (_actor: string, dto: (typeof sent)[number]) => {
+      sent.push(dto);
+      return { queued: dto.user_ids?.length ?? 0 };
+    },
+  } as never);
+
+  const now = new Date();
+  const shoppers: string[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const user = await world.db.user.create({
+      data: {
+        name: `دعوة ${i}`,
+        username: `drop_inv_${Date.now()}_${i}_${Math.floor(Math.random() * 1e6)}`,
+        phone: `+9639${String(Math.floor(10000000 + Math.random() * 89999999))}`,
+        passwordHash: 'x',
+      },
+    });
+    shoppers.push(user.id);
+  }
+
+  // Early access has begun; the drop itself opens tomorrow.
+  const drop = await drops.create({
+    sellerId: product.offers[0].sellerId,
+    title: 'مجموعة العيد',
+    audience: DropAudience.EARLY_ACCESS,
+    earlyAccessAt: new Date(now.getTime() - 60_000),
+    startsAt: new Date(now.getTime() + 24 * 3600_000),
+    productIds: [product.id],
+  });
+  await drops.setStatus(drop.id, DropStatus.SCHEDULED);
+  const affinities = [40, 90, 70];
+  for (const [i, userId] of shoppers.entries()) {
+    await world.db.dropInvite.create({
+      data: { dropId: drop.id, userId, affinity: affinities[i], reason: [] },
+    });
+  }
+
+  // A batch of two: the two most likely buyers go first.
+  await drops.notifyInvites(now, 2);
+  const mine = () => sent.filter((dto) => dto.user_ids?.some((id) => shoppers.includes(id)));
+  assert.equal(mine().length, 1);
+  assert.deepEqual(new Set(mine()[0].user_ids), new Set([shoppers[1], shoppers[2]]));
+  // Marketing: her preferences, quiet hours and the weekly cap apply.
+  assert.equal(mine()[0].category, 'MARKETING');
+  assert.match(mine()[0].title, /دعوة خاصة/);
+
+  // The rest on the next run, and then nothing more.
+  await drops.notifyInvites(now, 2);
+  assert.equal(mine().length, 2);
+  assert.deepEqual(mine()[1].user_ids, [shoppers[0]]);
+  await drops.notifyInvites(now, 2);
+  assert.equal(mine().length, 2);
+
+  const notified = await world.db.dropInvite.count({
+    where: { dropId: drop.id, notifiedAt: { not: null } },
+  });
+  assert.equal(notified, 3);
+});
+
+dbTest('nobody is invited to a drop that has not opened to them', async (world) => {
+  const product = await buyable(world.db);
+  const shopper = await activeShopper(world.db);
+  if (!product || !shopper) return;
+  const sent: unknown[] = [];
+  const drops = new DropsService(world.db, world.economics, {
+    dispatch: async (_actor: string, dto: unknown) => {
+      sent.push(dto);
+      return {};
+    },
+  } as never);
+
+  const drop = await drops.create({
+    sellerId: product.offers[0].sellerId,
+    title: 'لاحقاً',
+    audience: DropAudience.EVERYONE,
+    startsAt: new Date(Date.now() + 24 * 3600_000),
+    productIds: [product.id],
+  });
+  await drops.setStatus(drop.id, DropStatus.SCHEDULED);
+  await world.db.dropInvite.create({
+    data: { dropId: drop.id, userId: shopper, affinity: 80, reason: [] },
+  });
+
+  await drops.notifyInvites();
+  const invite = await world.db.dropInvite.findFirstOrThrow({ where: { dropId: drop.id } });
+  assert.equal(invite.notifiedAt, null);
+});

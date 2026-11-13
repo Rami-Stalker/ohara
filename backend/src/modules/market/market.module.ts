@@ -1,3 +1,4 @@
+import { NotificationsModule } from '../notifications/notifications.module';
 import { Module } from '@nestjs/common';
 import { GraphModule } from '../graph/graph.module';
 import { BundlesService } from './bundles/bundles.service';
@@ -36,7 +37,7 @@ import { MarketSellerController } from './market.seller.controller';
  * later; nothing here waits on one to decide what is true.
  */
 @Module({
-  imports: [GraphModule],
+  imports: [GraphModule, NotificationsModule],
   controllers: [MarketController, MarketSellerController, MarketAdminController],
   providers: [
     MarketEconomicsService,

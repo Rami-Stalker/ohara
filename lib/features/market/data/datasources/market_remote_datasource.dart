@@ -59,4 +59,5 @@ abstract interface class MarketRemoteDataSource {
   });
   Future<int> buildDropAudience(String dropId, {int? limit});
   Future<Drop> setDropStatus(String dropId, String status);
+  Future<DropPerformance> dropPerformance(String dropId);
 }

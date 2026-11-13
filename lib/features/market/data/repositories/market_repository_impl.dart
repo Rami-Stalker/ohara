@@ -155,4 +155,10 @@ class MarketRepositoryImpl with RepositoryHandler implements MarketRepository {
     () => remote.setDropStatus(dropId, status),
     operation: 'drop status',
   );
+
+  @override
+  Future<Result<DropPerformance>> dropPerformance(String dropId) => guard(
+    () => remote.dropPerformance(dropId),
+    operation: 'read drop performance',
+  );
 }
