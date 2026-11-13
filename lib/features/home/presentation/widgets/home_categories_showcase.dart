@@ -47,18 +47,26 @@ class HomeCategoriesShowcase extends ConsumerWidget {
           title: context.l10n.homeShopByCategory,
           onSeeAll: () => context.push(RoutePaths.categories),
         ),
+        // Room under the plates for their glow, so the rail does not cut it
+        // off in a hard line.
         SizedBox(
-          height: _height,
+          height: _height + DsSpacing.lg,
           child: isLoading
               ? _skeleton()
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpacing.lg,
+                    0,
+                    DsSpacing.lg,
+                    DsSpacing.lg,
+                  ),
                   itemCount: categories.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: DsSpacing.sm),
                   itemBuilder: (context, i) => _CategoryTile(
                     category: categories[i],
+                    index: i,
                     onTap: () =>
                         context.push(RoutePaths.categoryOf(categories[i].slug)),
                   ),
@@ -73,13 +81,18 @@ class HomeCategoriesShowcase extends ConsumerWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          DsSpacing.lg,
+          0,
+          DsSpacing.lg,
+          DsSpacing.lg,
+        ),
         itemCount: 5,
         separatorBuilder: (_, _) => const SizedBox(width: DsSpacing.sm),
         itemBuilder: (_, _) => const DsSkeleton.box(
           width: _width,
           height: _height,
-          borderRadius: DsRadius.xl,
+          borderRadius: 22,
         ),
       ),
     );
@@ -87,86 +100,119 @@ class HomeCategoriesShowcase extends ConsumerWidget {
 }
 
 class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({required this.category, required this.onTap});
+  const _CategoryTile({
+    required this.category,
+    required this.index,
+    required this.onTap,
+  });
 
   final HomeCategory category;
+  final int index;
   final VoidCallback onTap;
+
+  static const double _radius = 22;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
+    // What the department is decides its look: silk for abayas, blossom for
+    // evening wear, light for beauty. See [DsCategoryMotif].
+    final motif = DsCategoryMotif.of(
+      '${category.slug} ${category.label}',
+      index: index,
+    );
+    final veil = motif.veil(context);
 
-    final tile = Container(
+    final plate = SizedBox(
       width: HomeCategoriesShowcase._width,
       height: HomeCategoriesShowcase._height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: c.surfaceVariant,
-        borderRadius: BorderRadius.circular(DsRadius.xl),
-        boxShadow: context.shadowSoft,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CachedNetworkImage(
-            imageUrl: MediaVariants.thumb(category.imageUrl),
-            memCacheWidth: MediaDecode.widthFor(
-              context,
-              HomeCategoriesShowcase._width,
+      child: DsFramedImage(
+        radius: _radius,
+        glow: veil.withValues(alpha: 0.28),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CachedNetworkImage(
+              imageUrl: MediaVariants.thumb(category.imageUrl),
+              memCacheWidth: MediaDecode.widthFor(
+                context,
+                HomeCategoriesShowcase._width,
+              ),
+              fit: BoxFit.cover,
+              fadeInDuration: DsMotion.normal,
+              placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
+              errorWidget: (_, _, _) => ColoredBox(color: c.surfaceVariant),
             ),
-            fit: BoxFit.cover,
-            fadeInDuration: DsMotion.normal,
-            placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
-            errorWidget: (_, _, _) => ColoredBox(color: c.surfaceVariant),
-          ),
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(gradient: context.imageScrim),
-            ),
-          ),
-          if (category.isFeatured)
-            PositionedDirectional(
-              top: DsSpacing.xs,
-              end: DsSpacing.xs,
-              child: DsSparkle(size: 11, color: c.accent),
-            ),
-          PositionedDirectional(
-            start: DsSpacing.sm,
-            end: DsSpacing.xs,
-            bottom: DsSpacing.xs + 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  category.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.dsText.labelLarge.copyWith(
-                    color: DsColors.onMedia,
-                    fontWeight: DsTypography.bold,
-                    height: 1.2,
-                    shadows: const [
-                      Shadow(blurRadius: 8, color: DsColors.mediaScrim),
+            // A wash in the department's own hue rising from the foot, in
+            // place of a grey scrim: the copy stays legible and the rail
+            // reads as a set of colours rather than a row of shadows.
+            IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      veil.withValues(alpha: 0.82),
+                      veil.withValues(alpha: 0.28),
+                      veil.withValues(alpha: 0),
                     ],
+                    stops: const [0, 0.5, 0.85],
                   ),
                 ),
-                if (category.productCount > 0)
+              ),
+            ),
+            // Its motif, in light, over the photograph's top corner.
+            IgnorePointer(
+              child: DsOrnamentLayer(
+                style: DsCardStyle.couture,
+                ornaments: [
+                  DsOrnamentSpec(
+                    category.isFeatured
+                        ? DsOrnamentKind.sparkles
+                        : DsOrnamentKind.petals,
+                    corner: DsCorner.topEnd,
+                    scale: 0.5,
+                    opacity: 0.75,
+                  ),
+                ],
+              ),
+            ),
+            PositionedDirectional(
+              start: DsSpacing.sm,
+              end: DsSpacing.xs,
+              bottom: DsSpacing.xs + 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    context.l10n.piecesCount(_compact(category.productCount)),
+                    category.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.dsText.caption.copyWith(
-                      color: DsColors.onMedia.withValues(alpha: 0.86),
+                    style: context.dsText.labelLarge.copyWith(
+                      color: DsColors.onMedia,
+                      fontWeight: DsTypography.bold,
+                      height: 1.2,
                       shadows: const [
                         Shadow(blurRadius: 8, color: DsColors.mediaScrim),
                       ],
                     ),
                   ),
-              ],
+                  if (category.productCount > 0)
+                    Text(
+                      context.l10n.piecesCount(_compact(category.productCount)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.dsText.caption.copyWith(
+                        color: DsColors.onMedia.withValues(alpha: 0.88),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -174,14 +220,13 @@ class _CategoryTile extends StatelessWidget {
       pressedScale: 0.97,
       onTap: onTap,
       child: category.isFeatured
-          ? DsGradientBorder(
-              radius: DsRadius.xl + 1.4,
-              width: 1.4,
-              gradient: context.champagneGradient,
-              backgroundColor: c.surfaceVariant,
-              child: tile,
+          // A featured department keeps its champagne thread, now in the
+          // frame's own outline.
+          ? CustomPaint(
+              foregroundPainter: _ChampagneThread(radius: _radius),
+              child: plate,
             )
-          : tile,
+          : plate,
     );
   }
 
@@ -189,4 +234,30 @@ class _CategoryTile extends StatelessWidget {
     if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}k';
     return '$n';
   }
+}
+
+/// A champagne thread around a featured department's plate.
+class _ChampagneThread extends CustomPainter {
+  const _ChampagneThread({required this.radius});
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.8);
+    canvas.drawPath(
+      dsFramePath(rect, radius: radius),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [DsColors.gold200, DsColors.gold400, DsColors.gold200],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChampagneThread old) => old.radius != radius;
 }

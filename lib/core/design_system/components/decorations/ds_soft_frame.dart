@@ -2,206 +2,30 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:ohara/core/design_system/components/decorations/ds_botanicals.dart';
+import 'package:ohara/core/design_system/components/decorations/ds_card_style.dart';
 import 'package:ohara/core/design_system/components/decorations/ds_frame_shape.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_colors.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_spacing.dart';
 
-/// Ohara's soft frame: the brand's tile language, as one reusable surface.
+/// A surface in Ohara's soft frame, dressed in one of the [DsCardStyle]s.
 ///
-/// Taken from the reference stat tiles and applied everywhere a surface has
-/// to feel like Ohara rather than like a generic card:
+/// Layers, back to front: the tinted glow, the glass, a pearl sheen, the
+/// style's ornaments (clipped to the frame), the double pearl rim, then
+/// [child]. Ornaments sit under the content and take no part in layout or
+/// hit-testing, so a decorated card behaves exactly like a plain one.
 ///
-/// * **Outline**: the continuous-cornered [dsFramePath].
-/// * **Glass**: a near-white fill that warms to a blush of the tone toward the
-///   far corner, with a pearl sheen lying across the top-start corner.
-/// * **Rim**: a double edge. A pearl-to-tone hairline outside, and a fainter
-///   white line just inside it that fades toward the foot, like the bevel on
-///   a glass tile.
-/// * **Glow**: a wide, soft shadow in the tone itself, never grey, dropped a
-///   few points so the tile floats.
-/// * **Flourish**: one quiet botanical or silk detail tucked into a corner
-///   ([DsFrameFlourish]). It is what makes the tile feel feminine. It is
-///   drawn, so it tints with the tone and scales cleanly.
-///
-/// Content inside follows the same reference: an icon in a [DsIconHalo], the
-/// figure in the display serif, a [DsHeartDivider], and the label.
-enum DsFrameTone {
-  /// Rose: the shopper's and the brand's default.
-  rose,
-
-  /// Champagne gold: a boutique, a premium figure.
-  champagne,
-
-  /// Mauve: the seller's and the console's workspaces.
-  mauve,
-}
-
-/// The decorative detail tucked into one corner of a [DsSoftFrame].
-enum DsFrameFlourish {
-  none,
-
-  /// A leafy sprig reaching in from the top-start corner.
-  sprig,
-
-  /// A five-petal blossom with a leaf, at the bottom-end corner.
-  blossom,
-
-  /// A fold of satin sweeping across the bottom-start corner.
-  silk,
-
-  /// A soft rising swell of colour at the bottom-end corner.
-  swell;
-
-  /// A flourish for the [index]th tile of a row, so neighbours differ.
-  static DsFrameFlourish cycle(int index) {
-    const order = [sprig, blossom, silk, swell];
-    return order[index % order.length];
-  }
-}
-
-/// The resolved colours of a [DsSoftFrame] in one tone and brightness.
-@immutable
-class DsSoftFrameColors {
-  const DsSoftFrameColors({
-    required this.fillTop,
-    required this.fillBottom,
-    required this.rimTop,
-    required this.rimBottom,
-    required this.bevel,
-    required this.glow,
-    required this.flourish,
-    required this.flourishDeep,
-    required this.ink,
-    required this.halo,
-  });
-
-  /// The glass at the top-start corner.
-  final Color fillTop;
-
-  /// The glass at the bottom-end corner, warmed with the tone.
-  final Color fillBottom;
-
-  /// The outer hairline, from the top...
-  final Color rimTop;
-
-  /// ...to the foot.
-  final Color rimBottom;
-
-  /// The inner bevel line.
-  final Color bevel;
-
-  /// The soft tinted shadow under the tile.
-  final Color glow;
-
-  /// The flourish's light colour.
-  final Color flourish;
-
-  /// The flourish's deep colour.
-  final Color flourishDeep;
-
-  /// Icons, figures and hearts drawn on the tile.
-  final Color ink;
-
-  /// The blush behind an icon.
-  final Color halo;
-
-  static DsSoftFrameColors of(BuildContext context, DsFrameTone tone) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colors = context.dsColors;
-    final (light, mid, deep, ink) = switch (tone) {
-      DsFrameTone.rose => (
-        DsColors.primary100,
-        DsColors.primary300,
-        DsColors.primary500,
-        isDark ? DsColors.primary300 : DsColors.primary600,
-      ),
-      DsFrameTone.champagne => (
-        DsColors.gold100,
-        DsColors.gold300,
-        DsColors.gold500,
-        isDark ? DsColors.gold300 : DsColors.gold600,
-      ),
-      DsFrameTone.mauve => (
-        DsColors.secondary100,
-        DsColors.secondary300,
-        DsColors.secondary500,
-        isDark ? DsColors.secondary300 : DsColors.secondary600,
-      ),
-    };
-
-    if (isDark) {
-      final ground = colors.surfaceElevated;
-      return DsSoftFrameColors(
-        fillTop: Color.lerp(ground, DsColors.white, 0.04)!,
-        fillBottom: Color.lerp(ground, deep, 0.16)!,
-        rimTop: mid.withValues(alpha: 0.5),
-        rimBottom: deep.withValues(alpha: 0.28),
-        bevel: DsColors.white.withValues(alpha: 0.08),
-        glow: DsColors.black.withValues(alpha: 0.4),
-        flourish: mid.withValues(alpha: 0.32),
-        flourishDeep: deep.withValues(alpha: 0.42),
-        ink: ink,
-        halo: deep.withValues(alpha: 0.22),
-      );
-    }
-    return DsSoftFrameColors(
-      fillTop: DsColors.white.withValues(alpha: 0.94),
-      fillBottom: Color.lerp(DsColors.white, light, 0.75)!,
-      rimTop: DsColors.white,
-      rimBottom: mid.withValues(alpha: 0.75),
-      bevel: DsColors.white.withValues(alpha: 0.85),
-      glow: mid.withValues(alpha: 0.38),
-      flourish: mid.withValues(alpha: 0.55),
-      flourishDeep: deep.withValues(alpha: 0.62),
-      ink: ink,
-      halo: light,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is DsSoftFrameColors &&
-      other.fillTop == fillTop &&
-      other.fillBottom == fillBottom &&
-      other.rimTop == rimTop &&
-      other.rimBottom == rimBottom &&
-      other.bevel == bevel &&
-      other.glow == glow &&
-      other.flourish == flourish &&
-      other.flourishDeep == flourishDeep &&
-      other.ink == ink &&
-      other.halo == halo;
-
-  @override
-  int get hashCode => Object.hash(
-    fillTop,
-    fillBottom,
-    rimTop,
-    rimBottom,
-    bevel,
-    glow,
-    flourish,
-    flourishDeep,
-    ink,
-    halo,
-  );
-}
-
-/// A surface in Ohara's soft frame. See the library comment above for the
-/// language.
-///
-/// Use it for any tile, card, panel or figure that should carry the brand:
-/// stats, category tiles, store cards, empty states, highlights. For a
-/// photograph cut to the frame, clip with [DsFrameClipper] instead; for a
-/// Material ink surface, use [DsFrameBorder].
+/// For a photograph cut to the frame, clip with [DsFrameClipper]; for
+/// ornaments on a surface that is not a frame, use [DsOrnamentLayer].
 class DsSoftFrame extends StatelessWidget {
   const DsSoftFrame({
     super.key,
     required this.child,
-    this.tone = DsFrameTone.rose,
-    this.flourish = DsFrameFlourish.none,
+    this.style = DsCardStyle.blossom,
+    this.density = DsOrnamentDensity.quiet,
+    this.ornaments,
     this.radius,
     this.padding = const EdgeInsets.all(DsSpacing.md),
     this.elevated = true,
@@ -210,24 +34,29 @@ class DsSoftFrame extends StatelessWidget {
   });
 
   final Widget child;
-  final DsFrameTone tone;
-  final DsFrameFlourish flourish;
+  final DsCardStyle style;
+  final DsOrnamentDensity density;
 
-  /// The corner radius; defaults to [DsFrame.radiusFor] of the tile's size.
+  /// Replaces the style's own ornaments, for a card whose subject suggests
+  /// one (a category of fabrics wants silk).
+  final List<DsOrnamentSpec>? ornaments;
+
+  /// The corner radius; defaults to [DsFrame.radiusFor] of the card's size.
   final double? radius;
   final EdgeInsetsGeometry padding;
 
-  /// Whether the tile casts its tinted glow. Off for a tile inside a tile.
+  /// Whether the card casts its glow. Off for a card inside a card.
   final bool elevated;
   final VoidCallback? onTap;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
+    final recipe = DsCardRecipe.of(context, style);
     final tile = CustomPaint(
       painter: DsSoftFramePainter(
-        colors: DsSoftFrameColors.of(context, tone),
-        flourish: flourish,
+        recipe: recipe,
+        ornaments: ornaments ?? recipe.ornaments(density),
         radius: radius,
         elevated: elevated,
         rtl: Directionality.of(context) == TextDirection.rtl,
@@ -250,23 +79,23 @@ class DsSoftFrame extends StatelessWidget {
   }
 }
 
-/// Paints a [DsSoftFrame] into the full size it is given. Public so bespoke
-/// painters can lay the same tile under their own drawing.
+/// Paints a [DsSoftFrame]. Public so bespoke painters can lay the same card
+/// under their own drawing.
 class DsSoftFramePainter extends CustomPainter {
   const DsSoftFramePainter({
-    required this.colors,
-    this.flourish = DsFrameFlourish.none,
+    required this.recipe,
+    this.ornaments = const [],
     this.radius,
     this.elevated = true,
     this.rtl = false,
   });
 
-  final DsSoftFrameColors colors;
-  final DsFrameFlourish flourish;
+  final DsCardRecipe recipe;
+  final List<DsOrnamentSpec> ornaments;
   final double? radius;
   final bool elevated;
 
-  /// Mirrors the flourish so "start" follows the reading direction.
+  /// Mirrors the ornaments so "start" follows the reading direction.
   final bool rtl;
 
   @override
@@ -276,13 +105,13 @@ class DsSoftFramePainter extends CustomPainter {
     final r = radius ?? DsFrame.radiusFor(rect.size);
     final path = dsFramePath(rect, radius: r);
 
-    // The glow: wide, tinted, dropped so the tile floats.
+    // The glow: wide, tinted, dropped so the card floats.
     if (elevated) {
       final spread = math.min(18.0, size.shortestSide * 0.12);
       canvas.drawPath(
         path.shift(Offset(0, spread * 0.45)),
         Paint()
-          ..color = colors.glow
+          ..color = recipe.glow
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, spread),
       );
     }
@@ -294,38 +123,30 @@ class DsSoftFramePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: rtl ? Alignment.topRight : Alignment.topLeft,
           end: rtl ? Alignment.bottomLeft : Alignment.bottomRight,
-          colors: [colors.fillTop, colors.fillBottom],
+          colors: recipe.fill,
         ).createShader(rect),
     );
 
     canvas.save();
     canvas.clipPath(path);
-    // A pearl sheen lying across the top-start corner.
-    final sheenCenter = rtl ? rect.topRight : rect.topLeft;
-    final sheenRadius = rect.longestSide * 0.7;
-    canvas.drawCircle(
-      sheenCenter,
-      sheenRadius,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            DsColors.white.withValues(alpha: 0.42),
-            DsColors.white.withValues(alpha: 0),
-          ],
-        ).createShader(
-          Rect.fromCircle(center: sheenCenter, radius: sheenRadius),
-        ),
+    // A pearl sheen across the top-start corner; on deep glass, a softer one.
+    paintDsLightBloom(
+      canvas,
+      rtl ? rect.topRight : rect.topLeft,
+      rect.longestSide * 0.7,
+      DsColors.white.withValues(alpha: recipe.onDark ? 0.14 : 0.4),
     );
-    if (flourish != DsFrameFlourish.none) {
-      if (rtl) {
-        canvas.translate(size.width, 0);
-        canvas.scale(-1, 1);
-      }
-      _paintFlourish(canvas, size, flourish, colors);
-    }
+    paintDsOrnaments(
+      canvas,
+      size,
+      ornaments,
+      recipe.inks,
+      rtl: rtl,
+      radius: r,
+    );
     canvas.restore();
 
-    // The rim: pearl to tone, then the inner bevel fading to the foot.
+    // The rim: pearl to tone, then the inner bevel fading toward the foot.
     canvas.drawPath(
       path,
       Paint()
@@ -334,242 +155,290 @@ class DsSoftFramePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [colors.rimTop, colors.rimBottom],
+          colors: [recipe.rimTop, recipe.rimBottom],
         ).createShader(rect),
     );
-    const bevelInset = 2.2;
-    canvas.drawPath(
-      dsFramePath(
-        rect.deflate(bevelInset),
-        radius: DsFrame.nested(r, bevelInset),
-      ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [colors.bevel, colors.bevel.withValues(alpha: 0)],
-          stops: const [0, 0.7],
-        ).createShader(rect),
-    );
+    if (recipe.bevel.a > 0) {
+      const bevelInset = 2.2;
+      canvas.drawPath(
+        dsFramePath(
+          rect.deflate(bevelInset),
+          radius: DsFrame.nested(r, bevelInset),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [recipe.bevel, recipe.bevel.withValues(alpha: 0)],
+            stops: const [0, 0.7],
+          ).createShader(rect),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(DsSoftFramePainter old) =>
-      old.colors != colors ||
-      old.flourish != flourish ||
+      old.recipe != recipe ||
+      !_sameSpecs(old.ornaments, ornaments) ||
       old.radius != radius ||
       old.elevated != elevated ||
       old.rtl != rtl;
 }
 
-// ---------------------------------------------------------------------------
-// Flourishes. Each is drawn in left-to-right space; the painter mirrors the
-// canvas for right-to-left.
-// ---------------------------------------------------------------------------
+bool _sameSpecs(List<DsOrnamentSpec> a, List<DsOrnamentSpec> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
 
-void _paintFlourish(
+/// Draws [ornaments] across a box of [size]. The canvas should already be
+/// clipped to the surface. [radius] is the surface's corner radius, used by
+/// [DsOrnamentKind.layers].
+void paintDsOrnaments(
   Canvas canvas,
   Size size,
-  DsFrameFlourish flourish,
-  DsSoftFrameColors colors,
-) {
-  // Scaled from the shorter side, so a flourish never crowds a small tile.
+  List<DsOrnamentSpec> ornaments,
+  DsOrnamentInks inks, {
+  bool rtl = false,
+  double? radius,
+}) {
+  if (ornaments.isEmpty || size.isEmpty) return;
+  canvas.save();
+  if (rtl) {
+    canvas.translate(size.width, 0);
+    canvas.scale(-1, 1);
+  }
   final u = size.shortestSide;
-  switch (flourish) {
-    case DsFrameFlourish.none:
-      return;
-    case DsFrameFlourish.sprig:
-      _paintSprig(canvas, Offset.zero, u * 0.42, colors);
-    case DsFrameFlourish.blossom:
-      _paintBlossom(
-        canvas,
-        Offset(size.width - u * 0.1, size.height - u * 0.1),
-        u * 0.12,
-        colors,
-      );
-    case DsFrameFlourish.silk:
-      _paintSilk(canvas, size, colors);
-    case DsFrameFlourish.swell:
-      _paintSwell(canvas, size, colors);
+  for (var i = 0; i < ornaments.length; i++) {
+    final spec = ornaments[i];
+    final ink = spec.opacity >= 1 ? inks : inks.fade(spec.opacity);
+    final reach = u * spec.scale;
+    switch (spec.kind) {
+      case DsOrnamentKind.blobs:
+        paintDsOrganicBlobs(canvas, size, ink, seed: i);
+      case DsOrnamentKind.layers:
+        _paintLayers(canvas, size, ink, radius ?? DsFrame.radiusFor(size));
+      case DsOrnamentKind.silk:
+        final h = size.height * spec.scale;
+        paintDsSilk(
+          canvas,
+          Rect.fromLTWH(0, size.height - h, size.width, h),
+          ink,
+        );
+      case DsOrnamentKind.ribbon:
+        _inCorner(canvas, size, spec.corner, flipVertical: false, () {
+          paintDsRibbonCurl(canvas, size, reach, ink);
+        });
+      case DsOrnamentKind.blossomBranch:
+        _inCorner(canvas, size, spec.corner, () {
+          paintDsBlossomBranch(canvas, reach, ink);
+        });
+      case DsOrnamentKind.leafSprig:
+        _inCorner(canvas, size, spec.corner, () {
+          paintDsLeafSprig(canvas, reach, ink);
+        });
+      case DsOrnamentKind.blossom:
+        _inCorner(canvas, size, spec.corner, () {
+          paintDsBlossom(
+            canvas,
+            Offset(reach * 0.72, reach * 0.72),
+            reach,
+            ink,
+            turn: 0.3 + i,
+          );
+        });
+      case DsOrnamentKind.petals:
+        _inCorner(canvas, size, spec.corner, () {
+          paintDsPetalDrift(
+            canvas,
+            Rect.fromLTWH(reach * 0.05, reach * 0.05, reach, reach),
+            reach * 0.16,
+            ink,
+            count: 5,
+            seed: i,
+          );
+        });
+      case DsOrnamentKind.sparkles:
+        _inCorner(canvas, size, spec.corner, () {
+          paintDsSparkleField(
+            canvas,
+            Rect.fromLTWH(reach * 0.12, reach * 0.12, reach, reach),
+            math.max(3, reach * 0.16),
+            ink,
+            seed: i,
+          );
+        });
+      case DsOrnamentKind.bloom:
+        final corner = _cornerPoint(size, spec.corner);
+        paintDsLightBloom(canvas, corner, reach, ink.glow);
+    }
+  }
+  canvas.restore();
+}
+
+Offset _cornerPoint(Size size, DsCorner corner) => switch (corner) {
+  DsCorner.topStart => Offset.zero,
+  DsCorner.topEnd => Offset(size.width, 0),
+  DsCorner.bottomStart => Offset(0, size.height),
+  DsCorner.bottomEnd => Offset(size.width, size.height),
+};
+
+/// Runs [draw] with the canvas turned so the ornament's own top-start corner
+/// sits on [corner].
+void _inCorner(
+  Canvas canvas,
+  Size size,
+  DsCorner corner,
+  void Function() draw, {
+  bool flipVertical = true,
+}) {
+  final end = corner == DsCorner.topEnd || corner == DsCorner.bottomEnd;
+  final bottom =
+      corner == DsCorner.bottomStart || corner == DsCorner.bottomEnd;
+  final flipY = flipVertical && bottom;
+  canvas.save();
+  canvas.translate(end ? size.width : 0, flipY ? size.height : 0);
+  canvas.scale(end ? -1 : 1, flipY ? -1 : 1);
+  draw();
+  canvas.restore();
+}
+
+/// Translucent sheets inside a glass card: two offset frames, a little
+/// rotated, like panes of frosted glass laid on each other.
+void _paintLayers(Canvas canvas, Size size, DsOrnamentInks inks, double r) {
+  final sheet = Paint()..color = inks.glow.withValues(alpha: inks.glow.a * 0.3);
+  final edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1
+    ..color = DsColors.white.withValues(alpha: 0.55 * inks.glow.a);
+  for (final (dx, dy, turn) in const [(0.52, 0.42, -0.12), (0.62, 0.6, 0.1)]) {
+    canvas.save();
+    canvas.translate(size.width * dx, size.height * dy);
+    canvas.rotate(turn);
+    final pane = Rect.fromCenter(
+      center: Offset.zero,
+      width: size.width * 0.9,
+      height: size.height * 0.75,
+    );
+    final path = dsFramePath(pane, radius: r);
+    canvas.drawPath(path, sheet);
+    canvas.drawPath(path, edge);
+    canvas.restore();
   }
 }
 
-/// A leaf whose base is at [base], pointing along [angle], [length] long.
-Path _leaf(Offset base, double angle, double length) {
-  final w = length * 0.36;
-  final path = Path()
-    ..moveTo(0, 0)
-    ..quadraticBezierTo(length * 0.45, -w, length, 0)
-    ..quadraticBezierTo(length * 0.45, w, 0, 0)
-    ..close();
-  final m = Matrix4.identity()
-    ..translateByDouble(base.dx, base.dy, 0, 1)
-    ..rotateZ(angle);
-  return path.transform(m.storage);
-}
+/// Ornaments on any surface: a card that is not a soft frame, a section, a
+/// banner, a cover photograph.
+///
+/// The ornaments paint behind [child] (or in front with [foreground]) and are
+/// clipped to the layer's own box (rounded by [borderRadius] when given).
+class DsOrnamentLayer extends StatelessWidget {
+  const DsOrnamentLayer({
+    super.key,
+    required this.ornaments,
+    this.style = DsCardStyle.blossom,
+    this.inks,
+    this.foreground = false,
+    this.borderRadius,
+    this.child,
+  });
 
-void _paintSprig(
-  Canvas canvas,
-  Offset corner,
-  double reach,
-  DsSoftFrameColors colors,
-) {
-  // A stem curving in from the corner, leaves alternating along it.
-  final start = corner + Offset(-reach * 0.05, reach * 0.62);
-  final end = corner + Offset(reach * 0.78, reach * 0.06);
-  final control = corner + Offset(reach * 0.22, reach * 0.12);
-  final stem = Path()
-    ..moveTo(start.dx, start.dy)
-    ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
-  final leafPaint = Paint()
-    ..shader = LinearGradient(
-      colors: [colors.flourishDeep, colors.flourish],
-    ).createShader(Rect.fromPoints(corner, corner + Offset(reach, reach)));
-  canvas.drawPath(
-    stem,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, reach * 0.025)
-      ..strokeCap = StrokeCap.round
-      ..color = colors.flourishDeep,
-  );
-  final metric = stem.computeMetrics().first;
-  const stops = [0.18, 0.34, 0.5, 0.66, 0.82];
-  for (var i = 0; i < stops.length; i++) {
-    final tangent = metric.getTangentForOffset(metric.length * stops[i]);
-    if (tangent == null) continue;
-    final side = i.isEven ? -1 : 1;
-    final angle = -tangent.angle + side * 0.75;
-    canvas.drawPath(
-      _leaf(tangent.position, angle, reach * (0.3 - i * 0.025)),
-      leafPaint,
+  final List<DsOrnamentSpec> ornaments;
+
+  /// The style whose inks colour the ornaments, unless [inks] is given.
+  final DsCardStyle style;
+  final DsOrnamentInks? inks;
+  final bool foreground;
+  final BorderRadius? borderRadius;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final painter = _OrnamentPainter(
+      ornaments: ornaments,
+      inks: inks ?? DsCardRecipe.of(context, style).inks,
+      rtl: Directionality.of(context) == TextDirection.rtl,
+      borderRadius: borderRadius,
+    );
+    return CustomPaint(
+      painter: foreground ? null : painter,
+      foregroundPainter: foreground ? painter : null,
+      child: child,
     );
   }
-  // The tip leaf.
-  canvas.drawPath(
-    _leaf(end, -metric.getTangentForOffset(metric.length)!.angle, reach * 0.2),
-    leafPaint,
-  );
 }
 
-void _paintBlossom(
-  Canvas canvas,
-  Offset center,
-  double radius,
-  DsSoftFrameColors colors,
-) {
-  // A leaf behind, reaching toward the start side.
-  canvas.drawPath(
-    _leaf(center, math.pi * 1.08, radius * 2.1),
-    Paint()..color = colors.flourishDeep.withValues(alpha: 0.75),
-  );
-  // Five round petals.
-  final petal = Paint()
-    ..shader = RadialGradient(
-      colors: [
-        DsColors.white.withValues(alpha: 0.9),
-        colors.flourish,
-        colors.flourishDeep,
-      ],
-      stops: const [0, 0.55, 1],
-    ).createShader(Rect.fromCircle(center: center, radius: radius * 1.5));
-  for (var i = 0; i < 5; i++) {
-    final a = -math.pi / 2 + i * math.pi * 2 / 5;
-    final c = center + Offset(math.cos(a), math.sin(a)) * radius * 0.62;
-    final m = Matrix4.identity()
-      ..translateByDouble(c.dx, c.dy, 0, 1)
-      ..rotateZ(a + math.pi / 2);
-    final oval = Path()
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: radius * 0.95,
-          height: radius * 1.2,
-        ),
-      );
-    canvas.drawPath(oval.transform(m.storage), petal);
+class _OrnamentPainter extends CustomPainter {
+  const _OrnamentPainter({
+    required this.ornaments,
+    required this.inks,
+    required this.rtl,
+    this.borderRadius,
+  });
+
+  final List<DsOrnamentSpec> ornaments;
+  final DsOrnamentInks inks;
+  final bool rtl;
+  final BorderRadius? borderRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    final rect = Offset.zero & size;
+    final br = borderRadius;
+    if (br == null) {
+      canvas.clipRect(rect);
+    } else {
+      canvas.clipRRect(br.toRRect(rect));
+    }
+    paintDsOrnaments(canvas, size, ornaments, inks, rtl: rtl);
+    canvas.restore();
   }
-  // The heart: a few gold stamens.
-  final stamen = Paint()..color = DsColors.gold400.withValues(alpha: 0.9);
-  for (var i = 0; i < 6; i++) {
-    final a = i * math.pi / 3 + 0.3;
-    canvas.drawCircle(
-      center + Offset(math.cos(a), math.sin(a)) * radius * 0.22,
-      math.max(0.8, radius * 0.06),
-      stamen,
-    );
-  }
-  canvas.drawCircle(
-    center,
-    radius * 0.12,
-    Paint()..color = colors.flourishDeep,
-  );
+
+  @override
+  bool hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_OrnamentPainter old) =>
+      old.inks != inks ||
+      old.rtl != rtl ||
+      old.borderRadius != borderRadius ||
+      !_sameSpecs(old.ornaments, ornaments);
 }
 
-void _paintSilk(Canvas canvas, Size size, DsSoftFrameColors colors) {
-  final w = size.width;
-  final h = size.height;
-  // Kept to the corner, so it never runs under a label.
-  final u = size.shortestSide * 0.68;
-  // The fold: a band whose two edges ripple out of the bottom-start corner.
-  final band = Path()
-    ..moveTo(0, h - u * 0.42)
-    ..cubicTo(u * 0.22, h - u * 0.5, u * 0.28, h - u * 0.12, u * 0.72, h)
-    ..lineTo(u * 0.32, h)
-    ..cubicTo(u * 0.2, h - u * 0.1, u * 0.1, h - u * 0.2, 0, h - u * 0.16)
-    ..close();
-  final bounds = Rect.fromLTWH(0, h - u * 0.5, math.min(w, u * 0.75), u * 0.5);
-  canvas.drawPath(
-    band,
-    Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [colors.flourishDeep, colors.flourish, colors.flourishDeep],
-        stops: const [0, 0.5, 1],
+// ---------------------------------------------------------------------------
+// Figures
+// ---------------------------------------------------------------------------
+
+/// A hero number set in the style's figure gradient, like ink catching light.
+class DsFigure extends StatelessWidget {
+  const DsFigure(
+    this.value, {
+    super.key,
+    required this.textStyle,
+    this.style = DsCardStyle.blossom,
+  });
+
+  final String value;
+  final TextStyle textStyle;
+  final DsCardStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DsCardRecipe.of(context, style).figure;
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: colors,
       ).createShader(bounds),
-  );
-  // The light along the crest of the satin.
-  final crest = Path()
-    ..moveTo(0, h - u * 0.33)
-    ..cubicTo(u * 0.2, h - u * 0.4, u * 0.27, h - u * 0.1, u * 0.56, h);
-  canvas.drawPath(
-    crest,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, u * 0.025)
-      ..strokeCap = StrokeCap.round
-      ..color = DsColors.white.withValues(alpha: 0.55),
-  );
-}
-
-void _paintSwell(Canvas canvas, Size size, DsSoftFrameColors colors) {
-  final w = size.width;
-  final h = size.height;
-  // Kept to the corner, so it never runs under a label.
-  final u = size.shortestSide * 0.72;
-  for (var layer = 0; layer < 2; layer++) {
-    final lift = u * (0.42 - layer * 0.14);
-    final swell = Path()
-      ..moveTo(w - u * (0.95 - layer * 0.2), h)
-      ..cubicTo(w - u * 0.5, h - lift * 0.2, w - u * 0.2, h - lift * 0.6, w,
-          h - lift)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(
-      swell,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            (layer == 0 ? colors.flourish : colors.flourishDeep)
-                .withValues(alpha: 0.55),
-            colors.flourish.withValues(alpha: 0.12),
-          ],
-        ).createShader(Rect.fromLTWH(w - u, h - lift, u, lift)),
+      child: Text(value, style: textStyle.copyWith(color: DsColors.white)),
     );
   }
 }
@@ -592,19 +461,19 @@ enum DsHaloAccent {
   glint,
 }
 
-/// An icon resting on a soft blush halo, with an optional [accent] at its
-/// top-end. The leading mark of a [DsSoftFrame] tile.
+/// An icon resting on a soft halo in the style's blush, with an optional
+/// [accent] at its top-end. The leading mark of a [DsSoftFrame] card.
 class DsIconHalo extends StatelessWidget {
   const DsIconHalo({
     super.key,
     required this.icon,
-    this.tone = DsFrameTone.rose,
+    this.style = DsCardStyle.blossom,
     this.size = 44,
     this.accent = DsHaloAccent.none,
   });
 
   final IconData icon;
-  final DsFrameTone tone;
+  final DsCardStyle style;
 
   /// The halo's height; it is a little wider than tall.
   final double size;
@@ -612,19 +481,21 @@ class DsIconHalo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = DsSoftFrameColors.of(context, tone);
+    final recipe = DsCardRecipe.of(context, style);
     return ExcludeSemantics(
       child: SizedBox(
         width: size * 1.5,
         height: size * 1.1,
         child: CustomPaint(
           painter: _HaloPainter(
-            colors: colors,
+            halo: recipe.halo,
+            ink: recipe.ink,
+            sheen: recipe.onDark ? 0.14 : 0.5,
             accent: accent,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
           child: Center(
-            child: Icon(icon, size: size * 0.56, color: colors.ink),
+            child: Icon(icon, size: size * 0.56, color: recipe.ink),
           ),
         ),
       ),
@@ -634,12 +505,16 @@ class DsIconHalo extends StatelessWidget {
 
 class _HaloPainter extends CustomPainter {
   const _HaloPainter({
-    required this.colors,
+    required this.halo,
+    required this.ink,
+    required this.sheen,
     required this.accent,
     required this.rtl,
   });
 
-  final DsSoftFrameColors colors;
+  final Color halo;
+  final Color ink;
+  final double sheen;
   final DsHaloAccent accent;
   final bool rtl;
 
@@ -657,11 +532,15 @@ class _HaloPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           center: const Alignment(-0.2, -0.3),
-          colors: [
-            colors.halo.withValues(alpha: 0.95),
-            colors.halo.withValues(alpha: 0.45),
-          ],
+          colors: [halo, halo.withValues(alpha: halo.a * 0.45)],
         ).createShader(blob),
+    );
+    // A pearl highlight on the halo's shoulder.
+    paintDsLightBloom(
+      canvas,
+      blob.topLeft + Offset(blob.width * 0.32, blob.height * 0.3),
+      h * 0.32,
+      DsColors.white.withValues(alpha: sheen),
     );
     canvas.restore();
 
@@ -671,25 +550,24 @@ class _HaloPainter extends CustomPainter {
       rtl ? center.dx - h * 0.62 : center.dx + h * 0.62,
       center.dy - h * 0.42,
     );
-    final ink = Paint()..color = colors.ink;
     switch (accent) {
       case DsHaloAccent.none:
         break;
       case DsHaloAccent.heart:
         canvas.drawPath(
           dsHeartPath(Rect.fromCenter(center: anchor, width: s, height: s)),
-          ink,
+          Paint()..color = ink,
         );
       case DsHaloAccent.sparkles:
         final dir = rtl ? -1.0 : 1.0;
-        drawDsSparkle(canvas, anchor, s * 0.55, ink);
-        drawDsSparkle(
+        paintDsSparkle(canvas, anchor, s * 0.55, ink);
+        paintDsSparkle(
           canvas,
           anchor + Offset(dir * s * 0.55, s * 0.75),
           s * 0.32,
           ink,
         );
-        drawDsSparkle(
+        paintDsSparkle(
           canvas,
           anchor + Offset(-dir * s * 0.35, s * 0.95),
           s * 0.24,
@@ -700,37 +578,24 @@ class _HaloPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(1.2, s * 0.14)
           ..strokeCap = StrokeCap.round
-          ..color = colors.ink;
-        for (final a in const [-0.9, -0.2, 0.5]) {
+          ..color = ink;
+        // Three short rays fanning up and out, like a ping.
+        final origin = anchor + Offset(rtl ? s * 0.5 : -s * 0.5, s * 0.6);
+        for (final a in const [-1.35, -0.8, -0.25]) {
           final angle = rtl ? math.pi - a : a;
           final d = Offset(math.cos(angle), math.sin(angle));
-          canvas.drawLine(
-            anchor + d * s * 0.2,
-            anchor + d * s * 0.75,
-            stroke,
-          );
+          canvas.drawLine(origin + d * s * 0.7, origin + d * s * 1.25, stroke);
         }
     }
   }
 
   @override
   bool shouldRepaint(_HaloPainter old) =>
-      old.colors != colors || old.accent != accent || old.rtl != rtl;
-}
-
-/// A four-point sparkle centred on [c], [r] from centre to tip.
-void drawDsSparkle(Canvas canvas, Offset c, double r, Paint paint) {
-  final k = r * 0.16;
-  canvas.drawPath(
-    Path()
-      ..moveTo(c.dx, c.dy - r)
-      ..quadraticBezierTo(c.dx + k, c.dy - k, c.dx + r, c.dy)
-      ..quadraticBezierTo(c.dx + k, c.dy + k, c.dx, c.dy + r)
-      ..quadraticBezierTo(c.dx - k, c.dy + k, c.dx - r, c.dy)
-      ..quadraticBezierTo(c.dx - k, c.dy - k, c.dx, c.dy - r)
-      ..close(),
-    paint,
-  );
+      old.halo != halo ||
+      old.ink != ink ||
+      old.sheen != sheen ||
+      old.accent != accent ||
+      old.rtl != rtl;
 }
 
 // ---------------------------------------------------------------------------
@@ -785,8 +650,8 @@ class _HeartPainter extends CustomPainter {
   bool shouldRepaint(_HeartPainter old) => old.color != color;
 }
 
-/// Two fading hairlines meeting at a small heart: the reference tiles'
-/// divider between a figure and what it counts.
+/// Two fading hairlines meeting at a small heart: the divider between a
+/// figure and what it counts.
 class DsHeartDivider extends StatelessWidget {
   const DsHeartDivider({
     super.key,

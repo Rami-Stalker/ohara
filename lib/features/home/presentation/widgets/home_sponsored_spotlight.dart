@@ -112,13 +112,25 @@ class _SpotlightCard extends StatelessWidget {
     final jewel = storeTierJewel(slot.storeTier);
     final cover = product.coverUrl;
 
-    return SurfaceCard(
+    // A featured slot, so a little bolder than the cards around it: rose
+    // glass with petals drifting over the copy's top corner.
+    return DsSoftFrame(
+      style: DsCardStyle.blossom,
+      radius: DsRadius.card,
       padding: EdgeInsets.zero,
-      elevation: DsCardElevation.medium,
+      ornaments: const [
+        DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.topEnd, scale: 0.9),
+        DsOrnamentSpec(
+          DsOrnamentKind.petals,
+          corner: DsCorner.topEnd,
+          scale: 0.55,
+          opacity: 0.7,
+        ),
+      ],
       onTap: onTap,
       semanticLabel: l10n.homeSpotlightCardLabel(product.title, slot.storeName),
-      child: ClipRRect(
-        borderRadius: DsRadius.borderCard,
+      child: ClipPath(
+        clipper: const DsFrameClipper(radius: DsRadius.card),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -26,7 +26,10 @@ export 'package:ohara/core/design_system/components/cards/surface_card.dart';
 // Chips & filters
 export 'package:ohara/core/design_system/components/chips/ds_chip.dart';
 // Decorations & ornaments
+export 'package:ohara/core/design_system/components/decorations/ds_botanicals.dart';
+export 'package:ohara/core/design_system/components/decorations/ds_card_style.dart';
 export 'package:ohara/core/design_system/components/decorations/ds_frame_shape.dart';
+export 'package:ohara/core/design_system/components/decorations/ds_framed.dart';
 export 'package:ohara/core/design_system/components/decorations/ds_ornaments.dart';
 export 'package:ohara/core/design_system/components/decorations/ds_soft_frame.dart';
 export 'package:ohara/core/design_system/components/dialogs/ds_dialog.dart';

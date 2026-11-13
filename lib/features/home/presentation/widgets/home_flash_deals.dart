@@ -110,8 +110,9 @@ class _FlashDealCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: DsRadius.borderLg,
+          DsFramedImage(
+            radius: DsFrame.imageRadius,
+            glow: c.primary.withValues(alpha: 0.16),
             child: Stack(
               children: [
                 AspectRatio(

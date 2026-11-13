@@ -34,19 +34,37 @@ class HomeLoyaltyCard extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+      // Membership is a featured moment: the couture card, deep rose into
+      // mauve, with a flowering bough across its corner and petals drifting
+      // under the figures.
       child: GestureDetector(
         onTap: () => context.push(RoutePaths.rewards),
-        child: Container(
-          padding: const EdgeInsets.all(DsSpacing.lg),
-          decoration: BoxDecoration(
-            gradient: context.rewardsGradient,
-            borderRadius: DsRadius.borderXxl,
-            boxShadow: context.glowShadow(
-              context.dsColors.primary,
-              blur: 28,
-              alpha: 0.28,
+        child: DsSoftFrame(
+          style: DsCardStyle.couture,
+          // The figures own the top; the ornament lives below them: a large
+          // blossom watermark in the far corner, petals and a glint of gold.
+          ornaments: const [
+            DsOrnamentSpec(DsOrnamentKind.blobs, scale: 1, opacity: 0.8),
+            DsOrnamentSpec(
+              DsOrnamentKind.blossom,
+              corner: DsCorner.bottomEnd,
+              scale: 0.42,
+              opacity: 0.32,
             ),
-          ),
+            DsOrnamentSpec(
+              DsOrnamentKind.petals,
+              corner: DsCorner.bottomStart,
+              scale: 0.5,
+              opacity: 0.6,
+            ),
+            DsOrnamentSpec(
+              DsOrnamentKind.sparkles,
+              corner: DsCorner.bottomEnd,
+              scale: 0.3,
+            ),
+          ],
+          radius: DsFrame.heroRadius,
+          padding: const EdgeInsets.all(DsSpacing.lg),
           child: _LoyaltyBody(loyalty: loyalty),
         ),
       ),

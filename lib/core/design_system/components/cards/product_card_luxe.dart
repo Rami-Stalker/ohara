@@ -68,9 +68,10 @@ class ProductCardLuxe extends StatelessWidget {
   }
 }
 
-/// The image plate: rounded artwork, an optional discount flag, and the
-/// product's own interaction floating on glass so it stays legible over any
-/// photo.
+/// The image plate: the artwork in Ohara's soft frame with a pearl bevel and
+/// a faint rose glow, an optional discount flag, and the product's own
+/// interaction floating on glass so it stays legible over any photo. No card
+/// around it: the photograph is the card.
 class _Image extends StatelessWidget {
   const _Image({required this.product});
 
@@ -78,8 +79,9 @@ class _Image extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(DsRadius.image),
+    return DsFramedImage(
+      radius: DsFrame.imageRadius,
+      glow: context.dsColors.primary.withValues(alpha: 0.14),
       child: AspectRatio(
         aspectRatio: ProductCardLuxe.imageAspectRatio,
         child: Stack(
