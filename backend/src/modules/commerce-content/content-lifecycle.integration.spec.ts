@@ -7,12 +7,14 @@ import {
   CommerceContentModerationStatus,
   CommerceContentStatus,
   CommerceContentVisibility,
+  MediaAssetStatus,
   MediaType,
   PrismaClient,
   UserRole,
 } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { MediaService } from '../media/media.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { CacheService } from '../../common/cache/cache.service';
 import { AuditService } from '../auth/audit.service';
@@ -72,7 +74,30 @@ interface World {
   moderation: ContentModerationService;
 }
 
-function build(tx: Tx): World {
+/**
+ * Media ownership is not what these cases are about, and their URLs are
+ * placeholders; the case under «Media» swaps in the real service.
+ */
+const anyMedia = {
+  assertOwnUploads: async () => {},
+  markAttached: async () => 0,
+} as unknown as MediaService;
+
+/** The real media service, serving files the way the local disk driver does. */
+function mediaOn(db: PrismaService): MediaService {
+  return new MediaService(
+    db,
+    // An origin is configured, as production requires (MEDIA_PUBLIC_ORIGIN).
+    {
+      get: (key: string) =>
+        key === 'media.publicOrigin' ? 'https://api.ohara.test' : undefined,
+    } as never,
+    { name: 'local', publicUrl: (key: string) => `/media/files/${key}` } as never,
+    {} as never,
+  );
+}
+
+function build(tx: Tx, media: (db: PrismaService) => MediaService = () => anyMedia): World {
   const db = asPrisma(tx);
   const events = new EventEmitter2();
   const config = new ConfigService({});
@@ -92,6 +117,7 @@ function build(tx: Tx): World {
       new CacheService(),
       new ProductTagPolicyService(db, config),
       moderation,
+      media(db),
     ),
     interactions: new ContentInteractionsService(
       db,
@@ -102,7 +128,11 @@ function build(tx: Tx): World {
   };
 }
 
-function dbTest(name: string, body: (world: World) => Promise<void>): void {
+function dbTest(
+  name: string,
+  body: (world: World) => Promise<void>,
+  media?: (db: PrismaService) => MediaService,
+): void {
   test(name, async (t) => {
     if (!reachable) {
       t.skip('no database reachable');
@@ -113,7 +143,7 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
       await prisma.$transaction(
         async (tx) => {
           try {
-            await body(build(tx));
+            await body(build(tx, media));
           } catch (error) {
             failure = error;
           }
@@ -515,3 +545,79 @@ dbTest('a piece its author deleted cannot be removed and so never reinstated', a
     /ALREADY_DELETED_BY_AUTHOR/,
   );
 });
+
+// ── Media ───────────────────────────────────────────────────────────────────
+
+/** An upload of hers — the URL, and the resized copy, the upload answered. */
+async function uploaded(db: PrismaService, ownerId: string) {
+  const stem = `test/${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  await db.mediaAsset.create({
+    data: {
+      ownerId,
+      driver: 'local',
+      storageKey: `${stem}.jpg`,
+      mimeType: 'image/jpeg',
+      byteSize: 1000,
+      checksum: stem,
+      variants: [480],
+      purpose: 'post',
+    },
+  });
+  return { url: `/media/files/${stem}.jpg`, thumbnail: `/media/files/${stem}@480.webp` };
+}
+
+const notUploaded = (error: { response?: { code?: string } }) =>
+  error.response?.code === 'MEDIA_NOT_UPLOADED';
+
+dbTest(
+  'a post carries only her own uploads, and keeps what it already had',
+  async (world) => {
+    const { seller, shopper } = await cast(world.db);
+    // Customers publish through the same path, so the rule is hers too.
+    const post = (author: AuthUser, media: object[]) =>
+      world.content.create(author, {
+        content_type: 'product_post',
+        body: 'وصلت التشكيلة',
+        payload: { caption: 'وصلت التشكيلة' },
+        media,
+      } as never);
+
+    for (const media of [
+      { url: 'https://tracker.example/pixel.jpg', type: MediaType.image },
+      { ...(await uploaded(world.db, seller.id)), type: MediaType.image, thumbnail_url: 'http://tracker.example/t.jpg' },
+      { url: (await uploaded(world.db, seller.id)).url, type: MediaType.image, streaming_url: 'https://cdn.elsewhere.example/v.m3u8' },
+    ]) {
+      await assert.rejects(post(seller, [media]), notUploaded, JSON.stringify(media));
+    }
+    // A shopper cannot borrow the boutique's photograph either.
+    const hers = await uploaded(world.db, seller.id);
+    await assert.rejects(post(shopper, [{ url: hers.url, type: MediaType.image }]), notUploaded);
+
+    const mine = await uploaded(world.db, seller.id);
+    const draft = await post(seller, [
+      { url: mine.url, thumbnail_url: mine.thumbnail, type: MediaType.image },
+    ]);
+    const asset = await world.db.mediaAsset.findFirstOrThrow({
+      where: { storageKey: mine.url.replace('/media/files/', '') },
+    });
+    assert.equal(asset.status, MediaAssetStatus.ATTACHED, 'claimed, so the sweeper keeps it');
+
+    // An edit may send back what is already there — including a link saved
+    // before the rule — but cannot add a new outside one.
+    await world.db.commerceContentMedia.create({
+      data: { contentId: draft.id, url: 'https://legacy.example/old.jpg', sortOrder: 1 },
+    });
+    const kept = [
+      { url: mine.url, thumbnail_url: mine.thumbnail, type: MediaType.image },
+      { url: 'https://legacy.example/old.jpg', type: MediaType.image },
+    ];
+    await world.content.update(seller, draft.id, { media: kept } as never);
+    await assert.rejects(
+      world.content.update(seller, draft.id, {
+        media: [...kept, { url: 'https://tracker.example/new.jpg', type: MediaType.image }],
+      } as never),
+      notUploaded,
+    );
+  },
+  mediaOn,
+);

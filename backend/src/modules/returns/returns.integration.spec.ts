@@ -11,6 +11,7 @@ import {
   PrismaClient,
   ReturnCostBearer,
   ReturnReason,
+  MediaAssetStatus,
   ReturnStatus,
   SellerOrderStatus,
   UserRole,
@@ -27,6 +28,7 @@ import { LoyaltyService } from '../finance/loyalty.service';
 import { LedgerService } from '../ledger/ledger.service';
 import { WalletService } from '../ledger/wallet.service';
 import { InventoryReservationService } from '../orders/workflow/inventory-reservation.service';
+import { MediaService } from '../media/media.service';
 import { SellerOrderWorkflowService } from '../orders/workflow/seller-order-workflow.service';
 import { ReturnRefundsService } from './return-refunds.service';
 import { ReturnsService } from './returns.service';
@@ -145,7 +147,14 @@ function build(tx: Tx): World {
   // standing has no extra return days — so the benefit lookup is stubbed to the
   // Q56 default rather than wired to a real profile.
   const valueBenefits = { configFor: async () => null } as never;
-  const returns = new ReturnsService(db, refunds, disputes, workflow, valueBenefits);
+  const returns = new ReturnsService(
+    db,
+    refunds,
+    disputes,
+    workflow,
+    valueBenefits,
+    mediaOn(db),
+  );
   return { tx, ledger, wallets, commissions, refunds, returns };
 }
 
@@ -154,6 +163,43 @@ function build(tx: Tx): World {
 let seq = 0;
 const uniq = (tag: string) => `${Date.now()}${(seq += 1)}${tag}`;
 const syp = (value: string | number) => Money.of(value, Currency.SYP);
+
+/**
+ * The real media service, over the same transaction, serving public files
+ * the way the local disk driver does. Evidence is checked against real
+ * `MediaAsset` rows, so these cases upload the photograph first, as the app
+ * does.
+ */
+function mediaOn(db: PrismaService): MediaService {
+  return new MediaService(
+    db,
+    // An origin is configured, as production requires (MEDIA_PUBLIC_ORIGIN).
+    {
+      get: (key: string) =>
+        key === 'media.publicOrigin' ? 'https://api.ohara.test' : undefined,
+    } as never,
+    { name: 'local', publicUrl: (key: string) => `/media/files/${key}` } as never,
+    {} as never,
+  );
+}
+
+/** A photograph she uploaded for a return — the URL the upload answered. */
+async function evidenceOf(world: World, ownerId: string): Promise<string> {
+  const key = `test/${uniq('evidence')}.jpg`;
+  await world.tx.mediaAsset.create({
+    data: {
+      ownerId,
+      driver: 'local',
+      storageKey: key,
+      mimeType: 'image/jpeg',
+      byteSize: 1000,
+      checksum: uniq('sum'),
+      variants: [],
+      purpose: 'return_evidence',
+    },
+  });
+  return `/media/files/${key}`;
+}
 
 async function makeUser(tx: Tx, tag: string, role: UserRole = UserRole.CUSTOMER) {
   const u = uniq(tag);
@@ -359,7 +405,7 @@ dbTest(
     const created = await world.returns.request(parcel.customer, {
       sellerOrderId: parcel.sellerOrder.id,
       reason: ReturnReason.DEFECTIVE,
-      evidence: ['https://media.reem.test/proof.jpg'],
+      evidence: [await evidenceOf(world, parcel.customer.id)],
       items: [{ orderItemId: parcel.item.id, quantity: parcel.item.quantity }],
     });
 
@@ -576,7 +622,7 @@ dbTest('an excluded category refuses a change of mind', async (world) => {
   const created = await world.returns.request(parcel.customer, {
     sellerOrderId: parcel.sellerOrder.id,
     reason: ReturnReason.WRONG_ITEM,
-    evidence: ['https://media.reem.test/wrong.jpg'],
+    evidence: [await evidenceOf(world, parcel.customer.id)],
     items: [{ orderItemId: parcel.item.id, quantity: 1 }],
   });
   assert.equal(created.status, ReturnStatus.REQUESTED);
@@ -661,7 +707,7 @@ dbTest('a refusal can be escalated, and the escalation freezes money', async (wo
   const created = await world.returns.request(parcel.customer, {
     sellerOrderId: parcel.sellerOrder.id,
     reason: ReturnReason.NOT_AS_DESCRIBED,
-    evidence: ['https://media.reem.test/label.jpg'],
+    evidence: [await evidenceOf(world, parcel.customer.id)],
     items: [{ orderItemId: parcel.item.id, quantity: 1 }],
   });
   await world.returns.reject(parcel.seller, created.id, 'المقاس مطابق للوصف');
@@ -841,7 +887,7 @@ dbTest('an exchange moves goods and no money', async (world) => {
   const created = await world.returns.request(parcel.customer, {
     sellerOrderId: parcel.sellerOrder.id,
     reason: ReturnReason.WRONG_ITEM,
-    evidence: ['https://media.reem.test/wrong.jpg'],
+    evidence: [await evidenceOf(world, parcel.customer.id)],
     items: [{ orderItemId: parcel.item.id, quantity: parcel.item.quantity }],
   });
   await bringItBack(world, parcel, created.id, ReturnCostBearer.SELLER);
@@ -903,4 +949,38 @@ dbTest('the sweep settles what the seller has confirmed receiving', async (world
     where: { id: created.id },
   });
   assert.equal(settled.status, ReturnStatus.REFUNDED);
+});
+
+dbTest('evidence must be her own upload, served from here', async (world) => {
+  const parcel = await makeParcel(world);
+  const ask = (evidence: string[]) =>
+    world.returns.request(parcel.customer, {
+      sellerOrderId: parcel.sellerOrder.id,
+      reason: ReturnReason.DEFECTIVE,
+      evidence,
+      items: [{ orderItemId: parcel.item.id, quantity: 1 }],
+    });
+  const refused = (error: { response?: { code?: string } }) =>
+    error.response?.code === 'MEDIA_NOT_UPLOADED';
+
+  // A server she runs would see the boutique and the arbitrator open it, and
+  // could change the picture after the decision.
+  await assert.rejects(ask(['https://tracker.example/proof.jpg']), refused);
+  // Somebody else's upload is not her evidence either.
+  const stranger = await makeUser(world.tx, 'stranger');
+  await assert.rejects(ask([await evidenceOf(world, stranger.id)]), refused);
+  // Her own key, on a host that is not ours, is still somebody else's server.
+  const own = await evidenceOf(world, parcel.customer.id);
+  await assert.rejects(ask([`https://evil.example${own}`]), refused);
+  assert.equal(
+    await world.tx.returnRequest.count({ where: { sellerOrderId: parcel.sellerOrder.id } }),
+    0,
+    'a refused claim leaves nothing behind',
+  );
+
+  await ask([own]);
+  const asset = await world.tx.mediaAsset.findFirstOrThrow({
+    where: { storageKey: own.replace('/media/files/', '') },
+  });
+  assert.equal(asset.status, MediaAssetStatus.ATTACHED, 'claimed, so the sweeper keeps it');
 });

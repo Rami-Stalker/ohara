@@ -444,40 +444,69 @@ export class MediaService {
   }
 
   /**
-   * Refuses any image a seller attaches that is not her own upload here.
+   * Refuses any media URL a user saves that is not her own upload here.
    *
-   * Every media field used to accept any `http(s)` URL, so a listing could
-   * point at a server its seller ran: it saw the address of every shopper
-   * who scrolled past, could swap the picture after moderation approved it,
-   * and could serve it over plain `http`. A competitor's photographs could
-   * be borrowed the same way. Now a URL must name a public upload on this
-   * platform, owned by [ownerId], at the address this platform serves it
-   * from — or be one of [keep], the URLs already on the record being edited,
-   * so a gallery saved before this rule (the demo dataset is full of
-   * external links) can still be re-saved unchanged.
+   * Every media field used to accept any `http(s)` URL, so a listing, a
+   * profile photo, a review, a post or a return claim could point at a server
+   * its author ran: it saw the address of every viewer, could swap the
+   * picture after moderation approved it, and could serve it over plain
+   * `http`. A competitor's photographs could be borrowed the same way. Now a
+   * URL must name a public upload on this platform, owned by [ownerId], at the
+   * address this platform serves it from — or be one of [keep], the URLs
+   * already on the record being edited, so a record saved before this rule
+   * (the demo dataset is full of external links) can be re-saved unchanged.
+   *
+   * A resized copy (`…@480.webp`) counts as the upload it was made from, when
+   * that upload has it: it is the `thumbnail_url` the upload response hands
+   * back, and a client that stores it is doing exactly what it was told.
    */
   async assertOwnUploads(
     ownerId: string,
     urls: readonly (string | null | undefined)[],
-    keep: Iterable<string> = [],
+    keep: Iterable<string | null | undefined> = [],
   ): Promise<void> {
     const kept = new Set(keep);
-    const keys = new Map<string, string>();
+    const keys = new Set<string>();
+    const copies: { stem: string; width: number }[] = [];
     for (const url of urls) {
       if (!url || kept.has(url)) continue;
       const key = this.keyFromUrl(url);
       if (!key || !this.servedFromHere(url, key)) throw this.notOurs();
-      keys.set(key, url);
+      const copy = key.match(VARIANT_KEY);
+      if (copy) copies.push({ stem: copy[1], width: Number(copy[2]) });
+      else keys.add(key);
     }
-    if (keys.size === 0) return;
-    const owned = await this.prisma.mediaAsset.count({
-      where: {
-        storageKey: { in: [...keys.keys()] },
-        ownerId,
-        visibility: MediaVisibility.PUBLIC,
-      },
-    });
-    if (owned !== keys.size) throw this.notOurs();
+
+    if (keys.size) {
+      const owned = await this.prisma.mediaAsset.count({
+        where: {
+          storageKey: { in: [...keys] },
+          ownerId,
+          visibility: MediaVisibility.PUBLIC,
+        },
+      });
+      if (owned !== keys.size) throw this.notOurs();
+    }
+
+    if (copies.length) {
+      const originals = await this.prisma.mediaAsset.findMany({
+        where: {
+          ownerId,
+          visibility: MediaVisibility.PUBLIC,
+          OR: copies.map(({ stem }) => ({ storageKey: { startsWith: `${stem}.` } })),
+        },
+        select: { storageKey: true, variants: true },
+      });
+      const found = copies.every(({ stem, width }) =>
+        originals.some(
+          (asset) =>
+            asset.variants.includes(width) &&
+            asset.storageKey.startsWith(`${stem}.`) &&
+            /^[a-z0-9]+$/i.test(asset.storageKey.slice(stem.length + 1)),
+        ),
+      );
+      if (!found) throw this.notOurs();
+    }
   }
 
   private notOurs() {
@@ -686,6 +715,9 @@ export class MediaService {
     }
   }
 }
+
+/** `2026/08/<uuid>@480.webp` → the stem `2026/08/<uuid>` and the width. */
+const VARIANT_KEY = /^(.+)@(\d+)\.webp$/;
 
 /**
  * `2026/08/<uuid>.jpg` → `2026/08/<uuid>@480.webp`.

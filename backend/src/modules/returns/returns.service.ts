@@ -21,6 +21,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { OrderEventCopy } from '../../common/orders/order-event-copy';
 import { ValueBenefitService } from '../value/value-benefit.service';
 import { DisputesService } from '../finance/disputes.service';
+import { MediaService } from '../media/media.service';
 import {
   SellerOrderWorkflowService,
   actorOf,
@@ -134,6 +135,7 @@ export class ReturnsService {
     private readonly disputes: DisputesService,
     private readonly workflow: SellerOrderWorkflowService,
     private readonly valueBenefits: ValueBenefitService,
+    private readonly media: MediaService,
   ) {}
 
   /**
@@ -225,6 +227,11 @@ export class ReturnsService {
 
     const sellerOrder = await this.loadParcel(input.sellerOrderId);
     this.assertCustomer(sellerOrder, user);
+    // Her own uploads, served from here. The boutique and whoever arbitrates
+    // both open these, so a link to a server she ran would learn who looked
+    // and when — and could change the photograph after the decision. See
+    // `MediaService.assertOwnUploads`.
+    await this.media.assertOwnUploads(user.id, input.evidence ?? []);
 
     const claimed = await this.claimedQuantities(sellerOrder.id, this.prisma);
     const parcel = {
@@ -309,6 +316,12 @@ export class ReturnsService {
 
       return request;
     });
+    // Claimed, or the orphan sweeper deletes the evidence a day later — while
+    // the boutique may still be deciding, and long before a dispute would
+    // need it.
+    if (input.evidence?.length) {
+      await this.media.markAttached(user.id, input.evidence);
+    }
 
     return this.detail(user, created.id);
   }

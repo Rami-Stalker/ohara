@@ -28,6 +28,7 @@ import {
   serializeCommerceContentType,
 } from '../../common/serializers';
 import { CommerceContentRepository } from './commerce-content.repository';
+import { MediaService } from '../media/media.service';
 import { ContentTypeRegistryService } from './content-type-registry.service';
 import {
   CommerceContentMediaInputDto,
@@ -125,6 +126,20 @@ export function withDerivedFrames(
   };
 }
 
+/**
+ * Every URL a piece's media carries. `streaming_url` included: nothing on the
+ * platform produces one — there is no transcoder, and no client sends or plays
+ * it — so the only value a client could put there is one of its own uploads,
+ * and anything else is the same outside link the other two fields refuse.
+ */
+function mediaUrls(media: readonly CommerceContentMediaInputDto[] | undefined): string[] {
+  return (media ?? []).flatMap((item) =>
+    [item.url, item.thumbnail_url, item.streaming_url].filter(
+      (url): url is string => !!url,
+    ),
+  );
+}
+
 @Injectable()
 export class CommerceContentService {
   constructor(
@@ -134,6 +149,7 @@ export class CommerceContentService {
     private readonly cache: CacheService,
     private readonly tagPolicy: ProductTagPolicyService,
     private readonly moderation: ContentModerationService,
+    private readonly media: MediaService,
   ) {}
 
   listTypes(includeInactive = false) {
@@ -155,6 +171,7 @@ export class CommerceContentService {
     const payload = withDerivedFrames(definition, dto.payload, dto.media ?? []);
     this.registry.validatePayload(definition, payload);
     this.assertMediaFits(definition, dto.media ?? []);
+    await this.media.assertOwnUploads(user.id, mediaUrls(dto.media));
 
     const productTags = await this.productTagCreates(user, dto.product_tags ?? []);
     const scheduledAt = this.futureDate(dto.scheduled_at, 'scheduled_at');
@@ -193,6 +210,7 @@ export class CommerceContentService {
       productTags: productTags.length ? { create: productTags } : undefined,
     });
 
+    await this.media.markAttached(user.id, mediaUrls(dto.media));
     await this.saveVersion(user.id, content.id, 'Initial draft');
     this.invalidateFeeds();
     return this.getMine(user, content.id);
@@ -219,7 +237,20 @@ export class CommerceContentService {
     // The format's rules hold for an edit exactly as for a first draft: a
     // reel edited down to no video is not a reel, and a story edited up to
     // nine frames is not the format the viewer will be shown.
-    if (dto.media !== undefined) this.assertMediaFits(definition, dto.media);
+    if (dto.media !== undefined) {
+      this.assertMediaFits(definition, dto.media);
+      // What is already on the piece may be sent back as it is; anything new
+      // must be her own upload. See `MediaService.assertOwnUploads`.
+      await this.media.assertOwnUploads(
+        user.id,
+        mediaUrls(dto.media),
+        (full.media ?? []).flatMap((item) => [
+          item.url,
+          item.thumbnailUrl,
+          item.streamingUrl,
+        ]),
+      );
+    }
     const expiresAt =
       dto.expires_at !== undefined
         ? this.editedExpiry(dto.expires_at, definition, full)
@@ -279,6 +310,9 @@ export class CommerceContentService {
 
     if (wasLive && flaggedTerms.length > 0) {
       await this.moderation.autoFlag(content.id, flaggedTerms);
+    }
+    if (dto.media !== undefined) {
+      await this.media.markAttached(user.id, mediaUrls(dto.media));
     }
 
     await this.saveVersion(user.id, content.id, dto.change_note ?? 'Updated');
@@ -416,6 +450,9 @@ export class CommerceContentService {
     const full = await this.repo.findById(id);
     if (!full) throw new NotFoundException('Content not found');
     this.assertMediaFits(full.typeDefinition, snapshot.media ?? []);
+    // The snapshot's media is not run past `assertOwnUploads`: a version is
+    // written by this service from what the piece held after a save, so each
+    // URL in it was on this record already — the same thing `keep` allows.
     const productTags = await this.productTagCreates(user, snapshot.product_tags);
     const content = await this.repo.updateContent(id, {
       title: snapshot.title,

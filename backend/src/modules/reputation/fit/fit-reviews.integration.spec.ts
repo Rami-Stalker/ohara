@@ -92,28 +92,27 @@ function asPrisma(tx: Tx): PrismaService {
 }
 
 /**
- * The two media calls the review code makes, answered from the table. A URL
- * here is the asset's storage key — the real service parses a full URL down
- * to that key, which is its own tested concern.
+ * The real media service, over the same transaction, serving public files the
+ * way the local disk driver does — so a photograph is checked against a real
+ * `MediaAsset` row at the URL the upload answered.
  */
-function mediaFor(tx: Tx): MediaService {
-  return {
-    resolveAssetId: async (url: string, ownerId: string) =>
-      (await tx.mediaAsset.findFirst({ where: { storageKey: url, ownerId } }))?.id ?? null,
-    markAttached: async (ownerId: string, urls: string[]) =>
-      (
-        await tx.mediaAsset.updateMany({
-          where: { ownerId, storageKey: { in: urls } },
-          data: { status: MediaAssetStatus.ATTACHED },
-        })
-      ).count,
-  } as unknown as MediaService;
+function mediaFor(db: PrismaService): MediaService {
+  return new MediaService(
+    db,
+    // An origin is configured, as production requires (MEDIA_PUBLIC_ORIGIN).
+    {
+      get: (key: string) =>
+        key === 'media.publicOrigin' ? 'https://api.ohara.test' : undefined,
+    } as never,
+    { name: 'local', publicUrl: (key: string) => `/media/files/${key}` } as never,
+    {} as never,
+  );
 }
 
 function build(tx: Tx): World {
   const db = asPrisma(tx);
   const profiles = new FitProfileService(db);
-  return { tx, profiles, reputation: new ReputationService(db, profiles, mediaFor(tx)) };
+  return { tx, profiles, reputation: new ReputationService(db, profiles, mediaFor(db)) };
 }
 
 let seq = 0;
@@ -208,6 +207,7 @@ async function deliver(
   });
 }
 
+/** Her upload, as the URL the upload endpoint answered with. */
 async function upload(tx: Tx, ownerId: string, purpose: string) {
   const key = `test/${uniq(purpose)}.jpg`;
   await tx.mediaAsset.create({
@@ -222,7 +222,7 @@ async function upload(tx: Tx, ownerId: string, purpose: string) {
       purpose,
     },
   });
-  return key;
+  return `/media/files/${key}`;
 }
 
 /** A buyer of the dress in `size`, with a profile, who reviews it. */
@@ -337,9 +337,19 @@ dbTest('a review carries only her own review photographs', async (world) => {
     /not one of your uploads/,
     'her private closet photo cannot be published through a review',
   );
+  const notUploaded = (error: { response?: { code?: string } }) =>
+    error.response?.code === 'MEDIA_NOT_UPLOADED';
   await assert.rejects(
     world.reputation.createProductReview(buyer.id, product.id, { rating: 5, photo_urls: [someoneElses] }),
-    /not one of your uploads/,
+    notUploaded,
+  );
+  // A server she runs would see every shopper who opened the product page.
+  await assert.rejects(
+    world.reputation.createProductReview(buyer.id, product.id, {
+      rating: 5,
+      photo_urls: ['https://tracker.example/pixel.jpg'],
+    }),
+    notUploaded,
   );
   // Nothing was written by the refused attempts.
   assert.equal(await world.tx.productReview.count({ where: { productId: product.id } }), 0);
@@ -350,7 +360,9 @@ dbTest('a review carries only her own review photographs', async (world) => {
     photo_urls: [mine],
   });
   assert.deepEqual(review.photos, [mine]);
-  const asset = await world.tx.mediaAsset.findFirstOrThrow({ where: { storageKey: mine } });
+  const asset = await world.tx.mediaAsset.findFirstOrThrow({
+    where: { storageKey: mine.replace('/media/files/', '') },
+  });
   assert.equal(asset.status, MediaAssetStatus.ATTACHED, 'claimed, so the sweeper keeps it');
 });
 

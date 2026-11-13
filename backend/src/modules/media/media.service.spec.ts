@@ -1095,3 +1095,59 @@ test('an image already on the listing may be saved again as it is', async () => 
   await service.assertOwnUploads('seller-1', [legacy], [legacy]);
   await assert.rejects(() => service.assertOwnUploads('seller-1', [legacy]));
 });
+
+// ── A resized copy is the upload it was made from ──────────────────────────
+
+function withCopies(rows: { ownerId: string; storageKey: string; variants: number[] }[]) {
+  return prisma({
+    mediaAsset: {
+      count: async () => 0,
+      findMany: async ({ where }: { where: { ownerId: string } }) =>
+        rows.filter((row) => row.ownerId === where.ownerId),
+    },
+  });
+}
+
+const STEM = '2026/11/0b6f0a3c-0000-4000-8000-00000000abcd';
+
+test('the thumbnail the upload handed back is accepted as hers', async () => {
+  const service = build(
+    withCopies([{ ownerId: 'u-1', storageKey: `${STEM}.jpg`, variants: [480] }]),
+    config(),
+    storage(),
+  );
+  await service.assertOwnUploads('u-1', [`/media/files/${STEM}@480.webp`]);
+});
+
+test('a copy that was never made, or of somebody else’s upload, is refused', async () => {
+  const rows = [{ ownerId: 'u-2', storageKey: `${STEM}.jpg`, variants: [480] }];
+  const service = build(withCopies(rows), config(), storage());
+  await assert.rejects(
+    () => service.assertOwnUploads('u-2', [`/media/files/${STEM}@960.webp`]),
+    (error: { response?: { code?: string } }) => error.response?.code === 'MEDIA_NOT_UPLOADED',
+  );
+  await assert.rejects(
+    () => service.assertOwnUploads('u-1', [`/media/files/${STEM}@480.webp`]),
+    (error: { response?: { code?: string } }) => error.response?.code === 'MEDIA_NOT_UPLOADED',
+  );
+});
+
+test('a copy on somebody else’s server is refused before anything is looked up', async () => {
+  let looked = false;
+  const service = build(
+    prisma({
+      mediaAsset: {
+        findMany: async () => {
+          looked = true;
+          return [];
+        },
+      },
+    }),
+    config({ 'media.publicOrigin': 'https://api.ohara.example' }),
+    storage(),
+  );
+  await assert.rejects(() =>
+    service.assertOwnUploads('u-1', [`https://evil.example/media/files/${STEM}@480.webp`]),
+  );
+  assert.equal(looked, false);
+});

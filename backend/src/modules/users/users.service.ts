@@ -36,6 +36,16 @@ export class UsersService {
   async updateMe(userId: string, dto: UpdateProfileDto) {
     const email = this.normaliseEmail(dto.email);
     if (email) await this.assertEmailFree(email, userId);
+    if (dto.image_url) {
+      // Her own upload, served from here — see `MediaService.assertOwnUploads`.
+      // The photo she already has may be sent back unchanged: the edit form
+      // always sends it, and one set at sign-up may have come from elsewhere.
+      const current = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { imageUrl: true },
+      });
+      await this.media.assertOwnUploads(userId, [dto.image_url], [current?.imageUrl]);
+    }
 
     const user = await this.users.update(userId, {
       ...(dto.name !== undefined && { name: dto.name.trim() }),

@@ -185,7 +185,10 @@ function build(tx: Tx): World {
   // standing has no extra return days — so the benefit lookup is stubbed to the
   // Q56 default rather than wired to a real profile.
   const valueBenefits = { configFor: async () => null } as never;
-  const returns = new ReturnsService(db, refunds, disputes, workflow, valueBenefits);
+  // Return evidence is not what these cases are about, and they send none;
+  // `returns.integration.spec.ts` covers it against real uploads.
+  const media = { assertOwnUploads: async () => {}, markAttached: async () => 0 } as never;
+  const returns = new ReturnsService(db, refunds, disputes, workflow, valueBenefits, media);
   const withManualCarrier = () => {
     const realDispatch = new DeliveryDispatchService(
       db,

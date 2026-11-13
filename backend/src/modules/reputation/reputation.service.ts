@@ -580,7 +580,7 @@ export class ReputationService {
   }
 
   /**
-   * Every photograph must be her own upload, of purpose `review`.
+   * Every photograph must be her own public upload, of purpose `review`.
    *
    * Not "any URL": a review is public, and a URL field that accepted anything
    * would let a review carry somebody else's picture — her private closet
@@ -593,6 +593,11 @@ export class ReputationService {
       throw new BadRequestException(`At most ${MAX_REVIEW_PHOTOS} photos`);
     }
     if (!unique.length) return [];
+
+    // Public uploads of hers, at the address this platform serves them from —
+    // a review is shown to every shopper, so a link to a server she runs would
+    // see each of them. See `MediaService.assertOwnUploads`.
+    await this.media.assertOwnUploads(userId, unique);
 
     const ids = await Promise.all(unique.map((url) => this.media.resolveAssetId(url, userId)));
     if (ids.some((id) => !id)) {
