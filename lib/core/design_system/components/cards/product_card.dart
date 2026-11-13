@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/components/badges/ds_badge.dart';
 import 'package:ohara/core/design_system/components/buttons/ds_icon_button.dart';
 import 'package:ohara/core/design_system/components/loaders/ds_skeleton.dart';

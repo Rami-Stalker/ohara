@@ -3,8 +3,8 @@
 // Every pair here is one the app actually draws: body text on the page,
 // status text on its tinted pill, a label on a filled button. A palette change
 // that makes any of them hard to read fails this test instead of shipping.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 
 double _contrast(Color a, Color b) {

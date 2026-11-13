@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:ohara/core/media/authorized_media_image.dart';
 import 'package:ohara/core/media/media_lightbox.dart';

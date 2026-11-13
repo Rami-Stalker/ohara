@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/gradient_extension.dart';

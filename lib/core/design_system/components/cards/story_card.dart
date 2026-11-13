@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/components/avatars/ds_avatar.dart';
 import 'package:ohara/core/design_system/components/loaders/ds_skeleton.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';

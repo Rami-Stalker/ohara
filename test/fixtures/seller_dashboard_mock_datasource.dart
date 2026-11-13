@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/features/seller_dashboard/data/datasources/seller_dashboard_datasource.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_analytics.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_chart_data.dart';

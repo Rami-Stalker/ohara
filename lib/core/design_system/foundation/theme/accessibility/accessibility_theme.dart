@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:ohara/core/design_system/foundation/theme/accessibility/contrast_profiles.dart';
 export 'package:ohara/core/design_system/foundation/theme/accessibility/contrast_profiles.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Raw color palette for Ohara — a premium, feminine fashion & beauty brand.
 ///

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/typography_extension.dart';
@@ -130,7 +130,10 @@ class CustomerPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // Ink is drawn on the nearest Material. Without one here, a ListTile in
+      // the panel would splash on a Material behind this opaque fill and the
+      // feedback would never be seen (material_ui asserts on exactly that).
+      child: Material(type: MaterialType.transparency, child: child),
     );
 
     if (onTap == null) return panel;

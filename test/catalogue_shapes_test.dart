@@ -6,11 +6,13 @@
 //
 // These pin the two things that would silently undo that: the switcher being
 // dropped from a listing, and the shapes not actually drawing what they say.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/app_localizations.dart';
 import 'package:ohara/core/presentation/providers/product_shape_provider.dart';

@@ -5,11 +5,13 @@
 // reviews are for women who received the piece — and on an ordinary phone the
 // heading row and each review's star row overflowed. Pinned here: the action
 // is decided before she writes, and the section lays out at phone width.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/app_localizations.dart';
 import 'package:ohara/core/result/result.dart';

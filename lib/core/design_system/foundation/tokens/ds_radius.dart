@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Border radius tokens for consistent corner rounding.
 abstract final class DsRadius {

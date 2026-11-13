@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/closet/domain/entities/closet_item.dart';
 import 'package:ohara/features/closet/domain/entities/closet_overview.dart';

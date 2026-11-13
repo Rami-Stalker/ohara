@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/foundation/motion/curves/ds_curves.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_motion.dart';
 

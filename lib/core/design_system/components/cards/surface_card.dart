@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
@@ -60,7 +60,9 @@ class SurfaceCard extends StatelessWidget {
             : null,
         boxShadow: useLuxuryShadow ? shadow : null,
       ),
-      child: child,
+      // Ink is drawn on the nearest Material; this one keeps a ListTile's
+      // splash on the card instead of behind its opaque fill.
+      child: Material(type: MaterialType.transparency, child: child),
     );
 
     if (onTap == null) return card;

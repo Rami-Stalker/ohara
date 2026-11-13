@@ -4,10 +4,12 @@
 //
 // These pin what the page now offers: a rail that shows every photograph and
 // jumps to it, and a counter that says how many there are.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/app_localizations.dart';
 import 'package:ohara/core/shared/entities/media.dart';

@@ -1,8 +1,8 @@
 // The console's queue counts stay current while it is open, and stop being
 // asked for when nobody is looking.
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/admin/domain/entities/admin_console_entity.dart';
 import 'package:ohara/features/admin/domain/repositories/admin_repository.dart';

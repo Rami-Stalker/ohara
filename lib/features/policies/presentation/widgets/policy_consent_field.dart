@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/policies/domain/entities/policy_document.dart';
@@ -108,29 +107,33 @@ class _PolicyConsentFieldState extends ConsumerState<PolicyConsentField> {
             borderRadius: BorderRadius.circular(DsRadius.md),
             border: Border.all(color: colors.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.introText,
-                style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: DsSpacing.xs),
-              for (final policy in policies)
-                _PolicyLink(policy: policy, enabled: widget.enabled),
-              const SizedBox(height: DsSpacing.xs),
-              CheckboxListTile(
-                value: widget.accepted,
-                onChanged: widget.enabled
-                    ? (value) => widget.onChanged(value ?? false, ids)
-                    : null,
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                activeColor: colors.primary,
-                title: Text(widget.agreeText, style: context.dsText.bodySmall),
-              ),
-            ],
+          // Keeps the checkbox tile's splash above this panel's fill.
+          child: Material(
+            type: MaterialType.transparency,
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.introText,
+                  style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
+                ),
+                const SizedBox(height: DsSpacing.xs),
+                for (final policy in policies)
+                  _PolicyLink(policy: policy, enabled: widget.enabled),
+                const SizedBox(height: DsSpacing.xs),
+                CheckboxListTile(
+                  value: widget.accepted,
+                  onChanged: widget.enabled
+                      ? (value) => widget.onChanged(value ?? false, ids)
+                      : null,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  activeColor: colors.primary,
+                  title: Text(widget.agreeText, style: context.dsText.bodySmall),
+                ),
+              ],
+            ),
           ),
         );
       },

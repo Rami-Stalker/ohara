@@ -32,6 +32,11 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Material and Cupertino left the framework in Flutter 3.47: the copies in
+  # `package:flutter/material.dart` and `cupertino.dart` (and their
+  # `Global*Localizations` delegates) are deprecated in favour of these.
+  material_ui: ^1.11.0
+  cupertino_ui: ^1.1.6
 
   # `cupertino_icons` was declared here and `CupertinoIcons` is used nowhere:
   # every icon in the app is Material. Removed.

@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/utils/arabic_numerals.dart';
 import 'package:ohara/features/wallet/domain/entities/wallet_transaction.dart';

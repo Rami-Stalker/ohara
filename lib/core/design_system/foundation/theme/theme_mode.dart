@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App theme mode — maps to Flutter [ThemeMode] via [DsThemeModeExtension].
 enum DsAppThemeMode {

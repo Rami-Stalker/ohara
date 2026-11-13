@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `intl` exports a TextDirection of its own; the one meant here is the
 // framework's, used to pin document codes left-to-right.
 import 'package:intl/intl.dart' hide TextDirection;
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';

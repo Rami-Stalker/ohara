@@ -3,8 +3,8 @@
 // The bug this pins: the app sent the inviter's own line («لكِ 500 نقطة ولها
 // 250») to the friend, who read it as her own rewards — backwards. The friend
 // gets the welcome discount and 250 points; 500 is the inviter's.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/shared/entities/referral_terms.dart';
 import 'package:ohara/core/shared/models/referral_terms_model.dart';
 import 'package:ohara/core/shared/services/referral_copy.dart';

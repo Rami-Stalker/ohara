@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
@@ -133,46 +133,50 @@ class _PolicyConsentScreenState extends ConsumerState<PolicyConsentScreen> {
                 color: colors.surface,
                 border: Border(top: BorderSide(color: colors.border)),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CheckboxListTile(
-                    value: _agreed,
-                    onChanged: _submitting
-                        ? null
-                        : (value) => setState(() => _agreed = value ?? false),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: colors.primary,
-                    title: Text(
-                      l10n.policiesConsentAgree,
-                      style: context.dsText.body,
+              // Keeps the checkbox tile's splash above this bar's fill.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CheckboxListTile(
+                      value: _agreed,
+                      onChanged: _submitting
+                          ? null
+                          : (value) => setState(() => _agreed = value ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: colors.primary,
+                      title: Text(
+                        l10n.policiesConsentAgree,
+                        style: context.dsText.body,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: DsSpacing.xs),
-                  PrimaryButton(
-                    label: l10n.policiesConsentContinue,
-                    onPressed: _agreed && !_submitting ? _submit : null,
-                    isLoading: _submitting,
-                  ),
-                  const SizedBox(height: DsSpacing.xxs),
-                  // No navigation afterwards, and none is needed: signing out
-                  // empties `pendingPoliciesProvider`, `AppChrome` puts the
-                  // router back, and the auth guard sends an account-less
-                  // visitor where she belongs. Calling `context.go` from here
-                  // would reach for a GoRouter this screen has replaced.
-                  TextButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => unawaited(
-                            ref.read(authNotifierProvider.notifier).logout(),
-                          ),
-                    child: Text(
-                      l10n.policiesConsentSignOut,
-                      style: context.dsText.caption,
+                    const SizedBox(height: DsSpacing.xs),
+                    PrimaryButton(
+                      label: l10n.policiesConsentContinue,
+                      onPressed: _agreed && !_submitting ? _submit : null,
+                      isLoading: _submitting,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: DsSpacing.xxs),
+                    // No navigation afterwards, and none is needed: signing out
+                    // empties `pendingPoliciesProvider`, `AppChrome` puts the
+                    // router back, and the auth guard sends an account-less
+                    // visitor where she belongs. Calling `context.go` from here
+                    // would reach for a GoRouter this screen has replaced.
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => unawaited(
+                              ref.read(authNotifierProvider.notifier).logout(),
+                            ),
+                      child: Text(
+                        l10n.policiesConsentSignOut,
+                        style: context.dsText.caption,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

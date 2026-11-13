@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_colors.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_sizes.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_spacing.dart';

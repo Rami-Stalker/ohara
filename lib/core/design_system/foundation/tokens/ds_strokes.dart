@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Stroke widths for icons, dividers, and outlines.
 abstract final class DsStrokes {

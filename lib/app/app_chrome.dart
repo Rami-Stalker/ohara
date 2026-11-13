@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/components/states/offline_banner.dart';
 import 'package:ohara/core/network/connection_status.dart';
 import 'package:ohara/core/platform/system_chrome_controller.dart';

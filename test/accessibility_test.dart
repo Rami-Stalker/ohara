@@ -1,8 +1,8 @@
 // Accessibility guarantees the design system is supposed to give the whole
 // app for free. These are the properties that break silently: a control that
 // announces nothing, and a layout that survives only at 100% text.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 
 Widget _host(Widget child, {double textScale = 1.0}) {

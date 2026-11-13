@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.41.8'
+  FLUTTER_VERSION: '3.50.0'
   # Matches the production image and the lock file's npm (11).
   NODE_VERSION: '24'
 
