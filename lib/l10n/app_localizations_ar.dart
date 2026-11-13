@@ -16819,4 +16819,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marketDropEnd => 'إنهاء';
+
+  @override
+  String get sellerOrderPrepLate => 'متأخر عن موعد التجهيز';
+
+  @override
+  String sellerOrderPrepDueIn(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'جهّزيه خلال $hours ساعة',
+      many: 'جهّزيه خلال $hours ساعة',
+      few: 'جهّزيه خلال $hours ساعات',
+      two: 'جهّزيه خلال ساعتين',
+      one: 'جهّزيه خلال ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnLessonsTitle => 'ليش عم ترجع؟';
+
+  @override
+  String returnLessonCount(int returned, int sold, String reason) {
+    return 'رجع $returned من $sold · $reason';
+  }
+
+  @override
+  String get returnFixSizeRunsSmall =>
+      'التقييمات بتقول إنو بيجي صغير — اكتبي بالوصف «اختاري مقاس أكبر».';
+
+  @override
+  String get returnFixSizeRunsLarge =>
+      'التقييمات بتقول إنو بيجي كبير — اكتبي بالوصف «اختاري مقاس أصغر».';
+
+  @override
+  String get returnFixSizeGuidance =>
+      'ضيفي القياسات بالسنتي (الصدر، الخصر، الطول) للوصف.';
+
+  @override
+  String get returnFixPhotos =>
+      'ضيفي صور أوضح بضوء طبيعي ووصف أدق للون والقماش.';
+
+  @override
+  String get returnFixQuality => 'افحصي كل قطعة قبل التغليف.';
+
+  @override
+  String get returnFixPackaging => 'غلّفيها بتغليف أقوى — عم توصل مضروبة.';
+
+  @override
+  String get returnFixPackingCheck =>
+      'راجعي المقاس واللون قبل ما تسكّري الطرد.';
+
+  @override
+  String get returnFixHandlingTime =>
+      'مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع.';
 }

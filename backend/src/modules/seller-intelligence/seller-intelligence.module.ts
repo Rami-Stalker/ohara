@@ -1,3 +1,4 @@
+import { ReturnLessonsService } from './advisor/return-lessons.service';
 import { Module } from '@nestjs/common';
 import { DemandRadarService } from './radar/demand-radar.service';
 import { ProductHealthService } from './product-health/product-health.service';
@@ -36,6 +37,7 @@ import { SellerIntelligenceScheduler } from './seller-intelligence.scheduler';
 @Module({
   controllers: [SellerIntelligenceController],
   providers: [
+    ReturnLessonsService,
     DemandRadarService,
     ProductHealthService,
     SellerHealthService,

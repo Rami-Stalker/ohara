@@ -28338,6 +28338,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End'**
   String get marketDropEnd;
+
+  /// Order card: the parcel is late to be prepared
+  ///
+  /// In en, this message translates to:
+  /// **'Past its preparation date'**
+  String get sellerOrderPrepLate;
+
+  /// Order card: hours left to prepare the parcel
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Prepare it within the hour} other{Prepare it within {hours} hours}}'**
+  String sellerOrderPrepDueIn(int hours);
+
+  /// Heading over recurring return reasons
+  ///
+  /// In en, this message translates to:
+  /// **'Why are they coming back?'**
+  String get returnLessonsTitle;
+
+  /// A listing’s returns for one reason
+  ///
+  /// In en, this message translates to:
+  /// **'{returned} of {sold} returned · {reason}'**
+  String returnLessonCount(int returned, int sold, String reason);
+
+  /// Advice: size runs small
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews say it runs small — say “size up” in the description.'**
+  String get returnFixSizeRunsSmall;
+
+  /// Advice: size runs large
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews say it runs large — say “size down” in the description.'**
+  String get returnFixSizeRunsLarge;
+
+  /// Advice: size guidance
+  ///
+  /// In en, this message translates to:
+  /// **'Add measurements in cm (bust, waist, length) to the description.'**
+  String get returnFixSizeGuidance;
+
+  /// Advice: photos and description
+  ///
+  /// In en, this message translates to:
+  /// **'Add clearer daylight photos and describe the colour and fabric precisely.'**
+  String get returnFixPhotos;
+
+  /// Advice: quality check
+  ///
+  /// In en, this message translates to:
+  /// **'Check each piece before packing it.'**
+  String get returnFixQuality;
+
+  /// Advice: packaging
+  ///
+  /// In en, this message translates to:
+  /// **'Pack it more strongly — it is arriving damaged.'**
+  String get returnFixPackaging;
+
+  /// Advice: packing check
+  ///
+  /// In en, this message translates to:
+  /// **'Check the size and colour before sealing the parcel.'**
+  String get returnFixPackingCheck;
+
+  /// Advice: handling time
+  ///
+  /// In en, this message translates to:
+  /// **'The preparation time is shorter than reality — lengthen it or prepare faster.'**
+  String get returnFixHandlingTime;
 }
 
 class _AppLocalizationsDelegate

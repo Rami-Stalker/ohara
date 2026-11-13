@@ -3662,10 +3662,12 @@ model SellerOrder {
   escrowReleaseAt DateTime? @map("escrow_release_at")
   escrowReleased  Boolean   @default(false) @map("escrow_released")
 
-  confirmedAt DateTime? @map("confirmed_at")
-  shippedAt   DateTime? @map("shipped_at")
-  deliveredAt DateTime? @map("delivered_at")
-  closedAt    DateTime? @map("closed_at")
+  confirmedAt   DateTime? @map("confirmed_at")
+  /// When she was told this parcel is due to be prepared, or late — once.
+  prepAlertedAt DateTime? @map("prep_alerted_at")
+  shippedAt     DateTime? @map("shipped_at")
+  deliveredAt   DateTime? @map("delivered_at")
+  closedAt      DateTime? @map("closed_at")
 
   cancellationReason String? @map("cancellation_reason")
 

@@ -16617,4 +16617,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketDropEnd => 'End';
+
+  @override
+  String get sellerOrderPrepLate => 'Past its preparation date';
+
+  @override
+  String sellerOrderPrepDueIn(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Prepare it within $hours hours',
+      one: 'Prepare it within the hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnLessonsTitle => 'Why are they coming back?';
+
+  @override
+  String returnLessonCount(int returned, int sold, String reason) {
+    return '$returned of $sold returned · $reason';
+  }
+
+  @override
+  String get returnFixSizeRunsSmall =>
+      'Reviews say it runs small — say “size up” in the description.';
+
+  @override
+  String get returnFixSizeRunsLarge =>
+      'Reviews say it runs large — say “size down” in the description.';
+
+  @override
+  String get returnFixSizeGuidance =>
+      'Add measurements in cm (bust, waist, length) to the description.';
+
+  @override
+  String get returnFixPhotos =>
+      'Add clearer daylight photos and describe the colour and fabric precisely.';
+
+  @override
+  String get returnFixQuality => 'Check each piece before packing it.';
+
+  @override
+  String get returnFixPackaging =>
+      'Pack it more strongly — it is arriving damaged.';
+
+  @override
+  String get returnFixPackingCheck =>
+      'Check the size and colour before sealing the parcel.';
+
+  @override
+  String get returnFixHandlingTime =>
+      'The preparation time is shorter than reality — lengthen it or prepare faster.';
 }

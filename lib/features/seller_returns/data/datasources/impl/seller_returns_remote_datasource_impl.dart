@@ -84,4 +84,15 @@ final class SellerReturnsRemoteDataSourceImpl extends BaseRemoteDataSource
       ReturnRequestMapper.fromJson(
         await postJson(ApiEndpoints.returnExchangeDelivered(id)),
       );
+
+  @override
+  Future<List<ReturnLesson>> lessons() async {
+    final json = await getJson(ApiEndpoints.sellerReturnLessons);
+    final rows = json['lessons'];
+    if (rows is! List) return const [];
+    return rows
+        .whereType<Map<String, dynamic>>()
+        .map(ReturnLesson.fromJson)
+        .toList(growable: false);
+  }
 }

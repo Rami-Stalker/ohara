@@ -62,6 +62,8 @@ final class SellerOrderMapper {
       trackingCode: json['tracking_code'] as String?,
       codRisk: codRiskFromJson(json['cod_risk']),
       gift: OrderGift.fromJson(json['gift']),
+      prepareBy: _date(json['prepare_by']),
+      prepState: PrepState.fromWire(json['prep_state'] as String?),
     );
   }
 

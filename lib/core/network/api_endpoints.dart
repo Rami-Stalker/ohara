@@ -895,6 +895,7 @@ abstract final class ApiEndpoints {
   /// The seller's half. Same rule as seller intelligence below: no seller id
   /// in any path, because the server reads it from the token.
   static const sellerMarketDrops = '/seller/market/drops';
+  static const sellerReturnLessons = '/seller/intelligence/returns';
   static const sellerMarketDropCandidates = '/seller/market/drops/candidates';
   static String sellerMarketDropAudience(String id) =>
       '/seller/market/drops/$id/audience';

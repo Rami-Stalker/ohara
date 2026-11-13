@@ -10,6 +10,7 @@ import 'package:ohara/features/seller_returns/presentation/providers/seller_retu
 import 'package:ohara/features/seller_returns/presentation/return_labels.dart';
 import 'package:ohara/features/seller_returns/presentation/widgets/return_action_sheets.dart';
 import 'package:ohara/features/seller_returns/presentation/widgets/return_request_card.dart';
+import 'package:ohara/l10n/app_localizations.dart';
 
 /// The seller's returns desk.
 ///
@@ -46,6 +47,8 @@ class SellerReturnsScreen extends ConsumerWidget {
         ),
         // Air between the banner and the page.
         DsGaps.sliverMd,
+        // Above the queue: the returns she could have prevented, and how.
+        const SliverToBoxAdapter(child: _ReturnLessons()),
         SliverToBoxAdapter(
           child: _TabBar(
             selected: state.tab,
@@ -230,4 +233,83 @@ class _Skeleton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «ليش عم ترجع؟» — the listings that keep coming back for one reason, each
+/// with the change that answers it. Absent when there is nothing to learn.
+class _ReturnLessons extends ConsumerWidget {
+  const _ReturnLessons();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lessons = ref.watch(returnLessonsProvider).value ?? const [];
+    if (lessons.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final palette = context.atelier;
+    final gutter = atelierGutter(context);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, DsSpacing.lg),
+      child: SellerPanel(
+        padding: DsSpacing.paddingMd,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.lightbulb_outline_rounded,
+                  size: DsSizes.iconSm,
+                  color: palette.gold,
+                ),
+                DsGaps.hXs,
+                Expanded(
+                  child: Text(
+                    l10n.returnLessonsTitle,
+                    style: context.dsText.labelStrong.tint(palette.ink),
+                  ),
+                ),
+              ],
+            ),
+            for (final lesson in lessons.take(3)) ...[
+              DsGaps.vMd,
+              Text(
+                lesson.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.dsText.bodyStrong.tint(palette.ink),
+              ),
+              DsGaps.vXxs,
+              Text(
+                l10n.returnLessonCount(
+                  lesson.returned,
+                  lesson.sold,
+                  context.returnReasonLabel(lesson.reason),
+                ),
+                style: context.dsText.caption.tint(palette.muted),
+              ),
+              if (lesson.fix case final fix?) ...[
+                DsGaps.vXxs,
+                Text(
+                  _advice(l10n, fix),
+                  style: context.dsText.caption.tint(palette.cautionInk),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _advice(AppLocalizations l10n, ReturnFix fix) => switch (fix) {
+    ReturnFix.sizeRunsSmall => l10n.returnFixSizeRunsSmall,
+    ReturnFix.sizeRunsLarge => l10n.returnFixSizeRunsLarge,
+    ReturnFix.sizeGuidance => l10n.returnFixSizeGuidance,
+    ReturnFix.photosAndDescription => l10n.returnFixPhotos,
+    ReturnFix.qualityCheck => l10n.returnFixQuality,
+    ReturnFix.packaging => l10n.returnFixPackaging,
+    ReturnFix.packingCheck => l10n.returnFixPackingCheck,
+    ReturnFix.handlingTime => l10n.returnFixHandlingTime,
+  };
 }

@@ -159,3 +159,17 @@ final sellerReturnProvider = FutureProvider.autoDispose
         Error(:final failure) => throw FailureException(failure),
       };
     });
+
+/// «ليش عم ترجع؟» — read straight from the datasource: there is nothing to
+/// map or decide, the server has done both. Empty on failure, including for a
+/// team member whose role does not reach the shop's intelligence: the desk
+/// works without it, and an error banner over her queue would not.
+final returnLessonsProvider = FutureProvider.autoDispose<List<ReturnLesson>>((
+  ref,
+) async {
+  try {
+    return await ref.watch(sellerReturnsRemoteDataSourceProvider).lessons();
+  } catch (_) {
+    return const [];
+  }
+});

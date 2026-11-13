@@ -4975,5 +4975,17 @@
   "marketLaunched": "{count, plural, =0{انجدول الإطلاق. ما لقينا زبونات مناسبات للدعوة هالمرة.} =1{انجدول الإطلاق، ورح ندعو زبونة وحدة.} =2{انجدول الإطلاق، ورح ندعو زبونتين.} few{انجدول الإطلاق، ورح ندعو {count} زبونات.} other{انجدول الإطلاق، ورح ندعو {count} زبونة.}}",
   "marketDropFunnel": "دعينا {invited} · وصل لـ{notified} · فتحت {opened} · اشترت {converted}",
   "marketDropCancel": "إلغاء",
-  "marketDropEnd": "إنهاء"
+  "marketDropEnd": "إنهاء",
+  "sellerOrderPrepLate": "متأخر عن موعد التجهيز",
+  "sellerOrderPrepDueIn": "{hours, plural, =1{جهّزيه خلال ساعة} =2{جهّزيه خلال ساعتين} few{جهّزيه خلال {hours} ساعات} many{جهّزيه خلال {hours} ساعة} other{جهّزيه خلال {hours} ساعة}}",
+  "returnLessonsTitle": "ليش عم ترجع؟",
+  "returnLessonCount": "رجع {returned} من {sold} · {reason}",
+  "returnFixSizeRunsSmall": "التقييمات بتقول إنو بيجي صغير — اكتبي بالوصف «اختاري مقاس أكبر».",
+  "returnFixSizeRunsLarge": "التقييمات بتقول إنو بيجي كبير — اكتبي بالوصف «اختاري مقاس أصغر».",
+  "returnFixSizeGuidance": "ضيفي القياسات بالسنتي (الصدر، الخصر، الطول) للوصف.",
+  "returnFixPhotos": "ضيفي صور أوضح بضوء طبيعي ووصف أدق للون والقماش.",
+  "returnFixQuality": "افحصي كل قطعة قبل التغليف.",
+  "returnFixPackaging": "غلّفيها بتغليف أقوى — عم توصل مضروبة.",
+  "returnFixPackingCheck": "راجعي المقاس واللون قبل ما تسكّري الطرد.",
+  "returnFixHandlingTime": "مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع."
 }

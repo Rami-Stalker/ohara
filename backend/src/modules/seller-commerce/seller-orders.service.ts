@@ -21,6 +21,7 @@ import {
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { buildMeta, PaginationDto } from '../../common/dto/pagination.dto';
 import { Money, nextStatuses } from '../../common/money';
+import { prepareBy, prepStateOf } from './prep-deadline';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OrderEventCopy } from '../../common/orders/order-event-copy';
 import { CommissionsService } from '../commissions/commissions.service';
@@ -133,7 +134,11 @@ export class SellerOrdersService {
     const [rows, total, counts] = await Promise.all([
       this.prisma.sellerOrder.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        // The work queues read oldest first — the order nearest its deadline
+        // at the top. Everything else is history, newest first.
+        orderBy: {
+          createdAt: tab === 'new' || tab === 'preparing' ? 'asc' : 'desc',
+        },
         skip: page.skip,
         take: page.limit,
         include: this.listInclude(),
@@ -508,7 +513,8 @@ export class SellerOrdersService {
 
   private listInclude() {
     return {
-      items: true,
+      // Each piece's own promised preparation time, for the deadline.
+      items: { include: { offer: { select: { handlingDays: true } } } },
       shipment: {
         select: {
           id: true,
@@ -675,12 +681,26 @@ export class SellerOrdersService {
       payment_status: parcel.order.payment?.status.toLowerCase() ?? null,
       tracking_code: parcel.shipment?.trackingCode ?? null,
       customer: this.maskedCustomer(parcel),
+      // «جهّزيه قبل…» — the promise the product pages made, counted from
+      // when she took the order on. Null once it has left her hands.
+      ...this.prepFields(parcel),
       // A gift: wrap it, put the card in, leave the prices out.
       gift: serializeGift(parcel.order),
       cod_risk: this.codRisk(parcel),
       // What she can do next, straight from the lifecycle table — a button the
       // backend would refuse is worse than no button.
       available_actions: this.actionsFor(parcel),
+    };
+  }
+
+  private prepFields(
+    parcel: Parameters<typeof prepareBy>[0] & { status: SellerOrderStatus },
+  ) {
+    const deadline = prepareBy(parcel);
+    const state = prepStateOf(parcel, deadline);
+    return {
+      prepare_by: state === null ? null : deadline.toISOString(),
+      prep_state: state,
     };
   }
 

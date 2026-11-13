@@ -1,3 +1,4 @@
+import { PrepAlertsService } from './prep-alerts.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { StockForecastService } from './stock-forecast.service';
 import { SellerCommerceScheduler } from './seller-commerce.scheduler';
@@ -43,6 +44,7 @@ import { SellerRetentionController } from './seller-retention.controller';
     SellerOrdersService,
     SellerCrmService,
     StockForecastService,
+    PrepAlertsService,
     SellerCommerceScheduler,
   ],
   exports: [SellerOrdersService, SellerCrmService],

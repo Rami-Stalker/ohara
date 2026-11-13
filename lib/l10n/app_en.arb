@@ -17982,5 +17982,69 @@
   "marketDropEnd": "End",
   "@marketDropEnd": {
     "description": "Action: end a live drop"
+  },
+  "sellerOrderPrepLate": "Past its preparation date",
+  "@sellerOrderPrepLate": {
+    "description": "Order card: the parcel is late to be prepared"
+  },
+  "sellerOrderPrepDueIn": "{hours, plural, =1{Prepare it within the hour} other{Prepare it within {hours} hours}}",
+  "@sellerOrderPrepDueIn": {
+    "description": "Order card: hours left to prepare the parcel",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "returnLessonsTitle": "Why are they coming back?",
+  "@returnLessonsTitle": {
+    "description": "Heading over recurring return reasons"
+  },
+  "returnLessonCount": "{returned} of {sold} returned · {reason}",
+  "@returnLessonCount": {
+    "description": "A listing’s returns for one reason",
+    "placeholders": {
+      "returned": {
+        "type": "int"
+      },
+      "sold": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFixSizeRunsSmall": "Reviews say it runs small — say “size up” in the description.",
+  "@returnFixSizeRunsSmall": {
+    "description": "Advice: size runs small"
+  },
+  "returnFixSizeRunsLarge": "Reviews say it runs large — say “size down” in the description.",
+  "@returnFixSizeRunsLarge": {
+    "description": "Advice: size runs large"
+  },
+  "returnFixSizeGuidance": "Add measurements in cm (bust, waist, length) to the description.",
+  "@returnFixSizeGuidance": {
+    "description": "Advice: size guidance"
+  },
+  "returnFixPhotos": "Add clearer daylight photos and describe the colour and fabric precisely.",
+  "@returnFixPhotos": {
+    "description": "Advice: photos and description"
+  },
+  "returnFixQuality": "Check each piece before packing it.",
+  "@returnFixQuality": {
+    "description": "Advice: quality check"
+  },
+  "returnFixPackaging": "Pack it more strongly — it is arriving damaged.",
+  "@returnFixPackaging": {
+    "description": "Advice: packaging"
+  },
+  "returnFixPackingCheck": "Check the size and colour before sealing the parcel.",
+  "@returnFixPackingCheck": {
+    "description": "Advice: packing check"
+  },
+  "returnFixHandlingTime": "The preparation time is shorter than reality — lengthen it or prepare faster.",
+  "@returnFixHandlingTime": {
+    "description": "Advice: handling time"
   }
 }

@@ -1,3 +1,4 @@
+import { ReturnLessonsService, RETURN_LESSON_WINDOW_DAYS } from './advisor/return-lessons.service';
 import {
   Controller,
   Get,
@@ -54,7 +55,32 @@ export class SellerIntelligenceController {
     private readonly products: ProductHealthService,
     private readonly health: SellerHealthService,
     private readonly advisor: SellerAdvisorService,
+    private readonly returnLessons: ReturnLessonsService,
   ) {}
+
+  /** «ليش عم ترجع؟» — recurring return reasons, as fixes to her listings. */
+  @Get('returns')
+  async returns(@CurrentUser('id') sellerId: string) {
+    const lessons = await this.returnLessons.lessons(sellerId);
+    return {
+      window_days: RETURN_LESSON_WINDOW_DAYS,
+      lessons: lessons.map((lesson) => ({
+        product_id: lesson.productId,
+        title: lesson.title,
+        sold: lesson.sold,
+        returned: lesson.returned,
+        return_rate: Math.round(lesson.returnRate * 1000) / 1000,
+        reason: lesson.reason.toLowerCase(),
+        reason_count: lesson.reasonCount,
+        fix: lesson.fix,
+        fit: lesson.fitSignal && {
+          runs_small: lesson.fitSignal.small,
+          true_to_size: lesson.fitSignal.trueToSize,
+          runs_large: lesson.fitSignal.large,
+        },
+      })),
+    };
+  }
 
   // ── The advisor ────────────────────────────────────────────────────────
 
