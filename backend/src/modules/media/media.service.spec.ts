@@ -1035,3 +1035,63 @@ test('one unremovable file does not abandon the rest of the sweep', async () => 
 
   assert.equal(await service.sweepOrphans(), 1);
 });
+
+// ── A seller's images are her own uploads, served from here ────────────────
+
+const KEY = '2026/11/0b6f0a3c-0000-4000-8000-00000000abcd.jpg';
+
+function ownership(owned: string[]) {
+  return prisma({
+    mediaAsset: {
+      count: async ({ where }: { where: { storageKey: { in: string[] }; ownerId: string } }) =>
+        where.storageKey.in.filter((key) => owned.includes(`${where.ownerId}:${key}`)).length,
+    },
+  });
+}
+
+test('her own upload is accepted, at the address it is served from', async () => {
+  const service = build(ownership([`seller-1:${KEY}`]), config(), storage());
+  await service.assertOwnUploads('seller-1', [`/media/files/${KEY}`]);
+  await service.assertOwnUploads('seller-1', [`http://192.168.1.4:3000/media/files/${KEY}`]);
+});
+
+test('a link to somebody else’s server is refused', async () => {
+  const service = build(ownership([`seller-1:${KEY}`]), config(), storage());
+  for (const url of [
+    'https://tracker.example/pixel.gif',
+    'http://cdn.elsewhere.example/photo.jpg',
+    'javascript:alert(1)',
+  ]) {
+    await assert.rejects(
+      () => service.assertOwnUploads('seller-1', [url]),
+      (error: { response?: { code?: string } }) =>
+        error.response?.code === 'MEDIA_NOT_UPLOADED',
+      url,
+    );
+  }
+});
+
+test('another seller’s photograph is not hers to use', async () => {
+  const service = build(ownership([`seller-2:${KEY}`]), config(), storage());
+  await assert.rejects(() => service.assertOwnUploads('seller-1', [`/media/files/${KEY}`]));
+});
+
+test('with an origin configured, only that origin serves her uploads', async () => {
+  const service = build(
+    ownership([`seller-1:${KEY}`]),
+    config({ 'media.publicOrigin': 'https://api.ohara.example' }),
+    storage(),
+  );
+  await service.assertOwnUploads('seller-1', [`https://api.ohara.example/media/files/${KEY}`]);
+  // A real key on a host that is not ours is still somebody else's server.
+  await assert.rejects(() =>
+    service.assertOwnUploads('seller-1', [`https://evil.example/media/files/${KEY}`]),
+  );
+});
+
+test('an image already on the listing may be saved again as it is', async () => {
+  const service = build(ownership([]), config(), storage());
+  const legacy = 'https://images.example/demo-dress.jpg';
+  await service.assertOwnUploads('seller-1', [legacy], [legacy]);
+  await assert.rejects(() => service.assertOwnUploads('seller-1', [legacy]));
+});

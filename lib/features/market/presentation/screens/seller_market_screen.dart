@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/market/domain/entities/market.dart';
 import 'package:ohara/features/market/presentation/providers/market_providers.dart';
+import 'package:ohara/features/market/presentation/widgets/launch_drop_sheet.dart';
 import 'package:ohara/features/seller_intelligence/presentation/widgets/intelligence_pieces.dart';
 
 /// السوق — what is happening around her shop, and what to do about it.
@@ -209,6 +211,18 @@ class _CandidateTile extends StatelessWidget {
 
   final DropCandidate candidate;
 
+  /// «أطلقيها» used to be a label on a dial: the drop was built on the
+  /// server and nothing on the screen could start one.
+  Future<void> _launch(BuildContext context) async {
+    final invited = await showLaunchDropSheet(context, candidate: candidate);
+    if (invited == null || !context.mounted) return;
+    DsSnackbar.show(
+      context,
+      message: context.l10n.marketLaunched(invited),
+      type: DsSnackbarType.success,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.atelier;
@@ -217,6 +231,7 @@ class _CandidateTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
       child: SellerPanel(
         padding: const EdgeInsets.all(DsSpacing.md),
+        onTap: () => _launch(context),
         child: Row(
           children: [
             Expanded(
@@ -253,14 +268,32 @@ class _CandidateTile extends StatelessWidget {
   }
 }
 
-class _DropTile extends StatelessWidget {
+class _DropTile extends ConsumerWidget {
   const _DropTile({required this.drop});
 
   final Drop drop;
 
+  Future<void> _move(BuildContext context, WidgetRef ref, String status) async {
+    final result = await ref
+        .read(marketRepositoryProvider)
+        .setDropStatus(drop.id, status);
+    if (!context.mounted) return;
+    switch (result) {
+      case Success():
+        ref.invalidate(sellerDropsProvider);
+      case Error(:final failure):
+        DsSnackbar.error(context, failure.message);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.atelier;
+    final l10n = context.l10n;
+    // Numbers once there is an audience to count; a draft has none.
+    final performance = drop.status == 'DRAFT'
+        ? null
+        : ref.watch(dropPerformanceProvider(drop.id)).value;
     final statusAr = switch (drop.status) {
       'DRAFT' => context.l10n.marketDropDraft,
       'SCHEDULED' => context.l10n.marketDropScheduled,
@@ -294,9 +327,32 @@ class _DropTile extends StatelessWidget {
                     ),
                     style: context.dsText.micro.tint(palette.muted),
                   ),
+                  if (performance != null && performance.invited > 0) ...[
+                    DsGaps.vXxs,
+                    Text(
+                      l10n.marketDropFunnel(
+                        performance.invited,
+                        performance.notified,
+                        performance.opened,
+                        performance.converted,
+                      ),
+                      style: context.dsText.micro.tint(palette.ink),
+                    ),
+                  ],
                 ],
               ),
             ),
+            // The two decisions the state machine leaves to her.
+            if (drop.status == 'DRAFT' || drop.status == 'SCHEDULED')
+              TextButton(
+                onPressed: () => _move(context, ref, 'CANCELLED'),
+                child: Text(l10n.marketDropCancel),
+              )
+            else if (drop.status == 'LIVE')
+              TextButton(
+                onPressed: () => _move(context, ref, 'ENDED'),
+                child: Text(l10n.marketDropEnd),
+              ),
           ],
         ),
       ),

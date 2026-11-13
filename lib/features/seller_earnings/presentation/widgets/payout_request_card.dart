@@ -263,13 +263,20 @@ class _Blocked extends StatelessWidget {
     final l10n = context.l10n;
     final palette = context.atelier;
 
+    final frozenBecause = switch (availability.freezeReason) {
+      PayoutFreezeReason.phoneChange => l10n.payoutFrozenBecausePhone,
+      PayoutFreezeReason.payoutAccountChanged => l10n.payoutFrozenBecauseAccount,
+      null => null,
+    };
     final message = switch (availability.blockedBy) {
-      PayoutBlocker.frozen =>
+      PayoutBlocker.frozen => [
+        ?frozenBecause,
         availability.frozenUntil == null
             ? l10n.payoutBlockedFrozenNoDate
             : l10n.payoutBlockedFrozen(
                 formatCalendarDate(l10n, availability.frozenUntil!),
               ),
+      ].join(' '),
       // The open-request case never reaches here; the card shows the request.
       PayoutBlocker.requestOpen => l10n.payoutPendingTitle,
       PayoutBlocker.offsetByRefunds => l10n.payoutBlockedOffset,
@@ -317,9 +324,24 @@ class _Blocked extends StatelessWidget {
           ),
           const SizedBox(width: DsSpacing.sm),
           Expanded(
-            child: Text(
-              message,
-              style: context.dsText.labelMedium.tint(palette.muted).copyWith(height: 1.5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  message,
+                  style: context.dsText.labelMedium
+                      .tint(palette.muted)
+                      .copyWith(height: 1.5),
+                ),
+                // A freeze set by a change she did not make is a takeover in
+                // progress; the way out is one tap, not a search for support.
+                if (isFreeze && frozenBecause != null)
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () => context.push(RoutePaths.supportNew),
+                    child: Text(l10n.payoutFrozenNotMe),
+                  ),
+              ],
             ),
           ),
         ],

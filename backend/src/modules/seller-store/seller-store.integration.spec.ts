@@ -11,6 +11,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SellerStoreService } from './seller-store.service';
 import { StoreDelegationGuard } from './store-delegation.guard';
+import { ConfigService } from '@nestjs/config';
 
 /**
  * The shop's own settings and its team: an invitation must be answered from
@@ -108,7 +109,7 @@ function context(req: Record<string, unknown>) {
 dbTest('an invitation must be accepted before she can act for the shop', async (tx) => {
   const db = asPrisma(tx);
   const store = new SellerStoreService(db, notifications);
-  const guard = new StoreDelegationGuard(db);
+  const guard = new StoreDelegationGuard(db, new ConfigService({}));
   const owner = await user(tx, UserRole.SELLER);
   const member = await user(tx, UserRole.CUSTOMER);
 
@@ -150,6 +151,72 @@ dbTest('an invitation must be accepted before she can act for the shop', async (
   await assert.rejects(() =>
     guard.canActivate(context(request('/seller/orders', member.id, owner.id))),
   );
+});
+
+dbTest('a suspended shop does not trade through its team', async (tx) => {
+  const db = asPrisma(tx);
+  const store = new SellerStoreService(db, notifications);
+  const guard = new StoreDelegationGuard(db, new ConfigService({}));
+  const owner = await user(tx, UserRole.SELLER);
+  const member = await user(tx, UserRole.CUSTOMER);
+  const invited = await store.invite(owner.id, {
+    phone: member.phone!,
+    role: StoreTeamRole.MANAGER,
+  });
+  await store.respond(member.id, invited!.id, true);
+  assert.equal(
+    await guard.canActivate(context(request('/seller/orders', member.id, owner.id))),
+    true,
+  );
+
+  await tx.user.update({ where: { id: owner.id }, data: { disabledAt: new Date() } });
+  await assert.rejects(
+    () => guard.canActivate(context(request('/seller/orders', member.id, owner.id))),
+    /موقوف/,
+  );
+});
+
+dbTest('the role table is read without the API prefix', async (tx) => {
+  const db = asPrisma(tx);
+  const store = new SellerStoreService(db, notifications);
+  const guard = new StoreDelegationGuard(db, new ConfigService({ apiPrefix: 'api' }));
+  const owner = await user(tx, UserRole.SELLER);
+  const member = await user(tx, UserRole.CUSTOMER);
+  const invited = await store.invite(owner.id, {
+    phone: member.phone!,
+    role: StoreTeamRole.ORDERS,
+  });
+  await store.respond(member.id, invited!.id, true);
+
+  assert.equal(
+    await guard.canActivate(context(request('/api/seller/orders', member.id, owner.id))),
+    true,
+  );
+  // And the money is still out of reach behind the prefix.
+  await assert.rejects(() =>
+    guard.canActivate(
+      context(request('/api/finance/seller/earnings', member.id, owner.id)),
+    ),
+  );
+});
+
+dbTest('an invitation refused says nothing about who owns the number', async (tx) => {
+  const store = new SellerStoreService(asPrisma(tx), notifications);
+  const owner = await user(tx, UserRole.SELLER);
+  const otherShop = await user(tx, UserRole.SELLER);
+  const staff = await user(tx, UserRole.SUPPORT);
+
+  const messages: string[] = [];
+  for (const number of ['+963999999999', otherShop.phone!, staff.phone!]) {
+    try {
+      await store.invite(owner.id, { phone: number, role: StoreTeamRole.ORDERS });
+      assert.fail('an uninvitable number was invited');
+    } catch (error) {
+      messages.push(JSON.stringify((error as { getResponse?: () => unknown }).getResponse?.()));
+    }
+  }
+  // Unregistered, a boutique and a staff account read exactly the same.
+  assert.equal(new Set(messages).size, 1);
 });
 
 dbTest('only a personal account can be invited, and only once', async (tx) => {

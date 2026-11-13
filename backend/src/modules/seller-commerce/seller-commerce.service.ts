@@ -10,6 +10,7 @@ import {
   SellerOrderStatus,
 } from '@prisma/client';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
+import { StockForecastService } from './stock-forecast.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Money, REVENUE_STATUSES } from '../../common/money';
 
@@ -21,7 +22,6 @@ import { Money, REVENUE_STATUSES } from '../../common/money';
  */
 const revenueStatuses = [...REVENUE_STATUSES];
 
-const lowStockThreshold = 10;
 
 /** How a currency is written on a seller's own screens. */
 const CURRENCY_UNITS: Record<Currency, string> = {
@@ -70,7 +70,10 @@ interface DateRange {
 
 @Injectable()
 export class SellerCommerceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly stock: StockForecastService,
+  ) {}
 
   async overview(user: AuthUser) {
     const sellerId = user.id;
@@ -401,44 +404,22 @@ export class SellerCommerceService {
     }));
   }
 
+  /** Read against how fast each listing sells; see `StockForecastService`. */
   private async lowStockProducts(sellerId: string) {
-    const offers = await this.prisma.sellerOffer.findMany({
-      where: {
-        sellerId,
-        OR: [
-          { stock: { lte: lowStockThreshold } },
-          { status: OfferStatus.OUT_OF_STOCK },
-        ],
-      },
-      select: {
-        id: true,
-        stock: true,
-        price: true,
-        currency: true,
-        product: {
-          select: {
-            id: true,
-            title: true,
-            media: {
-              orderBy: { sortOrder: 'asc' },
-              take: 1,
-              select: { url: true },
-            },
-          },
-        },
-      },
-      orderBy: [{ stock: 'asc' }, { updatedAt: 'desc' }],
-      take: 6,
-    });
-
-    return offers.map((offer) => ({
-      id: offer.id,
-      product_id: offer.product.id,
-      title: offer.product.title,
-      image_url: offer.product.media[0]?.url ?? '',
-      stock: offer.stock,
-      threshold: lowStockThreshold,
-      price: Money.of(offer.price, offer.currency).toJSON(),
+    const risks = await this.stock.atRisk(sellerId, 6);
+    return risks.map((risk) => ({
+      id: risk.offerId,
+      product_id: risk.productId,
+      title: risk.title,
+      image_url: risk.imageUrl,
+      stock: risk.stock,
+      // The warning horizon now, not a fixed count: kept under the old name
+      // so a client that has not updated still draws a sensible bar.
+      threshold: risk.horizonDays,
+      price: risk.price.toJSON(),
+      days_left: risk.daysLeft === null ? null : Math.round(risk.daysLeft * 10) / 10,
+      daily_sales: Math.round(risk.dailySales * 100) / 100,
+      sold_28d: risk.soldInWindow,
     }));
   }
 

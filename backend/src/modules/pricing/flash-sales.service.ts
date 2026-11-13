@@ -159,6 +159,12 @@ export class FlashSalesService {
 
     const salePrice = Money.of(input.salePrice, offer.currency);
     const current = Money.of(offer.price, offer.currency);
+    // Who pays for the discount is the platform's decision, not the
+    // boutique's. Her own sale comes out of her own price; a seller could
+    // otherwise file her sale as platform-funded, and the first report or
+    // settlement rule to read the flag would pay her the difference.
+    const fundedBySeller =
+      input.actorRole === UserRole.SELLER ? true : (input.fundedBySeller ?? true);
 
     if (salePrice.isZero()) {
       throw new BadRequestException('A sale price of zero is not a sale');
@@ -183,13 +189,13 @@ export class FlashSalesService {
         currency: offer.currency,
         compareAtPrice: current.toPrisma(),
         quantityCap: input.quantityCap ?? null,
-        fundedBySeller: input.fundedBySeller ?? true,
+        fundedBySeller,
       },
       update: {
         salePrice: salePrice.toPrisma(),
         compareAtPrice: current.toPrisma(),
         quantityCap: input.quantityCap ?? null,
-        fundedBySeller: input.fundedBySeller ?? true,
+        fundedBySeller,
       },
     });
 

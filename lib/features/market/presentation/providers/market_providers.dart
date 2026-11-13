@@ -141,3 +141,15 @@ final sellerDropsProvider = FutureProvider.autoDispose<List<Drop>>((ref) async {
   final result = await ref.watch(marketRepositoryProvider).sellerDrops();
   return result.fold((_) => const <Drop>[], (drops) => drops);
 });
+
+/// How one of her drops is doing. Read per tile, so a list of drops does not
+/// wait on the slowest of them.
+final dropPerformanceProvider = FutureProvider.autoDispose
+    .family<DropPerformance?, String>((ref, dropId) async {
+      final result = await ref
+          .watch(marketRepositoryProvider)
+          .dropPerformance(dropId);
+      // Null on failure: the tile then shows no numbers rather than an
+      // error inside every row of her list.
+      return result.fold((_) => null, (performance) => performance);
+    });

@@ -239,22 +239,26 @@ export class SellerStoreService {
   async invite(storeId: string, dto: InviteTeamMemberDto) {
     const member = await this.prisma.user.findUnique({
       where: { phone: dto.phone },
-      select: { id: true, role: true, deletedAt: true },
+      select: { id: true, role: true, deletedAt: true, disabledAt: true },
     });
-    if (!member || member.deletedAt) {
-      throw new NotFoundException({
-        code: 'NO_ACCOUNT',
-        message:
-          'ما في حساب على هالرقم. اطلبي منها تسجّل بالتطبيق أولاً وبعدين ادعيها.',
-      });
-    }
-    if (member.id === storeId) {
+    if (member?.id === storeId) {
       throw new BadRequestException('هاد رقمكِ أنتِ — ادعي حدا تاني');
     }
-    if (member.role !== UserRole.CUSTOMER) {
-      throw new BadRequestException(
-        'هالحساب متجر أو حساب إدارة — الفريق بيكون من حسابات شخصية',
-      );
+    // One answer for every number that cannot be invited. It used to say
+    // which: no account, a shop, or «حساب إدارة» — so any seller could type
+    // numbers in and learn which ones were registered, which were boutiques,
+    // and which belonged to the platform's own staff.
+    if (
+      !member ||
+      member.deletedAt ||
+      member.disabledAt ||
+      member.role !== UserRole.CUSTOMER
+    ) {
+      throw new BadRequestException({
+        code: 'NOT_INVITABLE',
+        message:
+          'ما فينا ندعو هالرقم. الفريق بيكون من حسابات شخصية مسجّلة بالتطبيق — اطلبي منها تسجّل أولاً.',
+      });
     }
 
     const active = await this.prisma.sellerTeamMember.count({

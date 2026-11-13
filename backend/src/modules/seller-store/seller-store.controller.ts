@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -70,6 +71,9 @@ export class SellerStoreController {
 
   @Post('team')
   @Roles(UserRole.SELLER)
+  // Each attempt is a lookup by phone number. Ten an hour is a busy day of
+  // hiring; it is not a way to walk a list of numbers.
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
   invite(
     @CurrentUser('id') sellerId: string,
     @Body() dto: InviteTeamMemberDto,

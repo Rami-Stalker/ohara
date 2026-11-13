@@ -440,6 +440,11 @@ dbTest('only a completed appointment can be reviewed', async () => {
     );
 
     await appointments.confirm(asUser(w.owner.id, UserRole.SELLER), booked.id, {});
+    // A visit is served once it has happened; the clock is moved, not the rule.
+    await prisma.appointment.update({
+      where: { id: booked.id },
+      data: { startsAt: new Date(Date.now() - 60 * 60_000) },
+    });
     await appointments.complete(asUser(w.owner.id, UserRole.SELLER), booked.id, {});
 
     const review = await appointments.review(asUser(w.first.id), booked.id, {
@@ -461,6 +466,34 @@ dbTest('only a completed appointment can be reviewed', async () => {
     );
   } finally {
     await prisma.salonReview.deleteMany({ where: { salonId: w.salon.id } });
+    await w.cleanup();
+  }
+});
+
+dbTest('a visit that has not begun is neither served nor missed', async () => {
+  const w = await world();
+  const { appointments } = build();
+  try {
+    const booked = await appointments.book(asUser(w.first.id), w.salon.id, {
+      service_id: w.service.id,
+      starts_at: tomorrowAt(11).toISOString(),
+    });
+    const salon = asUser(w.owner.id, UserRole.SELLER);
+    await appointments.confirm(salon, booked.id, {});
+
+    await assert.rejects(() => appointments.noShow(salon, booked.id, {}), /ما بلّش/);
+    await assert.rejects(() => appointments.complete(salon, booked.id, {}), /ما بلّش/);
+    const still = await prisma.appointment.findUniqueOrThrow({ where: { id: booked.id } });
+    assert.equal(still.status, 'CONFIRMED');
+
+    // Once the time has passed, the salon may record that she did not come.
+    await prisma.appointment.update({
+      where: { id: booked.id },
+      data: { startsAt: new Date(Date.now() - 20 * 60_000) },
+    });
+    const missed = await appointments.noShow(salon, booked.id, {});
+    assert.equal(missed.status.toUpperCase(), 'NO_SHOW');
+  } finally {
     await w.cleanup();
   }
 });

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/result/result.dart';
+import 'package:ohara/features/auth/presentation/widgets/step_up_sheet.dart';
 import 'package:ohara/features/seller_earnings/domain/entities/seller_earnings.dart';
 import 'package:ohara/features/seller_earnings/presentation/providers/seller_earnings_provider.dart';
 
@@ -184,10 +185,12 @@ class _SavedAccount extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final result = await ref
-        .read(sellerEarningsRepositoryProvider)
-        .removePayoutAccount();
-    if (!context.mounted) return;
+    final result = await payoutWithStepUp(
+      context,
+      ref,
+      () => ref.read(sellerEarningsRepositoryProvider).removePayoutAccount(),
+    );
+    if (result == null || !context.mounted) return;
     switch (result) {
       case Success():
         ref
@@ -327,20 +330,25 @@ class _PayoutAccountFormState extends ConsumerState<PayoutAccountForm> {
     setState(() => _saving = true);
     final l10n = context.l10n;
     final cardDigits = _card.text.replaceAll(RegExp(r'\D'), '');
-    final result = await ref
-        .read(sellerEarningsRepositoryProvider)
-        .savePayoutAccount(
-          method: _method,
-          holderName: _holder.text.trim(),
-          shamCashNumber: _method == PayoutMethod.shamCash
-              ? _shamCash.text.trim()
-              : null,
-          cardNumber: _method == PayoutMethod.visa && cardDigits.isNotEmpty
-              ? cardDigits
-              : null,
-        );
+    final result = await payoutWithStepUp(
+      context,
+      ref,
+      () => ref
+          .read(sellerEarningsRepositoryProvider)
+          .savePayoutAccount(
+            method: _method,
+            holderName: _holder.text.trim(),
+            shamCashNumber: _method == PayoutMethod.shamCash
+                ? _shamCash.text.trim()
+                : null,
+            cardNumber: _method == PayoutMethod.visa && cardDigits.isNotEmpty
+                ? cardDigits
+                : null,
+          ),
+    );
     if (!mounted) return;
     setState(() => _saving = false);
+    if (result == null) return;
     switch (result) {
       case Success():
         ref
@@ -573,4 +581,44 @@ bool isValidVisa(String digits) {
     double = !double;
   }
   return sum % 10 == 0;
+}
+
+/// Runs a change to where she is paid, asking her to prove it is her first
+/// when the server wants that — which it does for every such change.
+///
+/// Null when she backed out of the check, or it could not be offered (a
+/// handset the platform met today); the reason has already been shown.
+@visibleForTesting
+Future<Result<T>?> payoutWithStepUp<T>(
+  BuildContext context,
+  WidgetRef ref,
+  Future<Result<T>> Function() action,
+) async {
+  Result<T>? last;
+  final outcome = await runWithStepUp(
+    context,
+    ref,
+    action: () async {
+      final result = await action();
+      last = result;
+      return result.map<Object?>((value) => value);
+    },
+  );
+  switch (outcome.outcome) {
+    case StepUpOutcome.succeeded:
+      return last;
+    case StepUpOutcome.elevated:
+      // She proved it was her; the change has not been made yet.
+      return action();
+    case StepUpOutcome.cancelled:
+      return null;
+    case StepUpOutcome.blocked:
+      if (context.mounted) {
+        DsSnackbar.error(
+          context,
+          outcome.message ?? context.l10n.payoutStepUpBlocked,
+        );
+      }
+      return null;
+  }
 }

@@ -103,6 +103,8 @@ interface World {
 const media = {
   blurHashesFor: async () => new Map<string, string>(),
   markAttached: async () => {},
+  // Covered in `media.service.spec.ts`; this suite is about the catalogue.
+  assertOwnUploads: async () => {},
 } as unknown as MediaService;
 
 function build(tx: Tx): World {
@@ -314,6 +316,61 @@ dbTest('publishing, restocking and removing all land on the offer', async (
   });
   assert.equal(archived?.status, OfferStatus.ARCHIVED);
   assert.equal(archived?.isActive, false);
+});
+
+dbTest('the prices on a listing have to agree with each other, on every write', async (
+  world,
+) => {
+  const user = await seller(world.tx);
+  const created = (await world.products.create(
+    user,
+    draftBody(await leafCategory(world.tx)),
+  )) as { my_offer: { id: string } };
+  const offerId = created.my_offer.id;
+
+  // Creation refused zero; an edit used to put any listing up for nothing.
+  await assert.rejects(() => world.offers.update(user, offerId, { price: '0' }), /أكبر من صفر/);
+  // «كان ٨٠٠ — الآن ٨٥٠» is not a discount.
+  await assert.rejects(
+    () => world.offers.update(user, offerId, { compare_at_price: '800000' }),
+    /أعلى من السعر/,
+  );
+  // Raising the price past the crossed-out one is refused the same way.
+  await assert.rejects(
+    () => world.offers.update(user, offerId, { price: '1200000' }),
+    /أعلى من السعر/,
+  );
+  // …unless the crossed-out price goes with it.
+  const repriced = (await world.offers.update(user, offerId, {
+    price: '1200000',
+    compare_at_price: null,
+  })) as { price: { amount: string } | string };
+  assert.ok(JSON.stringify(repriced).includes('1200000'));
+  await assert.rejects(
+    () => world.offers.update(user, offerId, { min_order_qty: 5, max_order_qty: 2 }),
+    /أكبر كمية/,
+  );
+});
+
+dbTest('a restock lands on the stock as it is, not as it was read', async (world) => {
+  const user = await seller(world.tx);
+  const created = (await world.products.create(
+    user,
+    draftBody(await leafCategory(world.tx)),
+  )) as { my_offer: { id: string } };
+  const offerId = created.my_offer.id;
+
+  // A checkout claims five between her screen loading and her pressing +3.
+  await world.tx.sellerOffer.update({
+    where: { id: offerId },
+    data: { stock: { decrement: 5 } },
+  });
+  const after = (await world.offers.adjustStock(user, offerId, { delta: 3 })) as {
+    stock: number;
+  };
+  // 12 − 5 sold + 3 restocked. Written back from a stale read, it was 15:
+  // the five sold units back on the shelf to be sold again.
+  assert.equal(after.stock, 10);
 });
 
 dbTest('her own listing is what the catalogue list hands back', async (world) => {

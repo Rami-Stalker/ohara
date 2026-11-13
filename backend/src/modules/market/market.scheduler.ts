@@ -79,6 +79,9 @@ export class MarketScheduler implements OnModuleInit {
     if (moved.opened || moved.closed) {
       this.logger.log(`Drops: ${moved.opened} opened, ${moved.closed} ended`);
     }
+    // After opening, so a drop that opened this tick invites this tick.
+    const invited = await this.drops.notifyInvites();
+    if (invited > 0) this.logger.log(`Drops: ${invited} invitation(s) sent`);
   }
 
   /** The sweep, also callable by hand. */
