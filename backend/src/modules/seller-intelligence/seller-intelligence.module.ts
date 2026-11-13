@@ -1,4 +1,3 @@
-import { ReturnLessonsService } from './advisor/return-lessons.service';
 import { Module } from '@nestjs/common';
 import { DemandRadarService } from './radar/demand-radar.service';
 import { ProductHealthService } from './product-health/product-health.service';
@@ -6,6 +5,8 @@ import { SellerHealthService } from './health/seller-health.service';
 import { SellerIntelligenceController } from './seller-intelligence.controller';
 import { SellerAdvisorService } from './advisor/seller-advisor.service';
 import { SellerIntelligenceScheduler } from './seller-intelligence.scheduler';
+import { PricePositionService } from './advisor/price-position.service';
+import { ReturnLessonsService } from './advisor/return-lessons.service';
 
 /**
  * Ohara Seller Intelligence — phase two of the commerce OS.
@@ -38,6 +39,7 @@ import { SellerIntelligenceScheduler } from './seller-intelligence.scheduler';
   controllers: [SellerIntelligenceController],
   providers: [
     ReturnLessonsService,
+    PricePositionService,
     DemandRadarService,
     ProductHealthService,
     SellerHealthService,

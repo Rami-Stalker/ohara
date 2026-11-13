@@ -16670,4 +16670,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get returnFixHandlingTime =>
       'The preparation time is shorter than reality — lengthen it or prepare faster.';
+
+  @override
+  String sellerPriceAbove(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shops are cheaper',
+      one: 'One shop is cheaper',
+    );
+    return '$_temp0 · lowest $price';
+  }
+
+  @override
+  String get sellerPriceCheapest => 'Lowest price on the market';
+
+  @override
+  String sellerPriceRoomToRaise(String price) {
+    return 'Raise it to $price and still be cheapest';
+  }
 }

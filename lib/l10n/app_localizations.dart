@@ -28410,6 +28410,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The preparation time is shorter than reality — lengthen it or prepare faster.'**
   String get returnFixHandlingTime;
+
+  /// Under a listing price: rivals selling the same piece for less
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One shop is cheaper} other{{count} shops are cheaper}} · lowest {price}'**
+  String sellerPriceAbove(int count, String price);
+
+  /// Under a listing price: no rival is cheaper
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price on the market'**
+  String get sellerPriceCheapest;
+
+  /// Under a listing price: she is far under every rival
+  ///
+  /// In en, this message translates to:
+  /// **'Raise it to {price} and still be cheapest'**
+  String sellerPriceRoomToRaise(String price);
 }
 
 class _AppLocalizationsDelegate

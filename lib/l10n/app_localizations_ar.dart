@@ -16874,4 +16874,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get returnFixHandlingTime =>
       'مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع.';
+
+  @override
+  String sellerPriceAbove(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محل أرخص منك',
+      many: '$count محل أرخص منك',
+      few: '$count محلات أرخص منك',
+      two: 'محلّين أرخص منك',
+      one: 'محل واحد أرخص منك',
+    );
+    return '$_temp0 · أرخص سعر $price';
+  }
+
+  @override
+  String get sellerPriceCheapest => 'أرخص سعر بالسوق';
+
+  @override
+  String sellerPriceRoomToRaise(String price) {
+    return 'فيكي ترفعيه لـ$price وتضلّي الأرخص';
+  }
 }

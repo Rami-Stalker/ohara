@@ -4,6 +4,7 @@ import 'package:ohara/features/seller_products/data/datasources/seller_products_
 import 'package:ohara/features/seller_products/data/models/managed_product_model.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_page_model.dart';
 import 'package:ohara/features/seller_products/data/models/product_draft_request.dart';
+import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
 
@@ -49,6 +50,17 @@ final class SellerProductsRemoteDataSourceImpl extends BaseRemoteDataSource
     return [
       for (final row in json.whereType<Map>())
         ManagedProductModel.fromJson(row.cast<String, dynamic>()),
+    ];
+  }
+
+  @override
+  Future<List<PriceStanding>> pricePositions() async {
+    final json = await getJson(ApiEndpoints.sellerPricePositions);
+    final rows = json['positions'];
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows.whereType<Map>())
+        ?PriceStanding.tryFromJson(row.cast<String, dynamic>()),
     ];
   }
 

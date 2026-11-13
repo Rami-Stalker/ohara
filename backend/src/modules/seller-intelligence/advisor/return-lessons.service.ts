@@ -106,7 +106,8 @@ export class ReturnLessonsService {
     for (const row of returnedRows) {
       const productId = row.orderItem.productId;
       if (!productId) continue;
-      const reasons = byProduct.get(productId) ?? new Map<ReturnReason, number>();
+      const reasons =
+        byProduct.get(productId) ?? new Map<ReturnReason, number>();
       reasons.set(
         row.request.reason,
         (reasons.get(row.request.reason) ?? 0) + row.quantity,
@@ -122,10 +123,20 @@ export class ReturnLessonsService {
         (a, b) => b[1] - a[1],
       )[0];
       const returnRate = returned / units;
-      if (reasonCount < MIN_RETURNS_FOR_LESSON || returnRate < MIN_RETURN_RATE) {
+      if (
+        reasonCount < MIN_RETURNS_FOR_LESSON ||
+        returnRate < MIN_RETURN_RATE
+      ) {
         continue;
       }
-      candidates.push({ productId, sold: units, returned, returnRate, reason, reasonCount });
+      candidates.push({
+        productId,
+        sold: units,
+        returned,
+        returnRate,
+        reason,
+        reasonCount,
+      });
     }
     if (candidates.length === 0) return [];
 
@@ -165,7 +176,11 @@ export class ReturnLessonsService {
 
   private fitFor(
     productId: string,
-    rows: { productId: string; fit: ReviewFit | null; _count: { _all: number } }[],
+    rows: {
+      productId: string;
+      fit: ReviewFit | null;
+      _count: { _all: number };
+    }[],
   ) {
     const count = (fit: ReviewFit) =>
       rows.find((row) => row.productId === productId && row.fit === fit)?._count

@@ -5,6 +5,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/authorized_media_image.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/features/seller_products/domain/entities/managed_product.dart';
+import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
 import 'package:ohara/features/seller_products/presentation/widgets/product_status_chip.dart';
 
@@ -29,9 +30,13 @@ class ManagedProductCard extends StatelessWidget {
     required this.product,
     required this.isMutating,
     required this.onAction,
+    this.standing,
   });
 
   final ManagedProduct product;
+
+  /// Her price against rivals on the same piece, when anyone else sells it.
+  final PriceStanding? standing;
   final bool isMutating;
   final ValueChanged<ProductCardAction> onAction;
 
@@ -85,6 +90,10 @@ class ManagedProductCard extends StatelessWidget {
                     palette.gold,
                   ),
                 ),
+                if (standing case final standing?) ...[
+                  DsGaps.vXxs,
+                  _PriceStandingLine(standing: standing),
+                ],
                 DsGaps.vXs,
                 Row(
                   children: [
@@ -164,6 +173,60 @@ class ManagedProductCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// «سعرك قدّام السوق» — one line under the price: dearer than whom, by how
+/// much, or how far she could raise it and still be the cheapest.
+class _PriceStandingLine extends StatelessWidget {
+  const _PriceStandingLine({required this.standing});
+
+  final PriceStanding standing;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.atelier;
+    final l10n = context.l10n;
+    final (icon, color, label) = switch (standing.position) {
+      PricePosition.above => (
+        Icons.trending_up_rounded,
+        palette.cautionInk,
+        l10n.sellerPriceAbove(
+          standing.cheaperRivals,
+          standing.rivalLow.format(),
+        ),
+      ),
+      PricePosition.roomToRaise => (
+        Icons.lightbulb_outline_rounded,
+        palette.gold,
+        standing.suggestedPrice == null
+            ? l10n.sellerPriceCheapest
+            : l10n.sellerPriceRoomToRaise(standing.suggestedPrice!.format()),
+      ),
+      PricePosition.cheapest => (
+        Icons.verified_outlined,
+        palette.positive,
+        l10n.sellerPriceCheapest,
+      ),
+    };
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 1),
+          child: Icon(icon, size: DsSizes.iconXxs, color: color),
+        ),
+        DsGaps.hXxs,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.dsText.caption.tint(color),
+          ),
+        ),
+      ],
     );
   }
 }

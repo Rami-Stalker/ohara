@@ -26,6 +26,7 @@ import 'package:ohara/features/seller_earnings/presentation/screens/seller_earni
 import 'package:ohara/features/seller_products/data/datasources/seller_products_remote_datasource.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_model.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_page_model.dart';
+import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
 import 'package:ohara/features/seller_products/presentation/providers/seller_products_providers.dart';
@@ -235,6 +236,36 @@ final class _FakeProductsSource implements SellerProductsRemoteDataSource {
   @override
   Future<List<ManagedProductModel>> lowStock({int threshold = 5}) async =>
       const [];
+
+  /// One listing in each position, so all three lines can be judged.
+  @override
+  Future<List<PriceStanding>> pricePositions() async => [
+    PriceStanding(
+      offerId: 'offer-0',
+      position: PricePosition.above,
+      rivals: 3,
+      cheaperRivals: 2,
+      gapPercent: 13.3,
+      rivalLow: _syp('750000'),
+    ),
+    PriceStanding(
+      offerId: 'offer-1',
+      position: PricePosition.roomToRaise,
+      rivals: 1,
+      cheaperRivals: 0,
+      gapPercent: -28,
+      rivalLow: _syp('600000'),
+      suggestedPrice: _syp('582000'),
+    ),
+    PriceStanding(
+      offerId: 'offer-3',
+      position: PricePosition.cheapest,
+      rivals: 2,
+      cheaperRivals: 0,
+      gapPercent: -4,
+      rivalLow: _syp('230000'),
+    ),
+  ];
 
   @override
   Future<ManagedProductModel> getOffer(String offerId) =>

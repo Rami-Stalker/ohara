@@ -18,6 +18,17 @@ class MyProductsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(myProductsNotifierProvider);
     final notifier = ref.read(myProductsNotifierProvider.notifier);
+    final standings = ref.watch(pricePositionsProvider).value ?? const {};
+
+    // A price she just changed should move her standing with it.
+    ref.listen(myProductsNotifierProvider.select((s) => s.products), (
+      previous,
+      next,
+    ) {
+      if (previous != null && previous != next) {
+        ref.invalidate(pricePositionsProvider);
+      }
+    });
 
     ref.listen(myProductsNotifierProvider.select((s) => s.error), (_, error) {
       if (error != null) {
@@ -76,6 +87,7 @@ class MyProductsScreen extends ConsumerWidget {
                 final product = state.products[i];
                 return ManagedProductCard(
                   product: product,
+                  standing: standings[product.id],
                   isMutating: state.mutatingId == product.id,
                   onAction: (action) =>
                       _handleAction(context, ref, product, action),

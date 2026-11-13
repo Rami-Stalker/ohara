@@ -5,6 +5,7 @@ import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/features/seller_products/data/datasources/impl/seller_products_remote_datasource_impl.dart';
 import 'package:ohara/features/seller_products/data/datasources/seller_products_remote_datasource.dart';
 import 'package:ohara/features/seller_products/data/repositories/seller_products_repository_impl.dart';
+import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/repositories/seller_products_repository.dart';
 import 'package:ohara/features/seller_products/domain/usecases/adjust_stock_usecase.dart';
 import 'package:ohara/features/seller_products/domain/usecases/archive_listing_usecase.dart';
@@ -68,3 +69,19 @@ final productFormNotifierProvider =
     updateProduct: ref.watch(updateProductUseCaseProvider),
   ),
 );
+
+/// Where each of her live listings' prices sits against rivals, by offer id.
+///
+/// Empty on any failure: the list works without it, and a red box where a
+/// hint might have been is worse than no hint.
+final pricePositionsProvider =
+    FutureProvider.autoDispose<Map<String, PriceStanding>>((ref) async {
+      try {
+        final rows = await ref
+            .watch(sellerProductsRemoteDataSourceProvider)
+            .pricePositions();
+        return {for (final row in rows) row.offerId: row};
+      } catch (_) {
+        return const {};
+      }
+    });

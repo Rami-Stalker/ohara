@@ -4987,5 +4987,8 @@
   "returnFixQuality": "افحصي كل قطعة قبل التغليف.",
   "returnFixPackaging": "غلّفيها بتغليف أقوى — عم توصل مضروبة.",
   "returnFixPackingCheck": "راجعي المقاس واللون قبل ما تسكّري الطرد.",
-  "returnFixHandlingTime": "مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع."
+  "returnFixHandlingTime": "مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع.",
+  "sellerPriceAbove": "{count, plural, =1{محل واحد أرخص منك} =2{محلّين أرخص منك} few{{count} محلات أرخص منك} many{{count} محل أرخص منك} other{{count} محل أرخص منك}} · أرخص سعر {price}",
+  "sellerPriceCheapest": "أرخص سعر بالسوق",
+  "sellerPriceRoomToRaise": "فيكي ترفعيه لـ{price} وتضلّي الأرخص"
 }

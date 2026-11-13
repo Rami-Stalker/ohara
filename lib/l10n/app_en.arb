@@ -18046,5 +18046,30 @@
   "returnFixHandlingTime": "The preparation time is shorter than reality — lengthen it or prepare faster.",
   "@returnFixHandlingTime": {
     "description": "Advice: handling time"
+  },
+  "sellerPriceAbove": "{count, plural, =1{One shop is cheaper} other{{count} shops are cheaper}} · lowest {price}",
+  "@sellerPriceAbove": {
+    "description": "Under a listing price: rivals selling the same piece for less",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerPriceCheapest": "Lowest price on the market",
+  "@sellerPriceCheapest": {
+    "description": "Under a listing price: no rival is cheaper"
+  },
+  "sellerPriceRoomToRaise": "Raise it to {price} and still be cheapest",
+  "@sellerPriceRoomToRaise": {
+    "description": "Under a listing price: she is far under every rival",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -291,6 +291,9 @@ abstract final class ApiEndpoints {
   static String sellerOfferStock(String id) => '/seller/offers/$id/stock';
   static const sellerOffersLowStock = '/seller/offers/low-stock';
 
+  /// Her live listings against rivals selling the same catalogue piece.
+  static const sellerPricePositions = '/seller/intelligence/pricing';
+
   /// The canonical catalogue entry — title, description, category, gallery.
   /// Editable only while she is the sole seller listing it.
   static String sellerProductById(String id) => '/seller/products/$id';
