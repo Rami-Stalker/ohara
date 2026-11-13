@@ -256,24 +256,35 @@ class SellerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.atelier;
-    final panel = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: DsRadius.borderLg,
-        border: Border.all(color: palette.line),
-        boxShadow: palette.shadow,
-      ),
-      child: child,
+    final shape = RoundedRectangleBorder(
+      borderRadius: DsRadius.borderLg,
+      side: BorderSide(color: palette.line),
     );
 
-    if (onTap == null) return panel;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    // A Material, not a coloured box: the rows inside (and the panel's own
+    // tap) paint their ink on the nearest Material, and under a coloured box
+    // none of it showed. The shadow sits on a colourless box outside; the
+    // clip keeps a full-width row's highlight inside the rounded corners.
+    Widget content = Padding(
+      // A decorated Container counted the border into its padding; keep the
+      // content where it was.
+      padding: padding.add(shape.dimensions),
+      child: child,
+    );
+    if (onTap != null) content = InkWell(onTap: onTap, child: content);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: DsRadius.borderLg,
-        onTap: onTap,
-        child: panel,
+        boxShadow: palette.shadow,
+      ),
+      child: Material(
+        color: palette.surface,
+        shape: shape,
+        borderOnForeground: false,
+        clipBehavior: Clip.antiAlias,
+        textStyle: DefaultTextStyle.of(context).style,
+        child: content,
       ),
     );
   }
