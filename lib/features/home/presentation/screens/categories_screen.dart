@@ -87,12 +87,29 @@ class CategoriesScreen extends ConsumerWidget {
   }
 }
 
-/// One department as a soft-frame card dressed for what it holds.
-///
-/// The look comes from the department itself ([DsCategoryMotif]): blossom for
-/// evening wear, silk for abayas, light for beauty, champagne for perfume and
-/// jewellery. Departments the motif does not recognise take the next look of
-/// a curated cycle, so two neighbours never match.
+/// Colour and icon by position, cycled so the grid never runs out.
+const _palette = <Gradient>[
+  DsGradients.primarySoft,
+  DsGradients.roseMauveBlush,
+  DsGradients.sunset,
+  DsGradients.champagne,
+  DsGradients.rewards,
+  DsGradients.accent,
+  DsGradients.primary,
+  DsGradients.soft,
+];
+
+const _icons = <IconData>[
+  Icons.checkroom_rounded,
+  Icons.face_retouching_natural,
+  Icons.shopping_bag_rounded,
+  Icons.diamond_outlined,
+  Icons.card_giftcard_rounded,
+  Icons.roller_skating_rounded,
+  Icons.shopping_basket_rounded,
+  Icons.spa_rounded,
+];
+
 class _DepartmentCard extends StatelessWidget {
   const _DepartmentCard({required this.department, required this.index});
 
@@ -102,11 +119,8 @@ class _DepartmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.dsText;
-    final motif = DsCategoryMotif.of(
-      '${department.category.slug} ${department.name}',
-      index: index,
-    );
-    final recipe = DsCardRecipe.of(context, motif.style);
+    final gradient = _palette[index % _palette.length];
+    final icon = _icons[index % _icons.length];
     // What sits under a department: its own children, or the pieces in it.
     final subtitle = department.children.isEmpty
         ? department.crumb
@@ -114,10 +128,7 @@ class _DepartmentCard extends StatelessWidget {
 
     return DsStaggerAnimations.item(
       index: index,
-      child: DsSoftFrame(
-        style: motif.style,
-        ornaments: motif.ornaments,
-        padding: const EdgeInsets.all(DsSpacing.sm),
+      child: SurfaceCard(
         // The slug, like everywhere else that opens a category. The display
         // name went to free-text search and matched whatever it happened to.
         onTap: () =>
@@ -125,19 +136,27 @@ class _DepartmentCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            DsIconHalo(
-              icon: motif.icon,
-              style: motif.style,
-              size: DsSizes.avatarLg,
-              accent: DsHaloAccent.values[1 + index % 3],
+            Container(
+              width: DsSizes.avatarXl,
+              height: DsSizes.avatarXl,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: gradient,
+                boxShadow: [
+                  BoxShadow(
+                    color: gradient.colors.first.withValues(alpha: 0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: DsSizes.iconLg, color: DsColors.onMedia),
             ),
-            DsGaps.vSm,
+            DsGaps.vMd,
             Text(
               department.name,
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.tileTitle.bold.tint(recipe.ink),
+              style: text.tileTitle.bold,
             ),
             DsGaps.vXxs,
             Text(
@@ -145,7 +164,7 @@ class _DepartmentCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: text.caption.tint(recipe.inkSoft),
+              style: text.caption,
             ),
           ],
         ),

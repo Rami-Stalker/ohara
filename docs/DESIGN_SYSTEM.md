@@ -203,63 +203,6 @@ looked like a different app.
 | A full-screen photo | `MediaLightbox.open(context, url: ...)` |
 | A horizontal product rail | `ProductRail` |
 
-## Soft frame, card styles and ornaments
-
-Ohara's surfaces share one outline: the continuous-cornered **soft frame**
-(`dsFramePath`, `DsFrameClipper`, `DsFrameBorder` in
-`components/decorations/ds_frame_shape.dart`). It replaced the pointed arch.
-Radii come from `DsFrame`: `radiusFor(size)` by default, `imageRadius` for
-every product photo, `heroRadius` for banners and lead tiles.
-
-On top of the outline, `DsSoftFrame` dresses a card in one of nine
-**card styles** (`DsCardStyle`, `ds_card_style.dart`). They share the pearl
-rim, the inner bevel and a glow tinted in the card's own hue, so a screen of
-them reads as one brand; they differ in glass, light and ornament.
-
-| Style | Character | Reach for it on |
-|---|---|---|
-| `blossom` | rose glass, cherry bough, petals | hero figures, social highlights, sponsored |
-| `ivory` | warm ivory, rose rim, ribbon curl | calm tiles, secondary figures |
-| `lavender` | lavender glass, mauve sprig, organic blobs | variety beside rose, seller data |
-| `botanical` | white, sage leaf sprig | categories, gentle accents |
-| `satin` | silk flowing along the foot | collections, fashion |
-| `glass` | translucent layered panes, light | over imagery, beauty |
-| `champagne` | ivory-gold glass, sparkle | boutiques, premium, rewards |
-| `couture` | deep rose to mauve, light blossoms | promotions, membership, featured |
-| `plain` | clean card, hairline rim | dense information |
-
-The second dial is `DsOrnamentDensity`: `rich` for the card that is the point
-of the screen, `quiet` for one among many, `none` where the card carries a lot
-of data. A card whose subject suggests an ornament passes `ornaments:`
-directly (a list of `DsOrnamentSpec`: kind, corner, scale, opacity).
-
-**Choosing, not cycling at random.** Rows take the next style of a curated set
-in `DsCardStyles` (`stats`, `boutiqueStats`, `dashboard`, `featured`). A row
-that does not own its cards hands styles down with `DsCardStyleScope.cycle`,
-and the card reads `DsCardStyleScope.of(context)` (see `CourtFigureRow`,
-`AnalyticsMetricGrid`). Categories take their look from what they hold with
-`DsCategoryMotif.of(name)`: blossom for evening wear, silk for abayas, light
-for beauty, champagne for perfume and jewellery.
-
-**Ornaments are drawn, not images.** `ds_botanicals.dart` paints cherry
-blossoms, buds, a flowering bough, drifting petals, leaf sprigs, satin folds,
-a ribbon curl, sparkle fields, organic blobs and light blooms. They tint with
-the style, follow dark mode, mirror for right-to-left, and sit under the
-content with no part in layout or hit-testing. `DsOrnamentLayer` puts them on
-any surface that is not a soft frame (a cover photo, a banner).
-
-Supporting pieces: `DsFramedImage` (a photograph plate in the frame with
-bevel and glow; the photo stays the hero), `DsIconHalo` (icon on a blush
-halo with a heart, sparkles or glint), `DsFigure` (a hero number in the
-style's gradient) and `DsHeartDivider`.
-
-The balance rule: not every card is decorated and not every card is plain.
-Product cards stay frameless and photo-first; dashboards vary in glass only;
-promotions and membership may be bold.
-
-`test/ds_card_styles_visual_preview_test.dart` renders every style at each
-density in both themes to `build/visual/`.
-
 ## Motion
 
 `DsMotion` carries the durations and curves; `DsStaggerAnimations.item` is the

@@ -24,9 +24,8 @@ class ProductCardCompact extends StatelessWidget {
         children: [
           Stack(
             children: [
-              DsFramedImage(
-                radius: DsFrame.imageRadius,
-                glow: colors.primary.withValues(alpha: 0.14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(DsRadius.lg),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: product.coverUrl != null

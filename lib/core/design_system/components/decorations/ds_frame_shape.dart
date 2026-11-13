@@ -29,13 +29,6 @@ abstract final class DsFrame {
   /// The largest radius any frame takes, so wide cards stay tailored.
   static const double maxRadius = 40;
 
-  /// The corner of a product photograph plate, the same in every grid, rail
-  /// and mosaic so a piece looks the same wherever she meets it.
-  static const double imageRadius = 18;
-
-  /// The corner of a hero image: a banner, a mosaic's lead tile.
-  static const double heroRadius = 26;
-
   /// The default corner radius for a frame of [size].
   static double radiusFor(Size size) =>
       math.min(size.shortestSide * radiusRatio, maxRadius);

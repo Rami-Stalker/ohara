@@ -133,9 +133,9 @@ class _HeroSlide extends StatelessWidget {
           if (banner.targetRoute != null) context.push(banner.targetRoute!);
         },
         child: Container(
-          decoration: ShapeDecoration(
-            shape: const DsFrameBorder(radius: DsFrame.heroRadius),
-            shadows: context.shadowSoft,
+          decoration: BoxDecoration(
+            borderRadius: DsRadius.borderCard,
+            boxShadow: context.shadowSoft,
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
@@ -166,39 +166,17 @@ class _HeroSlide extends StatelessWidget {
                   ),
                 ),
               ),
-              // Legibility veil in the brand's plum rather than black, deepest
-              // under the copy (the start side), clearing toward the picture.
+              // Brand tint + legibility scrim.
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: AlignmentDirectional.centerStart,
-                    end: AlignmentDirectional.centerEnd,
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
                     colors: [
-                      DsColors.secondary900.withValues(alpha: 0.7),
-                      DsColors.primary900.withValues(alpha: 0.32),
-                      DsColors.primary700.withValues(alpha: 0.05),
+                      DsColors.black.withValues(alpha: 0.62),
+                      DsColors.black.withValues(alpha: 0.12),
                     ],
                   ),
-                ),
-              ),
-              // A few petals and a glint of light drifting over the picture.
-              const IgnorePointer(
-                child: DsOrnamentLayer(
-                  style: DsCardStyle.couture,
-                  ornaments: [
-                    DsOrnamentSpec(
-                      DsOrnamentKind.petals,
-                      corner: DsCorner.topEnd,
-                      scale: 0.7,
-                      opacity: 0.75,
-                    ),
-                    DsOrnamentSpec(
-                      DsOrnamentKind.sparkles,
-                      corner: DsCorner.bottomEnd,
-                      scale: 0.4,
-                      opacity: 0.8,
-                    ),
-                  ],
                 ),
               ),
               Padding(

@@ -761,7 +761,6 @@ class _PulseBody extends StatelessWidget {
               SizedBox(
                 width: tileWidth,
                 child: _PulseReading(
-                  style: DsCardStyles.at(DsCardStyles.dashboard, i),
                   color: colors[i],
                   label: metrics[i].$1,
                   value: metrics[i].$2,
@@ -797,11 +796,9 @@ class _PulseBody extends StatelessWidget {
   }
 }
 
-/// One figure beside the rose, on a soft-frame card in the next calm style
-/// of the dashboard set, keyed to its petal by a bead of its colour.
+/// One figure beside the rose, keyed to its petal by colour.
 class _PulseReading extends StatelessWidget {
   const _PulseReading({
-    required this.style,
     required this.color,
     required this.label,
     required this.value,
@@ -809,7 +806,6 @@ class _PulseReading extends StatelessWidget {
     required this.falling,
   });
 
-  final DsCardStyle style;
   final Color color;
   final String label;
   final String value;
@@ -820,45 +816,34 @@ class _PulseReading extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.console;
     final trendColor = falling ? palette.critical : palette.positive;
-    return DsSoftFrame(
-      style: style,
-      ornaments: const [
-        DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.topEnd, scale: 0.9),
-      ],
-      radius: DsRadius.xl,
+    return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: DsSpacing.md,
         vertical: DsSpacing.sm,
       ),
+      decoration: BoxDecoration(
+        color: palette.surfaceAlt.withValues(alpha: 0.6),
+        borderRadius: DsRadius.borderLg,
+        border: BorderDirectional(
+          start: BorderSide(color: color, width: DsSpacing.xxs),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-              ),
-              DsGaps.hXs,
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.dsText.metricLabel.tint(palette.muted),
-                ),
-              ),
-            ],
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.dsText.metricLabel.tint(palette.muted),
           ),
           DsGaps.vXxs,
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: DsFigure(
+            child: Text(
               value,
-              style: style,
-              textStyle: context.dsText.metric.displayFamily,
+              style: context.dsText.metric.displayFamily.tint(palette.ink),
             ),
           ),
           if (trend != null) ...[

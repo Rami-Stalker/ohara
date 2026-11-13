@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:ohara/core/design_system/components/badges/ds_badge.dart';
 import 'package:ohara/core/design_system/components/buttons/ds_icon_button.dart';
-import 'package:ohara/core/design_system/components/decorations/ds_frame_shape.dart';
 import 'package:ohara/core/design_system/components/loaders/ds_skeleton.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
@@ -90,13 +89,11 @@ class DsProductCard extends StatelessWidget {
     final c = context.dsColors;
 
     final card = Container(
-      decoration: ShapeDecoration(
+      decoration: BoxDecoration(
         color: c.card,
-        shape: DsFrameBorder(
-          radius: DsRadius.card,
-          side: BorderSide(color: c.border.withValues(alpha: 0.5)),
-        ),
-        shadows: context.shadowSoft,
+        borderRadius: DsRadius.borderCard,
+        border: Border.all(color: c.border.withValues(alpha: 0.5)),
+        boxShadow: context.shadowSoft,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

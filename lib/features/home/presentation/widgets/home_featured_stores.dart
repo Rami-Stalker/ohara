@@ -98,8 +98,6 @@ class _StoreCard extends ConsumerStatefulWidget {
 }
 
 class _StoreCardState extends ConsumerState<_StoreCard> {
-  static const double _radius = 28;
-
   late bool _following = widget.store.isFollowing;
   bool _busy = false;
 
@@ -136,25 +134,12 @@ class _StoreCardState extends ConsumerState<_StoreCard> {
     final c = context.dsColors;
     final store = widget.store;
 
-    // A boutique in champagne: the brand's premium register, kept for shops.
-    // The cover carries a drift of light petals; the card's own glass a
-    // bloom of gold at its foot.
-    return DsSoftFrame(
-      style: DsCardStyle.champagne,
-      radius: _radius,
+    return SurfaceCard(
       padding: EdgeInsets.zero,
-      ornaments: const [
-        DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.bottomEnd, scale: 0.9),
-        DsOrnamentSpec(
-          DsOrnamentKind.sparkles,
-          corner: DsCorner.bottomEnd,
-          scale: 0.22,
-          opacity: 0.7,
-        ),
-      ],
+      elevation: DsCardElevation.medium,
       onTap: () => context.push(RoutePaths.userProfileOf(store.id)),
-      child: ClipPath(
-        clipper: const DsFrameClipper(radius: _radius),
+      child: ClipRRect(
+        borderRadius: DsRadius.borderCard,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -180,54 +165,14 @@ class _StoreCardState extends ConsumerState<_StoreCard> {
                     errorWidget: (_, _, _) =>
                         ColoredBox(color: c.surfaceVariant),
                   ),
-                  // The cover melts into the card's champagne glass, with a
-                  // few light petals drifting across its top corner.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DsOrnamentLayer(
-                        style: DsCardStyle.couture,
-                        ornaments: const [
-                          DsOrnamentSpec(
-                            DsOrnamentKind.petals,
-                            corner: DsCorner.topEnd,
-                            scale: 0.95,
-                            opacity: 0.8,
-                          ),
-                        ],
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                DsColors.secondary900.withValues(alpha: 0.18),
-                                DsColors.transparent,
-                                DsColors.gold100.withValues(alpha: 0.35),
-                              ],
-                              stops: const [0, 0.55, 1],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    start: DsSpacing.md,
+                  Positioned(
+                    left: DsSpacing.md,
                     bottom: -22,
-                    // The boutique's mark in a champagne thread.
                     child: Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: const BoxDecoration(
+                      padding: const EdgeInsets.all(DsSpacing.xxxs),
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            DsColors.gold200,
-                            DsColors.gold400,
-                            DsColors.gold200,
-                          ],
-                        ),
+                        color: c.surface,
                       ),
                       child: DsAvatar(
                         imageUrl: store.logoUrl,
@@ -310,8 +255,8 @@ class _StoreCardState extends ConsumerState<_StoreCard> {
                           padding: const EdgeInsetsDirectional.only(
                             end: DsSpacing.xs,
                           ),
-                          child: ClipPath(
-                            clipper: const DsFrameClipper(radius: 11),
+                          child: ClipRRect(
+                            borderRadius: DsRadius.borderSm,
                             child: CachedNetworkImage(
                               imageUrl: MediaVariants.thumb(img),
                               width: 38,

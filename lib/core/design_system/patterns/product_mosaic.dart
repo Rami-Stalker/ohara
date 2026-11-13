@@ -185,15 +185,18 @@ class _MosaicTile extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap == null ? null : () => onTap!(product),
-      // The soft frame, a pearl bevel and a rose glow: the photograph stays
-      // the whole tile, the frame adds only its edge and light.
-      child: DsFramedImage(
-        radius: _isHero ? DsFrame.heroRadius : DsFrame.imageRadius,
-        glow: c.primary.withValues(alpha: 0.16),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: c.surfaceVariant,
+          borderRadius: BorderRadius.circular(
+            _isHero ? DsRadius.xxl : DsRadius.xl,
+          ),
+          boxShadow: context.shadowSoft,
+        ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(color: c.surfaceVariant),
             if (url.isEmpty)
               Center(child: DsSparkle(size: 26, color: c.primary, opacity: 0.4))
             else

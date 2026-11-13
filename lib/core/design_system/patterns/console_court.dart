@@ -1265,13 +1265,8 @@ class _StarMarkPainter extends CustomPainter {
 }
 
 /// One figure in a panel: what it measures, the number in the display serif,
-/// and an optional line under it, on a soft-frame card.
-///
-/// The card's style comes from the row ([CourtFigureRow] cycles
-/// [DsCardStyles.dashboard] through a [DsCardStyleScope]): ivory, lavender,
-/// botanical, champagne. Variety without noise: no ornament but a bloom of
-/// light, because a console figure is read, not admired. [accent] keys the
-/// figure with a small bead of its colour beside the label.
+/// and an optional line under it. Keyed by [accent] on its leading edge, the
+/// way the rose's readings are.
 class CourtFigure extends StatelessWidget {
   const CourtFigure({
     super.key,
@@ -1290,23 +1285,21 @@ class CourtFigure extends StatelessWidget {
   final Color? footnoteColor;
   final IconData? icon;
 
-  static const _light = [
-    DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.topEnd, scale: 0.9),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final palette = context.console;
-    final style = DsCardStyleScope.of(context);
-    final recipe = DsCardRecipe.of(context, style);
-    final edge = accent ?? recipe.ink;
-    return DsSoftFrame(
-      style: style,
-      ornaments: _light,
-      radius: DsRadius.xl,
+    final edge = accent ?? palette.primary;
+    return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: DsSpacing.md,
         vertical: DsSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: palette.surfaceAlt.withValues(alpha: 0.6),
+        borderRadius: DsRadius.borderLg,
+        border: BorderDirectional(
+          start: BorderSide(color: edge, width: DsSpacing.xxs),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1314,18 +1307,10 @@ class CourtFigure extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (icon != null)
-                Icon(icon, size: DsSizes.iconXs, color: edge)
-              else
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: edge,
-                  ),
-                ),
-              DsGaps.hXs,
+              if (icon != null) ...[
+                Icon(icon, size: DsSizes.iconXs, color: edge),
+                DsGaps.hXxs,
+              ],
               Expanded(
                 child: Text(
                   label,
@@ -1340,10 +1325,9 @@ class CourtFigure extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: DsFigure(
+            child: Text(
               value,
-              style: style,
-              textStyle: context.dsText.metric.displayFamily,
+              style: context.dsText.metric.displayFamily.tint(palette.ink),
             ),
           ),
           if (footnote != null) ...[
@@ -1391,11 +1375,7 @@ class CourtFigureRow extends StatelessWidget {
           spacing: gap,
           runSpacing: gap,
           children: [
-            for (final child in DsCardStyleScope.cycle(
-              children,
-              DsCardStyles.dashboard,
-            ))
-              SizedBox(width: width, child: child),
+            for (final child in children) SizedBox(width: width, child: child),
           ],
         );
       },

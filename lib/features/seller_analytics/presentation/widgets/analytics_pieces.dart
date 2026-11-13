@@ -48,40 +48,27 @@ class AnalyticsMetricTile extends StatelessWidget {
     final palette = context.atelier;
     final money = amounts ?? const <Money>[];
 
-    // A soft-frame card in the style its grid hands it (ivory, lavender,
-    // botanical, champagne), keyed with a bead of its own colour.
-    final style = DsCardStyleScope.of(context);
-    return DsSoftFrame(
-      style: style,
-      ornaments: const [
-        DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.topEnd, scale: 0.9),
-      ],
-      radius: DsRadius.xl,
+    // A figure keyed on its leading edge in its own colour — champagne for
+    // the plain ones — like a label on the edge of a gift box.
+    return Container(
       padding: const EdgeInsets.all(DsSpacing.md),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: DsRadius.borderLg,
+        border: BorderDirectional(
+          start: BorderSide(color: tone ?? palette.gold, width: DsSpacing.xxs),
+        ),
+        boxShadow: palette.shadow,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tone ?? DsCardRecipe.of(context, style).ink,
-                ),
-              ),
-              DsGaps.hXs,
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.dsText.caption.tint(palette.muted),
-                ),
-              ),
-            ],
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.dsText.caption.tint(palette.muted),
           ),
           const SizedBox(height: DsSpacing.xs),
           // Figures shrink to fit rather than truncate. An SYP total is nine
@@ -185,13 +172,7 @@ class AnalyticsMetricGrid extends StatelessWidget {
                         // than stretching two tiles across four columns.
                         Expanded(
                           child: c < rows[r].length
-                              ? DsCardStyleScope(
-                                  style: DsCardStyles.at(
-                                    DsCardStyles.dashboard,
-                                    r * columns + c,
-                                  ),
-                                  child: rows[r][c],
-                                )
+                              ? rows[r][c]
                               : const SizedBox.shrink(),
                         ),
                       ],

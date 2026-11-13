@@ -155,9 +155,6 @@ class CreateFormatTile extends StatelessWidget {
             painter: _FrameTilePainter(
               gradient: light,
               glow: context.dsColors.shadow,
-              ornaments: _ornaments[format]!,
-              inks: DsCardRecipe.of(context, DsCardStyle.couture).inks,
-              rtl: Directionality.of(context) == TextDirection.rtl,
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -214,44 +211,11 @@ class CreateFormatTile extends StatelessWidget {
 
 /// The tile's soft frame, filled with its light, with a pearl bevel inside
 /// and a soft shadow under.
-/// Each format's ornament, drawn in light over its gradient: petals for a
-/// post, sparkles for a reel, a blossom for a story.
-const _ornaments = {
-  CreateFormat.post: [
-    DsOrnamentSpec(
-      DsOrnamentKind.petals,
-      corner: DsCorner.topEnd,
-      scale: 0.5,
-      opacity: 0.8,
-    ),
-  ],
-  CreateFormat.reel: [
-    DsOrnamentSpec(DsOrnamentKind.sparkles, corner: DsCorner.topEnd, scale: 0.4),
-  ],
-  CreateFormat.story: [
-    DsOrnamentSpec(
-      DsOrnamentKind.blossom,
-      corner: DsCorner.bottomEnd,
-      scale: 0.18,
-      opacity: 0.85,
-    ),
-  ],
-};
-
 class _FrameTilePainter extends CustomPainter {
-  const _FrameTilePainter({
-    required this.gradient,
-    required this.glow,
-    required this.ornaments,
-    required this.inks,
-    required this.rtl,
-  });
+  const _FrameTilePainter({required this.gradient, required this.glow});
 
   final Gradient gradient;
   final Color glow;
-  final List<DsOrnamentSpec> ornaments;
-  final DsOrnamentInks inks;
-  final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -265,10 +229,6 @@ class _FrameTilePainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
     );
     canvas.drawPath(path, Paint()..shader = gradient.createShader(rect));
-    canvas.save();
-    canvas.clipPath(path);
-    paintDsOrnaments(canvas, size, ornaments, inks, rtl: rtl);
-    canvas.restore();
     canvas.drawPath(
       dsFramePath(rect.deflate(5), radius: DsFrame.nested(radius, 5)),
       Paint()
@@ -280,9 +240,5 @@ class _FrameTilePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FrameTilePainter old) =>
-      old.gradient != gradient ||
-      old.glow != glow ||
-      old.inks != inks ||
-      old.rtl != rtl ||
-      old.ornaments != ornaments;
+      old.gradient != gradient || old.glow != glow;
 }

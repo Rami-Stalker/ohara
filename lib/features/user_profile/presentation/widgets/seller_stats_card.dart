@@ -70,21 +70,16 @@ class SellerStatsCard extends StatelessWidget {
           Row(
             children: [
               _Metric(
-                style: DsCardStyle.champagne,
                 icon: Icons.inventory_2_rounded,
                 value: '${stats.productsCount}',
                 label: l10n.sellerProductsStat,
               ),
-              DsGaps.hXs,
               _Metric(
-                style: DsCardStyle.blossom,
                 icon: Icons.payments_rounded,
                 value: money,
                 label: l10n.sellerSalesStat,
               ),
-              DsGaps.hXs,
               _Metric(
-                style: DsCardStyle.ivory,
                 icon: Icons.receipt_long_rounded,
                 value: '${stats.ordersCount}',
                 label: l10n.sellerOrdersStat,
@@ -97,53 +92,42 @@ class SellerStatsCard extends StatelessWidget {
   }
 }
 
-/// One of the boutique's figures, in a small soft-frame card of its own.
 class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.style,
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
+  const _Metric({required this.icon, required this.value, required this.label});
 
-  final DsCardStyle style;
   final IconData icon;
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    final recipe = DsCardRecipe.of(context, style);
+    final colors = context.dsColors;
     return Expanded(
-      child: DsSoftFrame(
-        style: style,
-        elevated: false,
-        ornaments: const [
-          DsOrnamentSpec(DsOrnamentKind.bloom, corner: DsCorner.topEnd, scale: 1),
+      child: Column(
+        children: [
+          Container(
+            width: DsSizes.avatarSm,
+            height: DsSizes.avatarSm,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.accentContainer,
+            ),
+            child: Icon(icon, size: DsSizes.iconXs, color: DsColors.gold600),
+          ),
+          DsGaps.vXs,
+          FittedBox(
+            child: Text(
+              value,
+              style: context.dsText.bodyStrong.tint(colors.onSurface),
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.dsText.caption,
+          ),
         ],
-        padding: const EdgeInsets.symmetric(
-          horizontal: DsSpacing.xxs,
-          vertical: DsSpacing.sm,
-        ),
-        child: Column(
-          children: [
-            DsIconHalo(icon: icon, style: style, size: 26),
-            DsGaps.vXxs,
-            FittedBox(
-              child: DsFigure(
-                value,
-                style: style,
-                textStyle: context.dsText.bodyStrong.displayFamily.bold,
-              ),
-            ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.dsText.caption.tint(recipe.inkSoft),
-            ),
-          ],
-        ),
       ),
     );
   }

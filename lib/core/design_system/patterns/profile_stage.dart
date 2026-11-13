@@ -832,13 +832,12 @@ class ProfileStatItem {
   final VoidCallback? onTap;
 }
 
-/// Counts in a row of soft-frame cards.
+/// Counts in a row of soft-frame tiles.
 ///
-/// The row varies the way a designer would: each count takes the next style
-/// of a curated set ([DsCardStyles.stats] for a shopper, rose, lavender and
-/// satin; [DsCardStyles.boutiqueStats] for a boutique, champagne-led), each
-/// with its own ornament. Inside: the icon on its halo, the figure in the
-/// style's gradient, a heart between two threads, and the label.
+/// Each tile is a [DsSoftFrame] with its own corner flourish (a sprig, a
+/// blossom, a fold of silk), so the row reads as a set rather than three
+/// copies. Inside: the icon on its halo, the figure in the display serif, a
+/// heart between two threads, and the label.
 class ProfileStatTiles extends StatelessWidget {
   const ProfileStatTiles({
     super.key,
@@ -851,9 +850,6 @@ class ProfileStatTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final set = tone == ProfileTone.boutique
-        ? DsCardStyles.boutiqueStats
-        : DsCardStyles.stats;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
       child: IntrinsicHeight(
@@ -865,7 +861,8 @@ class ProfileStatTiles extends StatelessWidget {
               Expanded(
                 child: _StatTile(
                   item: items[i],
-                  style: DsCardStyles.at(set, i),
+                  tone: tone,
+                  flourish: DsFrameFlourish.cycle(i),
                 ),
               ),
             ],
@@ -877,19 +874,28 @@ class ProfileStatTiles extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.item, required this.style});
+  const _StatTile({
+    required this.item,
+    required this.tone,
+    required this.flourish,
+  });
 
   final ProfileStatItem item;
-  final DsCardStyle style;
+  final ProfileTone tone;
+  final DsFrameFlourish flourish;
 
   @override
   Widget build(BuildContext context) {
-    final recipe = DsCardRecipe.of(context, style);
+    final colors = context.dsColors;
+    final frameTone = tone == ProfileTone.boutique
+        ? DsFrameTone.champagne
+        : DsFrameTone.rose;
+    final ink = DsSoftFrameColors.of(context, frameTone).ink;
     final icon = item.icon;
 
     return DsSoftFrame(
-      style: style,
-      density: DsOrnamentDensity.rich,
+      tone: frameTone,
+      flourish: flourish,
       onTap: item.onTap,
       semanticLabel: '${item.label} ${item.value}',
       padding: const EdgeInsets.fromLTRB(
@@ -905,7 +911,7 @@ class _StatTile extends StatelessWidget {
           if (icon != null) ...[
             DsIconHalo(
               icon: icon,
-              style: style,
+              tone: frameTone,
               size: 34,
               accent: item.accent,
             ),
@@ -913,21 +919,24 @@ class _StatTile extends StatelessWidget {
           ] else
             DsGaps.vSm,
           FittedBox(
-            child: DsFigure(
+            child: Text(
               item.value,
-              style: style,
-              textStyle: context.dsText.sectionTitle.displayFamily.bold
-                  .copyWith(height: 1),
+              style: context.dsText.sectionTitle.displayFamily.bold.copyWith(
+                color: ink,
+                height: 1,
+              ),
             ),
           ),
           DsGaps.vXs,
-          DsHeartDivider(color: recipe.ink, heartSize: 8, width: 64),
+          DsHeartDivider(color: ink, heartSize: 8, width: 64),
           DsGaps.vXs,
           Text(
             item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.dsText.caption.copyWith(color: recipe.inkSoft),
+            style: context.dsText.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
