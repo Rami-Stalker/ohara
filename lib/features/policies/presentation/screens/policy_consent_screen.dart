@@ -122,57 +122,59 @@ class _PolicyConsentScreenState extends ConsumerState<PolicyConsentScreen> {
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(
-                DsSpacing.lg,
-                DsSpacing.sm,
-                DsSpacing.lg,
-                DsSpacing.lg,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CheckboxListTile(
-                    value: _agreed,
-                    onChanged: _submitting
-                        ? null
-                        : (value) => setState(() => _agreed = value ?? false),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: colors.primary,
-                    title: Text(
-                      l10n.policiesConsentAgree,
-                      style: context.dsText.body,
+            // A Material, so the agree row's ink shows: under a coloured
+            // box the tap that accepts the terms gave no feedback at all.
+            Material(
+              color: colors.surface,
+              shape: Border(top: BorderSide(color: colors.border)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DsSpacing.lg,
+                  DsSpacing.sm,
+                  DsSpacing.lg,
+                  DsSpacing.lg,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CheckboxListTile(
+                      value: _agreed,
+                      onChanged: _submitting
+                          ? null
+                          : (value) => setState(() => _agreed = value ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: colors.primary,
+                      title: Text(
+                        l10n.policiesConsentAgree,
+                        style: context.dsText.body,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: DsSpacing.xs),
-                  PrimaryButton(
-                    label: l10n.policiesConsentContinue,
-                    onPressed: _agreed && !_submitting ? _submit : null,
-                    isLoading: _submitting,
-                  ),
-                  const SizedBox(height: DsSpacing.xxs),
-                  // No navigation afterwards, and none is needed: signing out
-                  // empties `pendingPoliciesProvider`, `AppChrome` puts the
-                  // router back, and the auth guard sends an account-less
-                  // visitor where she belongs. Calling `context.go` from here
-                  // would reach for a GoRouter this screen has replaced.
-                  TextButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => unawaited(
-                            ref.read(authNotifierProvider.notifier).logout(),
-                          ),
-                    child: Text(
-                      l10n.policiesConsentSignOut,
-                      style: context.dsText.caption,
+                    const SizedBox(height: DsSpacing.xs),
+                    PrimaryButton(
+                      label: l10n.policiesConsentContinue,
+                      onPressed: _agreed && !_submitting ? _submit : null,
+                      isLoading: _submitting,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: DsSpacing.xxs),
+                    // No navigation afterwards, and none is needed: signing out
+                    // empties `pendingPoliciesProvider`, `AppChrome` puts the
+                    // router back, and the auth guard sends an account-less
+                    // visitor where she belongs. Calling `context.go` from here
+                    // would reach for a GoRouter this screen has replaced.
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => unawaited(
+                              ref.read(authNotifierProvider.notifier).logout(),
+                            ),
+                      child: Text(
+                        l10n.policiesConsentSignOut,
+                        style: context.dsText.caption,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

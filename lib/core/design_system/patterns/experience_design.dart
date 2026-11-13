@@ -115,13 +115,26 @@ class CustomerPanel extends StatelessWidget {
     // former `BackdropFilter` blurred a flat page background — pure GPU cost
     // for no visible effect — and is gone; blur belongs on panels that sit
     // over imagery, not over the page.
-    final panel = Container(
-      margin: margin,
-      padding: padding,
+    final shape = RoundedRectangleBorder(
+      borderRadius: DsRadius.borderCard,
+      side: BorderSide(color: colors.border.withValues(alpha: 0.6)),
+    );
+
+    // A Material, not a coloured box: the rows inside (and the panel's own
+    // tap) paint their ink on the nearest Material, and under a coloured box
+    // none of it showed. The shadow sits on a colourless box outside; the
+    // clip keeps a full-width row's highlight inside the rounded corners.
+    Widget content = Padding(
+      // A decorated Container counted the border into its padding; keep the
+      // content where it was.
+      padding: padding.add(shape.dimensions),
+      child: child,
+    );
+    if (onTap != null) content = InkWell(onTap: onTap, child: content);
+
+    final panel = DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceElevated,
         borderRadius: DsRadius.borderCard,
-        border: Border.all(color: colors.border.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow,
@@ -130,18 +143,17 @@ class CustomerPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
-    );
-
-    if (onTap == null) return panel;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: DsRadius.borderCard,
-        onTap: onTap,
-        child: panel,
+      child: Material(
+        color: colors.surfaceElevated,
+        shape: shape,
+        borderOnForeground: false,
+        clipBehavior: Clip.antiAlias,
+        textStyle: DefaultTextStyle.of(context).style,
+        child: content,
       ),
     );
+
+    return margin == null ? panel : Padding(padding: margin!, child: panel);
   }
 }
 

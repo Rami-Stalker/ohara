@@ -101,36 +101,44 @@ class _PolicyConsentFieldState extends ConsumerState<PolicyConsentField> {
             .map((policy) => policy.versionId)
             .toList(growable: false);
 
-        return Container(
-          padding: const EdgeInsets.all(DsSpacing.md),
-          decoration: BoxDecoration(
-            color: colors.surfaceVariant,
+        // A Material, not a decorated box: the checkbox row paints its ink
+        // on the nearest Material, and under a coloured box the tap that
+        // signs the terms showed no response at all.
+        return Material(
+          color: colors.surfaceVariant,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DsRadius.md),
-            border: Border.all(color: colors.border),
+            side: BorderSide(color: colors.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.introText,
-                style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: DsSpacing.xs),
-              for (final policy in policies)
-                _PolicyLink(policy: policy, enabled: widget.enabled),
-              const SizedBox(height: DsSpacing.xs),
-              CheckboxListTile(
-                value: widget.accepted,
-                onChanged: widget.enabled
-                    ? (value) => widget.onChanged(value ?? false, ids)
-                    : null,
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                activeColor: colors.primary,
-                title: Text(widget.agreeText, style: context.dsText.bodySmall),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(DsSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.introText,
+                  style: context.dsText.bodySmall.tint(colors.onSurfaceVariant),
+                ),
+                const SizedBox(height: DsSpacing.xs),
+                for (final policy in policies)
+                  _PolicyLink(policy: policy, enabled: widget.enabled),
+                const SizedBox(height: DsSpacing.xs),
+                CheckboxListTile(
+                  value: widget.accepted,
+                  onChanged: widget.enabled
+                      ? (value) => widget.onChanged(value ?? false, ids)
+                      : null,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  activeColor: colors.primary,
+                  title: Text(
+                    widget.agreeText,
+                    style: context.dsText.bodySmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -50,18 +50,37 @@ class SurfaceCard extends StatelessWidget {
       DsCardElevation.medium => context.shadowSoft,
     };
 
-    final card = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? c.card,
-        borderRadius: radius,
-        border: showBorder
-            ? Border.all(color: c.border.withValues(alpha: 0.5))
-            : null,
-        boxShadow: useLuxuryShadow ? shadow : null,
-      ),
-      child: child,
+    final shape = RoundedRectangleBorder(
+      borderRadius: radius,
+      side: showBorder
+          ? BorderSide(color: c.border.withValues(alpha: 0.5))
+          : BorderSide.none,
     );
+
+    // The fill is a Material, not a coloured box: a ListTile, switch or
+    // checkbox row inside paints its ink on the nearest Material, and under a
+    // coloured box every tap on it gave no feedback at all. The shadow stays
+    // on a colourless box outside, and the clip keeps a full-width row's
+    // highlight inside the rounded corners.
+    Widget card = Material(
+      color: color ?? c.card,
+      shape: shape,
+      borderOnForeground: false,
+      clipBehavior: Clip.antiAlias,
+      textStyle: DefaultTextStyle.of(context).style,
+      child: Padding(
+        // A decorated Container counted the border into its padding; keep
+        // the content where it was.
+        padding: padding.add(shape.dimensions),
+        child: child,
+      ),
+    );
+    if (useLuxuryShadow && shadow != null) {
+      card = DecoratedBox(
+        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
+        child: card,
+      );
+    }
 
     if (onTap == null) return card;
     return DsScaleAnimations.tapScale(
