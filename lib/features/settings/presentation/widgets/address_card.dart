@@ -8,7 +8,7 @@ import 'package:ohara/features/settings/domain/entities/address_entity.dart';
 ///
 /// It shows what she actually saved, in the order the parts of a Syrian
 /// address are usually given: the place, then what it is near. Its mark is a
-/// small arched window holding a house or a village; the one she ships to by
+/// small soft-framed tile holding a house or a village; the one she ships to by
 /// default wears a champagne frame and a gold seal.
 class AddressCard extends StatelessWidget {
   const AddressCard({
@@ -180,7 +180,7 @@ class AddressCard extends StatelessWidget {
   }
 }
 
-/// The card's mark: a small arched window with a house or a village in it.
+/// The card's mark: a small soft-framed tile with a house or a village in it.
 class _Window extends StatelessWidget {
   const _Window({required this.rural, required this.chosen});
 
@@ -192,12 +192,12 @@ class _Window extends StatelessWidget {
     final palette = context.boutique;
     return SizedBox(
       width: 52,
-      height: 62,
+      height: 52,
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipPath(
-            clipper: const DsArchClipper(),
+            clipper: const DsFrameClipper(radius: _windowRadius),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -214,7 +214,7 @@ class _Window extends StatelessWidget {
             ),
           ),
           CustomPaint(
-            painter: _ArchFrame(color: chosen ? palette.gold : palette.line),
+            painter: _FrameLine(color: chosen ? palette.gold : palette.line),
           ),
         ],
       ),
@@ -222,15 +222,17 @@ class _Window extends StatelessWidget {
   }
 }
 
-class _ArchFrame extends CustomPainter {
-  const _ArchFrame({required this.color});
+const double _windowRadius = 15;
+
+class _FrameLine extends CustomPainter {
+  const _FrameLine({required this.color});
 
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
-      dsArchPath(Offset.zero & size),
+      dsFramePath((Offset.zero & size).deflate(0.75), radius: _windowRadius),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
@@ -239,7 +241,7 @@ class _ArchFrame extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArchFrame old) => old.color != color;
+  bool shouldRepaint(_FrameLine old) => old.color != color;
 }
 
 /// The gold seal on the address she ships to by default.

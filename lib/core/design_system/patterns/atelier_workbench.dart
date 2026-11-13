@@ -12,11 +12,11 @@ import 'package:ohara/core/router/open_route.dart';
 /// dressmaker. She may sell perfume, flowers, jewellery, make-up or clothes,
 /// so nothing here is drawn from one trade. It is drawn from what every
 /// women's shop shares: the counter, the display shelf, the gift tag, the
-/// ribbon a purchase leaves in, and Ohara's own arch.
+/// ribbon a purchase leaves in, and Ohara's own soft frame.
 ///
 /// * [AtelierHero] — a length of satin with a champagne edge: the greeting,
 ///   the day's takings, and the month's goal.
-/// * [ArchGauge] — progress toward a goal, as Ohara's arch filling with gold.
+/// * [GlowGauge] — progress toward a goal, as Ohara's soft frame filling with gold.
 /// * [AtelierFocusCard] — the one thing to do now, edged in the colour of its
 ///   urgency.
 /// * [OrderPath] — the order pipeline as a dotted path: every stage a stop,
@@ -199,14 +199,14 @@ class _SatinPainter extends CustomPainter {
 // The goal
 // ---------------------------------------------------------------------------
 
-/// Progress toward a goal, as Ohara's arch filling with gold.
+/// Progress toward a goal, as Ohara's soft frame filling with gold.
 ///
-/// The arch is the brand's window; here it fills from the floor with
+/// A tall vial in the brand's frame; it fills from the floor with
 /// champagne light as the month gets closer to its goal, the surface of the
 /// light gently curved. Full, it glows. It belongs to no trade — it reads as
 /// a lantern to one woman and a perfume bottle to the next.
-class ArchGauge extends StatelessWidget {
-  const ArchGauge({
+class GlowGauge extends StatelessWidget {
+  const GlowGauge({
     super.key,
     required this.progress,
     this.width = 64,
@@ -225,7 +225,7 @@ class ArchGauge extends StatelessWidget {
       curve: DsMotion.gentle,
       builder: (context, value, _) => CustomPaint(
         size: Size(width, width * 1.4),
-        painter: _ArchGaugePainter(progress: value, full: progress >= 1),
+        painter: _GlowGaugePainter(progress: value, full: progress >= 1),
       ),
     );
     return Semantics(
@@ -236,8 +236,8 @@ class ArchGauge extends StatelessWidget {
   }
 }
 
-class _ArchGaugePainter extends CustomPainter {
-  const _ArchGaugePainter({required this.progress, required this.full});
+class _GlowGaugePainter extends CustomPainter {
+  const _GlowGaugePainter({required this.progress, required this.full});
 
   final double progress;
   final bool full;
@@ -245,11 +245,12 @@ class _ArchGaugePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final arch = dsArchPath(rect.deflate(2));
+    // Rounder than a tile, so it reads as a perfume vial.
+    final vial = dsFramePath(rect.deflate(2), radius: size.width * 0.34);
 
     if (full) {
       canvas.drawPath(
-        arch,
+        vial,
         Paint()
           ..color = DsColors.gold300.withValues(alpha: 0.5)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
@@ -258,13 +259,13 @@ class _ArchGaugePainter extends CustomPainter {
 
     // The empty window: a faint glass.
     canvas.drawPath(
-      arch,
+      vial,
       Paint()..color = DsColors.onMedia.withValues(alpha: 0.08),
     );
 
     // The light, risen to [progress], its surface gently curved.
     canvas.save();
-    canvas.clipPath(arch);
+    canvas.clipPath(vial);
     final level = size.height * (1 - progress);
     final surface = Path()..moveTo(0, size.height);
     surface.lineTo(0, level);
@@ -300,7 +301,7 @@ class _ArchGaugePainter extends CustomPainter {
 
     // The frame.
     canvas.drawPath(
-      arch,
+      vial,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
@@ -309,7 +310,7 @@ class _ArchGaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArchGaugePainter old) =>
+  bool shouldRepaint(_GlowGaugePainter old) =>
       old.progress != progress || old.full != full;
 }
 
@@ -732,7 +733,7 @@ class DisplayShelf extends StatelessWidget {
   }
 }
 
-/// A piece on the shelf: the photograph cut to Ohara's arch, standing on the
+/// A piece on the shelf: the photograph cut to Ohara's soft frame, standing on the
 /// board, a gift tag tied at its side, and its name under the shelf.
 class ShelfPiece extends StatelessWidget {
   const ShelfPiece({
@@ -745,7 +746,7 @@ class ShelfPiece extends StatelessWidget {
     this.width = defaultWidth,
   });
 
-  /// The photograph, or its fallback, filling the arch.
+  /// The photograph, or its fallback, filling the frame.
   final Widget image;
   final String title;
 
@@ -775,9 +776,9 @@ class ShelfPiece extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              // The shadow follows the arch, not the box around it.
+              // The shadow follows the frame, not the box around it.
               PhysicalShape(
-                clipper: const DsArchClipper(),
+                clipper: const DsFrameClipper(),
                 clipBehavior: Clip.antiAlias,
                 color: palette.surface,
                 elevation: 3,

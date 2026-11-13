@@ -17,7 +17,7 @@ import 'package:ohara/features/user_profile/presentation/widgets/follow_button.d
 import 'package:ohara/features/user_profile/presentation/widgets/seller_stats_card.dart';
 
 /// The top of somebody's page — a shopper's or a boutique's: her portrait in
-/// the arch, her name and role, her words, the counts, what a visitor can do,
+/// the soft frame, her name and role, her words, the counts, what a visitor can do,
 /// and for a boutique its figures under the awning.
 class ProfilePageHeader extends ConsumerWidget {
   const ProfilePageHeader({
@@ -95,21 +95,24 @@ class ProfilePageHeader extends ConsumerWidget {
           DsGaps.vMd,
         ],
         DsGaps.vXl,
-        ProfileArchStats(
+        ProfileStatTiles(
           tone: tone,
           items: [
             ProfileStatItem(
               value: _compact(profile.postsCount),
               label: l10n.profilePosts,
+              icon: Icons.photo_library_outlined,
             ),
             ProfileStatItem(
               value: _compact(user.followersCount),
               label: l10n.profileFollowers,
+              icon: Icons.people_alt_rounded,
               onTap: () => context.push(RoutePaths.followersOf(user.id)),
             ),
             ProfileStatItem(
               value: _compact(user.followingCount),
               label: l10n.profileFollowing,
+              icon: Icons.favorite_border_rounded,
               onTap: () => context.push(RoutePaths.followingOf(user.id)),
             ),
           ],

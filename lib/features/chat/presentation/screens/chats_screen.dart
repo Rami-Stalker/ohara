@@ -293,7 +293,7 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// The people here right now, as a row of arch portraits.
+/// The people here right now, as a row of framed portraits.
 class _OnlineRail extends StatelessWidget {
   const _OnlineRail({required this.threads, required this.onOpen});
 
@@ -333,7 +333,7 @@ class _OnlineRail extends StatelessWidget {
                 width: 64,
                 child: Column(
                   children: [
-                    ArchAvatar(
+                    FrameAvatar(
                       name: name,
                       imageUrl: thread.avatarUrl.isEmpty
                           ? null

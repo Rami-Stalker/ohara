@@ -9,7 +9,7 @@ import 'package:ohara/core/media/media_variants.dart';
 
 /// The messaging register: **letters between a woman and her boutiques**.
 ///
-/// * [ArchAvatar] — a face or a shop mark cut to Ohara's arch, with a living
+/// * [FrameAvatar] — a face or a shop mark cut to Ohara's arch, with a living
 ///   dot when they are here.
 /// * [WaxSeal] — an unread count pressed into a scalloped seal.
 /// * [SilkBubbleBorder] — a message bubble whose last line curls into a tail
@@ -21,9 +21,12 @@ import 'package:ohara/core/media/media_variants.dart';
 // Avatar
 // ---------------------------------------------------------------------------
 
-/// A face, or a boutique's mark, in the arch.
-class ArchAvatar extends StatelessWidget {
-  const ArchAvatar({
+/// A face, or a boutique's mark, in Ohara's soft frame.
+///
+/// A rounded squircle rather than a circle, so a person in a chat reads as
+/// the same family as the portraits and tiles around her.
+class FrameAvatar extends StatelessWidget {
+  const FrameAvatar({
     super.key,
     required this.name,
     this.imageUrl,
@@ -38,14 +41,14 @@ class ArchAvatar extends StatelessWidget {
   final double width;
   final bool isOnline;
 
-  /// A rose thread round the arch — for somebody with something unread.
+  /// A rose thread round the frame — for somebody with something unread.
   final bool lit;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.dsColors;
-    final height = width * 1.22;
+    final height = width;
     final ring = lit ? 2.5 : 0.0;
 
     Widget face = SizedBox(
@@ -53,12 +56,15 @@ class ArchAvatar extends StatelessWidget {
       height: height,
       child: CustomPaint(
         painter: lit
-            ? _ArchRingPainter(gradient: context.storyRingGradient)
+            ? _FrameRingPainter(
+                gradient: context.storyRingGradient,
+                radius: width * _avatarRatio,
+              )
             : null,
         child: Padding(
           padding: EdgeInsets.all(ring == 0 ? 0 : ring + 1.5),
           child: ClipPath(
-            clipper: const DsArchClipper(),
+            clipper: DsFrameClipper(radius: width * _avatarRatio),
             child: _Face(name: name, imageUrl: imageUrl, width: width),
           ),
         ),
@@ -154,7 +160,7 @@ class _Face extends StatelessWidget {
         ),
       ),
       child: Align(
-        alignment: const Alignment(0, 0.3),
+        alignment: Alignment.center,
         child: Text(
           letters,
           style: TextStyle(
@@ -171,16 +177,20 @@ class _Face extends StatelessWidget {
   }
 }
 
-class _ArchRingPainter extends CustomPainter {
-  const _ArchRingPainter({required this.gradient});
+/// An avatar's corners: rounder than a tile's, because it holds a face.
+const double _avatarRatio = 0.32;
+
+class _FrameRingPainter extends CustomPainter {
+  const _FrameRingPainter({required this.gradient, required this.radius});
 
   final Gradient gradient;
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawPath(
-      dsArchPath(rect.deflate(1.25)),
+      dsFramePath(rect.deflate(1.25), radius: radius + 2),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
@@ -189,7 +199,8 @@ class _ArchRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArchRingPainter old) => old.gradient != gradient;
+  bool shouldRepaint(_FrameRingPainter old) =>
+      old.gradient != gradient || old.radius != radius;
 }
 
 // ---------------------------------------------------------------------------

@@ -19,7 +19,7 @@ import 'package:ohara/features/home/presentation/widgets/home_section_header.dar
 class HomeFlashDeals extends ConsumerWidget {
   const HomeFlashDeals({super.key});
 
-  static const double _cardWidth = 174;
+  static const double _cardWidth = 186;
   static const double _railHeight = 296;
 
   @override
@@ -53,13 +53,23 @@ class HomeFlashDeals extends ConsumerWidget {
               ? _skeleton(context)
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                  // Room under the cards for their soft shadow.
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpacing.lg,
+                    0,
+                    DsSpacing.lg,
+                    DsSpacing.md,
+                  ),
                   itemCount: deals.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: DsSpacing.md),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: _cardWidth,
-                    child: _FlashDealCard(deal: deals[i]),
+                  // Sized to its content, not stretched to the rail.
+                  itemBuilder: (context, i) => Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: _cardWidth,
+                      child: _FlashDealCard(deal: deals[i]),
+                    ),
                   ),
                 ),
         ),
@@ -105,7 +115,19 @@ class _FlashDealCard extends StatelessWidget {
     final urgent = deal.isAlmostGone;
     final meterColor = urgent ? c.discount : c.primary;
 
-    return GestureDetector(
+    // An offer, so a little warmer than a catalogue card: rose blush with a
+    // soft satin foot under the stock meter. Nothing is drawn over the
+    // photograph.
+    return OharaDecorativeCard(
+      style: OharaCardStyle.blossom,
+      density: OharaDecorationDensity.subtle,
+      radius: DsRadius.xl,
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.xs - 2,
+        DsSpacing.xs - 2,
+        DsSpacing.xs - 2,
+        DsSpacing.sm,
+      ),
       onTap: () => context.push(RoutePaths.productDetailsOf(product.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

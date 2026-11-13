@@ -166,7 +166,7 @@ class _PlanHero extends StatelessWidget {
               if (current.tier.isPaid)
                 Column(
                   children: [
-                    ArchGauge(
+                    GlowGauge(
                       progress: current.creditProgress,
                       width: DsSizes.iconXxl,
                       semanticLabel: l10n.adsCreditLeft(

@@ -38,19 +38,25 @@ class HomeNotificationsSummary extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: SurfaceCard(
+      // The reference board's notification card: rose glass with light
+      // bubbles in a corner and the bell on a soft badge. Subtle, because the
+      // rows under the header carry the information.
+      child: OharaDecorativeCard(
+        style: OharaCardStyle.glass,
+        density: OharaDecorationDensity.subtle,
         onTap: () => context.push(RoutePaths.notifications),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.notifications_active_rounded,
-                  size: 20,
-                  color: c.primary,
+                const OharaIconBadge(
+                  icon: Icons.notifications_active_rounded,
+                  style: OharaCardStyle.glass,
+                  size: 36,
+                  filled: false,
                 ),
-                const SizedBox(width: DsSpacing.xs),
+                const SizedBox(width: DsSpacing.sm),
                 Text(
                   context.l10n.notifications,
                   style: context.dsText.tileTitle.bold.tint(c.onSurface),

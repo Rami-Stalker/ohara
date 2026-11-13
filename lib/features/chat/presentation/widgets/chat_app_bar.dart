@@ -41,7 +41,7 @@ class ChatAppBar extends StatelessWidget {
 
     // A capsule floating over the conversation rather than a bar across it:
     // the thread runs up behind the header instead of stopping at a ruled
-    // line, and the person she is writing to sits in the arch like everyone
+    // line, and the person she is writing to sits in the soft frame like everyone
     // else on Ohara.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -79,7 +79,7 @@ class ChatAppBar extends StatelessWidget {
               // route to pop, so the arrow needs the shared fallback.
               onPressed: () => popOrHome(context),
             ),
-            ArchAvatar(
+            FrameAvatar(
               name: title,
               imageUrl: (thread?.avatarUrl.isEmpty ?? true)
                   ? null

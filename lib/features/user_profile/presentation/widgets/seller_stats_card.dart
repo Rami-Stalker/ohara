@@ -70,16 +70,21 @@ class SellerStatsCard extends StatelessWidget {
           Row(
             children: [
               _Metric(
+                style: OharaCardStyle.pearl,
                 icon: Icons.inventory_2_rounded,
                 value: '${stats.productsCount}',
                 label: l10n.sellerProductsStat,
               ),
+              DsGaps.hXs,
               _Metric(
+                style: OharaCardStyle.roseGold,
                 icon: Icons.payments_rounded,
                 value: money,
                 label: l10n.sellerSalesStat,
               ),
+              DsGaps.hXs,
               _Metric(
+                style: OharaCardStyle.blossom,
                 icon: Icons.receipt_long_rounded,
                 value: '${stats.ordersCount}',
                 label: l10n.sellerOrdersStat,
@@ -92,42 +97,52 @@ class SellerStatsCard extends StatelessWidget {
   }
 }
 
+/// One of the boutique's figures, on a small decorative card of its own.
 class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.value, required this.label});
+  const _Metric({
+    required this.style,
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
 
+  final OharaCardStyle style;
   final IconData icon;
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.dsColors;
+    final palette = OharaCardPalette.of(context, style);
     return Expanded(
-      child: Column(
-        children: [
-          Container(
-            width: DsSizes.avatarSm,
-            height: DsSizes.avatarSm,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colors.accentContainer,
+      child: OharaDecorativeCard(
+        style: style,
+        radius: DsRadius.xl,
+        density: OharaDecorationDensity.subtle,
+        padding: const EdgeInsets.symmetric(
+          horizontal: DsSpacing.xxs,
+          vertical: DsSpacing.sm,
+        ),
+        child: Column(
+          children: [
+            OharaIconBadge(icon: icon, style: style, size: 32, filled: false),
+            DsGaps.vXs,
+            FittedBox(
+              child: Text(
+                value,
+                style: context.dsText.bodyStrong.displayFamily.bold.tint(
+                  palette.accentDeep,
+                ),
+              ),
             ),
-            child: Icon(icon, size: DsSizes.iconXs, color: DsColors.gold600),
-          ),
-          DsGaps.vXs,
-          FittedBox(
-            child: Text(
-              value,
-              style: context.dsText.bodyStrong.tint(colors.onSurface),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.dsText.caption.tint(palette.inkSoft),
             ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.dsText.caption,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

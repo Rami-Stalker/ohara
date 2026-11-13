@@ -306,7 +306,7 @@ class _CartLineTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArchFrame(
+          SoftPhotoFrame(
             width: DsSizes.thumbMd,
             dimmed: !line.inStock,
             child: line.image != null

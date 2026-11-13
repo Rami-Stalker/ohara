@@ -112,93 +112,141 @@ class _SpotlightCard extends StatelessWidget {
     final jewel = storeTierJewel(slot.storeTier);
     final cover = product.coverUrl;
 
-    return SurfaceCard(
-      padding: EdgeInsets.zero,
-      elevation: DsCardElevation.medium,
+    // An offer, so the bold card: deep rose with blossoms, satin and gold
+    // sparkles, white copy, and the piece on an inset plate so nothing is
+    // painted over its photograph.
+    final palette = OharaCardPalette.of(context, OharaCardStyle.offer);
+    return OharaDecorativeCard(
+      style: OharaCardStyle.offer,
+      padding: const EdgeInsets.all(DsSpacing.xs),
       onTap: onTap,
       semanticLabel: l10n.homeSpotlightCardLabel(product.title, slot.storeName),
-      child: ClipRRect(
-        borderRadius: DsRadius.borderCard,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: _imageWidth,
-              child: cover == null
-                  ? ColoredBox(color: c.surfaceVariant)
-                  : CachedNetworkImage(
-                      imageUrl: MediaVariants.thumb(cover),
-                      fit: BoxFit.cover,
-                      memCacheWidth: MediaDecode.widthFor(context, _imageWidth),
-                      placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
-                      errorWidget: (_, _, _) =>
-                          ColoredBox(color: c.surfaceVariant),
-                    ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: _imageWidth,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(DsRadius.lg + 2),
+              border: Border.all(
+                color: DsColors.white.withValues(alpha: 0.7),
+                width: 1.5,
+              ),
             ),
-            Expanded(
-              child: Padding(
-                padding: DsSpacing.cardPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: DsSpacing.xxs,
-                      runSpacing: DsSpacing.xxs,
-                      children: [
-                        DsBadge(
-                          label: l10n.searchSponsored,
-                          tone: DsBadgeTone.neutral,
-                          icon: Icons.campaign_outlined,
+            child: cover == null
+                ? ColoredBox(color: c.surfaceVariant)
+                : CachedNetworkImage(
+                    imageUrl: MediaVariants.thumb(cover),
+                    fit: BoxFit.cover,
+                    memCacheWidth: MediaDecode.widthFor(context, _imageWidth),
+                    placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
+                    errorWidget: (_, _, _) =>
+                        ColoredBox(color: c.surfaceVariant),
+                  ),
+          ),
+          Expanded(
+            child: Padding(
+              // Tighter than a plain card: the offer card's own padding
+              // already frames it, and the white pill is taller than a
+              // text link.
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                DsSpacing.sm,
+                DsSpacing.xxs,
+                DsSpacing.xxs,
+                DsSpacing.xxs,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: DsSpacing.xxs,
+                    runSpacing: DsSpacing.xxs,
+                    children: [
+                      DsBadge(
+                        label: l10n.searchSponsored,
+                        tone: DsBadgeTone.neutral,
+                        icon: Icons.campaign_outlined,
+                      ),
+                      if (jewel != null)
+                        DsTierBadge(
+                          tier: jewel,
+                          label: storeTierLabel(l10n, slot.storeTier),
                         ),
-                        if (jewel != null)
-                          DsTierBadge(
-                            tier: jewel,
-                            label: storeTierLabel(l10n, slot.storeTier),
-                          ),
-                      ],
-                    ),
-                    DsGaps.vXs,
-                    Text(
-                      product.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.cardTitle.tint(c.onSurface),
-                    ),
-                    DsGaps.vXxs,
-                    Text(
-                      slot.storeName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.caption.tint(c.onSurfaceVariant),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
+                    ],
+                  ),
+                  DsGaps.vXs,
+                  Text(
+                    product.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.cardTitle.tint(palette.ink),
+                  ),
+                  DsGaps.vXxs,
+                  Text(
+                    slot.storeName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.caption.tint(palette.inkSoft),
+                  ),
+                  const Spacer(),
+                  Row(
+                    children: [
+                      Expanded(
+                        // Shrinks rather than cuts: a price read as «18,710 …»
+                        // is no price at all.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             product.price?.format() ?? '',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.price.tint(c.price),
+                            style: text.price.tint(palette.ink),
                           ),
                         ),
-                        Text(
-                          l10n.homeSpotlightShop,
-                          style: text.labelStrong.tint(c.primary),
+                      ),
+                      // The white pill of the reference's offer card: it
+                      // stays legible over the corner's blossoms.
+                      Container(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          DsSpacing.sm,
+                          DsSpacing.xxxs,
+                          DsSpacing.xs,
+                          DsSpacing.xxxs,
                         ),
-                        Icon(
-                          Icons.chevron_left_rounded,
-                          size: DsSizes.iconSm,
-                          color: c.primary,
+                        decoration: BoxDecoration(
+                          color: DsColors.white,
+                          borderRadius: DsRadius.borderPill,
+                          boxShadow: [
+                            BoxShadow(
+                              color: DsColors.primary800.withValues(alpha: 0.2),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.homeSpotlightShop,
+                              style: text.labelStrong.tint(DsColors.primary600),
+                            ),
+                            const Icon(
+                              Icons.chevron_left_rounded,
+                              size: DsSizes.iconSm,
+                              color: DsColors.primary600,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

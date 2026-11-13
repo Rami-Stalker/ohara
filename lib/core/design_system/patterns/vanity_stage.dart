@@ -13,8 +13,8 @@ import 'package:ohara/core/router/open_route.dart';
 /// They are her own room, so they are drawn from the one piece of furniture
 /// every woman's room shares, whatever she buys: the dressing table.
 ///
-/// * [VanityAppBar] — the top of every such page: an arched mirror, ringed
-///   with small lit bulbs, the room's pearl at its crown and its name under
+/// * [VanityAppBar] — the top of every such page: a soft-framed mirror,
+///   ringed with small lit bulbs, the room's pearl at its top and its name under
 ///   it. It folds into a pearl bar as she scrolls.
 /// * [VanityMirror] — that mirror on its own, for a portrait or a preview.
 /// * [VanityTray] — a group of settings as a velvet jewellery tray, its name
@@ -32,10 +32,10 @@ import 'package:ohara/core/router/open_route.dart';
 // The mirror
 // ---------------------------------------------------------------------------
 
-/// An arched mirror ringed with small bulbs.
+/// A soft-framed dressing-room mirror ringed with small bulbs.
 ///
 /// The glass holds a soft rose reflection; the frame is champagne; the bulbs
-/// sit just outside the frame along the arch and the jambs. [lit] dims them
+/// sit just outside the frame along its top and sides. [lit] dims them
 /// for a mirror that is not the chosen one.
 class VanityMirror extends StatelessWidget {
   const VanityMirror({
@@ -76,7 +76,7 @@ class VanityMirror extends StatelessWidget {
                   width * 0.115,
                   width * 0.055,
                 ),
-                child: ClipPath(clipper: const DsArchClipper(), child: child),
+                child: ClipPath(clipper: const DsFrameClipper(), child: child),
               ),
       ),
     );
@@ -107,7 +107,8 @@ class _MirrorPainter extends CustomPainter {
       size.width - inset,
       size.height - inset * 0.4,
     );
-    final arch = dsArchPath(glassRect);
+    final glassRadius = DsFrame.radiusFor(glassRect.size);
+    final arch = dsFramePath(glassRect, radius: glassRadius);
 
     // The glass: a rose reflection rising from the bottom, and a slant of
     // light across it.
@@ -144,12 +145,13 @@ class _MirrorPainter extends CustomPainter {
     );
 
     // The bulbs, spaced evenly along the frame, just outside it.
-    final metrics = dsArchPath(
+    final metrics = dsFramePath(
       glassRect.inflate(size.width * 0.06),
+      radius: glassRadius + size.width * 0.06,
     ).computeMetrics().toList();
     if (metrics.isEmpty) return;
     final metric = metrics.first;
-    // Along the arch and the jambs only, not the base.
+    // Along the top and the sides only, not the base.
     final span = metric.length * 0.78;
     final start = metric.length * 0.11;
     final r = size.width * 0.032;
@@ -252,7 +254,7 @@ class VanityPearl extends StatelessWidget {
 
 /// The top of every page behind her profile: the vanity mirror.
 ///
-/// Open, it is her mirror at the head of the page — bulbs lit round the arch,
+/// Open, it is her mirror at the head of the page — bulbs lit round the frame,
 /// the room's pearl in the glass, and the room's name under it in the display
 /// serif. As she scrolls it folds into a pearl bar with the name alone.
 ///

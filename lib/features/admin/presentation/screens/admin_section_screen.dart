@@ -1081,7 +1081,7 @@ class _RecordTile extends StatelessWidget {
     );
     final title = adminRecordTitle(l10n, keyName, record);
 
-    // Each record is its own small room: an arch in the colour of its
+    // Each record is its own small room: a soft tile in the colour of its
     // status, the name, what it is, and what can be done with it.
     return Semantics(
       button: true,
@@ -1103,7 +1103,7 @@ class _RecordTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CourtArchMedallion(
+                CourtMedallion(
                   icon: _iconFor(keyName),
                   color: tone,
                   size: DsSizes.controlSm,
@@ -1261,7 +1261,7 @@ class _SectionError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CourtArchMedallion(
+          CourtMedallion(
             icon: Icons.cloud_off_rounded,
             color: palette.critical,
           ),

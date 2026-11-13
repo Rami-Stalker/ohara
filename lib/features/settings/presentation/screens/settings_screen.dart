@@ -15,6 +15,7 @@ import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/auth/presentation/widgets/auth_prompt_sheet.dart';
 import 'package:ohara/features/settings/presentation/widgets/help_sheet.dart';
 import 'package:ohara/features/settings/presentation/widgets/settings_category_card.dart';
+import 'package:ohara/features/settings/presentation/widgets/settings_profile_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -86,6 +87,10 @@ class SettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(gutter, DsSpacing.xl, gutter, 140),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                // Her card: name, what she is on Ohara, her photograph, and
+                // the way to edit it (or to sign in).
+                SettingsProfileCard(user: user),
+                DsGaps.vXl,
                 // The drawers: the four places she opens most. Rewards and
                 // coupons are account balances, so they ask the same way every
                 // other account row on this screen asks — a sheet where she

@@ -391,7 +391,7 @@ class _AdminHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const mark = CourtArchMedallion(
+    const mark = CourtMedallion(
       icon: Icons.admin_panel_settings_rounded,
       lit: true,
     );

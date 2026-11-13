@@ -34,21 +34,15 @@ class HomeLoyaltyCard extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: GestureDetector(
+      // The reference board's points card: rose-gold ground with gold arcs
+      // and sparkles, a painted gift, the points in deep rose, and pill
+      // actions.
+      child: OharaDecorativeCard(
+        style: OharaCardStyle.roseGold,
+        radius: DsRadius.xxl,
+        padding: const EdgeInsets.all(DsSpacing.lg),
         onTap: () => context.push(RoutePaths.rewards),
-        child: Container(
-          padding: const EdgeInsets.all(DsSpacing.lg),
-          decoration: BoxDecoration(
-            gradient: context.rewardsGradient,
-            borderRadius: DsRadius.borderXxl,
-            boxShadow: context.glowShadow(
-              context.dsColors.primary,
-              blur: 28,
-              alpha: 0.28,
-            ),
-          ),
-          child: _LoyaltyBody(loyalty: loyalty),
-        ),
+        child: _LoyaltyBody(loyalty: loyalty),
       ),
     );
   }
@@ -59,64 +53,56 @@ class _LoyaltyBody extends StatelessWidget {
 
   final LoyaltySummary loyalty;
 
-  static const _white = DsColors.onMedia;
-
   @override
   Widget build(BuildContext context) {
-    final faint = _white.withValues(alpha: 0.86);
-    final track = _white.withValues(alpha: 0.25);
+    final palette = OharaCardPalette.of(context, OharaCardStyle.roseGold);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(DsSpacing.xs),
-              decoration: BoxDecoration(
-                color: _white.withValues(alpha: 0.18),
-                borderRadius: DsRadius.borderMd,
-              ),
-              child: const Icon(
-                Icons.workspace_premium_rounded,
-                color: _white,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: DsSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.rewardsTierMember(switch (loyalty.tier) {
-                    LoyaltyTier.rose => context.l10n.loyaltyTierRose,
-                    LoyaltyTier.gold => context.l10n.loyaltyTierGold,
-                    LoyaltyTier.platinum => context.l10n.loyaltyTierPlatinum,
-                    LoyaltyTier.diamond => context.l10n.loyaltyTierDiamond,
-                  }),
-                  style: DsTypography.overline(faint),
-                ),
-                Text(
-                  context.l10n.homeLoyaltyTitle,
-                  style: context.dsText.cardTitle.displayFamily.bold.tint(
-                    _white,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.rewardsTierMember(switch (loyalty.tier) {
+                      LoyaltyTier.rose => context.l10n.loyaltyTierRose,
+                      LoyaltyTier.gold => context.l10n.loyaltyTierGold,
+                      LoyaltyTier.platinum => context.l10n.loyaltyTierPlatinum,
+                      LoyaltyTier.diamond => context.l10n.loyaltyTierDiamond,
+                    }),
+                    style: DsTypography.overline(palette.accent),
                   ),
-                ),
-              ],
+                  Text(
+                    context.l10n.homeLoyaltyTitle,
+                    style: context.dsText.cardTitle.displayFamily.bold.tint(
+                      palette.ink,
+                    ),
+                  ),
+                  DsGaps.vXs,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '${loyalty.points}',
+                        style: context.dsText.screenTitle.displayFamily.bold
+                            .tint(palette.accentDeep)
+                            .copyWith(height: 1),
+                      ),
+                      DsGaps.hXxs,
+                      Text(
+                        context.l10n.points,
+                        style: context.dsText.labelMedium.tint(palette.inkSoft),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${loyalty.points}',
-                  style: context.dsText.screenTitle.bold
-                      .tint(_white)
-                      .copyWith(height: 1),
-                ),
-                Text('points', style: DsTypography.overline(faint)),
-              ],
-            ),
+            const OharaGiftArt(size: 84),
           ],
         ),
         const SizedBox(height: DsSpacing.md),
@@ -125,10 +111,17 @@ class _LoyaltyBody extends StatelessWidget {
             borderRadius: DsRadius.borderFull,
             child: Stack(
               children: [
-                Container(height: 7, color: track),
+                Container(height: 7, color: palette.accentSoft),
                 FractionallySizedBox(
                   widthFactor: loyalty.tierProgress,
-                  child: Container(height: 7, color: _white),
+                  child: Container(
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [DsColors.gold300, DsColors.primary400],
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -137,14 +130,14 @@ class _LoyaltyBody extends StatelessWidget {
         ],
         Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, size: 14, color: _white),
+            Icon(Icons.auto_awesome_rounded, size: 14, color: palette.gold),
             const SizedBox(width: DsSpacing.xxs),
             Expanded(
               child: Text(
                 loyalty.rewardHint,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.dsText.labelMedium.tint(faint),
+                style: context.dsText.labelMedium.tint(palette.inkSoft),
               ),
             ),
           ],
@@ -176,6 +169,7 @@ class _LoyaltyBody extends StatelessWidget {
   }
 }
 
+/// A white pill with a rose hairline, as on the reference's points card.
 class _LoyaltyAction extends StatelessWidget {
   const _LoyaltyAction({
     required this.icon,
@@ -189,22 +183,31 @@ class _LoyaltyAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = OharaCardPalette.of(context, OharaCardStyle.roseGold);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: DsSpacing.xs),
         decoration: BoxDecoration(
-          color: DsColors.onMedia.withValues(alpha: 0.16),
+          color: isDark
+              ? DsColors.white.withValues(alpha: 0.08)
+              : DsColors.white.withValues(alpha: 0.85),
           borderRadius: DsRadius.borderFull,
+          border: Border.all(color: palette.accent.withValues(alpha: 0.45)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: DsColors.onMedia),
+            Icon(icon, size: 16, color: palette.accent),
             const SizedBox(width: DsSpacing.xxs),
-            Text(
-              label,
-              style: context.dsText.labelMedium.semibold.tint(DsColors.onMedia),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.dsText.labelMedium.semibold.tint(palette.accent),
+              ),
             ),
           ],
         ),

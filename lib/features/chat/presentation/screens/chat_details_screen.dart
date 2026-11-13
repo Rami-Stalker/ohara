@@ -804,7 +804,7 @@ class _MessageRow extends StatelessWidget {
   }
 }
 
-/// A conversation with nothing in it yet: the arch, a line of welcome, and —
+/// A conversation with nothing in it yet: the emblem, a line of welcome, and —
 /// for a shopper — three questions she can send with one tap, because the
 /// hardest message to write is the first.
 class _EmptyConversation extends StatelessWidget {
