@@ -154,6 +154,26 @@ class _Preview extends StatelessWidget {
         sellerAnalyticsRepositoryProvider.overrideWithValue(
           const _FakeAnalyticsRepository(),
         ),
+        returnLessonsProvider.overrideWith(
+          (ref) async => const [
+            ReturnLesson(
+              productId: 'p1',
+              title: 'فستان سهرة كتان',
+              sold: 14,
+              returned: 4,
+              reason: ReturnReason.sizeIssue,
+              fix: ReturnFix.sizeRunsSmall,
+            ),
+            ReturnLesson(
+              productId: 'p2',
+              title: 'قميص قطن مقلم',
+              sold: 20,
+              returned: 3,
+              reason: ReturnReason.notAsDescribed,
+              fix: ReturnFix.photosAndDescription,
+            ),
+          ],
+        ),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,

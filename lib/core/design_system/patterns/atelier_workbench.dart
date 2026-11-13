@@ -1919,11 +1919,13 @@ class GiftTagCard extends StatelessWidget {
     super.key,
     required this.child,
     this.onTap,
+    this.onLongPress,
     this.padding = DsSpacing.paddingMd,
   });
 
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -1949,6 +1951,7 @@ class GiftTagCard extends StatelessWidget {
           color: palette.surface,
           child: InkWell(
             onTap: onTap,
+            onLongPress: onLongPress,
             child: CustomPaint(
               foregroundPainter: _TagEdgePainter(rtl: rtl, line: palette.line),
               child: Padding(

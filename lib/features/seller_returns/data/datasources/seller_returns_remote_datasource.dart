@@ -5,6 +5,9 @@ abstract interface class SellerReturnsRemoteDataSource {
 
   Future<ReturnRequest> detail(String id);
 
+  /// Recurring return reasons on her listings, as fixes.
+  Future<List<ReturnLesson>> lessons();
+
   Future<ReturnRequest> approve(
     String id, {
     ReturnCostBearer? shippingBorneBy,

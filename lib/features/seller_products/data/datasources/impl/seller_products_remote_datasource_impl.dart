@@ -4,6 +4,8 @@ import 'package:ohara/features/seller_products/data/datasources/seller_products_
 import 'package:ohara/features/seller_products/data/models/managed_product_model.dart';
 import 'package:ohara/features/seller_products/data/models/managed_product_page_model.dart';
 import 'package:ohara/features/seller_products/data/models/product_draft_request.dart';
+import 'package:ohara/features/seller_products/domain/entities/bulk_update.dart';
+import 'package:ohara/features/seller_products/domain/entities/price_standing.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
 
@@ -50,6 +52,42 @@ final class SellerProductsRemoteDataSourceImpl extends BaseRemoteDataSource
       for (final row in json.whereType<Map>())
         ManagedProductModel.fromJson(row.cast<String, dynamic>()),
     ];
+  }
+
+  @override
+  Future<List<PriceStanding>> pricePositions() async {
+    final json = await getJson(ApiEndpoints.sellerPricePositions);
+    final rows = json['positions'];
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows.whereType<Map>())
+        ?PriceStanding.tryFromJson(row.cast<String, dynamic>()),
+    ];
+  }
+
+  @override
+  Future<BulkOutcome> bulkUpdate(
+    List<String> offerIds,
+    BulkChange change,
+  ) async {
+    final json = await postJson(
+      ApiEndpoints.sellerOffersBulk,
+      body: {
+        'offer_ids': offerIds,
+        if (change.pricePercent != 0) 'price_percent': change.pricePercent,
+        if (change.stockDelta != 0) 'stock_delta': change.stockDelta,
+      },
+    );
+    final rows = json['offers'];
+    return BulkOutcome(
+      updated: (json['updated'] as num?)?.toInt() ?? 0,
+      clearedCompareAt: (json['cleared_compare_at'] as num?)?.toInt() ?? 0,
+      offers: [
+        if (rows is List)
+          for (final row in rows.whereType<Map>())
+            ManagedProductModel.fromJson(row.cast<String, dynamic>()),
+      ],
+    );
   }
 
   @override

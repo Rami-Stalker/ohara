@@ -31,6 +31,11 @@ import { DemandRadarService } from './radar/demand-radar.service';
 import { ProductHealthService } from './product-health/product-health.service';
 import { SellerAdvisorService } from './advisor/seller-advisor.service';
 import { SellerHealthService } from './health/seller-health.service';
+import { PricePositionService } from './advisor/price-position.service';
+import {
+  ReturnLessonsService,
+  RETURN_LESSON_WINDOW_DAYS,
+} from './advisor/return-lessons.service';
 
 /**
  * Everything a seller is told about her own shop.
@@ -54,7 +59,54 @@ export class SellerIntelligenceController {
     private readonly products: ProductHealthService,
     private readonly health: SellerHealthService,
     private readonly advisor: SellerAdvisorService,
+    private readonly returnLessons: ReturnLessonsService,
+    private readonly pricing: PricePositionService,
   ) {}
+
+  /** «ليش عم ترجع؟» — recurring return reasons, as fixes to her listings. */
+  @Get('returns')
+  async returns(@CurrentUser('id') sellerId: string) {
+    const lessons = await this.returnLessons.lessons(sellerId);
+    return {
+      window_days: RETURN_LESSON_WINDOW_DAYS,
+      lessons: lessons.map((lesson) => ({
+        product_id: lesson.productId,
+        title: lesson.title,
+        sold: lesson.sold,
+        returned: lesson.returned,
+        return_rate: Math.round(lesson.returnRate * 1000) / 1000,
+        reason: lesson.reason.toLowerCase(),
+        reason_count: lesson.reasonCount,
+        fix: lesson.fix,
+        fit: lesson.fitSignal && {
+          runs_small: lesson.fitSignal.small,
+          true_to_size: lesson.fitSignal.trueToSize,
+          runs_large: lesson.fitSignal.large,
+        },
+      })),
+    };
+  }
+
+  /** «سعرك قدّام السوق» — her live listings against rivals on the same piece. */
+  @Get('pricing')
+  async pricingPositions(@CurrentUser('id') sellerId: string) {
+    const standings = await this.pricing.standings(sellerId);
+    return {
+      positions: standings.map((s) => ({
+        offer_id: s.offerId,
+        product_id: s.productId,
+        title: s.title,
+        currency: s.currency,
+        price: s.price.toFixed(),
+        rivals: s.rivals,
+        cheaper_rivals: s.cheaperRivals,
+        position: s.position,
+        gap_percent: s.gapPercent,
+        rival_low: s.rivalLow.toFixed(),
+        suggested_price: s.suggestedPrice?.toFixed() ?? null,
+      })),
+    };
+  }
 
   // ── The advisor ────────────────────────────────────────────────────────
 
@@ -97,7 +149,9 @@ export class SellerIntelligenceController {
     @CurrentUser('id') sellerId: string,
     @Query() query: RadarQueryDto,
   ) {
-    const data = await this.radar.overview(sellerId, { windowDays: query.days });
+    const data = await this.radar.overview(sellerId, {
+      windowDays: query.days,
+    });
     return serializeRadar(data);
   }
 
@@ -125,7 +179,9 @@ export class SellerIntelligenceController {
         confidence: row.confidence,
         axes: row.axes.map(serializeAxis),
         peers: serializePeers(row.peers),
-        top_advice: row.topAdvice ? serializeProductAdvice(row.topAdvice) : null,
+        top_advice: row.topAdvice
+          ? serializeProductAdvice(row.topAdvice)
+          : null,
         advice_count: row.adviceCount,
         views: row.views,
         orders: row.orders,
@@ -177,7 +233,9 @@ export class SellerIntelligenceController {
     @CurrentUser('id') sellerId: string,
     @Query() query: HealthQueryDto,
   ) {
-    const data = await this.health.current(sellerId, { windowDays: query.days });
+    const data = await this.health.current(sellerId, {
+      windowDays: query.days,
+    });
     return {
       ...serializeSellerHealth(data),
       // Same principle as the product screen: the counts behind the score.

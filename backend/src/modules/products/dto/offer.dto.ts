@@ -1,10 +1,13 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNumber,
   IsNumberString,
   IsOptional,
   IsUUID,
@@ -186,4 +189,33 @@ export class AdjustOfferStockDto {
   @IsOptional()
   @IsUUID()
   variant_id?: string;
+}
+
+/**
+ * One change applied to several of her listings at once.
+ *
+ * Stock is added or removed, never set: a set would overwrite units a
+ * checkout claimed between her read and the write, the race `adjustStock`
+ * was rewritten to avoid.
+ */
+export class BulkOfferUpdateDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  offer_ids!: string[];
+
+  /** −50…+100, two decimals at most. A cut deeper than half is a typo. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-50)
+  @Max(100)
+  price_percent?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(-10_000)
+  @Max(10_000)
+  stock_delta?: number;
 }

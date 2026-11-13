@@ -5,6 +5,8 @@ import { SellerHealthService } from './health/seller-health.service';
 import { SellerIntelligenceController } from './seller-intelligence.controller';
 import { SellerAdvisorService } from './advisor/seller-advisor.service';
 import { SellerIntelligenceScheduler } from './seller-intelligence.scheduler';
+import { PricePositionService } from './advisor/price-position.service';
+import { ReturnLessonsService } from './advisor/return-lessons.service';
 
 /**
  * Ohara Seller Intelligence — phase two of the commerce OS.
@@ -36,6 +38,8 @@ import { SellerIntelligenceScheduler } from './seller-intelligence.scheduler';
 @Module({
   controllers: [SellerIntelligenceController],
   providers: [
+    ReturnLessonsService,
+    PricePositionService,
     DemandRadarService,
     ProductHealthService,
     SellerHealthService,

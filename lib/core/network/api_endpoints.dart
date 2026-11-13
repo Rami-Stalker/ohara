@@ -290,6 +290,16 @@ abstract final class ApiEndpoints {
   static String sellerOfferById(String id) => '/seller/offers/$id';
   static String sellerOfferStock(String id) => '/seller/offers/$id/stock';
   static const sellerOffersLowStock = '/seller/offers/low-stock';
+  static const sellerOffersBulk = '/seller/offers/bulk';
+
+  // Seller — ready chat replies
+  static const sellerQuickReplies = '/seller/quick-replies';
+  static String sellerQuickReply(String id) => '/seller/quick-replies/$id';
+  static String sellerQuickReplyUsed(String id) =>
+      '/seller/quick-replies/$id/used';
+
+  /// Her live listings against rivals selling the same catalogue piece.
+  static const sellerPricePositions = '/seller/intelligence/pricing';
 
   /// The canonical catalogue entry — title, description, category, gallery.
   /// Editable only while she is the sole seller listing it.
@@ -895,6 +905,7 @@ abstract final class ApiEndpoints {
   /// The seller's half. Same rule as seller intelligence below: no seller id
   /// in any path, because the server reads it from the token.
   static const sellerMarketDrops = '/seller/market/drops';
+  static const sellerReturnLessons = '/seller/intelligence/returns';
   static const sellerMarketDropCandidates = '/seller/market/drops/candidates';
   static String sellerMarketDropAudience(String id) =>
       '/seller/market/drops/$id/audience';

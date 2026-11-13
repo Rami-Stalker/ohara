@@ -295,52 +295,56 @@ void main() {
         tester.view.physicalSize = const Size(1170, 2532);
         tester.view.devicePixelRatio = 3.0;
         addTearDown(tester.view.reset);
-  debugDisableShadows = false;
-  addTearDown(() => debugDisableShadows = true);
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              authNotifierProvider.overrideWith((ref) => _SignedIn(_me)),
-              ...overrides,
-            ],
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              themeMode: mode,
-              theme: AppTheme.light,
-              darkTheme: AppTheme.dark,
-              locale: const Locale('ar'),
-              supportedLocales: L10nSetup.supportedLocales,
-              localizationsDelegates: const [
-                gen.AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
+        // Restored in `finally`, not in addTearDown: the binding checks
+        // painting debug variables before tear-downs run on the CI pin.
+        debugDisableShadows = false;
+        try {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                authNotifierProvider.overrideWith((ref) => _SignedIn(_me)),
+                ...overrides,
               ],
-              builder: (context, child) =>
-                  RepaintBoundary(key: _captureKey, child: child),
-              home: screen,
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                themeMode: mode,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                locale: const Locale('ar'),
+                supportedLocales: L10nSetup.supportedLocales,
+                localizationsDelegates: const [
+                  gen.AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                builder: (context, child) =>
+                    RepaintBoundary(key: _captureKey, child: child),
+                home: screen,
+              ),
             ),
-          ),
-        );
-        await tester.pump();
-        for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 120));
+          );
+          await tester.pump();
+          for (var i = 0; i < 12; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          await tester.runAsync(() async {
+            final boundary =
+                _captureKey.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            final image = await boundary.toImage(pixelRatio: 1.0);
+            final data = await image.toByteData(format: ImageByteFormat.png);
+            final dir = Directory('build/visual')..createSync(recursive: true);
+            File(
+              '${dir.path}/profile_page_${name}_${mode.name}.png',
+            ).writeAsBytesSync(data!.buffer.asUint8List());
+          });
+          // Let any stray timers from the page's entrance finish.
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 2));
+        } finally {
+          debugDisableShadows = true;
         }
-        await tester.runAsync(() async {
-          final boundary =
-              _captureKey.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
-          final image = await boundary.toImage(pixelRatio: 1.0);
-          final data = await image.toByteData(format: ImageByteFormat.png);
-          final dir = Directory('build/visual')..createSync(recursive: true);
-          File(
-            '${dir.path}/profile_page_${name}_${mode.name}.png',
-          ).writeAsBytesSync(data!.buffer.asUint8List());
-        });
-        // Let any stray timers from the page's entrance finish.
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 2));
       });
     }
   }

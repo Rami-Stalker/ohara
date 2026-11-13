@@ -79,6 +79,47 @@ class SellerOrderCard extends StatelessWidget {
             ),
           ],
         ),
+        // The deadline, only when it is close: «on time» on every ticket is a
+        // line she would learn to skip, and then miss the late one.
+        if (order.prepState case final prep?
+            when prep != PrepState.onTime && order.prepareBy != null) ...[
+          DsGaps.vXs,
+          Row(
+            children: [
+              Icon(
+                prep == PrepState.late
+                    ? Icons.alarm_rounded
+                    : Icons.schedule_rounded,
+                size: DsSizes.iconXxs,
+                color: prep == PrepState.late
+                    ? atelier.critical
+                    : atelier.caution,
+              ),
+              DsGaps.hXxs,
+              Flexible(
+                child: Text(
+                  prep == PrepState.late
+                      ? l10n.sellerOrderPrepLate
+                      // Hours, not a clock time: «قبل ١٠:٠٠» does not say
+                      // whether that is tonight or tomorrow morning.
+                      : l10n.sellerOrderPrepDueIn(
+                          (order.prepareBy!
+                                      .difference(DateTime.now())
+                                      .inMinutes /
+                                  60)
+                              .ceil()
+                              .clamp(1, 12),
+                        ),
+                  style: context.dsText.caption.bold.tint(
+                    prep == PrepState.late
+                        ? atelier.criticalInk
+                        : atelier.cautionInk,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
         // A gift is packed differently — wrapped, with a card, no prices —
         // so it says so on the ticket, before she opens it.
         if (order.gift case final gift?) ...[

@@ -16617,4 +16617,241 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketDropEnd => 'End';
+
+  @override
+  String get sellerOrderPrepLate => 'Past its preparation date';
+
+  @override
+  String sellerOrderPrepDueIn(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Prepare it within $hours hours',
+      one: 'Prepare it within the hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnLessonsTitle => 'Why are they coming back?';
+
+  @override
+  String returnLessonCount(int returned, int sold, String reason) {
+    return '$returned of $sold returned · $reason';
+  }
+
+  @override
+  String get returnFixSizeRunsSmall =>
+      'Reviews say it runs small — say “size up” in the description.';
+
+  @override
+  String get returnFixSizeRunsLarge =>
+      'Reviews say it runs large — say “size down” in the description.';
+
+  @override
+  String get returnFixSizeGuidance =>
+      'Add measurements in cm (bust, waist, length) to the description.';
+
+  @override
+  String get returnFixPhotos =>
+      'Add clearer daylight photos and describe the colour and fabric precisely.';
+
+  @override
+  String get returnFixQuality => 'Check each piece before packing it.';
+
+  @override
+  String get returnFixPackaging =>
+      'Pack it more strongly — it is arriving damaged.';
+
+  @override
+  String get returnFixPackingCheck =>
+      'Check the size and colour before sealing the parcel.';
+
+  @override
+  String get returnFixHandlingTime =>
+      'The preparation time is shorter than reality — lengthen it or prepare faster.';
+
+  @override
+  String sellerPriceAbove(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shops are cheaper',
+      one: 'One shop is cheaper',
+    );
+    return '$_temp0 · lowest $price';
+  }
+
+  @override
+  String get sellerPriceCheapest => 'Lowest price on the market';
+
+  @override
+  String sellerPriceRoomToRaise(String price) {
+    return 'Raise it to $price and still be cheapest';
+  }
+
+  @override
+  String get sellerBulkSelect => 'Edit several';
+
+  @override
+  String get sellerBulkSelected => 'Selected';
+
+  @override
+  String get sellerBulkNotSelected => 'Not selected';
+
+  @override
+  String get sellerBulkSelectAll => 'Select all';
+
+  @override
+  String sellerBulkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings selected',
+      one: '1 listing selected',
+      zero: 'Nothing selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkEdit => 'Edit';
+
+  @override
+  String sellerBulkTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edit $count listings',
+      one: 'Edit 1 listing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkBlurb =>
+      'The change applies to all of them at once, or to none.';
+
+  @override
+  String get sellerBulkPrice => 'Price';
+
+  @override
+  String get sellerBulkPercentLabel => 'Change in %';
+
+  @override
+  String get sellerBulkPercentHint => 'e.g. 10 or -5';
+
+  @override
+  String get sellerBulkPercentInvalid => 'Enter a number';
+
+  @override
+  String get sellerBulkPercentRange => 'Between -50% and +100%';
+
+  @override
+  String sellerBulkPreview(String title, String before, String after) {
+    return '$title: $before to $after';
+  }
+
+  @override
+  String get sellerBulkStock => 'Stock';
+
+  @override
+  String get sellerBulkStockLabel => 'Add or remove pieces';
+
+  @override
+  String get sellerBulkStockHint => 'e.g. 5 or -2';
+
+  @override
+  String get sellerBulkStockInvalid =>
+      'A whole number between -10000 and 10000';
+
+  @override
+  String get sellerBulkApply => 'Apply';
+
+  @override
+  String sellerBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings updated',
+      one: '1 listing updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerBulkClearedSale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count sales ended because the price reached their was-price',
+      one: 'and 1 sale ended because the price reached its was-price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickRepliesTitle => 'Ready replies';
+
+  @override
+  String get quickRepliesBlurb =>
+      'Pick one: it goes into your message, and you can change it before sending.';
+
+  @override
+  String get quickRepliesStarters => 'Start with one of these:';
+
+  @override
+  String get quickRepliesNew => 'New reply';
+
+  @override
+  String get quickRepliesEdit => 'Edit reply';
+
+  @override
+  String get quickRepliesEditAction => 'Edit';
+
+  @override
+  String quickRepliesLimit(int count) {
+    return 'You have reached the limit of $count replies';
+  }
+
+  @override
+  String quickRepliesNameHint(String token) {
+    return 'Write $token and the customer’s first name goes in its place.';
+  }
+
+  @override
+  String get quickRepliesFieldTitle => 'Name';
+
+  @override
+  String get quickRepliesFieldBody => 'Text';
+
+  @override
+  String get quickReplyStarterStockTitle => 'In stock';
+
+  @override
+  String quickReplyStarterStock(String token) {
+    return 'Hi $token! It’s in stock and ready — shall I confirm the order for you?';
+  }
+
+  @override
+  String get quickReplyStarterDeliveryTitle => 'Delivery';
+
+  @override
+  String get quickReplyStarterDelivery =>
+      'Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.';
+
+  @override
+  String get quickReplyStarterSizeTitle => 'Sizes';
+
+  @override
+  String get quickReplyStarterSize =>
+      'The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.';
+
+  @override
+  String get quickReplyStarterThanksTitle => 'Thank you';
+
+  @override
+  String quickReplyStarterThanks(String token) {
+    return 'Thank you so much, $token! If you need anything, I’m here.';
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:ohara/core/result/result.dart';
 
+import 'package:ohara/features/seller_products/domain/entities/bulk_update.dart';
 import 'package:ohara/features/seller_products/domain/entities/managed_product.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_draft.dart';
 import 'package:ohara/features/seller_products/domain/entities/product_status.dart';
@@ -41,4 +42,9 @@ abstract interface class SellerProductsRepository {
   );
 
   Future<Result<ManagedProduct>> adjustStock(String offerId, int delta);
+
+  Future<Result<BulkOutcome>> bulkUpdate(
+    List<String> offerIds,
+    BulkChange change,
+  );
 }

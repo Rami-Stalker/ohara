@@ -16819,4 +16819,254 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marketDropEnd => 'إنهاء';
+
+  @override
+  String get sellerOrderPrepLate => 'متأخر عن موعد التجهيز';
+
+  @override
+  String sellerOrderPrepDueIn(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'جهّزيه خلال $hours ساعة',
+      many: 'جهّزيه خلال $hours ساعة',
+      few: 'جهّزيه خلال $hours ساعات',
+      two: 'جهّزيه خلال ساعتين',
+      one: 'جهّزيه خلال ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnLessonsTitle => 'ليش عم ترجع؟';
+
+  @override
+  String returnLessonCount(int returned, int sold, String reason) {
+    return 'رجع $returned من $sold · $reason';
+  }
+
+  @override
+  String get returnFixSizeRunsSmall =>
+      'التقييمات بتقول إنو بيجي صغير — اكتبي بالوصف «اختاري مقاس أكبر».';
+
+  @override
+  String get returnFixSizeRunsLarge =>
+      'التقييمات بتقول إنو بيجي كبير — اكتبي بالوصف «اختاري مقاس أصغر».';
+
+  @override
+  String get returnFixSizeGuidance =>
+      'ضيفي القياسات بالسنتي (الصدر، الخصر، الطول) للوصف.';
+
+  @override
+  String get returnFixPhotos =>
+      'ضيفي صور أوضح بضوء طبيعي ووصف أدق للون والقماش.';
+
+  @override
+  String get returnFixQuality => 'افحصي كل قطعة قبل التغليف.';
+
+  @override
+  String get returnFixPackaging => 'غلّفيها بتغليف أقوى — عم توصل مضروبة.';
+
+  @override
+  String get returnFixPackingCheck =>
+      'راجعي المقاس واللون قبل ما تسكّري الطرد.';
+
+  @override
+  String get returnFixHandlingTime =>
+      'مدة التجهيز قصيرة على الواقع — طوّليها أو جهّزي أسرع.';
+
+  @override
+  String sellerPriceAbove(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محل أرخص منك',
+      many: '$count محل أرخص منك',
+      few: '$count محلات أرخص منك',
+      two: 'محلّين أرخص منك',
+      one: 'محل واحد أرخص منك',
+    );
+    return '$_temp0 · أرخص سعر $price';
+  }
+
+  @override
+  String get sellerPriceCheapest => 'أرخص سعر بالسوق';
+
+  @override
+  String sellerPriceRoomToRaise(String price) {
+    return 'فيكي ترفعيه لـ$price وتضلّي الأرخص';
+  }
+
+  @override
+  String get sellerBulkSelect => 'تعديل جماعي';
+
+  @override
+  String get sellerBulkSelected => 'محدد';
+
+  @override
+  String get sellerBulkNotSelected => 'غير محدد';
+
+  @override
+  String get sellerBulkSelectAll => 'تحديد الكل';
+
+  @override
+  String sellerBulkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عرض محدد',
+      many: '$count عرض محدد',
+      few: '$count عروض محددة',
+      two: 'عرضين محددين',
+      one: 'عرض واحد محدد',
+      zero: 'ما حددتي شي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkEdit => 'تعديل';
+
+  @override
+  String sellerBulkTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعديل $count عرض',
+      many: 'تعديل $count عرض',
+      few: 'تعديل $count عروض',
+      two: 'تعديل عرضين',
+      one: 'تعديل عرض واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerBulkBlurb =>
+      'التغيير بينطبق على الكل مرة وحدة، أو ما بينطبق أبداً.';
+
+  @override
+  String get sellerBulkPrice => 'السعر';
+
+  @override
+  String get sellerBulkPercentLabel => 'نسبة التغيير ٪';
+
+  @override
+  String get sellerBulkPercentHint => 'مثلاً 10 أو ‎-5';
+
+  @override
+  String get sellerBulkPercentInvalid => 'اكتبي رقم';
+
+  @override
+  String get sellerBulkPercentRange => 'بين ‎-50٪ و +100٪';
+
+  @override
+  String sellerBulkPreview(String title, String before, String after) {
+    return '$title: من $before لـ $after';
+  }
+
+  @override
+  String get sellerBulkStock => 'المخزون';
+
+  @override
+  String get sellerBulkStockLabel => 'زيدي أو نقّصي قطع';
+
+  @override
+  String get sellerBulkStockHint => 'مثلاً 5 أو ‎-2';
+
+  @override
+  String get sellerBulkStockInvalid => 'رقم صحيح بين ‎-10000 و 10000';
+
+  @override
+  String get sellerBulkApply => 'طبّقي';
+
+  @override
+  String sellerBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتعدّلوا $count عرض',
+      many: 'اتعدّلوا $count عرض',
+      few: 'اتعدّلوا $count عروض',
+      two: 'اتعدّلوا عرضين',
+      one: 'اتعدّل عرض واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerBulkClearedSale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وانشال الخصم عن $count عروض لأن السعر وصل للسعر القديم',
+      one: 'وانشال الخصم عن عرض لأن السعر وصل للسعر القديم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickRepliesTitle => 'ردود جاهزة';
+
+  @override
+  String get quickRepliesBlurb =>
+      'اختاري رد، بينحط بالرسالة وفيكي تعدّليه قبل ما تبعتيه.';
+
+  @override
+  String get quickRepliesStarters => 'ابدئي بواحد من هدول:';
+
+  @override
+  String get quickRepliesNew => 'رد جديد';
+
+  @override
+  String get quickRepliesEdit => 'تعديل الرد';
+
+  @override
+  String get quickRepliesEditAction => 'تعديل';
+
+  @override
+  String quickRepliesLimit(int count) {
+    return 'وصلتي للحد: $count رد';
+  }
+
+  @override
+  String quickRepliesNameHint(String token) {
+    return 'اكتبي $token وبينحط مكانه اسم الزبونة.';
+  }
+
+  @override
+  String get quickRepliesFieldTitle => 'اسم الرد';
+
+  @override
+  String get quickRepliesFieldBody => 'نص الرد';
+
+  @override
+  String get quickReplyStarterStockTitle => 'متوفر';
+
+  @override
+  String quickReplyStarterStock(String token) {
+    return 'أهلين $token! القطعة متوفرة وجاهزة، بتحبي ثبتلك الطلب؟';
+  }
+
+  @override
+  String get quickReplyStarterDeliveryTitle => 'التوصيل';
+
+  @override
+  String get quickReplyStarterDelivery =>
+      'التوصيل بياخد من يومين لتلات أيام حسب المنطقة، وبيوصلك إشعار أول ما يطلع الطلب.';
+
+  @override
+  String get quickReplyStarterSizeTitle => 'المقاسات';
+
+  @override
+  String get quickReplyStarterSize =>
+      'المقاسات المتوفرة مكتوبة بصفحة القطعة، وإذا محتارة ابعتيلي طولك ووزنك وبساعدك تختاري.';
+
+  @override
+  String get quickReplyStarterThanksTitle => 'شكراً';
+
+  @override
+  String quickReplyStarterThanks(String token) {
+    return 'شكراً كتير $token، نوّرتينا! إذا احتجتي شي أنا موجودة.';
+  }
 }

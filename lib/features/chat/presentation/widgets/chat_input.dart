@@ -13,6 +13,7 @@ class ChatInput extends StatefulWidget {
     this.onVoice,
     this.onProduct,
     this.onOrder,
+    this.onQuickReply,
     this.isSending = false,
   });
 
@@ -24,6 +25,10 @@ class ChatInput extends StatefulWidget {
   /// «أرسلي قطعة» and «أرسلي طلب». Null draws the action as unavailable.
   final VoidCallback? onProduct;
   final VoidCallback? onOrder;
+
+  /// The shop side's ready replies: resolves to the text to put in the field,
+  /// or null when she backed out. Null hides the action — a customer has none.
+  final Future<String?> Function()? onQuickReply;
   final bool isSending;
 
   @override
@@ -75,6 +80,37 @@ class _ChatInputState extends State<ChatInput>
       if (expanded) toggle();
       action();
     };
+  }
+
+  /// Puts a ready reply where she is typing — in place of a selection, at the
+  /// cursor, or after what she has written — and never sends it: she reads it
+  /// as her customer will before it goes.
+  Future<void> _quickReply() async {
+    if (expanded) toggle();
+    final text = await widget.onQuickReply?.call();
+    if (text == null || text.isEmpty || !mounted) return;
+    final value = textController.value;
+    final selection = value.selection;
+    final String next;
+    final int caret;
+    if (selection.isValid) {
+      // Never glued to the word before it.
+      final before = value.text.substring(0, selection.start);
+      final insert = before.isEmpty || before.trimRight() != before
+          ? text
+          : ' $text';
+      next = value.text.replaceRange(selection.start, selection.end, insert);
+      caret = selection.start + insert.length;
+    } else {
+      final lead = value.text.trim().isEmpty ? '' : '${value.text.trimRight()} ';
+      next = '$lead$text';
+      caret = next.length;
+    }
+    textController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: caret),
+    );
+    handleTyping(next);
   }
 
   void send() {
@@ -185,6 +221,13 @@ class _ChatInputState extends State<ChatInput>
                       context.l10n.chatOrder,
                       _closing(widget.onOrder),
                     ),
+                    if (widget.onQuickReply != null)
+                      _action(
+                        context,
+                        Icons.bolt_rounded,
+                        context.l10n.quickRepliesTitle,
+                        _quickReply,
+                      ),
                   ],
                 ),
               ),

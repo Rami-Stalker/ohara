@@ -274,33 +274,38 @@ Future<void> _render(
   addTearDown(tester.view.reset);
   // Draw shadows as the app does; the test binding flattens them by default.
   debugDisableShadows = false;
-  addTearDown(() => debugDisableShadows = true);
+  // Restored here, not in addTearDown: the binding checks painting
+  // debug variables before tear-downs run on the Flutter CI pins.
+  try {
 
-  await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      themeMode: mode,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      locale: const Locale('ar'),
-      supportedLocales: L10nSetup.supportedLocales,
-      localizationsDelegates: const [
-        gen.AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: RepaintBoundary(key: _captureKey, child: page),
-    ),
-  );
-  await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        themeMode: mode,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        locale: const Locale('ar'),
+        supportedLocales: L10nSetup.supportedLocales,
+        localizationsDelegates: const [
+          gen.AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: RepaintBoundary(key: _captureKey, child: page),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
 
-  await tester.runAsync(() async {
-    final boundary =
-        _captureKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 2);
-    final data = await image.toByteData(format: ImageByteFormat.png);
-    final dir = Directory('build/visual')..createSync(recursive: true);
-    File('${dir.path}/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
-  });
+    await tester.runAsync(() async {
+      final boundary =
+          _captureKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 2);
+      final data = await image.toByteData(format: ImageByteFormat.png);
+      final dir = Directory('build/visual')..createSync(recursive: true);
+      File('${dir.path}/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+    });
+  } finally {
+    debugDisableShadows = true;
+  }
 }

@@ -17982,5 +17982,301 @@
   "marketDropEnd": "End",
   "@marketDropEnd": {
     "description": "Action: end a live drop"
+  },
+  "sellerOrderPrepLate": "Past its preparation date",
+  "@sellerOrderPrepLate": {
+    "description": "Order card: the parcel is late to be prepared"
+  },
+  "sellerOrderPrepDueIn": "{hours, plural, =1{Prepare it within the hour} other{Prepare it within {hours} hours}}",
+  "@sellerOrderPrepDueIn": {
+    "description": "Order card: hours left to prepare the parcel",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "returnLessonsTitle": "Why are they coming back?",
+  "@returnLessonsTitle": {
+    "description": "Heading over recurring return reasons"
+  },
+  "returnLessonCount": "{returned} of {sold} returned · {reason}",
+  "@returnLessonCount": {
+    "description": "A listing’s returns for one reason",
+    "placeholders": {
+      "returned": {
+        "type": "int"
+      },
+      "sold": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFixSizeRunsSmall": "Reviews say it runs small — say “size up” in the description.",
+  "@returnFixSizeRunsSmall": {
+    "description": "Advice: size runs small"
+  },
+  "returnFixSizeRunsLarge": "Reviews say it runs large — say “size down” in the description.",
+  "@returnFixSizeRunsLarge": {
+    "description": "Advice: size runs large"
+  },
+  "returnFixSizeGuidance": "Add measurements in cm (bust, waist, length) to the description.",
+  "@returnFixSizeGuidance": {
+    "description": "Advice: size guidance"
+  },
+  "returnFixPhotos": "Add clearer daylight photos and describe the colour and fabric precisely.",
+  "@returnFixPhotos": {
+    "description": "Advice: photos and description"
+  },
+  "returnFixQuality": "Check each piece before packing it.",
+  "@returnFixQuality": {
+    "description": "Advice: quality check"
+  },
+  "returnFixPackaging": "Pack it more strongly — it is arriving damaged.",
+  "@returnFixPackaging": {
+    "description": "Advice: packaging"
+  },
+  "returnFixPackingCheck": "Check the size and colour before sealing the parcel.",
+  "@returnFixPackingCheck": {
+    "description": "Advice: packing check"
+  },
+  "returnFixHandlingTime": "The preparation time is shorter than reality — lengthen it or prepare faster.",
+  "@returnFixHandlingTime": {
+    "description": "Advice: handling time"
+  },
+  "sellerPriceAbove": "{count, plural, =1{One shop is cheaper} other{{count} shops are cheaper}} · lowest {price}",
+  "@sellerPriceAbove": {
+    "description": "Under a listing price: rivals selling the same piece for less",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerPriceCheapest": "Lowest price on the market",
+  "@sellerPriceCheapest": {
+    "description": "Under a listing price: no rival is cheaper"
+  },
+  "sellerPriceRoomToRaise": "Raise it to {price} and still be cheapest",
+  "@sellerPriceRoomToRaise": {
+    "description": "Under a listing price: she is far under every rival",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerBulkSelect": "Edit several",
+  "@sellerBulkSelect": {
+    "description": "App bar action: start picking listings for one change"
+  },
+  "sellerBulkSelected": "Selected",
+  "@sellerBulkSelected": {
+    "description": "Accessibility label on a picked listing"
+  },
+  "sellerBulkNotSelected": "Not selected",
+  "@sellerBulkNotSelected": {
+    "description": "Accessibility label on an unpicked listing"
+  },
+  "sellerBulkSelectAll": "Select all",
+  "@sellerBulkSelectAll": {
+    "description": "Pick every listing shown"
+  },
+  "sellerBulkCount": "{count, plural, =0{Nothing selected} =1{1 listing selected} other{{count} listings selected}}",
+  "@sellerBulkCount": {
+    "description": "How many listings are picked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkEdit": "Edit",
+  "@sellerBulkEdit": {
+    "description": "Opens the bulk change sheet"
+  },
+  "sellerBulkTitle": "{count, plural, =1{Edit 1 listing} other{Edit {count} listings}}",
+  "@sellerBulkTitle": {
+    "description": "Bulk change sheet title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkBlurb": "The change applies to all of them at once, or to none.",
+  "@sellerBulkBlurb": {
+    "description": "Bulk change sheet subtitle"
+  },
+  "sellerBulkPrice": "Price",
+  "@sellerBulkPrice": {
+    "description": "Section heading: price change"
+  },
+  "sellerBulkPercentLabel": "Change in %",
+  "@sellerBulkPercentLabel": {
+    "description": "Field label: price change percent"
+  },
+  "sellerBulkPercentHint": "e.g. 10 or -5",
+  "@sellerBulkPercentHint": {
+    "description": "Field hint: price change percent"
+  },
+  "sellerBulkPercentInvalid": "Enter a number",
+  "@sellerBulkPercentInvalid": {
+    "description": "Error: percent is not a number"
+  },
+  "sellerBulkPercentRange": "Between -50% and +100%",
+  "@sellerBulkPercentRange": {
+    "description": "Error: percent out of range"
+  },
+  "sellerBulkPreview": "{title}: {before} to {after}",
+  "@sellerBulkPreview": {
+    "description": "Preview of the percent on one picked listing",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerBulkStock": "Stock",
+  "@sellerBulkStock": {
+    "description": "Section heading: stock change"
+  },
+  "sellerBulkStockLabel": "Add or remove pieces",
+  "@sellerBulkStockLabel": {
+    "description": "Field label: stock change"
+  },
+  "sellerBulkStockHint": "e.g. 5 or -2",
+  "@sellerBulkStockHint": {
+    "description": "Field hint: stock change"
+  },
+  "sellerBulkStockInvalid": "A whole number between -10000 and 10000",
+  "@sellerBulkStockInvalid": {
+    "description": "Error: stock change invalid"
+  },
+  "sellerBulkApply": "Apply",
+  "@sellerBulkApply": {
+    "description": "Bulk change confirm button"
+  },
+  "sellerBulkDone": "{count, plural, =1{1 listing updated} other{{count} listings updated}}",
+  "@sellerBulkDone": {
+    "description": "After a bulk change",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerBulkClearedSale": "{count, plural, =1{and 1 sale ended because the price reached its was-price} other{and {count} sales ended because the price reached their was-price}}",
+  "@sellerBulkClearedSale": {
+    "description": "After a bulk raise reached crossed-out prices",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickRepliesTitle": "Ready replies",
+  "@quickRepliesTitle": {
+    "description": "Composer action and sheet title: saved chat replies"
+  },
+  "quickRepliesBlurb": "Pick one: it goes into your message, and you can change it before sending.",
+  "@quickRepliesBlurb": {
+    "description": "Ready replies sheet subtitle"
+  },
+  "quickRepliesStarters": "Start with one of these:",
+  "@quickRepliesStarters": {
+    "description": "Heading over starter replies when she has none"
+  },
+  "quickRepliesNew": "New reply",
+  "@quickRepliesNew": {
+    "description": "Button and sheet title: write a ready reply"
+  },
+  "quickRepliesEdit": "Edit reply",
+  "@quickRepliesEdit": {
+    "description": "Sheet title: edit a ready reply"
+  },
+  "quickRepliesEditAction": "Edit",
+  "@quickRepliesEditAction": {
+    "description": "Row menu: edit a ready reply"
+  },
+  "quickRepliesLimit": "You have reached the limit of {count} replies",
+  "@quickRepliesLimit": {
+    "description": "Under the new-reply button at the cap",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickRepliesNameHint": "Write {token} and the customer’s first name goes in its place.",
+  "@quickRepliesNameHint": {
+    "description": "Editor subtitle: the name token",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "quickRepliesFieldTitle": "Name",
+  "@quickRepliesFieldTitle": {
+    "description": "Field label: the reply’s short name"
+  },
+  "quickRepliesFieldBody": "Text",
+  "@quickRepliesFieldBody": {
+    "description": "Field label: the reply text"
+  },
+  "quickReplyStarterStockTitle": "In stock",
+  "@quickReplyStarterStockTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterStock": "Hi {token}! It’s in stock and ready — shall I confirm the order for you?",
+  "@quickReplyStarterStock": {
+    "description": "Starter reply text",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyStarterDeliveryTitle": "Delivery",
+  "@quickReplyStarterDeliveryTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterDelivery": "Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.",
+  "@quickReplyStarterDelivery": {
+    "description": "Starter reply text"
+  },
+  "quickReplyStarterSizeTitle": "Sizes",
+  "@quickReplyStarterSizeTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterSize": "The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.",
+  "@quickReplyStarterSize": {
+    "description": "Starter reply text"
+  },
+  "quickReplyStarterThanksTitle": "Thank you",
+  "@quickReplyStarterThanksTitle": {
+    "description": "Starter reply name"
+  },
+  "quickReplyStarterThanks": "Thank you so much, {token}! If you need anything, I’m here.",
+  "@quickReplyStarterThanks": {
+    "description": "Starter reply text",
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
   }
 }

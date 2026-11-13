@@ -311,3 +311,57 @@ enum ReturnAction {
   exchange,
   exchangeDelivered,
 }
+
+/// What a recurring return reason asks her to change on the listing.
+enum ReturnFix {
+  sizeRunsSmall,
+  sizeRunsLarge,
+  sizeGuidance,
+  photosAndDescription,
+  qualityCheck,
+  packaging,
+  packingCheck,
+  handlingTime;
+
+  static ReturnFix? fromWire(String? value) => switch (value) {
+    'size_runs_small' => ReturnFix.sizeRunsSmall,
+    'size_runs_large' => ReturnFix.sizeRunsLarge,
+    'size_guidance' => ReturnFix.sizeGuidance,
+    'photos_and_description' => ReturnFix.photosAndDescription,
+    'quality_check' => ReturnFix.qualityCheck,
+    'packaging' => ReturnFix.packaging,
+    'packing_check' => ReturnFix.packingCheck,
+    'handling_time' => ReturnFix.handlingTime,
+    _ => null,
+  };
+}
+
+/// «ليش عم ترجع؟» — one listing that keeps coming back for the same reason.
+class ReturnLesson {
+  const ReturnLesson({
+    required this.productId,
+    required this.title,
+    required this.sold,
+    required this.returned,
+    required this.reason,
+    required this.fix,
+  });
+
+  factory ReturnLesson.fromJson(Map<String, dynamic> json) => ReturnLesson(
+    productId: '${json['product_id'] ?? ''}',
+    title: '${json['title'] ?? ''}',
+    sold: (json['sold'] as num?)?.toInt() ?? 0,
+    returned: (json['returned'] as num?)?.toInt() ?? 0,
+    reason: ReturnReason.fromWire(json['reason'] as String?),
+    fix: ReturnFix.fromWire(json['fix'] as String?),
+  );
+
+  final String productId;
+  final String title;
+  final int sold;
+  final int returned;
+  final ReturnReason reason;
+
+  /// Null for a fix this build does not know; the lesson still shows.
+  final ReturnFix? fix;
+}

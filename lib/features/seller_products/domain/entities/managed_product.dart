@@ -98,6 +98,50 @@ class ManagedProduct extends Equatable {
   /// True when a competitor also lists this product.
   bool get hasCompetition => offersCount > 1;
 
+  /// Whether this row came back as the offer alone, with no product beside it
+  /// — what `PATCH /seller/offers/:id`, a restock and a bulk change answer.
+  bool get isOfferOnly => productId.isEmpty;
+
+  /// This offer's own terms on [prior]'s catalogue half.
+  ///
+  /// An offer-only answer folded straight into her list put a card back with
+  /// no name, no photo and no category after every publish or restock. The
+  /// catalogue half cannot have changed on those calls, so the row already on
+  /// screen supplies it.
+  ManagedProduct onCatalogueOf(ManagedProduct prior) {
+    if (!isOfferOnly) return this;
+    return ManagedProduct(
+      id: id,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      stock: stock,
+      minOrderQty: minOrderQty,
+      maxOrderQty: maxOrderQty,
+      sku: sku,
+      handlingDays: handlingDays,
+      isMadeToOrder: isMadeToOrder,
+      acceptsReturns: acceptsReturns,
+      status: status,
+      offerVariants: offerVariants,
+      productId: prior.productId,
+      title: prior.title,
+      description: prior.description,
+      category: prior.category,
+      attributes: prior.attributes,
+      isFeatured: prior.isFeatured,
+      showInFeed: prior.showInFeed,
+      rating: prior.rating,
+      reviewsCount: prior.reviewsCount,
+      viewsCount: prior.viewsCount,
+      ordersCount: prior.ordersCount,
+      favoritesCount: prior.favoritesCount,
+      offersCount: prior.offersCount,
+      media: prior.media,
+      variants: prior.variants,
+      createdAt: prior.createdAt,
+    );
+  }
+
   @override
   List<Object?> get props => [
         id,

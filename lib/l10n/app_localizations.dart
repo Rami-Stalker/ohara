@@ -28338,6 +28338,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End'**
   String get marketDropEnd;
+
+  /// Order card: the parcel is late to be prepared
+  ///
+  /// In en, this message translates to:
+  /// **'Past its preparation date'**
+  String get sellerOrderPrepLate;
+
+  /// Order card: hours left to prepare the parcel
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Prepare it within the hour} other{Prepare it within {hours} hours}}'**
+  String sellerOrderPrepDueIn(int hours);
+
+  /// Heading over recurring return reasons
+  ///
+  /// In en, this message translates to:
+  /// **'Why are they coming back?'**
+  String get returnLessonsTitle;
+
+  /// A listing’s returns for one reason
+  ///
+  /// In en, this message translates to:
+  /// **'{returned} of {sold} returned · {reason}'**
+  String returnLessonCount(int returned, int sold, String reason);
+
+  /// Advice: size runs small
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews say it runs small — say “size up” in the description.'**
+  String get returnFixSizeRunsSmall;
+
+  /// Advice: size runs large
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews say it runs large — say “size down” in the description.'**
+  String get returnFixSizeRunsLarge;
+
+  /// Advice: size guidance
+  ///
+  /// In en, this message translates to:
+  /// **'Add measurements in cm (bust, waist, length) to the description.'**
+  String get returnFixSizeGuidance;
+
+  /// Advice: photos and description
+  ///
+  /// In en, this message translates to:
+  /// **'Add clearer daylight photos and describe the colour and fabric precisely.'**
+  String get returnFixPhotos;
+
+  /// Advice: quality check
+  ///
+  /// In en, this message translates to:
+  /// **'Check each piece before packing it.'**
+  String get returnFixQuality;
+
+  /// Advice: packaging
+  ///
+  /// In en, this message translates to:
+  /// **'Pack it more strongly — it is arriving damaged.'**
+  String get returnFixPackaging;
+
+  /// Advice: packing check
+  ///
+  /// In en, this message translates to:
+  /// **'Check the size and colour before sealing the parcel.'**
+  String get returnFixPackingCheck;
+
+  /// Advice: handling time
+  ///
+  /// In en, this message translates to:
+  /// **'The preparation time is shorter than reality — lengthen it or prepare faster.'**
+  String get returnFixHandlingTime;
+
+  /// Under a listing price: rivals selling the same piece for less
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One shop is cheaper} other{{count} shops are cheaper}} · lowest {price}'**
+  String sellerPriceAbove(int count, String price);
+
+  /// Under a listing price: no rival is cheaper
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price on the market'**
+  String get sellerPriceCheapest;
+
+  /// Under a listing price: she is far under every rival
+  ///
+  /// In en, this message translates to:
+  /// **'Raise it to {price} and still be cheapest'**
+  String sellerPriceRoomToRaise(String price);
+
+  /// App bar action: start picking listings for one change
+  ///
+  /// In en, this message translates to:
+  /// **'Edit several'**
+  String get sellerBulkSelect;
+
+  /// Accessibility label on a picked listing
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get sellerBulkSelected;
+
+  /// Accessibility label on an unpicked listing
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get sellerBulkNotSelected;
+
+  /// Pick every listing shown
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get sellerBulkSelectAll;
+
+  /// How many listings are picked
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{1 listing selected} other{{count} listings selected}}'**
+  String sellerBulkCount(int count);
+
+  /// Opens the bulk change sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get sellerBulkEdit;
+
+  /// Bulk change sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Edit 1 listing} other{Edit {count} listings}}'**
+  String sellerBulkTitle(int count);
+
+  /// Bulk change sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies to all of them at once, or to none.'**
+  String get sellerBulkBlurb;
+
+  /// Section heading: price change
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get sellerBulkPrice;
+
+  /// Field label: price change percent
+  ///
+  /// In en, this message translates to:
+  /// **'Change in %'**
+  String get sellerBulkPercentLabel;
+
+  /// Field hint: price change percent
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10 or -5'**
+  String get sellerBulkPercentHint;
+
+  /// Error: percent is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get sellerBulkPercentInvalid;
+
+  /// Error: percent out of range
+  ///
+  /// In en, this message translates to:
+  /// **'Between -50% and +100%'**
+  String get sellerBulkPercentRange;
+
+  /// Preview of the percent on one picked listing
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {before} to {after}'**
+  String sellerBulkPreview(String title, String before, String after);
+
+  /// Section heading: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get sellerBulkStock;
+
+  /// Field label: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'Add or remove pieces'**
+  String get sellerBulkStockLabel;
+
+  /// Field hint: stock change
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5 or -2'**
+  String get sellerBulkStockHint;
+
+  /// Error: stock change invalid
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number between -10000 and 10000'**
+  String get sellerBulkStockInvalid;
+
+  /// Bulk change confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get sellerBulkApply;
+
+  /// After a bulk change
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 listing updated} other{{count} listings updated}}'**
+  String sellerBulkDone(int count);
+
+  /// After a bulk raise reached crossed-out prices
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 sale ended because the price reached its was-price} other{and {count} sales ended because the price reached their was-price}}'**
+  String sellerBulkClearedSale(int count);
+
+  /// Composer action and sheet title: saved chat replies
+  ///
+  /// In en, this message translates to:
+  /// **'Ready replies'**
+  String get quickRepliesTitle;
+
+  /// Ready replies sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one: it goes into your message, and you can change it before sending.'**
+  String get quickRepliesBlurb;
+
+  /// Heading over starter replies when she has none
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one of these:'**
+  String get quickRepliesStarters;
+
+  /// Button and sheet title: write a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'New reply'**
+  String get quickRepliesNew;
+
+  /// Sheet title: edit a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get quickRepliesEdit;
+
+  /// Row menu: edit a ready reply
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get quickRepliesEditAction;
+
+  /// Under the new-reply button at the cap
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit of {count} replies'**
+  String quickRepliesLimit(int count);
+
+  /// Editor subtitle: the name token
+  ///
+  /// In en, this message translates to:
+  /// **'Write {token} and the customer’s first name goes in its place.'**
+  String quickRepliesNameHint(String token);
+
+  /// Field label: the reply’s short name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get quickRepliesFieldTitle;
+
+  /// Field label: the reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get quickRepliesFieldBody;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get quickReplyStarterStockTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {token}! It’s in stock and ready — shall I confirm the order for you?'**
+  String quickReplyStarterStock(String token);
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get quickReplyStarterDeliveryTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery takes two to three days depending on the area, and you’ll get a notification as soon as it ships.'**
+  String get quickReplyStarterDelivery;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes'**
+  String get quickReplyStarterSizeTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'The available sizes are on the item’s page; if you’re unsure, send me your height and weight and I’ll help you choose.'**
+  String get quickReplyStarterSize;
+
+  /// Starter reply name
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get quickReplyStarterThanksTitle;
+
+  /// Starter reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you so much, {token}! If you need anything, I’m here.'**
+  String quickReplyStarterThanks(String token);
 }
 
 class _AppLocalizationsDelegate

@@ -283,6 +283,20 @@ class SellerOrderCodRisk extends Equatable {
   List<Object?> get props => [tier, label, awaitingConfirmation];
 }
 
+/// How a parcel stands against its preparation deadline.
+enum PrepState {
+  onTime,
+  dueSoon,
+  late;
+
+  static PrepState? fromWire(String? value) => switch (value) {
+    'on_time' => PrepState.onTime,
+    'due_soon' => PrepState.dueSoon,
+    'late' => PrepState.late,
+    _ => null,
+  };
+}
+
 class SellerOrderSummary extends Equatable {
   const SellerOrderSummary({
     required this.id,
@@ -300,6 +314,8 @@ class SellerOrderSummary extends Equatable {
     this.trackingCode,
     this.codRisk,
     this.gift,
+    this.prepareBy,
+    this.prepState,
   });
 
   final String id;
@@ -307,6 +323,11 @@ class SellerOrderSummary extends Equatable {
   final SellerOrderStatus status;
   final FulfilmentMode fulfilmentMode;
   final DateTime placedAt;
+
+  /// When it has to be ready by — the promise the product pages made.
+  /// Null once it has left her hands.
+  final DateTime? prepareBy;
+  final PrepState? prepState;
   final int itemsCount;
 
   /// What she keeps, and what the platform took. Never the customer's total —
