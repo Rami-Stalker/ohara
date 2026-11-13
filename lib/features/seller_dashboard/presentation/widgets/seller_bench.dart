@@ -639,8 +639,14 @@ class BenchShelf extends ConsumerWidget {
           ShelfPiece(
             image: _PieceImage(url: item.imageUrl),
             title: item.title,
+            // At its pace when it is selling — «بيخلص خلال ٤ أيام» says
+            // when to act; «باقي ٣٠» does not.
             tag: item.isOutOfStock
                 ? l10n.sellerBenchTagOut
+                : item.daysLeft != null
+                ? l10n.sellerBenchTagRunsOut(
+                    item.daysLeft! < 1 ? 1 : item.daysLeft!.round(),
+                  )
                 : l10n.sellerBenchTagLeft(formatCount(item.stock)),
             tagColor: palette.critical,
             onTap: () => context.push(RoutePaths.myProducts),

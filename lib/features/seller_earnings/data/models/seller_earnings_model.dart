@@ -98,6 +98,9 @@ class SellerEarningsModel extends SellerEarnings {
       frozenUntil: DateTime.tryParse(
         json['frozen_until'] as String? ?? '',
       )?.toLocal(),
+      freezeReason: PayoutFreezeReason.fromWire(
+        json['freeze_reason'] as String?,
+      ),
       openRequest: open is Map
           ? payoutFromJson(open.cast<String, dynamic>(), currency: currency)
           : null,

@@ -16519,4 +16519,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payoutStepUpBlocked =>
       'Your payout method cannot be changed right now. Try again later.';
+
+  @override
+  String get payoutFrozenBecausePhone => 'Your phone number changed recently.';
+
+  @override
+  String get payoutFrozenBecauseAccount =>
+      'Where you are paid changed recently.';
+
+  @override
+  String get payoutFrozenNotMe => 'This wasn’t me — contact support';
+
+  @override
+  String sellerBenchTagRunsOut(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Runs out in $days days',
+      one: 'Runs out in a day',
+    );
+    return '$_temp0';
+  }
 }

@@ -16716,4 +16716,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get payoutStepUpBlocked =>
       'ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين.';
+
+  @override
+  String get payoutFrozenBecausePhone => 'تغيّر رقم هاتفكِ مؤخراً.';
+
+  @override
+  String get payoutFrozenBecauseAccount =>
+      'تغيّرت طريقة استلام أرباحكِ مؤخراً.';
+
+  @override
+  String get payoutFrozenNotMe => 'ما كنت أنا — تواصلي مع الدعم';
+
+  @override
+  String sellerBenchTagRunsOut(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بيخلص خلال $days يوم',
+      many: 'بيخلص خلال $days يوم',
+      few: 'بيخلص خلال $days أيام',
+      two: 'بيخلص خلال يومين',
+      one: 'بيخلص خلال يوم',
+    );
+    return '$_temp0';
+  }
 }

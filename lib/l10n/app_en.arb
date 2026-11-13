@@ -17866,5 +17866,26 @@
   "payoutStepUpBlocked": "Your payout method cannot be changed right now. Try again later.",
   "@payoutStepUpBlocked": {
     "description": "Shown when the identity check for a payout account change could not be offered"
+  },
+  "payoutFrozenBecausePhone": "Your phone number changed recently.",
+  "@payoutFrozenBecausePhone": {
+    "description": "Why payouts are frozen: phone change"
+  },
+  "payoutFrozenBecauseAccount": "Where you are paid changed recently.",
+  "@payoutFrozenBecauseAccount": {
+    "description": "Why payouts are frozen: payout account change"
+  },
+  "payoutFrozenNotMe": "This wasn’t me — contact support",
+  "@payoutFrozenNotMe": {
+    "description": "Action under a payout freeze: report an account change she did not make"
+  },
+  "sellerBenchTagRunsOut": "{days, plural, =1{Runs out in a day} other{Runs out in {days} days}}",
+  "@sellerBenchTagRunsOut": {
+    "description": "Tag on a listing: days of stock left at its recent pace of sale",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

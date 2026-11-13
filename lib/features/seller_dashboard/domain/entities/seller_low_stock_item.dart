@@ -8,6 +8,7 @@ class SellerLowStockItem extends Equatable {
     required this.stock,
     required this.threshold,
     required this.price,
+    this.daysLeft,
   });
 
   final String id;
@@ -17,9 +18,12 @@ class SellerLowStockItem extends Equatable {
   final int threshold;
   final double price;
 
+  /// How many days it lasts at its recent pace; null when it is not selling.
+  final double? daysLeft;
+
   bool get isOutOfStock => stock == 0;
   bool get isCritical => stock <= 3;
 
   @override
-  List<Object?> get props => [id, stock];
+  List<Object?> get props => [id, stock, daysLeft];
 }

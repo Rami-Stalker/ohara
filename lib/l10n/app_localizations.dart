@@ -28200,6 +28200,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your payout method cannot be changed right now. Try again later.'**
   String get payoutStepUpBlocked;
+
+  /// Why payouts are frozen: phone change
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number changed recently.'**
+  String get payoutFrozenBecausePhone;
+
+  /// Why payouts are frozen: payout account change
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are paid changed recently.'**
+  String get payoutFrozenBecauseAccount;
+
+  /// Action under a payout freeze: report an account change she did not make
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn’t me — contact support'**
+  String get payoutFrozenNotMe;
+
+  /// Tag on a listing: days of stock left at its recent pace of sale
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Runs out in a day} other{Runs out in {days} days}}'**
+  String sellerBenchTagRunsOut(int days);
 }
 
 class _AppLocalizationsDelegate

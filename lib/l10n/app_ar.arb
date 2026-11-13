@@ -4952,5 +4952,9 @@
   "adminSettingHidden": "قيمة حسّاسة — ما بتنعرض",
   "adminSettingChangedBy": "غيّرتها {name}",
   "adminSettingWasRollback": "إرجاع لقيمة سابقة",
-  "payoutStepUpBlocked": "ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين."
+  "payoutStepUpBlocked": "ما فينا نغيّر طريقة الاستلام هلّق. جرّبي بعدين.",
+  "payoutFrozenBecausePhone": "تغيّر رقم هاتفكِ مؤخراً.",
+  "payoutFrozenBecauseAccount": "تغيّرت طريقة استلام أرباحكِ مؤخراً.",
+  "payoutFrozenNotMe": "ما كنت أنا — تواصلي مع الدعم",
+  "sellerBenchTagRunsOut": "{days, plural, =1{بيخلص خلال يوم} =2{بيخلص خلال يومين} few{بيخلص خلال {days} أيام} many{بيخلص خلال {days} يوم} other{بيخلص خلال {days} يوم}}"
 }
