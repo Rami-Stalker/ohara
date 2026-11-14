@@ -48,7 +48,7 @@ class StylistWelcome extends StatelessWidget {
             index: 1,
             child: Row(
               children: [
-                Icon(Icons.auto_awesome_rounded, size: 14, color: colors.primary),
+                Icon(DsIcons.lotus, size: 14, color: colors.primary),
                 DsGaps.hXxs,
                 Text(
                   context.l10n.stylistTryAsking,

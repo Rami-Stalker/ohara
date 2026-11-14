@@ -30,7 +30,7 @@ class ProductIntelligenceScreen extends ConsumerWidget {
       backgroundColor: palette.background,
       slivers: [
         AtelierAppBar(
-          icon: Icons.auto_awesome_rounded,
+          icon: DsIcons.lotus,
           title: context.l10n.siProductIntelligence,
         ),
         // Air between the banner and the page.

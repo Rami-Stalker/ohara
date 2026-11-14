@@ -44,7 +44,7 @@ extension AdPlacementLabels on AdPlacement {
     AdPlacement.search => Icons.manage_search_rounded,
     AdPlacement.category => Icons.grid_view_rounded,
     AdPlacement.feedTop => Icons.push_pin_rounded,
-    AdPlacement.homeSpotlight => Icons.auto_awesome_rounded,
+    AdPlacement.homeSpotlight => DsIcons.lotus,
   };
 }
 

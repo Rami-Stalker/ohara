@@ -861,7 +861,7 @@ class _EmptyConversation extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DsSparkle(size: 9, color: colors.accent),
+              DsBow(size: 9, color: colors.accent),
               DsGaps.hXs,
               Text(
                 l10n.chatSuggestTitle,

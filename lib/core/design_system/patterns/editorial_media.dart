@@ -83,7 +83,7 @@ class DsMediaFallback extends StatelessWidget {
     final c = context.dsColors;
     return ColoredBox(
       color: c.surfaceVariant,
-      child: Center(child: DsSparkle(size: 34, color: c.primary, opacity: 0.4)),
+      child: Center(child: DsBow(size: 34, color: c.primary, opacity: 0.4)),
     );
   }
 }

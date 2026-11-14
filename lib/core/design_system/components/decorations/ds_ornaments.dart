@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ohara/core/design_system/foundation/theme/extensions/color_extension.dart';
 import 'package:ohara/core/design_system/foundation/theme/extensions/gradient_extension.dart';
+import 'package:ohara/core/design_system/foundation/tokens/ds_icons.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_spacing.dart';
 
 /// A hairline **gradient ring** drawn around [child].
@@ -64,11 +65,11 @@ class DsGradientBorder extends StatelessWidget {
   }
 }
 
-/// A four-point couture sparkle — the little star that says *premium* without
-/// a single word of copy. Drawn, not iconographic, so it scales cleanly and
-/// tints from the theme.
-class DsSparkle extends StatelessWidget {
-  const DsSparkle({super.key, this.size = 12, this.color, this.opacity = 1});
+/// A small ribbon bow — the feminine flourish that says *premium* without a
+/// single word of copy. A glyph from the app's own icon font, so it scales
+/// cleanly and tints from the theme.
+class DsBow extends StatelessWidget {
+  const DsBow({super.key, this.size = 12, this.color, this.opacity = 1});
 
   final double size;
   final Color? color;
@@ -76,45 +77,65 @@ class DsSparkle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _SparklePainter(
-        color: (color ?? context.dsColors.accent).withValues(alpha: opacity),
-      ),
+    return Icon(
+      DsIcons.bow,
+      size: size,
+      color: (color ?? context.dsColors.accent).withValues(alpha: opacity),
     );
   }
 }
 
-class _SparklePainter extends CustomPainter {
-  const _SparklePainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final r = math.min(cx, cy);
-    // The waist controls how needle-like the star reads; 0.14 is the sweet
-    // spot between a plump diamond and an unreadable cross.
-    final k = r * 0.14;
-
-    final path = Path()
-      ..moveTo(cx, cy - r)
-      ..quadraticBezierTo(cx + k, cy - k, cx + r, cy)
-      ..quadraticBezierTo(cx + k, cy + k, cx, cy + r)
-      ..quadraticBezierTo(cx - k, cy + k, cx - r, cy)
-      ..quadraticBezierTo(cx - k, cy - k, cx, cy - r)
-      ..close();
-
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_SparklePainter old) => old.color != color;
+/// Paints the [DsBow] mark straight onto a canvas, [size] logical pixels
+/// across and centred on [centre] — for painters that scatter the flourish
+/// over a scene (the auth aurora, the profile frame, the decorative cards).
+///
+/// The same outline as the `DsIcons.bow` glyph, on the same 24-unit grid.
+void paintDsBow(Canvas canvas, Offset centre, double size, Color colour) {
+  final scale = size / 24;
+  final matrix = Matrix4.identity()
+    ..translateByDouble(centre.dx - 12 * scale, centre.dy - 12 * scale, 0, 1)
+    ..scaleByDouble(scale, scale, 1, 1);
+  canvas.drawPath(
+    _bowOutline.transform(matrix.storage),
+    Paint()..color = colour,
+  );
 }
 
-/// An editorial divider: two fading hairlines meeting at a sparkle.
+/// The bow on a 24 × 24 grid: two loops, two tails and a knot, unioned once
+/// so a translucent tint does not darken where the parts overlap.
+final Path _bowOutline = () {
+  final loopStart = Path()
+    ..moveTo(12, 12)
+    ..cubicTo(9, 8.5, 4.5, 7, 3.2, 9.2)
+    ..cubicTo(2, 11.3, 3.6, 15, 12, 12)
+    ..close();
+  final loopEnd = Path()
+    ..moveTo(12, 12)
+    ..cubicTo(15, 8.5, 19.5, 7, 20.8, 9.2)
+    ..cubicTo(22, 11.3, 20.4, 15, 12, 12)
+    ..close();
+  final tails = Path()
+    ..moveTo(11, 12.4)
+    ..lineTo(8.6, 18.6)
+    ..lineTo(10.6, 18)
+    ..lineTo(11.5, 19.6)
+    ..lineTo(12, 12.4)
+    ..close()
+    ..moveTo(13, 12.4)
+    ..lineTo(15.4, 18.6)
+    ..lineTo(13.4, 18)
+    ..lineTo(12.5, 19.6)
+    ..lineTo(12, 12.4)
+    ..close();
+  final knot = Path()
+    ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 1.7));
+  return [loopEnd, tails, knot].fold(
+    loopStart,
+    (union, part) => Path.combine(PathOperation.union, union, part),
+  );
+}();
+
+/// An editorial divider: two fading hairlines meeting at a bow.
 ///
 /// Where a plain `Divider` cuts the page, this closes a chapter — the visual
 /// full stop between two sections of a magazine spread.
@@ -141,7 +162,7 @@ class DsOrnamentDivider extends StatelessWidget {
           Expanded(child: _Hairline(color: tint, fadeStart: true)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DsSpacing.sm),
-            child: DsSparkle(size: 11, color: tint, opacity: 0.75),
+            child: DsBow(size: 11, color: tint, opacity: 0.75),
           ),
           Expanded(child: _Hairline(color: tint, fadeStart: false)),
         ],

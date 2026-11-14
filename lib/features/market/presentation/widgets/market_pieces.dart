@@ -95,7 +95,7 @@ Color dispositionColor(BuildContext context, Disposition disposition) {
 
 IconData dispositionIcon(Disposition disposition) => switch (disposition) {
   Disposition.keep => Icons.check_rounded,
-  Disposition.restyle => Icons.auto_awesome_rounded,
+  Disposition.restyle => DsIcons.lotus,
   Disposition.resell => Icons.sell_outlined,
   Disposition.donate => Icons.volunteer_activism_outlined,
 };
@@ -108,7 +108,7 @@ class ReasonLine extends StatelessWidget {
   const ReasonLine({
     super.key,
     required this.text,
-    this.icon = Icons.auto_awesome_rounded,
+    this.icon = DsIcons.lotus,
     this.tint,
   });
 

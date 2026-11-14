@@ -58,7 +58,7 @@ class HomeGreeting extends ConsumerWidget {
         children: [
           Row(
             children: [
-              DsSparkle(size: 11, color: colors.accent),
+              DsBow(size: 11, color: colors.accent),
               const SizedBox(width: DsSpacing.xxs),
               Text(
                 _timeOfDay(context),

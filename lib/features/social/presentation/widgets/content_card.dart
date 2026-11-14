@@ -35,10 +35,7 @@ import 'package:ohara/l10n/app_localizations.dart';
   AppLocalizations l10n,
   ContentRankReason? reason,
 ) => switch (reason) {
-  ContentRankReason.forYou => (
-    l10n.feedReasonForYou,
-    Icons.auto_awesome_outlined,
-  ),
+  ContentRankReason.forYou => (l10n.feedReasonForYou, DsIcons.lotus),
   ContentRankReason.trending => (
     l10n.feedReasonTrending,
     Icons.local_fire_department_outlined,

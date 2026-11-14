@@ -863,9 +863,7 @@ class _PinFilledNote extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            unmatched
-                ? Icons.error_outline_rounded
-                : Icons.auto_awesome_rounded,
+            unmatched ? Icons.error_outline_rounded : DsIcons.lotus,
             size: DsSizes.iconXs,
             color: tone,
           ),

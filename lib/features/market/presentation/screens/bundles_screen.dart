@@ -84,7 +84,7 @@ class _BundlesScreenState extends ConsumerState<BundlesScreen> {
                 data: (bundles) {
                   if (bundles.isEmpty) {
                     return DsEmptyState(
-                      icon: Icons.auto_awesome_outlined,
+                      icon: DsIcons.lotus,
                       title: context.l10n.marketNoLooks,
                       // Honest about *why* it is empty. A bundle needs pieces
                       // that go together and are in stock at the same time,

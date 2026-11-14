@@ -181,7 +181,7 @@ class _SuggestionCard extends StatelessWidget {
                 if (suggestion.completesALook) ...[
                   ClosetPill(
                     label: context.l10n.closetCompletesLook,
-                    icon: Icons.auto_awesome_rounded,
+                    icon: DsIcons.lotus,
                     tone: DsTone.accent,
                   ),
                   DsGaps.vXxs,

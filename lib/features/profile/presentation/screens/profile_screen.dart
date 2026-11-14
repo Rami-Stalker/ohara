@@ -196,7 +196,7 @@ class _GuestProfileExperience extends StatelessWidget {
               ),
               DsGaps.vMd,
               _GuestBenefit(
-                icon: Icons.auto_awesome_rounded,
+                icon: DsIcons.lotus,
                 title: l10n.personalRecommendations,
                 message: l10n.personalRecommendationsBlurb,
               ),

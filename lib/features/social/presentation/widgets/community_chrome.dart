@@ -82,10 +82,7 @@ class CommunityHeader extends StatelessWidget {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                DsSparkle(
-                                  size: DsSizes.iconXxs,
-                                  color: p.gold,
-                                ),
+                                DsBow(size: DsSizes.iconXxs, color: p.gold),
                                 DsGaps.hXs,
                                 Flexible(
                                   child: DsGradientText(
@@ -95,10 +92,7 @@ class CommunityHeader extends StatelessWidget {
                                   ),
                                 ),
                                 DsGaps.hXs,
-                                DsSparkle(
-                                  size: DsSizes.iconXxs,
-                                  color: p.gold,
-                                ),
+                                DsBow(size: DsSizes.iconXxs, color: p.gold),
                               ],
                             ),
                             Text(
@@ -132,10 +126,7 @@ class CommunityHeader extends StatelessWidget {
                     pages: pages,
                     onSelect: onSelect,
                     labels: [l10n.socialFeedDiscover, l10n.socialFeedFollowing],
-                    icons: const [
-                      Icons.auto_awesome_rounded,
-                      Icons.favorite_rounded,
-                    ],
+                    icons: const [DsIcons.lotus, Icons.favorite_rounded],
                   ),
                 ),
               ],
@@ -482,7 +473,7 @@ class CommunityInviteCard extends StatelessWidget {
                   PositionedDirectional(
                     top: DsSpacing.md,
                     end: DsSpacing.md,
-                    child: DsSparkle(
+                    child: DsBow(
                       size: DsSizes.iconXxs,
                       color: DsColors.onMedia,
                     ),

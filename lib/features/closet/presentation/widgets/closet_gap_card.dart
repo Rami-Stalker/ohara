@@ -173,7 +173,7 @@ class ClosetGapCard extends StatelessWidget {
 }
 
 IconData closetGapIcon(ClosetGapKind kind) => switch (kind) {
-  ClosetGapKind.lookSlot => Icons.auto_awesome_rounded,
+  ClosetGapKind.lookSlot => DsIcons.lotus,
   ClosetGapKind.occasion => Icons.celebration_rounded,
   ClosetGapKind.coverage => Icons.grid_view_rounded,
   ClosetGapKind.season => Icons.wb_sunny_rounded,

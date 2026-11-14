@@ -280,7 +280,7 @@ class _ContentComposerScreenState extends ConsumerState<ContentComposerScreen> {
                 DsGaps.vXl,
                 PrimaryButton(
                   label: l10n.composerPublish,
-                  icon: Icons.auto_awesome_rounded,
+                  icon: DsIcons.lotus,
                   isLoading: state.isSubmitting,
                   // A submit while a photograph is still uploading would post
                   // a look with a missing picture.

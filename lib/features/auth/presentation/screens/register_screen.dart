@@ -397,7 +397,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               DsGaps.vXl,
               PrimaryButton(
                 label: l10n.signup,
-                icon: Icons.auto_awesome_rounded,
+                icon: DsIcons.lotus,
                 onPressed:
                     auth.isLoading || !_declaredFemale || !_acceptedPolicies
                     ? null

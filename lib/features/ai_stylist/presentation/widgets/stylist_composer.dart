@@ -208,7 +208,7 @@ class _Suggestions extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.auto_awesome_rounded, size: 13, color: colors.primary),
+                        Icon(DsIcons.lotus, size: 13, color: colors.primary),
                         DsGaps.hXxs,
                         Text(
                           suggestion,

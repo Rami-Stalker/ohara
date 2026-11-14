@@ -206,7 +206,7 @@ class _MoodTileState extends State<_MoodTile> {
                         ),
                       ),
                       DsGaps.vXxxs,
-                      const DsSparkle(
+                      const DsBow(
                         size: DsSizes.iconXxs,
                         color: DsColors.onMediaMuted,
                       ),

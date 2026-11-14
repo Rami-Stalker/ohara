@@ -237,6 +237,11 @@ flutter:
       fonts:
         - asset: assets/fonts/CinzelDecorative-Bold.ttf
           weight: 700
+    # The app's own marks (bow, lotus) — see DsIcons. Rebuilt from
+    # tools/icons/build_reem_icons.py.
+    - family: ReemIcons
+      fonts:
+        - asset: assets/fonts/ReemIcons.otf
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

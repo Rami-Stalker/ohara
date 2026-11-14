@@ -57,7 +57,7 @@ class _LoyaltyConvertCardState extends ConsumerState<LoyaltyConvertCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, size: 18, color: colors.accent),
+                Icon(DsIcons.lotus, size: 18, color: colors.accent),
                 const SizedBox(width: DsSpacing.xs),
                 Expanded(
                   child: Text(

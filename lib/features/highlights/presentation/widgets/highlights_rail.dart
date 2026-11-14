@@ -196,7 +196,7 @@ class _HighlightTile extends StatelessWidget {
                           ? ColoredBox(
                               color: c.surfaceVariant,
                               child: Icon(
-                                Icons.auto_awesome_rounded,
+                                DsIcons.lotus,
                                 color: c.onSurfaceVariant,
                                 size: 22,
                               ),

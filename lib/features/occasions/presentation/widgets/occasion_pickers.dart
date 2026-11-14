@@ -35,7 +35,7 @@ class OccasionLookPicker extends ConsumerWidget {
       data: (looks) {
         if (looks.isEmpty) {
           return DsEmptyState(
-            icon: Icons.auto_awesome_rounded,
+            icon: DsIcons.lotus,
             title: context.l10n.closetNoLooksTitle,
             message: context.l10n.occasionNoLooksBody,
             actionLabel: context.l10n.closetSeeWhatToWear,

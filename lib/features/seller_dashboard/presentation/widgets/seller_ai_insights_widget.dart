@@ -40,7 +40,7 @@ class SellerAiInsightsWidget extends ConsumerWidget {
                   gradient: context.primaryGradient,
                   borderRadius: DsRadius.borderSm,
                 ),
-                child: const Icon(Icons.auto_awesome_rounded,
+                child: const Icon(DsIcons.lotus,
                     size: 14, color: DsColors.onMedia),
               ),
               const SizedBox(width: DsSpacing.xs),

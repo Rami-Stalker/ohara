@@ -100,7 +100,7 @@ class _OharaOrbState extends State<OharaOrb> with SingleTickerProviderStateMixin
           ),
           child: Center(
             child: Icon(
-              Icons.auto_awesome_rounded,
+              DsIcons.lotus,
               color: DsColors.onMedia,
               size: size * 0.46,
             ),
