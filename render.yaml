@@ -24,7 +24,8 @@
 
 services:
   - type: web
-    name: reem-api
+    # Renamed from reem-api in the Dashboard; the URL stays reem-api.onrender.com.
+    name: ohara
     runtime: docker
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
