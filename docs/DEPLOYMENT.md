@@ -83,7 +83,7 @@ Must **not** be set in production (the API refuses to boot):
    merge it into `main` (or change `branch:` in `render.yaml` to the branch you
    deploy).
 2. Render → **New → Blueprint** → connect GitHub → pick `Rami-Stalker/reem`.
-3. Render shows the `reem-api` service from `render.yaml` and asks for each
+3. Render shows the `ohara` service (URL: reem-api.onrender.com) from `render.yaml` and asks for each
    `sync: false` variable: paste the values from the table above.
 4. **Apply**. Render builds the Docker image and starts it; the deploy is live
    when `/health/ready` answers 200.
