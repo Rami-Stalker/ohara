@@ -241,6 +241,9 @@ export function serializeOrderEvent(event: OrderEvent) {
     description: event.description,
     from_status: event.fromStatus,
     to_status: event.toStatus,
+    // Which parcel it is about, when it is about one: a two-boutique order's
+    // timeline has to say whose box moved.
+    seller_order_id: event.sellerOrderId,
     actor_role: event.actorRole,
     created_at: event.createdAt.toISOString(),
   };

@@ -56,6 +56,9 @@ export const OrderEventCopy = {
   carrierReturned: 'أعادت شركة التوصيل الطرد',
   cancelledBySeller: 'ألغت البائعة الطلب',
   cancelledBySupport: 'ألغى فريق الدعم الطلب',
+  cancelledByCustomer: 'ألغيتِ الطلب',
+  cancelledByCustomerNote: 'ألغته الزبونة',
+  paymentDeadlinePassed: 'أُلغي الطلب — انتهت مهلة الدفع',
 
   // ── Returns and exchanges ───────────────────────────────────────────────
   returnRequested: 'طلب إرجاع',
@@ -66,6 +69,9 @@ export const OrderEventCopy = {
   returnReceived: 'استلمت البائعة الإرجاع',
   exchangeInProgress: 'الاستبدال قيد التنفيذ',
   partialRefundIssued: 'تم استرداد جزئي',
+  refundPending: 'الاسترداد قيد المعالجة',
+  refunded: 'تم استرداد المبلغ',
+  nothingCollected: 'لم يُدفع شيء مقابل هذا الطرد',
   returnRefunded: (returnNumber: string, parcel: string) =>
     `تم استرداد قيمة الإرجاع ${returnNumber} — ${parcel}`,
   disputeOpened: 'فُتح نزاع',

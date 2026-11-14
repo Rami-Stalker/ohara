@@ -609,7 +609,7 @@ export class ReturnsService {
             request.sellerOrder,
             SellerOrderStatus.REFUND_PENDING,
             user,
-            'Refund pending',
+            OrderEventCopy.refundPending,
             request.number,
           );
         }
@@ -618,7 +618,7 @@ export class ReturnsService {
           request.sellerOrder,
           SellerOrderStatus.REFUNDED,
           user,
-          'Refunded',
+          OrderEventCopy.refunded,
           settled.customerRefund.toString(),
         );
       } else {

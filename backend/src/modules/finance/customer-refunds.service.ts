@@ -26,6 +26,7 @@ import {
   FinancialAuditService,
 } from './financial-audit.service';
 import { ScheduledJob } from '../../common/scheduling/scheduled-job.decorator';
+import { OrderEventCopy } from '../../common/orders/order-event-copy';
 
 type Tx = Prisma.TransactionClient;
 
@@ -504,9 +505,9 @@ export class CustomerRefundsService {
         SellerOrderStatus.REFUND_PENDING,
         actor,
         {
-          title: 'Refund pending',
+          title: OrderEventCopy.refundPending,
           description: refund.isZero()
-            ? 'Nothing had been collected for this parcel'
+            ? OrderEventCopy.nothingCollected
             : refund.toString(),
         },
       );
@@ -518,9 +519,9 @@ export class CustomerRefundsService {
       SellerOrderStatus.REFUNDED,
       actor,
       {
-        title: 'Refunded',
+        title: OrderEventCopy.refunded,
         description: refund.isZero()
-          ? 'Nothing had been collected for this parcel'
+          ? OrderEventCopy.nothingCollected
           : refund.toString(),
       },
     );

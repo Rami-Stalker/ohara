@@ -183,7 +183,14 @@ void main() {
       await tester.longPress(find.byType(DsReactionButton));
       await tester.pumpAndSettle();
       for (final emoji in DsReactions.all) {
-        expect(find.text(emoji), findsOneWidget);
+        // The heart is drawn as the app's own icon so it sits centred; the
+        // other reactions are their emoji.
+        expect(
+          emoji == DsReactions.like
+              ? find.byIcon(Icons.favorite_rounded)
+              : find.text(emoji),
+          findsOneWidget,
+        );
       }
       await tester.tap(find.text('🔥'));
       await tester.pumpAndSettle();

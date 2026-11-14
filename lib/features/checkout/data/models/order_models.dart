@@ -185,6 +185,7 @@ class OrderEventModel extends OrderEvent {
     super.fromStatus,
     super.toStatus,
     super.actorRole,
+    super.sellerOrderId,
   });
 
   factory OrderEventModel.fromJson(Map<String, dynamic> json) {
@@ -195,6 +196,7 @@ class OrderEventModel extends OrderEvent {
       fromStatus: json['from_status'] as String?,
       toStatus: json['to_status'] as String?,
       actorRole: json['actor_role'] as String?,
+      sellerOrderId: json['seller_order_id'] as String?,
       createdAt: _dt(json['created_at']) ?? DateTime.now(),
     );
   }

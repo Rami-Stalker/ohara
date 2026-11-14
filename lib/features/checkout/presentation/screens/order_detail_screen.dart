@@ -28,6 +28,7 @@ import 'package:ohara/features/checkout/presentation/widgets/payment_action_card
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
 import 'package:ohara/features/reputation/presentation/providers/reputation_provider.dart';
 import 'package:ohara/features/reputation/presentation/widgets/review_composer.dart';
+import 'package:ohara/l10n/app_localizations.dart';
 
 /// One order, and what is happening to it.
 ///
@@ -417,7 +418,14 @@ class _Body extends StatelessWidget {
           const SizedBox(height: DsSpacing.lg),
 
           _section(context, context.l10n.checkoutTracking),
-          _Timeline(events: order.timeline),
+          _Timeline(
+            events: order.timeline,
+            // Only worth naming when there is more than one boutique to
+            // tell apart.
+            sellerNames: order.isSplit
+                ? {for (final p in order.sellerOrders) p.id: p.sellerName}
+                : const {},
+          ),
 
           // «اطلبيه مرة تانية» — once the order has run its course. The
           // server adds what is still on sale and says what it could not.
@@ -641,61 +649,118 @@ class _ItemRow extends StatelessWidget {
 }
 
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.events});
+  const _Timeline({required this.events, required this.sellerNames});
+
   final List<OrderEvent> events;
+
+  /// Parcel id → boutique, for an order split across several.
+  final Map<String, String> sellerNames;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.dsColors;
+    final l10n = context.l10n;
+    // l10n-ignore: an intl date pattern, rendered in the reader's locale
+    final when = DateFormat('d MMM · h:mm a', l10n.localeName);
+    String stamp(DateTime at) => toWesternDigits(when.format(at.toLocal()));
+
     return SurfaceCard(
       child: Column(
         children: [
           for (var i = 0; i < events.length; i++)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            _step(
+              context,
+              event: events[i],
+              isLatest: i == events.length - 1,
+              isLast: i == events.length - 1,
+              stamp: stamp(events[i].createdAt),
+              colors: colors,
+              l10n: l10n,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _step(
+    BuildContext context, {
+    required OrderEvent event,
+    required bool isLatest,
+    required bool isLast,
+    required String stamp,
+    required DsColorScheme colors,
+    required AppLocalizations l10n,
+  }) {
+    final seller = sellerNames[event.sellerOrderId];
+    final description = l10n.orderEventDescription(event);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The rail: the latest step is filled, the ones behind it are
+          // rings, so where the order stands reads at a glance.
+          SizedBox(
+            width: DsSpacing.md,
+            child: Column(
               children: [
-                Column(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      margin: const EdgeInsets.only(top: DsSpacing.xxs),
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    if (i != events.length - 1)
-                      Container(width: 2, height: 30, color: colors.border),
-                  ],
-                ),
-                const SizedBox(width: DsSpacing.md),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: DsSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.orderEventTitle(events[i]),
-                          style: context.dsText.body.semibold.tint(
-                            colors.onSurface,
-                          ),
-                        ),
-                        if (context.l10n.orderEventDescription(events[i])
-                            case final description?)
-                          Text(
-                            description,
-                            style: context.dsText.bodySmall.tint(
-                              colors.onSurfaceVariant,
-                            ),
-                          ),
-                      ],
-                    ),
+                Container(
+                  width: isLatest ? 12 : 10,
+                  height: isLatest ? 12 : 10,
+                  margin: const EdgeInsets.only(top: DsSpacing.xxs),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isLatest ? colors.primary : colors.surface,
+                    border: Border.all(color: colors.primary, width: 2),
                   ),
                 ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(width: 2, color: colors.border),
+                  ),
               ],
             ),
+          ),
+          const SizedBox(width: DsSpacing.md),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : DsSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.orderEventTitle(event),
+                          style: context.dsText.body.semibold.tint(
+                            isLatest ? colors.onSurface : colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (isLatest)
+                        DsBadge(
+                          label: l10n.orderTimelineNow,
+                          tone: DsBadgeTone.primary,
+                        ),
+                    ],
+                  ),
+                  if (description != null)
+                    Text(
+                      description,
+                      style: context.dsText.bodySmall.tint(
+                        colors.onSurfaceVariant,
+                      ),
+                    ),
+                  DsGaps.vXxs,
+                  Text(
+                    seller == null ? stamp : '$stamp · $seller',
+                    style: context.dsText.caption,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

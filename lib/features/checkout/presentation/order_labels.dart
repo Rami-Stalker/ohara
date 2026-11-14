@@ -85,6 +85,15 @@ extension OrderLabels on AppLocalizations {
   /// chosen here from the status the row moved to. A row the app cannot name
   /// keeps the server's title.
   String orderEventTitle(OrderEvent event) {
+    // A parcel's step speaks in the parcel's own states — «قيد التجهيز»,
+    // «مع المندوب». Read as an order status these were all unknown, and the
+    // timeline printed the server's stored title, which was English for some.
+    if (event.sellerOrderId != null && event.toStatus != null) {
+      final parcel = SellerOrderStatus.fromWire(event.toStatus);
+      // The payment sweep cancels "as the customer", but it was not her.
+      if (_expiredUnpaid(event, parcel)) return orderTimelineCancelled;
+      return customerParcelStatus(parcel);
+    }
     if (event.fromStatus == null &&
         OrderStatus.fromWire(event.toStatus) == OrderStatus.pendingPayment) {
       return orderTimelineCreated;
@@ -92,20 +101,46 @@ extension OrderLabels on AppLocalizations {
     return switch (OrderStatus.fromWire(event.toStatus)) {
       OrderStatus.confirmed => orderTimelineConfirmed,
       OrderStatus.cancelled => orderTimelineCancelled,
-      OrderStatus.draft => event.title,
+      // A note with no status of its own: its title when it is in the
+      // reader's script, a plain «تحديث» when it is not.
+      OrderStatus.draft => _readable(event.title) ?? orderTimelineUpdate,
       final status => orderStatusLabel(status),
     };
+  }
+
+  /// A parcel the payment deadline cancelled: the system, not she, called
+  /// it off.
+  static bool _expiredUnpaid(OrderEvent event, SellerOrderStatus parcel) =>
+      event.sellerOrderId != null &&
+      // l10n-ignore: an actor role the server sends, not copy
+      event.actorRole == 'SYSTEM' &&
+      parcel == SellerOrderStatus.cancelledByCustomer;
+
+  /// [text] when it can be shown in this language: anything goes in
+  /// English, only Arabic script in Arabic.
+  String? _readable(String? text) {
+    final value = text?.trim();
+    if (value == null || value.isEmpty) return null;
+    if (!localeName.startsWith('ar')) return value;
+    // l10n-ignore: the Arabic Unicode block, not copy
+    return RegExp('[\u0600-\u06FF]').hasMatch(value) ? value : null;
   }
 
   /// The line under a timeline entry, when there is one worth saying.
   String? orderEventDescription(OrderEvent event) {
     final status = OrderStatus.fromWire(event.toStatus);
     if (status == OrderStatus.confirmed) return orderTimelineConfirmedBody;
-    if (status == OrderStatus.cancelled &&
-        event.title.toLowerCase().contains('deadline')) {
+    if ((status == OrderStatus.cancelled &&
+            event.title.toLowerCase().contains('deadline')) ||
+        _expiredUnpaid(event, SellerOrderStatus.fromWire(event.toStatus))) {
       return orderTimelinePaymentExpired;
     }
-    // The stored sentence is English; it is only said where English is read.
-    return localeName.startsWith('ar') ? null : event.description;
+    // The server's own sentence, where it is in the reader's script and
+    // says something the title has not already said.
+    final description = _readable(event.description);
+    if (description == null || description == orderEventTitle(event)) {
+      return null;
+    }
+    return description;
   }
 }

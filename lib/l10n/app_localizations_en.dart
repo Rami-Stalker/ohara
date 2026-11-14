@@ -16854,4 +16854,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String quickReplyStarterThanks(String token) {
     return 'Thank you so much, $token! If you need anything, I’m here.';
   }
+
+  @override
+  String get orderTimelineUpdate => 'Order update';
+
+  @override
+  String get orderTimelineNow => 'Now';
 }
