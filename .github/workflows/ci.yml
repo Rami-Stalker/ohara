@@ -162,7 +162,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The image the host deploys (render.yaml → backend/Dockerfile). Built,
+      # The image the host deploys (Render → backend/Dockerfile). Built,
       # not pushed: a Dockerfile that only breaks on the host breaks at the
       # worst possible moment — during a deploy.
       - name: Build
