@@ -106,7 +106,7 @@ class _Eyebrow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: DsSpacing.xs),
-        DsSparkle(size: 9, color: c.accent, opacity: 0.85),
+        DsBow(size: 9, color: c.accent, opacity: 0.85),
       ],
     );
   }

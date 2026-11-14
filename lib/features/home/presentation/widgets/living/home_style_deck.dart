@@ -585,7 +585,7 @@ class _DoneCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const DsSparkle(size: DsSizes.iconXl, color: DsColors.gold200),
+          const DsBow(size: DsSizes.iconXl, color: DsColors.gold200),
           DsGaps.vLg,
           Text(
             l10n.homeDeckDoneTitle,

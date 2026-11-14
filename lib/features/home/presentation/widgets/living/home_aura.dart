@@ -320,7 +320,7 @@ class _AuraContent extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  DsSparkle(size: DsSizes.iconXxs, color: palette.ink),
+                  DsBow(size: DsSizes.iconXxs, color: palette.ink),
                   DsGaps.hXxs,
                   Text(
                     HomeGreetingCopy.of(l10n),
@@ -422,7 +422,7 @@ class _BriefChips extends ConsumerWidget {
       if (boutiques > 0)
         _Chip(
           palette: palette,
-          icon: Icons.auto_awesome_rounded,
+          icon: DsIcons.lotus,
           label: l10n.homeBriefStories(boutiques),
           onTap: onStoriesTap,
         ),
@@ -673,7 +673,7 @@ class _AskOharaState extends State<_AskOhara> {
                       ],
                     ),
                     child: const Icon(
-                      Icons.auto_awesome_rounded,
+                      DsIcons.lotus,
                       color: DsColors.onMedia,
                       size: DsSizes.iconSm,
                     ),

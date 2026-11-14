@@ -60,7 +60,7 @@ class VisualSimilarityBadge extends StatelessWidget {
           children: [
             Icon(
               band == _Band.strong
-                  ? Icons.auto_awesome_rounded
+                  ? DsIcons.lotus
                   : Icons.compare_arrows_rounded,
               size: compact ? 12 : 14,
               color: foreground,

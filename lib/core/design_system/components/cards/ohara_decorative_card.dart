@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:ohara/core/design_system/components/decorations/ds_ornaments.dart';
 import 'package:ohara/core/design_system/foundation/motion/animations/scale_animations.dart';
 import 'package:ohara/core/design_system/foundation/tokens/ds_colors.dart';
 
@@ -847,21 +848,9 @@ class OharaDecorationPainter extends CustomPainter {
 
   void _sparkles(Canvas canvas, Rect area, double s) {
     const spots = [(0.2, 0.25, 1.0), (0.78, 0.2, 0.7), (0.6, 0.78, 0.55)];
-    final paint = Paint()..color = palette.gold;
     for (final (fx, fy, k) in spots) {
       final c = Offset(area.left + area.width * fx, area.top + area.height * fy);
-      final r = s * k;
-      final q = r * 0.16;
-      canvas.drawPath(
-        Path()
-          ..moveTo(c.dx, c.dy - r)
-          ..quadraticBezierTo(c.dx + q, c.dy - q, c.dx + r, c.dy)
-          ..quadraticBezierTo(c.dx + q, c.dy + q, c.dx, c.dy + r)
-          ..quadraticBezierTo(c.dx - q, c.dy + q, c.dx - r, c.dy)
-          ..quadraticBezierTo(c.dx - q, c.dy - q, c.dx, c.dy - r)
-          ..close(),
-        paint,
-      );
+      paintDsBow(canvas, c, s * k * 2.4, palette.gold);
     }
   }
 

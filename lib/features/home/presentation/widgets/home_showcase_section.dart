@@ -147,7 +147,7 @@ class HomeShowcaseSection extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxl),
             child: DsEmptyState(
-              icon: Icons.auto_awesome_rounded,
+              icon: DsIcons.lotus,
               title: context.l10n.homeFeedEmptyTitle,
               message: context.l10n.homeFeedEmptyBody,
             ),

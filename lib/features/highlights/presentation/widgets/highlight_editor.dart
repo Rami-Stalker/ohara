@@ -137,7 +137,7 @@ abstract final class HighlightEditor {
                 hint: sheetContext.l10n.highlightNameHint,
                 autofocus: true,
                 maxLength: 40,
-                prefixIcon: const Icon(Icons.auto_awesome_outlined),
+                prefixIcon: const Icon(DsIcons.lotus),
                 onSubmitted: (value) =>
                     Navigator.of(sheetContext).pop(value.trim()),
               ),

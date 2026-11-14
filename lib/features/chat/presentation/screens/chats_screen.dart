@@ -279,7 +279,7 @@ class _SectionLabel extends StatelessWidget {
     final colors = context.dsColors;
     return Row(
       children: [
-        DsSparkle(size: 9, color: colors.accent),
+        DsBow(size: 9, color: colors.accent),
         DsGaps.hXs,
         Text(
           title,

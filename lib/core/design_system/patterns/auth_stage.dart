@@ -554,21 +554,9 @@ class _AuroraPainter extends CustomPainter {
       old.palette != palette || old.animation != animation;
 }
 
-/// The four-point couture star, drawn at [centre].
-void _sparkle(Canvas canvas, Offset centre, double size, Color colour) {
-  final r = size / 2;
-  final k = r * 0.14;
-  final cx = centre.dx;
-  final cy = centre.dy;
-  final path = Path()
-    ..moveTo(cx, cy - r)
-    ..quadraticBezierTo(cx + k, cy - k, cx + r, cy)
-    ..quadraticBezierTo(cx + k, cy + k, cx, cy + r)
-    ..quadraticBezierTo(cx - k, cy + k, cx - r, cy)
-    ..quadraticBezierTo(cx - k, cy - k, cx, cy - r)
-    ..close();
-  canvas.drawPath(path, Paint()..color = colour);
-}
+/// The couture bow, drawn at [centre].
+void _sparkle(Canvas canvas, Offset centre, double size, Color colour) =>
+    paintDsBow(canvas, centre, size, colour);
 
 // ---------------------------------------------------------------------------
 // Emblem
@@ -876,7 +864,7 @@ class AuthHeading extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DsSparkle(size: 9, color: colors.accent),
+              DsBow(size: 9, color: colors.accent),
               DsGaps.hXs,
               Flexible(
                 child: Text(
@@ -889,7 +877,7 @@ class AuthHeading extends StatelessWidget {
                 ),
               ),
               DsGaps.hXs,
-              DsSparkle(size: 9, color: colors.accent),
+              DsBow(size: 9, color: colors.accent),
             ],
           ),
           DsGaps.vSm,

@@ -65,7 +65,7 @@ class _Strip extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.auto_awesome_rounded,
+                DsIcons.lotus,
                 size: 16,
                 color: colors.primary,
               ),

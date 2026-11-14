@@ -53,7 +53,7 @@ class _ClosetLooksScreenState extends ConsumerState<ClosetLooksScreen> {
         ),
         data: (looks) => looks.isEmpty
             ? DsEmptyState(
-                icon: Icons.auto_awesome_rounded,
+                icon: DsIcons.lotus,
                 title: context.l10n.closetNoLooksTitle,
                 message: context.l10n.closetNoLooksBody,
                 actionLabel: context.l10n.closetSeeWhatToWear,

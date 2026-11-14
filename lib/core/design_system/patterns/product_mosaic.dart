@@ -198,7 +198,7 @@ class _MosaicTile extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (url.isEmpty)
-              Center(child: DsSparkle(size: 26, color: c.primary, opacity: 0.4))
+              Center(child: DsBow(size: 26, color: c.primary, opacity: 0.4))
             else
               LayoutBuilder(
                 builder: (context, constraints) => CachedNetworkImage(

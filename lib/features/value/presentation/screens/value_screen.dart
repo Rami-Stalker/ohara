@@ -274,7 +274,7 @@ class _BenefitTile extends StatelessWidget {
         'PRIORITY_DELIVERY' => Icons.local_shipping_rounded,
         'ENHANCED_RETURNS' => Icons.assignment_return_rounded,
         'GIFT' => Icons.card_giftcard_rounded,
-        _ => Icons.auto_awesome_rounded,
+        _ => DsIcons.lotus,
       };
 }
 

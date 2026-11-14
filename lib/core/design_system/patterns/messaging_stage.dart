@@ -441,7 +441,7 @@ class SealDivider extends StatelessWidget {
       children: [
         thread(true),
         DsGaps.hXs,
-        DsSparkle(size: 8, color: colors.accent),
+        DsBow(size: 8, color: colors.accent),
         DsGaps.hXs,
         Container(
           padding: const EdgeInsets.symmetric(
@@ -457,7 +457,7 @@ class SealDivider extends StatelessWidget {
           child: Text(label, style: context.dsText.captionStrong),
         ),
         DsGaps.hXs,
-        DsSparkle(size: 8, color: colors.accent),
+        DsBow(size: 8, color: colors.accent),
         DsGaps.hXs,
         thread(false),
       ],

@@ -321,7 +321,7 @@ class _FeedPageState extends ConsumerState<_FeedPage>
           child: Center(
             child: _isDiscover
                 ? DsEmptyState(
-                    icon: Icons.auto_awesome_rounded,
+                    icon: DsIcons.lotus,
                     title: l10n.socialFeedEmptyTitle,
                     message: l10n.socialFeedEmptyBody,
                   )
@@ -330,7 +330,7 @@ class _FeedPageState extends ConsumerState<_FeedPage>
                     title: l10n.socialFeedFollowingEmptyTitle,
                     message: l10n.socialFeedFollowingEmptyBody,
                     actionLabel: l10n.socialFeedExploreAction,
-                    actionIcon: Icons.auto_awesome_rounded,
+                    actionIcon: DsIcons.lotus,
                     onAction: widget.onExplore,
                   ),
           ),

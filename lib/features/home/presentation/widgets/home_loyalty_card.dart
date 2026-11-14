@@ -130,7 +130,7 @@ class _LoyaltyBody extends StatelessWidget {
         ],
         Row(
           children: [
-            Icon(Icons.auto_awesome_rounded, size: 14, color: palette.gold),
+            Icon(DsIcons.lotus, size: 14, color: palette.gold),
             const SizedBox(width: DsSpacing.xxs),
             Expanded(
               child: Text(

@@ -130,7 +130,7 @@ class _Body extends ConsumerWidget {
             if (look.sourceOutfitId != null)
               ClosetPill(
                 label: l10n.closetFromStylist,
-                icon: Icons.auto_awesome_rounded,
+                icon: DsIcons.lotus,
                 tone: DsTone.info,
               ),
           ],

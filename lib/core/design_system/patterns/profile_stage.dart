@@ -566,23 +566,9 @@ const double _portraitRatio = 0.28;
 Path _portraitPath(Rect r) =>
     dsFramePath(r, radius: r.width * _portraitRatio);
 
-/// The four-point couture star.
-void _star(Canvas canvas, Offset centre, double size, Color colour) {
-  final r = size / 2;
-  final k = r * 0.14;
-  final cx = centre.dx;
-  final cy = centre.dy;
-  canvas.drawPath(
-    Path()
-      ..moveTo(cx, cy - r)
-      ..quadraticBezierTo(cx + k, cy - k, cx + r, cy)
-      ..quadraticBezierTo(cx + k, cy + k, cx, cy + r)
-      ..quadraticBezierTo(cx - k, cy + k, cx - r, cy)
-      ..quadraticBezierTo(cx - k, cy - k, cx, cy - r)
-      ..close(),
-    Paint()..color = colour,
-  );
-}
+/// The couture bow.
+void _star(Canvas canvas, Offset centre, double size, Color colour) =>
+    paintDsBow(canvas, centre, size, colour);
 
 // ---------------------------------------------------------------------------
 // Nameplate

@@ -226,7 +226,7 @@ class _EmptyClosetState extends ConsumerState<_EmptyCloset> {
           ),
           _Step(
             index: 2,
-            icon: Icons.auto_awesome_rounded,
+            icon: DsIcons.lotus,
             title: l10n.closetStepLooksTitle,
             body: l10n.closetStepLooksBody,
           ),

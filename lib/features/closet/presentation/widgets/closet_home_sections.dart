@@ -91,7 +91,7 @@ class ClosetPulseCard extends StatelessWidget {
                             style: text.overline.tint(DsColors.onMediaMuted),
                           ),
                         ),
-                        const DsSparkle(size: DsSizes.iconXs),
+                        const DsBow(size: DsSizes.iconXs),
                       ],
                     ),
                     DsGaps.vSm,

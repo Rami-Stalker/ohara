@@ -72,7 +72,7 @@ class DsLoveBurst extends StatelessWidget {
         child: Transform.rotate(
           angle: angle,
           child: Icon(
-            i.isEven ? Icons.favorite_rounded : Icons.auto_awesome_rounded,
+            i.isEven ? Icons.favorite_rounded : DsIcons.bow,
             size: size,
             color: i.isEven ? color : DsColors.onMedia,
           ),

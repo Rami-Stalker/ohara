@@ -1155,17 +1155,9 @@ class _SparkleMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // A four-pointed sparkle, and a smaller one beside it.
-    void sparkle(Offset c, double r, Color color) {
-      final path = Path()
-        ..moveTo(c.dx, c.dy - r)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
-        ..close();
-      canvas.drawPath(path, Paint()..color = color);
-    }
+    // A bow, and a smaller one beside it.
+    void sparkle(Offset c, double r, Color color) =>
+        paintDsBow(canvas, c, r * 2.4, color);
 
     final h = size.height;
     final w = size.width;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ohara/core/design_system/foundation/tokens/ds_colors.dart';
 
+import 'package:ohara/core/design_system/foundation/tokens/ds_icons.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 
@@ -373,7 +374,7 @@ class AppRoleExperience {
         id: 'ai-stylist',
         label: 'Stylist',
         path: RoutePaths.stylist,
-        icon: Icons.auto_awesome_rounded,
+        icon: DsIcons.lotus,
         feature: ExperienceFeature.personalizedDiscovery,
       ),
       // The closet sits beside the stylist rather than under Profile: "شو
@@ -1345,7 +1346,7 @@ const _buyerHomeSections = [
     title: 'Personalized recommendations',
     description:
         'AI-ranked products, sellers, stories, and short-form commerce.',
-    icon: Icons.auto_awesome_rounded,
+    icon: DsIcons.lotus,
     feature: ExperienceFeature.personalizedDiscovery,
   ),
   RoleSurfaceSection(

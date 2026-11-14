@@ -989,7 +989,7 @@ class _Note extends StatelessWidget {
           const PositionedDirectional(
             bottom: DsSpacing.xl,
             start: DsSpacing.xl,
-            child: DsSparkle(size: DsSizes.iconSm, color: DsColors.gold200),
+            child: DsBow(size: DsSizes.iconSm, color: DsColors.gold200),
           ),
         ],
       ),
@@ -1088,7 +1088,7 @@ class _HeartStack extends StatelessWidget {
                   ),
                 ),
                 child: Icon(
-                  i == 0 ? Icons.favorite_rounded : Icons.auto_awesome_rounded,
+                  i == 0 ? Icons.favorite_rounded : DsIcons.bow,
                   size: size * 0.55,
                   color: DsColors.onMedia,
                 ),
@@ -1118,10 +1118,7 @@ class _FreshRibbon extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const DsSparkle(
-            size: DsSizes.iconXxs - 3,
-            color: DsColors.onChampagne,
-          ),
+          const DsBow(size: DsSizes.iconXxs - 3, color: DsColors.onChampagne),
           DsGaps.hXxs,
           Text(
             context.l10n.justIn,

@@ -86,7 +86,7 @@ class TodayOutfitCard extends StatelessWidget {
                         : context.l10n.closetOriginComposed,
                     icon: outfit.isSaved
                         ? Icons.bookmark_rounded
-                        : Icons.auto_awesome_rounded,
+                        : DsIcons.lotus,
                     onMedia: true,
                   ),
                 ),

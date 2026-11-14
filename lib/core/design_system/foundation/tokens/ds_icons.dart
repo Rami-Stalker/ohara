@@ -38,4 +38,13 @@ abstract final class DsIcons {
   static const IconData likeFilled = Icons.favorite_rounded;
   static const IconData star = Icons.star_rounded;
   static const IconData starOutline = Icons.star_outline_rounded;
+
+  // Brand marks, drawn for the app (assets/fonts/ReemIcons.otf).
+  /// The ribbon bow — the decorative flourish on cards, headers and dividers.
+  static const IconData bow = IconData(0xE001, fontFamily: _brandFont);
+
+  /// The lotus — marks everything the AI stylist and smart features do.
+  static const IconData lotus = IconData(0xE002, fontFamily: _brandFont);
+
+  static const String _brandFont = 'ReemIcons';
 }

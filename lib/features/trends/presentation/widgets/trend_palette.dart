@@ -36,7 +36,7 @@ Color severityColour(BuildContext context, InsightSeverity severity) {
 }
 
 IconData insightIcon(String kind) => switch (kind) {
-  'EMERGING_PRODUCT' => Icons.auto_awesome_rounded,
+  'EMERGING_PRODUCT' => DsIcons.lotus,
   'RISING_DEMAND' ||
   'CATEGORY_MOMENTUM' ||
   'COLOR_MOMENTUM' => Icons.trending_up_rounded,

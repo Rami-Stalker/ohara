@@ -200,7 +200,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 DsGaps.vLg,
                 PrimaryButton(
                   label: l10n.signInWithCode,
-                  icon: Icons.auto_awesome_rounded,
+                  icon: DsIcons.lotus,
                   onPressed: busy ? null : _sendCode,
                   isLoading: busy,
                 ),

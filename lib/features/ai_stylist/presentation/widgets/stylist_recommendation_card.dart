@@ -185,7 +185,7 @@ class _Cover extends StatelessWidget {
                 label: recommendation.slotLabel!,
                 background: colors.surface.withValues(alpha: 0.92),
                 foreground: colors.primary,
-                icon: Icons.auto_awesome_rounded,
+                icon: DsIcons.lotus,
               ),
             ),
           if (price != null)

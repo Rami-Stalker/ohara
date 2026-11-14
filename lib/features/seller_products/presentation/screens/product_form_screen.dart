@@ -444,7 +444,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         children: [
                           TextButton.icon(
                             onPressed: _generateDescription,
-                            icon: const Icon(Icons.auto_awesome_rounded),
+                            icon: const Icon(DsIcons.lotus),
                             label: Text(l10n.formAiDescription),
                           ),
                           TextButton.icon(

@@ -159,11 +159,7 @@ class _AskCardState extends ConsumerState<_AskCard> {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.auto_awesome_rounded,
-                  size: DsSizes.iconSm,
-                  color: c.secondary,
-                ),
+                Icon(DsIcons.lotus, size: DsSizes.iconSm, color: c.secondary),
                 DsGaps.hXs,
                 Text(
                   l10n.discoverAskLabel,
