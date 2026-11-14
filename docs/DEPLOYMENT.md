@@ -16,6 +16,12 @@ bytes; nothing in the app holds a Supabase key.
 
 ## Render Free (trial and first launch)
 
+> **`render.yaml` was removed (2026-11-14).** The service (`ohara`, URL
+> `https://reem-api.onrender.com`) is configured in the Render Dashboard only;
+> no Blueprint is connected. Where this document says `render.yaml`, read
+> "the service's Dashboard settings". The last version of the file is in git
+> history (`git show e05c3f72:render.yaml`) if a Blueprint is ever needed again.
+
 `render.yaml` is set to `plan: free`. Supabase keeps the database and the
 files; Render runs only the NestJS container.
 
