@@ -270,10 +270,12 @@ class _Media extends StatelessWidget {
                 ),
               ),
             ),
-          // Badges (top-start)
-          Positioned(
+          // Badges (top-start). Directional, like the action opposite: pinned
+          // to the physical left they sat under the heart on every Arabic
+          // card, where the action's "end" is also the left.
+          PositionedDirectional(
             top: DsSpacing.xs,
-            left: DsSpacing.xs,
+            start: DsSpacing.xs,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

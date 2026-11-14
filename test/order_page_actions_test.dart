@@ -17,6 +17,7 @@ import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/checkout/domain/entities/order.dart';
 import 'package:ohara/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:ohara/features/checkout/presentation/order_labels.dart';
 import 'package:ohara/features/checkout/presentation/providers/checkout_providers.dart';
 import 'package:ohara/features/checkout/presentation/screens/order_detail_screen.dart';
 import 'package:ohara/l10n/app_localizations.dart' as gen;
@@ -126,6 +127,70 @@ void main() {
     expect(window?.late, isFalse);
     expect(DeliveryWindow.tryFromJson(null), isNull);
     expect(DeliveryWindow.tryFromJson({'from': 'nonsense'}), isNull);
+  });
+
+  group('the tracking steps speak Arabic', () {
+    final ar = _ar;
+    OrderEvent step({
+      String title = 'Status changed',
+      String? to,
+      String? parcel,
+      String? actor,
+      String? description,
+    }) => OrderEvent(
+      id: 'e',
+      title: title,
+      description: description,
+      toStatus: to,
+      sellerOrderId: parcel,
+      actorRole: actor,
+      createdAt: DateTime(2026, 11, 1),
+    );
+
+    test('a parcel step is named by the parcel state, never its English', () {
+      expect(
+        ar.orderEventTitle(
+          step(title: 'Preparing', to: 'PREPARING', parcel: 'so-1'),
+        ),
+        ar.parcelStatePreparing,
+      );
+      expect(
+        ar.orderEventTitle(
+          step(title: 'Handed over', to: 'HANDED_TO_COURIER', parcel: 'so-1'),
+        ),
+        ar.parcelStateHandedToCourier,
+      );
+    });
+
+    test('a note in English becomes a plain update; Arabic notes stay', () {
+      expect(
+        ar.orderEventTitle(step(title: 'Partial return')),
+        ar.orderTimelineUpdate,
+      );
+      expect(
+        ar.orderEventTitle(step(title: 'ملاحظة من الدعم')),
+        'ملاحظة من الدعم',
+      );
+    });
+
+    test('an English description is not shown in Arabic', () {
+      expect(
+        ar.orderEventDescription(
+          step(to: 'PREPARING', parcel: 'so-1', description: 'Seller started'),
+        ),
+        isNull,
+      );
+    });
+
+    test('the payment sweep reads as expired, not as her cancelling', () {
+      final expired = step(
+        to: 'CANCELLED_BY_CUSTOMER',
+        parcel: 'so-1',
+        actor: 'SYSTEM',
+      );
+      expect(ar.orderEventTitle(expired), ar.orderTimelineCancelled);
+      expect(ar.orderEventDescription(expired), ar.orderTimelinePaymentExpired);
+    });
   });
 
   testWidgets('a late order apologises and offers support', (tester) async {

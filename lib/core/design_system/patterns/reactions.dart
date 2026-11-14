@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -87,12 +88,16 @@ class _PickerLayer extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final padding = MediaQuery.paddingOf(context);
     final count = DsReactions.all.length;
-    final width = _cell * count + DsSpacing.sm * 2;
-    const height = _cell + DsSpacing.sm * 2;
-    final left = (anchor.center.dx - width / 2).clamp(
-      DsSpacing.sm,
-      size.width - width - DsSpacing.sm,
-    );
+    // Seven 46 pt cells are 346 pt with the padding — wider than the 360 pt
+    // most Android phones offer once the margins are kept, and on those the
+    // bar threw before it could draw («تعذّر عرض هذا الجزء»). The cells
+    // shrink to the room there is instead.
+    final room = size.width - DsSpacing.sm * 4;
+    final cell = math.min(_cell, room / count);
+    final width = cell * count + DsSpacing.sm * 2;
+    final height = cell + DsSpacing.sm * 2;
+    final maxLeft = math.max(DsSpacing.sm, size.width - width - DsSpacing.sm);
+    final left = (anchor.center.dx - width / 2).clamp(DsSpacing.sm, maxLeft);
     // Above the heart, or below it when there is no room above.
     final above = anchor.top - height - DsSpacing.xs;
     final top = above > padding.top + DsSpacing.sm
@@ -137,7 +142,7 @@ class _PickerLayer extends StatelessWidget {
                         label: DsReactions.label(l10n, emoji),
                         selected: emoji == current,
                         delay: Duration(milliseconds: 30 * index),
-                        size: _cell,
+                        size: cell,
                         onTap: () {
                           HapticFeedback.selectionClick();
                           onClose(emoji);
@@ -222,11 +227,7 @@ class _PickerCellState extends State<_PickerCell> {
                         color: colors.primary.withValues(alpha: 0.12),
                       )
                     : null,
-                child: Text(
-                  widget.emoji,
-                  style: const TextStyle(fontSize: 28, height: 1.1),
-                  textScaler: TextScaler.noScaling,
-                ),
+                child: DsReactionGlyph(widget.emoji, size: widget.size * 0.6),
               ),
             ),
           ),
@@ -285,11 +286,7 @@ class DsReactionSummary extends StatelessWidget {
                         width: 1.5,
                       ),
                     ),
-                    child: Text(
-                      glyph,
-                      style: TextStyle(fontSize: size * 0.68, height: 1),
-                      textScaler: TextScaler.noScaling,
-                    ),
+                    child: DsReactionGlyph(glyph, size: size * 0.68),
                   ),
                 ),
             ],
@@ -414,9 +411,37 @@ class DsReactionGlyph extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Text(
-    emoji,
-    style: TextStyle(fontSize: size * 0.92, height: 1.1),
-    textScaler: TextScaler.noScaling,
-  );
+  Widget build(BuildContext context) {
+    // The heart is the app's own icon, not the emoji: the colour emoji font
+    // sits its glyphs high in the line box, so a liked post's heart floated
+    // above the middle of its button. An icon is centred by construction.
+    if (emoji == DsReactions.like) {
+      return Icon(
+        Icons.favorite_rounded,
+        size: size,
+        color: context.dsColors.favorite,
+      );
+    }
+    // Every other reaction is drawn into a square and centred there, with
+    // no line height of its own, so it sits where the heart would.
+    return SizedBox.square(
+      dimension: size,
+      child: FittedBox(
+        child: Text(
+          emoji,
+          textAlign: TextAlign.center,
+          textScaler: TextScaler.noScaling,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+          style: TextStyle(
+            fontSize: size,
+            height: 1,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
+        ),
+      ),
+    );
+  }
 }

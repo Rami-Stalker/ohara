@@ -29,6 +29,7 @@ import {
   SYSTEM_ACTOR,
   SellerOrderWorkflowService,
 } from './workflow/seller-order-workflow.service';
+import { OrderEventCopy } from '../../common/orders/order-event-copy';
 
 /**
  * The four piles a customer thinks in — and the only definition of them.
@@ -234,9 +235,11 @@ export class OrdersService {
         // account to name on the timeline.
         { id: userId, role: 'CUSTOMER' },
         {
-          title: 'Cancelled',
-          description: reason ?? 'Cancelled by the customer',
-          data: { cancellationReason: reason ?? 'Cancelled by the customer' },
+          title: OrderEventCopy.cancelledByCustomer,
+          description: reason ?? OrderEventCopy.cancelledByCustomerNote,
+          data: {
+            cancellationReason: reason ?? OrderEventCopy.cancelledByCustomerNote,
+          },
         },
       );
 
@@ -378,7 +381,7 @@ export class OrdersService {
           SellerOrderStatus.CANCELLED_BY_CUSTOMER,
           SYSTEM_ACTOR,
           {
-            title: 'Cancelled — payment deadline passed',
+            title: OrderEventCopy.paymentDeadlinePassed,
             description: reason,
             data: { cancellationReason: reason },
           },

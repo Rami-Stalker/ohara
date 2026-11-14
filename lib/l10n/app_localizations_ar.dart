@@ -17069,4 +17069,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String quickReplyStarterThanks(String token) {
     return 'شكراً كتير $token، نوّرتينا! إذا احتجتي شي أنا موجودة.';
   }
+
+  @override
+  String get orderTimelineUpdate => 'تحديث على طلبكِ';
+
+  @override
+  String get orderTimelineNow => 'هلّق';
 }

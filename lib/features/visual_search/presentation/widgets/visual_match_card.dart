@@ -105,17 +105,6 @@ class VisualMatchCard extends StatelessWidget {
                       ),
               ),
             ),
-            // Directional rather than `Positioned`: the app is RTL, and a
-            // badge pinned to the physical left would sit under the discount
-            // flag on every card that has one.
-            PositionedDirectional(
-              top: DsSpacing.xs,
-              start: DsSpacing.xs,
-              child: VisualSimilarityBadge(
-                percent: match.similarityPercent,
-                compact: true,
-              ),
-            ),
           ],
         ),
         const SizedBox(height: DsSpacing.xxs),
@@ -132,13 +121,28 @@ class VisualMatchCard extends StatelessWidget {
           height: _reasonHeight,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xxs),
-            child: Text(
-              match.reason,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            // The percentage leads the server's sentence, under the picture
+            // rather than over it: the image's corners already carry the
+            // discount flag and the heart, and a third badge covered one.
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                VisualSimilarityBadge(
+                  percent: match.similarityPercent,
+                  compact: true,
+                ),
+                const SizedBox(width: DsSpacing.xxs),
+                Expanded(
+                  child: Text(
+                    match.reason,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

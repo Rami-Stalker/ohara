@@ -367,6 +367,9 @@ class OrderEvent extends Equatable {
   final String? actorRole;
   final DateTime createdAt;
 
+  /// The parcel this step happened to, or null for the order as a whole.
+  final String? sellerOrderId;
+
   const OrderEvent({
     required this.id,
     required this.title,
@@ -375,6 +378,7 @@ class OrderEvent extends Equatable {
     this.fromStatus,
     this.toStatus,
     this.actorRole,
+    this.sellerOrderId,
   });
 
   @override

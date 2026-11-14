@@ -19,6 +19,13 @@ import 'package:ohara/features/visual_search/presentation/widgets/visual_match_c
 /// It also holds no loading state of its own beyond a thin shimmer: the rail
 /// is below the fold of a product page and its absence during the first
 /// hundred milliseconds is not something anybody is waiting on.
+/// A card's width on the rail, and the height that card needs — image at
+/// its aspect plus everything under it. The rail used to be a fixed 340,
+/// about a hundred short, so every card lost its price row at the bottom.
+const double _cardWidth = 170;
+const double _railHeight =
+    _cardWidth / visualMatchImageAspect + visualMatchCardChrome;
+
 class VisuallySimilarRail extends ConsumerWidget {
   const VisuallySimilarRail({super.key, required this.productId, this.title});
 
@@ -61,7 +68,7 @@ class VisuallySimilarRail extends ConsumerWidget {
               ),
             ),
             SizedBox(
-              height: 340,
+              height: _railHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: DsSpacing.md),
@@ -70,7 +77,7 @@ class VisuallySimilarRail extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final match = items[index];
                   return SizedBox(
-                    width: 170,
+                    width: _cardWidth,
                     child: VisualMatchCard(
                       match: match,
                       onTap: () => context.push(
@@ -94,13 +101,13 @@ class _RailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 340,
+      height: _railHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.md),
         itemCount: 3,
         separatorBuilder: (_, _) => const SizedBox(width: DsSpacing.md),
-        itemBuilder: (_, _) => const DsSkeleton(width: 170, height: 320),
+        itemBuilder: (_, _) => DsSkeleton(width: _cardWidth, height: 320),
       ),
     );
   }

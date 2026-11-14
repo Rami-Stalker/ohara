@@ -18278,5 +18278,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "orderTimelineUpdate": "Order update",
+  "orderTimelineNow": "Now"
 }

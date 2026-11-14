@@ -28662,6 +28662,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you so much, {token}! If you need anything, I’m here.'**
   String quickReplyStarterThanks(String token);
+
+  /// No description provided for @orderTimelineUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Order update'**
+  String get orderTimelineUpdate;
+
+  /// No description provided for @orderTimelineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get orderTimelineNow;
 }
 
 class _AppLocalizationsDelegate

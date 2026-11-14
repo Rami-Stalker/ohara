@@ -5029,5 +5029,7 @@
   "quickReplyStarterSizeTitle": "المقاسات",
   "quickReplyStarterSize": "المقاسات المتوفرة مكتوبة بصفحة القطعة، وإذا محتارة ابعتيلي طولك ووزنك وبساعدك تختاري.",
   "quickReplyStarterThanksTitle": "شكراً",
-  "quickReplyStarterThanks": "شكراً كتير {token}، نوّرتينا! إذا احتجتي شي أنا موجودة."
+  "quickReplyStarterThanks": "شكراً كتير {token}، نوّرتينا! إذا احتجتي شي أنا موجودة.",
+  "orderTimelineUpdate": "تحديث على طلبكِ",
+  "orderTimelineNow": "هلّق"
 }

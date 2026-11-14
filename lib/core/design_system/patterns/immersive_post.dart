@@ -732,6 +732,10 @@ class _RailButton extends StatelessWidget {
                     duration: DsMotion.fast,
                     width: DsSizes.controlMd,
                     height: DsSizes.controlMd,
+                    // Without it the child is stretched to the disc and a
+                    // glyph is drawn from its top-left corner — the liked
+                    // heart sat high instead of in the middle.
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: active
@@ -748,11 +752,7 @@ class _RailButton extends StatelessWidget {
                       duration: DsMotion.fast,
                       curve: DsMotion.softSpring,
                       child: glyph != null
-                          ? Text(
-                              glyph!,
-                              style: const TextStyle(fontSize: 20, height: 1.1),
-                              textScaler: TextScaler.noScaling,
-                            )
+                          ? DsReactionGlyph(glyph!, size: DsSizes.iconSm + 2)
                           : Icon(icon, size: DsSizes.iconSm + 2, color: color),
                     ),
                   ),
