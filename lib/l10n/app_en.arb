@@ -13158,6 +13158,278 @@
   "@adminAuditAdminRequest": {
     "description": "Audit log entry recorded from an admin API request; the request line is in the details."
   },
+  "adminStatusRevoked": "Revoked",
+  "@adminStatusRevoked": {
+    "description": "Status of an account verification that was granted and later withdrawn."
+  },
+  "adminStatusVerified": "Verified",
+  "@adminStatusVerified": {
+    "description": "Status: verified."
+  },
+  "adminStatusWithdrawn": "Withdrawn",
+  "@adminStatusWithdrawn": {
+    "description": "Status: an approval request withdrawn by its requester."
+  },
+  "adminAuditAccountVerificationDecided": "Account verification decided",
+  "@adminAuditAccountVerificationDecided": {
+    "description": "Audit log action."
+  },
+  "adminAuditUserSuspensionLifted": "Account suspension lifted",
+  "@adminAuditUserSuspensionLifted": {
+    "description": "Audit log action."
+  },
+  "adminAuditApprovalRequested": "Approval requested",
+  "@adminAuditApprovalRequested": {
+    "description": "Audit log action."
+  },
+  "adminAuditApprovalGranted": "Approval granted",
+  "@adminAuditApprovalGranted": {
+    "description": "Audit log action."
+  },
+  "adminAuditApprovalWithdrawn": "Approval request withdrawn",
+  "@adminAuditApprovalWithdrawn": {
+    "description": "Audit log action."
+  },
+  "adminAuditApprovalRefused": "Approval refused",
+  "@adminAuditApprovalRefused": {
+    "description": "Audit log action."
+  },
+  "adminAuditOrderCancelledBySupport": "Order cancelled by support",
+  "@adminAuditOrderCancelledBySupport": {
+    "description": "Audit log action."
+  },
+  "adminAuditOrderRefundRetried": "Order refund retried",
+  "@adminAuditOrderRefundRetried": {
+    "description": "Audit log action."
+  },
+  "adminAuditPasswordReplaced": "Password changed",
+  "@adminAuditPasswordReplaced": {
+    "description": "Audit log action."
+  },
+  "adminAuditPasswordEnabled": "Password enabled",
+  "@adminAuditPasswordEnabled": {
+    "description": "Audit log action."
+  },
+  "adminAuditAccountUpdated": "Account details updated",
+  "@adminAuditAccountUpdated": {
+    "description": "Audit log action."
+  },
+  "adminAuditAccountDeleted": "Account deleted",
+  "@adminAuditAccountDeleted": {
+    "description": "Audit log action."
+  },
+  "adminAuditPayoutStatusChanged": "Payout status changed",
+  "@adminAuditPayoutStatusChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditPayoutAccountChanged": "Payout account changed",
+  "@adminAuditPayoutAccountChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditRatePublished": "Exchange rate published",
+  "@adminAuditRatePublished": {
+    "description": "Audit log action."
+  },
+  "adminAuditRateRejected": "Exchange rate rejected",
+  "@adminAuditRateRejected": {
+    "description": "Audit log action."
+  },
+  "adminAuditDisputeOpened": "Dispute opened",
+  "@adminAuditDisputeOpened": {
+    "description": "Audit log action."
+  },
+  "adminAuditDisputeDecided": "Dispute decided",
+  "@adminAuditDisputeDecided": {
+    "description": "Audit log action."
+  },
+  "adminAuditCancellationRefunded": "Cancelled order refunded",
+  "@adminAuditCancellationRefunded": {
+    "description": "Audit log action."
+  },
+  "adminAuditReturnRefunded": "Return refunded",
+  "@adminAuditReturnRefunded": {
+    "description": "Audit log action."
+  },
+  "adminAuditCourierCashSettled": "Courier cash settled",
+  "@adminAuditCourierCashSettled": {
+    "description": "Audit log action."
+  },
+  "adminAuditTransferConfirmed": "Transfer confirmed",
+  "@adminAuditTransferConfirmed": {
+    "description": "Audit log action."
+  },
+  "adminAuditTransferRejected": "Transfer rejected",
+  "@adminAuditTransferRejected": {
+    "description": "Audit log action."
+  },
+  "adminAuditManualLedgerEntry": "Manual ledger entry",
+  "@adminAuditManualLedgerEntry": {
+    "description": "Audit log action."
+  },
+  "adminAuditCommissionRuleChanged": "Commission rule changed",
+  "@adminAuditCommissionRuleChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditCommissionRuleCreated": "Commission rule created",
+  "@adminAuditCommissionRuleCreated": {
+    "description": "Audit log action."
+  },
+  "adminAuditCommissionLedgerUpdated": "Commission entry updated",
+  "@adminAuditCommissionLedgerUpdated": {
+    "description": "Audit log action."
+  },
+  "adminAuditCodConfirmationSatisfied": "Cash-on-delivery confirmed",
+  "@adminAuditCodConfirmationSatisfied": {
+    "description": "Audit log action."
+  },
+  "adminAuditCodAssuranceRequired": "Cash-on-delivery deposit required",
+  "@adminAuditCodAssuranceRequired": {
+    "description": "Audit log action."
+  },
+  "adminAuditContentReportsDismissed": "Content reports dismissed",
+  "@adminAuditContentReportsDismissed": {
+    "description": "Audit log action."
+  },
+  "adminAuditLogExported": "Audit log exported",
+  "@adminAuditLogExported": {
+    "description": "Audit log action."
+  },
+  "adminAuditModerationCaseDecided": "Moderation case decided",
+  "@adminAuditModerationCaseDecided": {
+    "description": "Audit log action."
+  },
+  "adminAuditProductCurated": "Product curated",
+  "@adminAuditProductCurated": {
+    "description": "Audit log action."
+  },
+  "adminAuditReportDecided": "Report decided",
+  "@adminAuditReportDecided": {
+    "description": "Audit log action."
+  },
+  "adminAuditSupportTicketClaimed": "Support ticket claimed",
+  "@adminAuditSupportTicketClaimed": {
+    "description": "Audit log action."
+  },
+  "adminAuditSupportTicketReleased": "Support ticket released",
+  "@adminAuditSupportTicketReleased": {
+    "description": "Audit log action."
+  },
+  "adminAuditSupportTicketUpdated": "Support ticket updated",
+  "@adminAuditSupportTicketUpdated": {
+    "description": "Audit log action."
+  },
+  "adminAuditSystemSettingChanged": "System setting changed",
+  "@adminAuditSystemSettingChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditUserAccessChanged": "Account access changed",
+  "@adminAuditUserAccessChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditUserRoleChanged": "Account role changed",
+  "@adminAuditUserRoleChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditCampaignCreated": "Notification campaign created",
+  "@adminAuditCampaignCreated": {
+    "description": "Audit log action."
+  },
+  "adminAuditCampaignRun": "Notification campaign sent",
+  "@adminAuditCampaignRun": {
+    "description": "Audit log action."
+  },
+  "adminAuditCampaignStatusChanged": "Campaign status changed",
+  "@adminAuditCampaignStatusChanged": {
+    "description": "Audit log action."
+  },
+  "adminAuditNotificationDispatched": "Notification sent",
+  "@adminAuditNotificationDispatched": {
+    "description": "Audit log action."
+  },
+  "adminAuditTransportRouteUpdated": "Code delivery route updated",
+  "@adminAuditTransportRouteUpdated": {
+    "description": "Audit log action."
+  },
+  "adminAuditOtherAction": "Recorded action",
+  "@adminAuditOtherAction": {
+    "description": "Audit log action the console has no name for yet."
+  },
+  "adminAuditAreaAdmin": "Administration",
+  "@adminAuditAreaAdmin": {
+    "description": "Audit log area."
+  },
+  "adminAuditAreaFinance": "Finance",
+  "@adminAuditAreaFinance": {
+    "description": "Audit log area."
+  },
+  "adminAuditAreaOrder": "Orders",
+  "@adminAuditAreaOrder": {
+    "description": "Audit log area."
+  },
+  "adminAuditAreaSeller": "Store",
+  "@adminAuditAreaSeller": {
+    "description": "Audit log area."
+  },
+  "adminAuditAreaPrivacy": "Privacy",
+  "@adminAuditAreaPrivacy": {
+    "description": "Audit log area."
+  },
+  "adminAuditAreaVerification": "Verification",
+  "@adminAuditAreaVerification": {
+    "description": "Audit log area."
+  },
+  "adminSettingRankingEnabled": "Ranked feed",
+  "@adminSettingRankingEnabled": {
+    "description": "System setting name."
+  },
+  "adminSettingRankingEnabledHint": "Whether the feed and reels are ordered by relevance rather than by date.",
+  "@adminSettingRankingEnabledHint": {
+    "description": "System setting description."
+  },
+  "adminSettingRankingWeights": "Feed ranking weights",
+  "@adminSettingRankingWeights": {
+    "description": "System setting name."
+  },
+  "adminSettingRankingWeightsHint": "How much each signal counts when ordering the feed.",
+  "@adminSettingRankingWeightsHint": {
+    "description": "System setting description."
+  },
+  "adminSettingPaymentInstructions": "Ad payment instructions",
+  "@adminSettingPaymentInstructions": {
+    "description": "System setting name."
+  },
+  "adminSettingPaymentInstructionsHint": "Where boutiques send money when paying for an ad plan.",
+  "@adminSettingPaymentInstructionsHint": {
+    "description": "System setting description."
+  },
+  "adminSettingMinDailyFee": "Minimum daily ad fee",
+  "@adminSettingMinDailyFee": {
+    "description": "System setting name."
+  },
+  "adminSettingMinDailyFeeHint": "The lowest daily price of any ad placement, in SYP.",
+  "@adminSettingMinDailyFeeHint": {
+    "description": "System setting description."
+  },
+  "adminSettingRateCard": "Ad rate card",
+  "@adminSettingRateCard": {
+    "description": "System setting name."
+  },
+  "adminSettingRateCardHint": "Daily price of each ad placement, in SYP.",
+  "@adminSettingRateCardHint": {
+    "description": "System setting description."
+  },
+  "adminSettingPlanPrices": "Ad plan prices",
+  "@adminSettingPlanPrices": {
+    "description": "System setting name."
+  },
+  "adminSettingPlanPricesHint": "Price of each store ad plan, in SYP.",
+  "@adminSettingPlanPricesHint": {
+    "description": "System setting description."
+  },
+  "adminSettingSensitiveValue": "Hidden value",
+  "@adminSettingSensitiveValue": {
+    "description": "Subtitle for a sensitive system setting whose value is not shown."
+  },
   "homeAuraAddress": "{name},",
   "@homeAuraAddress": {
     "description": "Her first name on its own line in the home hero, before the question.",

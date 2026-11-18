@@ -11549,6 +11549,210 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminAuditAdminRequest => 'إجراء إداري';
 
   @override
+  String get adminStatusRevoked => 'مسحوب';
+
+  @override
+  String get adminStatusVerified => 'موثّق';
+
+  @override
+  String get adminStatusWithdrawn => 'انسحب الطلب';
+
+  @override
+  String get adminAuditAccountVerificationDecided => 'انحسم توثيق حساب';
+
+  @override
+  String get adminAuditUserSuspensionLifted => 'انرفع التعليق عن حساب';
+
+  @override
+  String get adminAuditApprovalRequested => 'انطلبت موافقة';
+
+  @override
+  String get adminAuditApprovalGranted => 'انعطت موافقة';
+
+  @override
+  String get adminAuditApprovalWithdrawn => 'انسحب طلب موافقة';
+
+  @override
+  String get adminAuditApprovalRefused => 'انرفض طلب موافقة';
+
+  @override
+  String get adminAuditOrderCancelledBySupport => 'الدعم لغى طلب';
+
+  @override
+  String get adminAuditOrderRefundRetried => 'إعادة محاولة استرجاع مبلغ طلب';
+
+  @override
+  String get adminAuditPasswordReplaced => 'تغيّرت كلمة السر';
+
+  @override
+  String get adminAuditPasswordEnabled => 'تفعّلت كلمة السر';
+
+  @override
+  String get adminAuditAccountUpdated => 'تعدّلت بيانات حساب';
+
+  @override
+  String get adminAuditAccountDeleted => 'انحذف حساب';
+
+  @override
+  String get adminAuditPayoutStatusChanged => 'تغيّرت حالة صرف أرباح';
+
+  @override
+  String get adminAuditPayoutAccountChanged => 'تغيّر حساب استلام الأرباح';
+
+  @override
+  String get adminAuditRatePublished => 'انتشر سعر صرف جديد';
+
+  @override
+  String get adminAuditRateRejected => 'انرفض سعر صرف';
+
+  @override
+  String get adminAuditDisputeOpened => 'انفتح نزاع';
+
+  @override
+  String get adminAuditDisputeDecided => 'انحسم نزاع';
+
+  @override
+  String get adminAuditCancellationRefunded => 'رجع مبلغ طلب ملغى';
+
+  @override
+  String get adminAuditReturnRefunded => 'رجع مبلغ مرتجع';
+
+  @override
+  String get adminAuditCourierCashSettled => 'انسوّت نقدية مندوب';
+
+  @override
+  String get adminAuditTransferConfirmed => 'تأكّد تحويل';
+
+  @override
+  String get adminAuditTransferRejected => 'انرفض تحويل';
+
+  @override
+  String get adminAuditManualLedgerEntry => 'قيد يدوي بالدفتر';
+
+  @override
+  String get adminAuditCommissionRuleChanged => 'تعدّلت قاعدة عمولة';
+
+  @override
+  String get adminAuditCommissionRuleCreated => 'انضافت قاعدة عمولة';
+
+  @override
+  String get adminAuditCommissionLedgerUpdated => 'تعدّل قيد عمولة';
+
+  @override
+  String get adminAuditCodConfirmationSatisfied => 'تأكّد الدفع عند الاستلام';
+
+  @override
+  String get adminAuditCodAssuranceRequired => 'انطلب عربون للدفع عند الاستلام';
+
+  @override
+  String get adminAuditContentReportsDismissed => 'انرفضت بلاغات على محتوى';
+
+  @override
+  String get adminAuditLogExported => 'انصدّر سجل التدقيق';
+
+  @override
+  String get adminAuditModerationCaseDecided => 'انحسمت قضية مراجعة';
+
+  @override
+  String get adminAuditProductCurated => 'تعدّل عرض منتج';
+
+  @override
+  String get adminAuditReportDecided => 'انحسم بلاغ';
+
+  @override
+  String get adminAuditSupportTicketClaimed => 'انستلمت تذكرة دعم';
+
+  @override
+  String get adminAuditSupportTicketReleased => 'انتركت تذكرة دعم';
+
+  @override
+  String get adminAuditSupportTicketUpdated => 'تحدّثت تذكرة دعم';
+
+  @override
+  String get adminAuditSystemSettingChanged => 'تغيّر إعداد بالنظام';
+
+  @override
+  String get adminAuditUserAccessChanged => 'تغيّرت صلاحية دخول حساب';
+
+  @override
+  String get adminAuditUserRoleChanged => 'تغيّر دور حساب';
+
+  @override
+  String get adminAuditCampaignCreated => 'انعملت حملة إشعارات';
+
+  @override
+  String get adminAuditCampaignRun => 'انبعتت حملة إشعارات';
+
+  @override
+  String get adminAuditCampaignStatusChanged => 'تغيّرت حالة حملة';
+
+  @override
+  String get adminAuditNotificationDispatched => 'انبعت إشعار';
+
+  @override
+  String get adminAuditTransportRouteUpdated => 'تعدّل مسار إرسال الرموز';
+
+  @override
+  String get adminAuditOtherAction => 'إجراء مسجّل';
+
+  @override
+  String get adminAuditAreaAdmin => 'الإدارة';
+
+  @override
+  String get adminAuditAreaFinance => 'المالية';
+
+  @override
+  String get adminAuditAreaOrder => 'الطلبات';
+
+  @override
+  String get adminAuditAreaSeller => 'المتجر';
+
+  @override
+  String get adminAuditAreaPrivacy => 'الخصوصية';
+
+  @override
+  String get adminAuditAreaVerification => 'التوثيق';
+
+  @override
+  String get adminSettingRankingEnabled => 'ترتيب الصفحة الرئيسية الذكي';
+
+  @override
+  String get adminSettingRankingEnabledHint => 'إذا كانت المنشورات والريلز بتنرتّب حسب الاهتمام بدل التاريخ.';
+
+  @override
+  String get adminSettingRankingWeights => 'أوزان ترتيب المنشورات';
+
+  @override
+  String get adminSettingRankingWeightsHint => 'قديش بيأثّر كل عامل بترتيب المنشورات.';
+
+  @override
+  String get adminSettingPaymentInstructions => 'تعليمات دفع الإعلانات';
+
+  @override
+  String get adminSettingPaymentInstructionsHint => 'وين بتبعت المتاجر المصاري لما تدفع باقة إعلان.';
+
+  @override
+  String get adminSettingMinDailyFee => 'أقل أجرة يومية للإعلان';
+
+  @override
+  String get adminSettingMinDailyFeeHint => 'أقل سعر يومي لأي مكان إعلان، بالليرة السورية.';
+
+  @override
+  String get adminSettingRateCard => 'أسعار أماكن الإعلان';
+
+  @override
+  String get adminSettingRateCardHint => 'السعر اليومي لكل مكان إعلان، بالليرة السورية.';
+
+  @override
+  String get adminSettingPlanPrices => 'أسعار باقات الإعلان';
+
+  @override
+  String get adminSettingPlanPricesHint => 'سعر كل باقة إعلان للمتاجر، بالليرة السورية.';
+
+  @override
+  String get adminSettingSensitiveValue => 'قيمة مخفية';
+
+  @override
   String homeAuraAddress(String name) {
     return '$name،';
   }

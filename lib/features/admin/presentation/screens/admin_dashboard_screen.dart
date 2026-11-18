@@ -14,6 +14,7 @@ import 'package:ohara/core/shared/value_objects/money_format.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/admin/data/models/admin_briefing_model.dart';
 import 'package:ohara/features/admin/domain/entities/admin_stats_entity.dart';
+import 'package:ohara/features/admin/presentation/providers/admin_actions.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_briefing_panel.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_jump_palette.dart';
@@ -932,16 +933,20 @@ class _Thread extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // In words, not as the action's code: the
+                            // thread printed `support_ticket_claimed` here.
                             Text(
-                              records[i].title,
+                              adminRecordTitle(l10n, 'audit', records[i]),
                               style: context.dsText.bodyStrong.tint(
                                 palette.ink,
                               ),
                             ),
-                            if (records[i].subtitle.isNotEmpty) ...[
+                            if (adminRecordSubtitle(l10n, 'audit', records[i])
+                                case final subtitle
+                                when subtitle.isNotEmpty) ...[
                               DsGaps.vXxxs,
                               Text(
-                                records[i].subtitle,
+                                subtitle,
                                 style: context.dsText.caption.tint(
                                   palette.muted,
                                 ),

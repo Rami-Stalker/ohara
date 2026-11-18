@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -739,7 +738,6 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
               )
               .toList()
         : const <AdminRecordAction>[];
-    final pretty = const JsonEncoder.withIndent('  ').convert(record.raw);
 
     showModalBottomSheet<void>(
       context: context,
@@ -815,37 +813,6 @@ class _AdminSectionScreenState extends ConsumerState<AdminSectionScreen> {
                 // map — the API's language on a screen whose job is helping a
                 // person decide something.
                 AdminRecordDetails(raw: record.raw),
-                const SizedBox(height: DsSpacing.md),
-                // Kept, and folded away. Support occasionally needs the literal
-                // payload to answer "what did the server actually send"; an
-                // operator deciding about a woman's account never does.
-                Theme(
-                  data: Theme.of(
-                    context,
-                  ).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    childrenPadding: EdgeInsets.zero,
-                    title: Text(
-                      l10n.adminRawRecord,
-                      style: context.dsText.bodySmall.tint(
-                        colors.onSurfaceVariant,
-                      ),
-                    ),
-                    children: [
-                      SelectableText(
-                        pretty,
-                        // ds-ignore: no-hand-rolled-text-styles -- a raw JSON
-                        // dump needs a monospaced family the type scale does
-                        // not carry.
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             );
           },
