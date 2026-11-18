@@ -34,7 +34,7 @@ class SellerProfileMenu extends ConsumerWidget {
         rows: [
           _Row(
             icon: Icons.local_offer_outlined,
-            label: l10n.myProducts,
+            label: l10n.myOffers,
             color: tint(0),
             onTap: () => context.push(RoutePaths.sellerMyOffers),
           ),
@@ -79,6 +79,15 @@ class SellerProfileMenu extends ConsumerWidget {
       _Group(
         label: l10n.sellerGroupBusiness,
         rows: [
+          // Her earnings statement — what is ready, what is held and why,
+          // every movement. The page existed and was guarded as hers, but no
+          // row, card or notification led to it.
+          _Row(
+            icon: Icons.savings_outlined,
+            label: l10n.sellerEarnings,
+            color: tint(6),
+            onTap: () => context.push(RoutePaths.sellerEarnings),
+          ),
           _Row(
             icon: Icons.bar_chart_rounded,
             label: l10n.sellerAnalytics,
@@ -108,6 +117,14 @@ class SellerProfileMenu extends ConsumerWidget {
             label: l10n.adsCenterTitle,
             color: tint(5),
             onTap: () => context.push(RoutePaths.sellerAds),
+          ),
+          // How her posts, reels and stories sell — the studio was reachable
+          // only from the role config, never from anything she could tap.
+          _Row(
+            icon: Icons.auto_awesome_mosaic_outlined,
+            label: l10n.studioTitle,
+            color: tint(7),
+            onTap: () => context.push(RoutePaths.contentStudio),
           ),
           _Row(
             icon: Icons.workspace_premium_outlined,
@@ -159,7 +176,9 @@ class SellerProfileMenu extends ConsumerWidget {
             icon: Icons.support_agent_rounded,
             label: l10n.sellerSupport,
             color: tint(0),
-            onTap: () => context.push(RoutePaths.chats),
+            // The support desk, where a ticket has a number, a status and a
+            // human on the other end — not her inbox of shopper chats.
+            onTap: () => context.push(RoutePaths.support),
           ),
           _Row(
             icon: Icons.help_outline_rounded,

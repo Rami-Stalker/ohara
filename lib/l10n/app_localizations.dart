@@ -29070,6 +29070,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you so much, {token}! If you need anything, I’m here.'**
   String quickReplyStarterThanks(String token);
+
+  /// Seller screen and menu row for sale prices and discount codes
+  ///
+  /// In en, this message translates to:
+  /// **'My offers'**
+  String get myOffers;
+
+  /// Line above the seller sales chart: the total of the plotted period and the value of its highest point
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in this view · peak {peak}'**
+  String sellerBenchPatternSummary(String total, String peak);
+
+  /// Store health band, score 88 and above
+  ///
+  /// In en, this message translates to:
+  /// **'Exemplary'**
+  String get healthBandExemplary;
+
+  /// Store health band, score 74 to 87
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get healthBandStrong;
+
+  /// Store health band, score 58 to 73
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get healthBandSteady;
+
+  /// Store health band, below 58
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get healthBandAtRisk;
+
+  /// Store health band when there is not yet enough history to judge
+  ///
+  /// In en, this message translates to:
+  /// **'Getting to know you'**
+  String get healthBandBuilding;
+
+  /// Screen-reader label of the store-health chip in the seller header
+  ///
+  /// In en, this message translates to:
+  /// **'Store health {score}, {band}. Open store health'**
+  String healthChipSemantics(int score, String band);
+
+  /// Screen-reader label of the button that empties a search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get a11yClearSearch;
+
+  /// Screen-reader label of a stepper's minus button; label names the value
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {label}'**
+  String a11yDecrease(String label);
+
+  /// Screen-reader label of a stepper's plus button; label names the value
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {label}'**
+  String a11yIncrease(String label);
 }
 
 class _AppLocalizationsDelegate

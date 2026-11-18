@@ -827,6 +827,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen>
                 : _query.text.isEmpty
                 ? null
                 : IconButton(
+                    tooltip: context.l10n.a11yClearSearch,
                     icon: Icon(
                       Icons.close_rounded,
                       size: DsSizes.iconSm,

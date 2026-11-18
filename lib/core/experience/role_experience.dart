@@ -1164,9 +1164,9 @@ const _sellerMenuGroups = [
       RoleAction(
         id: 'marketing',
         label: 'New post',
-        path: RoutePaths.addPost,
+        path: RoutePaths.compose,
         icon: Icons.campaign_rounded,
-        permission: 'post:manage',
+        permission: 'content:author',
         feature: ExperienceFeature.marketingTools,
       ),
     ],

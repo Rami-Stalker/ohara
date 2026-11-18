@@ -473,6 +473,7 @@ class _Minutes extends StatelessWidget {
           child: Text(label, style: context.dsText.body.tint(c.onSurface)),
         ),
         IconButton(
+          tooltip: context.l10n.a11yDecrease(label),
           onPressed: value <= min
               ? null
               : () => onChanged((value - step).clamp(min, max)),
@@ -490,6 +491,7 @@ class _Minutes extends StatelessWidget {
           ),
         ),
         IconButton(
+          tooltip: context.l10n.a11yIncrease(label),
           onPressed: value >= max
               ? null
               : () => onChanged((value + step).clamp(min, max)),

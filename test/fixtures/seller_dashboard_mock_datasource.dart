@@ -348,6 +348,7 @@ final class SellerDashboardMockDataSource implements SellerDashboardDataSource {
       priority: TaskPriority.high,
       icon: Icons.chat_bubble_outline_rounded,
       count: 5,
+      kind: 'messages',
     ),
     SellerTask(
       id: 't2',
@@ -356,6 +357,7 @@ final class SellerDashboardMockDataSource implements SellerDashboardDataSource {
       priority: TaskPriority.high,
       icon: Icons.local_shipping_outlined,
       count: 5,
+      kind: 'fulfillment',
     ),
     SellerTask(
       id: 't3',
@@ -364,6 +366,7 @@ final class SellerDashboardMockDataSource implements SellerDashboardDataSource {
       priority: TaskPriority.medium,
       icon: Icons.keyboard_return_rounded,
       count: 3,
+      kind: 'returns',
     ),
     SellerTask(
       id: 't4',

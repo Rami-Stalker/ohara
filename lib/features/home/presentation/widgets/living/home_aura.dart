@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/product.dart';
@@ -848,6 +849,10 @@ class _Polaroid extends StatelessWidget {
             borderRadius: DsRadius.borderSm,
             child: CachedNetworkImage(
               imageUrl: MediaVariants.thumb(product.coverUrl!),
+              memCacheWidth: MediaDecode.widthFor(
+                context,
+                _FloatingCollageState._cardWidth,
+              ),
               fit: BoxFit.cover,
               placeholder: (_, _) =>
                   ColoredBox(color: context.dsColors.shimmerBase),

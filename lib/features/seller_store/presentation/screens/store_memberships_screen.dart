@@ -289,7 +289,7 @@ class _StoreWorkspaceScreenState extends State<StoreWorkspaceScreen> {
               if (role == StoreTeamRole.manager) ...[
                 _WorkspaceTile(
                   icon: Icons.local_offer_rounded,
-                  label: l10n.myProducts,
+                  label: l10n.myOffers,
                   onTap: () => context.push(RoutePaths.sellerMyOffers),
                 ),
                 DsGaps.vSm,

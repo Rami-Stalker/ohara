@@ -27,22 +27,6 @@ class SellerStoreScore extends Equatable {
   final int productQuality;
   final double rating;
 
-  String get grade => switch (overall) {
-        >= 90 => 'Excellent',
-        >= 75 => 'Good',
-        >= 60 => 'Fair',
-        _ => 'Needs work',
-      };
-
-  /// What the grade *means*. The colour that draws it belongs to the theme,
-  /// so the widget resolves this with `context.toneColor(...)`.
-  DsTone get gradeTone => switch (overall) {
-        >= 90 => DsTone.positive,
-        >= 75 => DsTone.info,
-        >= 60 => DsTone.caution,
-        _ => DsTone.critical,
-      };
-
   @override
   List<Object?> get props => [overall, fulfillment, responsiveness, productQuality];
 }
@@ -148,6 +132,7 @@ class SellerTask extends Equatable {
     required this.priority,
     required this.icon,
     this.count,
+    this.kind = '',
   });
 
   final String id;
@@ -157,6 +142,12 @@ class SellerTask extends Equatable {
   final IconData icon;
   final int? count;
 
+  /// The server's name for what the task is about — `fulfillment`,
+  /// `inventory`, `products`, `content`, `verification`, `messages`,
+  /// `returns`. The home uses it to send her to the screen that does the
+  /// task, and to drop a task it already shows in its own words.
+  final String kind;
+
   DsTone get priorityTone => switch (priority) {
         TaskPriority.high => DsTone.critical,
         TaskPriority.medium => DsTone.caution,
@@ -164,7 +155,7 @@ class SellerTask extends Equatable {
       };
 
   @override
-  List<Object?> get props => [id, priority];
+  List<Object?> get props => [id, priority, kind];
 }
 
 // ── Goal ─────────────────────────────────────────────────────────────────────

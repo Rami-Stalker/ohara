@@ -5,6 +5,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/seller_intelligence/domain/entities/intelligence.dart';
 import 'package:ohara/features/seller_intelligence/presentation/providers/intelligence_providers.dart';
+import 'package:ohara/features/seller_intelligence/presentation/widgets/health_band_labels.dart';
 import 'package:ohara/features/seller_intelligence/presentation/widgets/intelligence_pieces.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
@@ -304,7 +305,7 @@ class _Header extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        health.bandLabel,
+                        health.band.labelOf(context.l10n),
                         style: context.dsText.sectionTitle.tint(palette.ink),
                       ),
                       DsGaps.vXxs,

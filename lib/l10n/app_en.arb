@@ -18550,5 +18550,75 @@
         "type": "String"
       }
     }
+  },
+  "myOffers": "My offers",
+  "@myOffers": {
+    "description": "Seller screen and menu row for sale prices and discount codes"
+  },
+  "sellerBenchPatternSummary": "{total} in this view · peak {peak}",
+  "@sellerBenchPatternSummary": {
+    "description": "Line above the seller sales chart: the total of the plotted period and the value of its highest point",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBandExemplary": "Exemplary",
+  "@healthBandExemplary": {
+    "description": "Store health band, score 88 and above"
+  },
+  "healthBandStrong": "Strong",
+  "@healthBandStrong": {
+    "description": "Store health band, score 74 to 87"
+  },
+  "healthBandSteady": "Steady",
+  "@healthBandSteady": {
+    "description": "Store health band, score 58 to 73"
+  },
+  "healthBandAtRisk": "Needs attention",
+  "@healthBandAtRisk": {
+    "description": "Store health band, below 58"
+  },
+  "healthBandBuilding": "Getting to know you",
+  "@healthBandBuilding": {
+    "description": "Store health band when there is not yet enough history to judge"
+  },
+  "healthChipSemantics": "Store health {score}, {band}. Open store health",
+  "@healthChipSemantics": {
+    "description": "Screen-reader label of the store-health chip in the seller header",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yClearSearch": "Clear search",
+  "@a11yClearSearch": {
+    "description": "Screen-reader label of the button that empties a search field"
+  },
+  "a11yDecrease": "Decrease {label}",
+  "@a11yDecrease": {
+    "description": "Screen-reader label of a stepper's minus button; label names the value",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yIncrease": "Increase {label}",
+  "@a11yIncrease": {
+    "description": "Screen-reader label of a stepper's plus button; label names the value",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/utils/arabic_numerals.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_chart_data.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_dashboard_data.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_orders_summary.dart';
@@ -172,8 +175,10 @@ class BenchHero extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Western digits, like every other figure on the card: Material's
+          // Arabic date came out «١٨ نوفمبر ٢٠٢٦» over «8,280,000 ل.س».
           Text(
-            MaterialLocalizations.of(context).formatFullDate(now),
+            toWesternDigits(MaterialLocalizations.of(context).formatFullDate(now)),
             style: context.dsText.overline.tint(DsColors.onMediaMuted),
           ),
           DsGaps.vXs,
@@ -322,13 +327,13 @@ class BenchFirstThing extends ConsumerWidget {
               ),
               DsGaps.vXs,
               Text(first.hint, style: context.dsText.body.tint(palette.muted)),
-              if (first.route != null && first.action != null) ...[
+              if (first.route != null) ...[
                 DsGaps.vLg,
                 // The button's frame fills whatever width it is offered, so
                 // it is offered only its own.
                 IntrinsicWidth(
                   child: PrimaryButton(
-                    label: first.action!,
+                    label: first.action ?? l10n.continueLabel,
                     isExpanded: false,
                     onPressed: () => context.push(first.route!),
                   ),
@@ -387,14 +392,32 @@ class BenchFirstThing extends ConsumerWidget {
           route: RoutePaths.myProducts,
         ),
       for (final task in tasks)
-        _Task(
-          title: task.title,
-          hint: task.subtitle,
-          icon: task.icon,
-          tone: task.priorityTone,
-        ),
+        // The server lists ready parcels as a task too; the line above says
+        // the same thing, so she was told to ship the same five orders twice.
+        if (!(task.kind == 'fulfillment' && orders.readyForShipment > 0))
+          _Task(
+            title: task.title,
+            hint: task.subtitle,
+            icon: task.icon,
+            tone: task.priorityTone,
+            route: _routeFor(task.kind),
+          ),
     ];
   }
+
+  /// Where a task from the server is done. A row she cannot tap is a chore
+  /// with no door: «أكملي توثيق المتجر» and «انشري محتوى» used to sit on her
+  /// home with nowhere to go.
+  static String? _routeFor(String kind) => switch (kind) {
+    'fulfillment' => RoutePaths.sellerOrders,
+    'inventory' || 'products' => RoutePaths.myProducts,
+    'verification' => RoutePaths.sellerVerification,
+    'content' => RoutePaths.compose,
+    'messages' => RoutePaths.chats,
+    'returns' => RoutePaths.sellerReturns,
+    'reviews' => RoutePaths.sellerReviews,
+    _ => null,
+  };
 }
 
 class _ThenRow extends StatelessWidget {
@@ -552,10 +575,13 @@ class BenchTools extends StatelessWidget {
         RoutePaths.sellerReturns,
         palette.series[2],
       ),
+      // The composer every account shares — photos, a reel or a story, with
+      // pieces tagged — rather than `/add-post`, which posted one product's
+      // own photographs and nothing else.
       (
-        Icons.campaign_outlined,
-        l10n.sellerAnnouncement,
-        RoutePaths.addPost,
+        Icons.add_photo_alternate_outlined,
+        l10n.actionNewPost,
+        RoutePaths.compose,
         palette.series[4],
       ),
       (
@@ -730,8 +756,12 @@ class BenchSalesRhythm extends ConsumerWidget {
     final data = state.data;
     if (data == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final palette = context.atelier;
     final period = state.selectedChartPeriod;
     final points = data.charts[period]?.revenuePoints ?? const [];
+    final values = [for (final p in points) p.value];
+    final total = values.fold<double>(0, (sum, v) => sum + v);
+    final peak = values.isEmpty ? 0.0 : values.reduce(math.max);
 
     return _BenchPanel(
       title: l10n.sellerBenchPatternTitle,
@@ -745,11 +775,24 @@ class BenchSalesRhythm extends ConsumerWidget {
                 .read(sellerDashboardNotifierProvider.notifier)
                 .setChartPeriod,
           ),
+          // A shape without a number is a mood. The total of what is drawn,
+          // and the height of its best point, so the ribbon can be read.
+          if (total > 0) ...[
+            DsGaps.vMd,
+            Text(
+              l10n.sellerBenchPatternSummary(total.sypCompact, peak.sypCompact),
+              style: context.dsText.labelMedium.tint(palette.muted),
+            ),
+          ],
           DsGaps.vLg,
           RibbonChart(
-            values: [for (final p in points) p.value],
+            values: values,
             labels: [for (final p in points) p.label],
-            semanticLabel: l10n.sellerBenchPatternSemantics,
+            semanticLabel: total > 0
+                ? '${l10n.sellerBenchPatternSemantics}. '
+                      '${l10n.sellerBenchPatternSummary(total.sypCompact, peak.sypCompact)}'
+                : l10n.sellerBenchPatternSemantics,
+            peakLabel: peak > 0 ? peak.compactBare : null,
           ),
         ],
       ),
@@ -757,6 +800,10 @@ class BenchSalesRhythm extends ConsumerWidget {
   }
 }
 
+/// The four periods as one segmented strip across the panel's width.
+///
+/// It was a scrolling row of chips, which on a phone cut the fourth period
+/// in half at the panel's edge — a control she had to discover by dragging.
 class _PeriodBeads extends StatelessWidget {
   const _PeriodBeads({required this.selected, required this.onSelected});
 
@@ -767,26 +814,46 @@ class _PeriodBeads extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.atelier;
     final l10n = context.l10n;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Container(
+      padding: const EdgeInsets.all(DsSpacing.xxs),
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: DsRadius.borderPill,
+        border: Border.all(color: palette.line),
+      ),
       child: Row(
         children: [
           for (final period in ChartPeriod.values)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: DsSpacing.xs),
-              child: ChoiceChip(
-                label: Text(period.labelOf(l10n)),
+            Expanded(
+              child: Semantics(
                 selected: period == selected,
-                showCheckmark: false,
-                selectedColor: palette.primary,
-                backgroundColor: palette.surface,
-                side: BorderSide(
-                  color: period == selected ? palette.primary : palette.line,
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelected(period),
+                  child: AnimatedContainer(
+                    duration: DsReducedMotion.duration(DsMotion.fast),
+                    curve: DsMotion.gentle,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: DsSpacing.xs,
+                    ),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: period == selected
+                          ? palette.primary
+                          : palette.background.withValues(alpha: 0),
+                      borderRadius: DsRadius.borderPill,
+                    ),
+                    child: Text(
+                      period.labelOf(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.dsText.labelLarge.tint(
+                        period == selected ? palette.onPrimary : palette.ink,
+                      ),
+                    ),
+                  ),
                 ),
-                labelStyle: context.dsText.labelLarge.tint(
-                  period == selected ? palette.onPrimary : palette.ink,
-                ),
-                onSelected: (_) => onSelected(period),
               ),
             ),
         ],

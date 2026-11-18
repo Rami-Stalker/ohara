@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/product.dart';
@@ -331,12 +332,17 @@ class _ProductFace extends StatelessWidget {
             if (url.isEmpty)
               const DsMediaFallback()
             else
-              CachedNetworkImage(
-                imageUrl: MediaVariants.at(url, MediaVariants.medium),
-                fit: BoxFit.cover,
-                fadeInDuration: DsMotion.normal,
-                placeholder: (_, _) => ColoredBox(color: colors.shimmerBase),
-                errorWidget: (_, _, _) => const DsMediaFallback(),
+              // The deck sizes its cards to the screen, so the decode reads
+              // the card's width from its constraints.
+              LayoutBuilder(
+                builder: (context, constraints) => CachedNetworkImage(
+                  imageUrl: MediaVariants.at(url, MediaVariants.medium),
+                  memCacheWidth: MediaDecode.widthFrom(context, constraints),
+                  fit: BoxFit.cover,
+                  fadeInDuration: DsMotion.normal,
+                  placeholder: (_, _) => ColoredBox(color: colors.shimmerBase),
+                  errorWidget: (_, _, _) => const DsMediaFallback(),
+                ),
               ),
             const DecoratedBox(
               decoration: BoxDecoration(

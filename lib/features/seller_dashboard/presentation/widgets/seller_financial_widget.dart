@@ -81,9 +81,39 @@ class SellerFinancialWidget extends ConsumerWidget {
                       color: DsColors.onMedia,
                     ),
                     const SizedBox(width: DsSpacing.xs),
-                    Text(
-                      l10n.sellerWithdrawalCentre,
-                      style: context.dsText.labelMedium.semibold.tint(DsColors.onMedia),
+                    Expanded(
+                      child: Text(
+                        l10n.sellerWithdrawalCentre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.dsText.labelMedium.semibold.tint(DsColors.onMedia),
+                      ),
+                    ),
+                    // The full statement behind these three figures: what is
+                    // held, why, and every movement that made the balance.
+                    DsScaleAnimations.tapScale(
+                      onTap: () => context.push(RoutePaths.sellerEarnings),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: DsSpacing.xxs,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.sellerEarnings,
+                              style: context.dsText.captionStrong.tint(
+                                DsColors.gold200,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: DsSizes.iconXs,
+                              color: DsColors.gold200,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),

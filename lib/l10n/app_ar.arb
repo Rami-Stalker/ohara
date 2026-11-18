@@ -1082,7 +1082,7 @@
   "myCart": "سلّتي",
   "myEarnings": "أرباحي",
   "myOrders": "طلباتي",
-  "myProducts": "عروضي",
+  "myProducts": "منتجاتي",
   "myReviews": "تقييماتي",
   "myReviewsEmpty": "لسّا ما كتبتِ ولا تقييم",
   "myReviewsEmptyAction": "ورجيني طلباتي",
@@ -5097,5 +5097,16 @@
   "quickReplyStarterSizeTitle": "المقاسات",
   "quickReplyStarterSize": "المقاسات المتوفرة مكتوبة بصفحة القطعة، وإذا محتارة ابعتيلي طولك ووزنك وبساعدك تختاري.",
   "quickReplyStarterThanksTitle": "شكراً",
-  "quickReplyStarterThanks": "شكراً كتير {token}، نوّرتينا! إذا احتجتي شي أنا موجودة."
+  "quickReplyStarterThanks": "شكراً كتير {token}، نوّرتينا! إذا احتجتي شي أنا موجودة.",
+  "myOffers": "عروضي",
+  "sellerBenchPatternSummary": "{total} بهالفترة · أعلى نقطة {peak}",
+  "healthBandExemplary": "مثالية",
+  "healthBandStrong": "قوية",
+  "healthBandSteady": "مستقرة",
+  "healthBandAtRisk": "بحاجة انتباه",
+  "healthBandBuilding": "لسّا عم نتعرّف عليكِ",
+  "healthChipSemantics": "صحة المتجر {score}، {band}. افتحي صحة المتجر",
+  "a11yClearSearch": "امسحي البحث",
+  "a11yDecrease": "نقّصي {label}",
+  "a11yIncrease": "زيدي {label}"
 }

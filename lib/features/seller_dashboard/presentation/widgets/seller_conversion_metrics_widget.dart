@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_format.dart';
 
 class SellerConversionMetricsWidget extends ConsumerWidget {
   const SellerConversionMetricsWidget({super.key});
@@ -85,10 +86,8 @@ class SellerConversionMetricsWidget extends ConsumerWidget {
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
   }
 
-  static String _fmt(int v) {
-    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}k';
-    return '$v';
-  }
+  // The shared formatter, so «48.2K» here reads like «32.4K» on her profile.
+  static String _fmt(int v) => formatCount(v);
 }
 
 class _MetricCard extends StatelessWidget {

@@ -6,6 +6,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/seller_intelligence/presentation/providers/intelligence_providers.dart';
+import 'package:ohara/features/seller_intelligence/presentation/widgets/health_band_labels.dart';
 import 'package:ohara/features/seller_intelligence/presentation/widgets/intelligence_pieces.dart';
 
 /// The way into the three intelligence screens, from her dashboard.
@@ -67,7 +68,7 @@ class IntelligenceEntryCard extends ConsumerWidget {
                 title: context.l10n.siShopHealth,
                 subtitle: data.isProvisional
                     ? context.l10n.siGettingToKnow
-                    : '${data.score.round()} · ${data.bandLabel}',
+                    : '${data.score.round()} · ${data.band.labelOf(context.l10n)}',
                 path: RoutePaths.sellerHealth,
                 trailing: data.isProvisional
                     ? null

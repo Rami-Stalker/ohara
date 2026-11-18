@@ -3280,7 +3280,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myOrders => 'طلباتي';
 
   @override
-  String get myProducts => 'عروضي';
+  String get myProducts => 'منتجاتي';
 
   @override
   String get myReviews => 'تقييماتي';
@@ -11717,37 +11717,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminSettingRankingEnabled => 'ترتيب الصفحة الرئيسية الذكي';
 
   @override
-  String get adminSettingRankingEnabledHint => 'إذا كانت المنشورات والريلز بتنرتّب حسب الاهتمام بدل التاريخ.';
+  String get adminSettingRankingEnabledHint =>
+      'إذا كانت المنشورات والريلز بتنرتّب حسب الاهتمام بدل التاريخ.';
 
   @override
   String get adminSettingRankingWeights => 'أوزان ترتيب المنشورات';
 
   @override
-  String get adminSettingRankingWeightsHint => 'قديش بيأثّر كل عامل بترتيب المنشورات.';
+  String get adminSettingRankingWeightsHint =>
+      'قديش بيأثّر كل عامل بترتيب المنشورات.';
 
   @override
   String get adminSettingPaymentInstructions => 'تعليمات دفع الإعلانات';
 
   @override
-  String get adminSettingPaymentInstructionsHint => 'وين بتبعت المتاجر المصاري لما تدفع باقة إعلان.';
+  String get adminSettingPaymentInstructionsHint =>
+      'وين بتبعت المتاجر المصاري لما تدفع باقة إعلان.';
 
   @override
   String get adminSettingMinDailyFee => 'أقل أجرة يومية للإعلان';
 
   @override
-  String get adminSettingMinDailyFeeHint => 'أقل سعر يومي لأي مكان إعلان، بالليرة السورية.';
+  String get adminSettingMinDailyFeeHint =>
+      'أقل سعر يومي لأي مكان إعلان، بالليرة السورية.';
 
   @override
   String get adminSettingRateCard => 'أسعار أماكن الإعلان';
 
   @override
-  String get adminSettingRateCardHint => 'السعر اليومي لكل مكان إعلان، بالليرة السورية.';
+  String get adminSettingRateCardHint =>
+      'السعر اليومي لكل مكان إعلان، بالليرة السورية.';
 
   @override
   String get adminSettingPlanPrices => 'أسعار باقات الإعلان';
 
   @override
-  String get adminSettingPlanPricesHint => 'سعر كل باقة إعلان للمتاجر، بالليرة السورية.';
+  String get adminSettingPlanPricesHint =>
+      'سعر كل باقة إعلان للمتاجر، بالليرة السورية.';
 
   @override
   String get adminSettingSensitiveValue => 'قيمة مخفية';
@@ -17272,5 +17278,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String quickReplyStarterThanks(String token) {
     return 'شكراً كتير $token، نوّرتينا! إذا احتجتي شي أنا موجودة.';
+  }
+
+  @override
+  String get myOffers => 'عروضي';
+
+  @override
+  String sellerBenchPatternSummary(String total, String peak) {
+    return '$total بهالفترة · أعلى نقطة $peak';
+  }
+
+  @override
+  String get healthBandExemplary => 'مثالية';
+
+  @override
+  String get healthBandStrong => 'قوية';
+
+  @override
+  String get healthBandSteady => 'مستقرة';
+
+  @override
+  String get healthBandAtRisk => 'بحاجة انتباه';
+
+  @override
+  String get healthBandBuilding => 'لسّا عم نتعرّف عليكِ';
+
+  @override
+  String healthChipSemantics(int score, String band) {
+    return 'صحة المتجر $score، $band. افتحي صحة المتجر';
+  }
+
+  @override
+  String get a11yClearSearch => 'امسحي البحث';
+
+  @override
+  String a11yDecrease(String label) {
+    return 'نقّصي $label';
+  }
+
+  @override
+  String a11yIncrease(String label) {
+    return 'زيدي $label';
   }
 }
