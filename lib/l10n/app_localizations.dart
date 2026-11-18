@@ -29118,6 +29118,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Store health {score}, {band}. Open store health'**
   String healthChipSemantics(int score, String band);
+
+  /// Screen-reader label of the button that empties a search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get a11yClearSearch;
+
+  /// Screen-reader label of a stepper's minus button; label names the value
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {label}'**
+  String a11yDecrease(String label);
+
+  /// Screen-reader label of a stepper's plus button; label names the value
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {label}'**
+  String a11yIncrease(String label);
 }
 
 class _AppLocalizationsDelegate

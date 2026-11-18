@@ -402,6 +402,7 @@ class _RatingDialogState extends State<_RatingDialog> {
         children: [
           for (var star = 1; star <= 5; star += 1)
             IconButton(
+              tooltip: context.l10n.reviewsStarsCount(star),
               onPressed: () => setState(() => _rating = star),
               icon: Icon(
                 star <= _rating

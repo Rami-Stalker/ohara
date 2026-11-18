@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/home/domain/entities/home_category.dart';
@@ -132,10 +133,15 @@ class _BentoTile extends StatelessWidget {
               if (category.imageUrl.isNotEmpty)
                 Opacity(
                   opacity: 0.78,
-                  child: CachedNetworkImage(
-                    imageUrl: MediaVariants.thumb(category.imageUrl),
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => const SizedBox.shrink(),
+                  // The tile's size comes from the bento grid, so the decode
+                  // reads it from the constraints rather than a constant.
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => CachedNetworkImage(
+                      imageUrl: MediaVariants.thumb(category.imageUrl),
+                      memCacheWidth: MediaDecode.widthFrom(context, constraints),
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               // The wash again, from the foot, so the name always reads.

@@ -17094,4 +17094,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String healthChipSemantics(int score, String band) {
     return 'Store health $score, $band. Open store health';
   }
+
+  @override
+  String get a11yClearSearch => 'Clear search';
+
+  @override
+  String a11yDecrease(String label) {
+    return 'Decrease $label';
+  }
+
+  @override
+  String a11yIncrease(String label) {
+    return 'Increase $label';
+  }
 }

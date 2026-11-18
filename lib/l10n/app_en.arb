@@ -18598,5 +18598,27 @@
         "type": "String"
       }
     }
+  },
+  "a11yClearSearch": "Clear search",
+  "@a11yClearSearch": {
+    "description": "Screen-reader label of the button that empties a search field"
+  },
+  "a11yDecrease": "Decrease {label}",
+  "@a11yDecrease": {
+    "description": "Screen-reader label of a stepper's minus button; label names the value",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yIncrease": "Increase {label}",
+  "@a11yIncrease": {
+    "description": "Screen-reader label of a stepper's plus button; label names the value",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }
