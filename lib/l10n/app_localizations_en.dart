@@ -17071,19 +17071,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myOffers => 'My offers';
 
   @override
-  String get sellerGradeExcellent => 'Excellent';
-
-  @override
-  String get sellerGradeGood => 'Good';
-
-  @override
-  String get sellerGradeFair => 'Fair';
-
-  @override
-  String get sellerGradeNeedsWork => 'Needs work';
-
-  @override
   String sellerBenchPatternSummary(String total, String peak) {
     return '$total in this view · peak $peak';
+  }
+
+  @override
+  String get healthBandExemplary => 'Exemplary';
+
+  @override
+  String get healthBandStrong => 'Strong';
+
+  @override
+  String get healthBandSteady => 'Steady';
+
+  @override
+  String get healthBandAtRisk => 'Needs attention';
+
+  @override
+  String get healthBandBuilding => 'Getting to know you';
+
+  @override
+  String healthChipSemantics(int score, String band) {
+    return 'Store health $score, $band. Open store health';
   }
 }

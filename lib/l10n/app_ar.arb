@@ -5099,9 +5099,11 @@
   "quickReplyStarterThanksTitle": "شكراً",
   "quickReplyStarterThanks": "شكراً كتير {token}، نوّرتينا! إذا احتجتي شي أنا موجودة.",
   "myOffers": "عروضي",
-  "sellerGradeExcellent": "ممتاز",
-  "sellerGradeGood": "جيد",
-  "sellerGradeFair": "مقبول",
-  "sellerGradeNeedsWork": "بدّو شغل",
-  "sellerBenchPatternSummary": "{total} بهالفترة · أعلى نقطة {peak}"
+  "sellerBenchPatternSummary": "{total} بهالفترة · أعلى نقطة {peak}",
+  "healthBandExemplary": "مثالية",
+  "healthBandStrong": "قوية",
+  "healthBandSteady": "مستقرة",
+  "healthBandAtRisk": "بحاجة انتباه",
+  "healthBandBuilding": "لسّا عم نتعرّف عليكِ",
+  "healthChipSemantics": "صحة المتجر {score}، {band}. افتحي صحة المتجر"
 }

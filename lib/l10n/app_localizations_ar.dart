@@ -17284,19 +17284,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myOffers => 'عروضي';
 
   @override
-  String get sellerGradeExcellent => 'ممتاز';
-
-  @override
-  String get sellerGradeGood => 'جيد';
-
-  @override
-  String get sellerGradeFair => 'مقبول';
-
-  @override
-  String get sellerGradeNeedsWork => 'بدّو شغل';
-
-  @override
   String sellerBenchPatternSummary(String total, String peak) {
     return '$total بهالفترة · أعلى نقطة $peak';
+  }
+
+  @override
+  String get healthBandExemplary => 'مثالية';
+
+  @override
+  String get healthBandStrong => 'قوية';
+
+  @override
+  String get healthBandSteady => 'مستقرة';
+
+  @override
+  String get healthBandAtRisk => 'بحاجة انتباه';
+
+  @override
+  String get healthBandBuilding => 'لسّا عم نتعرّف عليكِ';
+
+  @override
+  String healthChipSemantics(int score, String band) {
+    return 'صحة المتجر $score، $band. افتحي صحة المتجر';
   }
 }

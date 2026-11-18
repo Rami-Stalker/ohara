@@ -11,6 +11,8 @@ import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/seller_dashboard/presentation/providers/store_health_provider.dart';
+import 'package:ohara/features/seller_intelligence/presentation/widgets/health_band_labels.dart';
 
 /// The command centre's app bar: the store's mark, its name, its health score,
 /// and the two inboxes a seller checks first.
@@ -66,7 +68,6 @@ class SellerHeaderSliver extends ConsumerWidget {
           Expanded(
             child: _Identity(
               storeName: store?.name,
-              storeScore: store?.storeScore,
               isVerified: store?.isVerified ?? false,
               isLoading: state.isInitialLoading,
             ),
@@ -145,13 +146,11 @@ class _Fallback extends StatelessWidget {
 class _Identity extends StatelessWidget {
   const _Identity({
     required this.storeName,
-    required this.storeScore,
     required this.isVerified,
     required this.isLoading,
   });
 
   final String? storeName;
-  final int? storeScore;
   final bool isVerified;
   final bool isLoading;
 
@@ -217,10 +216,7 @@ class _Identity extends StatelessWidget {
                 color: context.dsColors.secondary,
               ),
             ],
-            if (storeScore != null) ...[
-              const SizedBox(width: DsSpacing.xs),
-              _ScoreChip(score: storeScore!),
-            ],
+            if (!isLoading) const _ScoreChip(),
           ],
         ),
       ],
@@ -229,38 +225,49 @@ class _Identity extends StatelessWidget {
 }
 
 /// The store health score, coloured by band.
-class _ScoreChip extends StatelessWidget {
-  const _ScoreChip({required this.score});
-
-  final int score;
+/// Her shop's health at a glance — the same reading as the gauge and the
+/// health page it opens, from [storeHealthProvider]. It used to show the
+/// dashboard's own column, coloured on a ladder of its own, beside a health
+/// card that could say something else. Hidden while the shop is still
+/// provisional: a number there would read as a verdict.
+class _ScoreChip extends ConsumerWidget {
+  const _ScoreChip();
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.atelier;
-    final color = switch (score) {
-      >= 90 => palette.positive,
-      >= 75 => palette.primary,
-      >= 60 => palette.caution,
-      _ => palette.critical,
-    };
+  Widget build(BuildContext context, WidgetRef ref) {
+    final health = ref.watch(storeHealthProvider);
+    if (health == null || health.isProvisional) return const SizedBox.shrink();
+    final color = context.toneColor(health.band.tone);
+    final l10n = context.l10n;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xs, vertical: DsSpacing.xxxs),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: DsRadius.borderPill,
-        border: Border.all(color: color.withValues(alpha: 0.32)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.speed_rounded, size: 11, color: color),
-          DsGaps.hXxxs,
-          Text(
-            '$score',
-            style: context.dsText.micro.bold.tint(color).copyWith(height: 1.1),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: DsSpacing.xs),
+      child: DsScaleAnimations.tapScale(
+        onTap: () => context.push(RoutePaths.sellerHealth),
+        semanticLabel: l10n.healthChipSemantics(
+          health.score,
+          health.band.labelOf(l10n),
+        ),
+        excludeChildSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xs, vertical: DsSpacing.xxxs),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: DsRadius.borderPill,
+            border: Border.all(color: color.withValues(alpha: 0.32)),
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.speed_rounded, size: 11, color: color),
+              DsGaps.hXxxs,
+              Text(
+                '${health.score}',
+                style: context.dsText.micro.bold.tint(color).copyWith(height: 1.1),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

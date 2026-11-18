@@ -5,8 +5,6 @@ import 'package:ohara/core/design_system/foundation/tokens/ds_tone.dart';
 
 // ── Store Performance Score ───────────────────────────────────────────────────
 
-enum StoreGrade { excellent, good, fair, needsWork }
-
 class SellerStoreScore extends Equatable {
   const SellerStoreScore({
     required this.overall,
@@ -28,24 +26,6 @@ class SellerStoreScore extends Equatable {
   final int? responsiveness;
   final int productQuality;
   final double rating;
-
-  /// The band the score falls in. A word, not a string: it was English
-  /// («Excellent») under an Arabic gauge, so the presentation names it.
-  StoreGrade get grade => switch (overall) {
-        >= 90 => StoreGrade.excellent,
-        >= 75 => StoreGrade.good,
-        >= 60 => StoreGrade.fair,
-        _ => StoreGrade.needsWork,
-      };
-
-  /// What the grade *means*. The colour that draws it belongs to the theme,
-  /// so the widget resolves this with `context.toneColor(...)`.
-  DsTone get gradeTone => switch (overall) {
-        >= 90 => DsTone.positive,
-        >= 75 => DsTone.info,
-        >= 60 => DsTone.caution,
-        _ => DsTone.critical,
-      };
 
   @override
   List<Object?> get props => [overall, fulfillment, responsiveness, productQuality];

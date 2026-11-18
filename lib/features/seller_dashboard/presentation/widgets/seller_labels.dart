@@ -1,6 +1,5 @@
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_analytics.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_chart_data.dart';
-import 'package:ohara/features/seller_dashboard/domain/entities/seller_misc.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_orders_summary.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
@@ -37,14 +36,5 @@ extension SellerOrderStatusLabel on SellerOrderStatus {
     SellerOrderStatus.delivered => l10n.orderDelivered,
     SellerOrderStatus.cancelled => l10n.orderCancelled,
     SellerOrderStatus.returned => l10n.orderReturned,
-  };
-}
-
-extension StoreGradeLabel on StoreGrade {
-  String labelOf(AppLocalizations l10n) => switch (this) {
-    StoreGrade.excellent => l10n.sellerGradeExcellent,
-    StoreGrade.good => l10n.sellerGradeGood,
-    StoreGrade.fair => l10n.sellerGradeFair,
-    StoreGrade.needsWork => l10n.sellerGradeNeedsWork,
   };
 }

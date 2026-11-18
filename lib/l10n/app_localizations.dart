@@ -29077,35 +29077,47 @@ abstract class AppLocalizations {
   /// **'My offers'**
   String get myOffers;
 
-  /// Store performance grade, score 90 and above
-  ///
-  /// In en, this message translates to:
-  /// **'Excellent'**
-  String get sellerGradeExcellent;
-
-  /// Store performance grade, score 75 to 89
-  ///
-  /// In en, this message translates to:
-  /// **'Good'**
-  String get sellerGradeGood;
-
-  /// Store performance grade, score 60 to 74
-  ///
-  /// In en, this message translates to:
-  /// **'Fair'**
-  String get sellerGradeFair;
-
-  /// Store performance grade, below 60
-  ///
-  /// In en, this message translates to:
-  /// **'Needs work'**
-  String get sellerGradeNeedsWork;
-
   /// Line above the seller sales chart: the total of the plotted period and the value of its highest point
   ///
   /// In en, this message translates to:
   /// **'{total} in this view · peak {peak}'**
   String sellerBenchPatternSummary(String total, String peak);
+
+  /// Store health band, score 88 and above
+  ///
+  /// In en, this message translates to:
+  /// **'Exemplary'**
+  String get healthBandExemplary;
+
+  /// Store health band, score 74 to 87
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get healthBandStrong;
+
+  /// Store health band, score 58 to 73
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get healthBandSteady;
+
+  /// Store health band, below 58
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get healthBandAtRisk;
+
+  /// Store health band when there is not yet enough history to judge
+  ///
+  /// In en, this message translates to:
+  /// **'Getting to know you'**
+  String get healthBandBuilding;
+
+  /// Screen-reader label of the store-health chip in the seller header
+  ///
+  /// In en, this message translates to:
+  /// **'Store health {score}, {band}. Open store health'**
+  String healthChipSemantics(int score, String band);
 }
 
 class _AppLocalizationsDelegate

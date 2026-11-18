@@ -18555,22 +18555,6 @@
   "@myOffers": {
     "description": "Seller screen and menu row for sale prices and discount codes"
   },
-  "sellerGradeExcellent": "Excellent",
-  "@sellerGradeExcellent": {
-    "description": "Store performance grade, score 90 and above"
-  },
-  "sellerGradeGood": "Good",
-  "@sellerGradeGood": {
-    "description": "Store performance grade, score 75 to 89"
-  },
-  "sellerGradeFair": "Fair",
-  "@sellerGradeFair": {
-    "description": "Store performance grade, score 60 to 74"
-  },
-  "sellerGradeNeedsWork": "Needs work",
-  "@sellerGradeNeedsWork": {
-    "description": "Store performance grade, below 60"
-  },
   "sellerBenchPatternSummary": "{total} in this view · peak {peak}",
   "@sellerBenchPatternSummary": {
     "description": "Line above the seller sales chart: the total of the plotted period and the value of its highest point",
@@ -18579,6 +18563,38 @@
         "type": "String"
       },
       "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBandExemplary": "Exemplary",
+  "@healthBandExemplary": {
+    "description": "Store health band, score 88 and above"
+  },
+  "healthBandStrong": "Strong",
+  "@healthBandStrong": {
+    "description": "Store health band, score 74 to 87"
+  },
+  "healthBandSteady": "Steady",
+  "@healthBandSteady": {
+    "description": "Store health band, score 58 to 73"
+  },
+  "healthBandAtRisk": "Needs attention",
+  "@healthBandAtRisk": {
+    "description": "Store health band, below 58"
+  },
+  "healthBandBuilding": "Getting to know you",
+  "@healthBandBuilding": {
+    "description": "Store health band when there is not yet enough history to judge"
+  },
+  "healthChipSemantics": "Store health {score}, {band}. Open store health",
+  "@healthChipSemantics": {
+    "description": "Screen-reader label of the store-health chip in the seller header",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "band": {
         "type": "String"
       }
     }

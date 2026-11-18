@@ -468,6 +468,8 @@ class _PathStopView extends StatelessWidget {
   final SellerAtelierPalette palette;
   final VoidCallback? onTap;
 
+  static const double _sealSize = 22;
+
   @override
   Widget build(BuildContext context) {
     final lit = station.lit;
@@ -495,33 +497,53 @@ class _PathStopView extends StatelessWidget {
       ),
     );
 
+    // The stage's icon rides on its stop as a small seal, so the name below
+    // has the whole column. Set beside the name, it took a fifth of a narrow
+    // column: «جاهزة للشحن» broke onto two lines with the icon floating
+    // between them, the only stage on the path that did.
+    final seal = Container(
+      width: _sealSize,
+      height: _sealSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: palette.surface,
+        border: Border.all(color: lit ? DsColors.gold200 : palette.line),
+      ),
+      child: Icon(
+        station.icon,
+        size: DsSizes.iconXxs,
+        color: lit ? palette.primary : palette.muted,
+      ),
+    );
+
     final content = Column(
       children: [
-        point,
-        DsGaps.vXs,
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        // The stop stays centred on its column, so the dashed path still
+        // runs through every centre; the seal overhangs its lower corner.
+        Stack(
+          clipBehavior: Clip.none,
           children: [
-            Icon(
-              station.icon,
-              size: DsSizes.iconXs,
-              color: lit ? palette.primary : palette.muted,
-            ),
-            DsGaps.hXxs,
-            Flexible(
-              child: Text(
-                station.label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    (lit
-                            ? context.dsText.labelStrong
-                            : context.dsText.labelMedium)
-                        .tint(lit ? palette.ink : palette.muted),
-              ),
+            point,
+            PositionedDirectional(
+              bottom: -DsSpacing.xxs,
+              end: -DsSpacing.xxs,
+              child: seal,
             ),
           ],
+        ),
+        DsGaps.vSm,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xxxs),
+          child: Text(
+            station.label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style:
+                (lit ? context.dsText.labelStrong : context.dsText.labelMedium)
+                    .tint(lit ? palette.ink : palette.muted),
+          ),
         ),
       ],
     );

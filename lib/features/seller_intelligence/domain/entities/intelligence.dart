@@ -67,6 +67,19 @@ enum HealthBand {
     _ => HealthBand.building,
   };
 
+  /// The band a bare score falls in, for a figure that arrived without one.
+  ///
+  /// Mirrors `HEALTH_BANDS` in the API's `intelligence.constants.ts`. The
+  /// dashboard gauge, the header chip and the health page used three
+  /// different ladders (88, 90, and 90/75/60), so one shop read «مثالية» on
+  /// one card and «جيد» on the next.
+  static HealthBand forScore(num score) => switch (score) {
+    >= 88 => HealthBand.exemplary,
+    >= 74 => HealthBand.strong,
+    >= 58 => HealthBand.steady,
+    _ => HealthBand.atRisk,
+  };
+
   /// Whether this band is a measurement or an admission that there is not
   /// enough history yet. The screen says so out loud rather than showing a
   /// number that looks like a verdict.

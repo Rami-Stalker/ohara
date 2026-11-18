@@ -911,23 +911,44 @@ export class ReputationService {
     // So the existing value is read back rather than overwritten. `null` is
     // the honest answer for a shop nobody has messaged yet, and the composite
     // below renormalises without it rather than substituting a number.
-    const existing = await this.prisma.sellerReputation.findUnique({
-      where: { sellerId },
-      select: { responseScore: true },
-    });
+    const [existing, healthMeasured] = await Promise.all([
+      this.prisma.sellerReputation.findUnique({
+        where: { sellerId },
+        select: {
+          responseScore: true,
+          performanceScore: true,
+          fulfillmentScore: true,
+          customerSatisfactionScore: true,
+        },
+      }),
+      // Once Seller Intelligence has measured the shop, the composite is
+      // hers to own. This method runs on every review; it used to overwrite
+      // the health score with the older formula below, so the dashboard's
+      // gauge and the health page showed two different numbers for the same
+      // shop depending on which had written last.
+      this.prisma.sellerHealthSnapshot
+        .findFirst({ where: { sellerId }, select: { id: true } })
+        .then(Boolean),
+    ]);
     const responseScore = existing?.responseScore ?? null;
+    const healthOwned = healthMeasured && existing !== null;
 
-    const performanceScore = this.round(
-      responseScore === null
-        ? // Without a measured response score the remaining components carry
-          // the whole weight, scaled up so a shop is not silently docked ten
-          // points for a conversation that never happened.
-          (reviewScore + fulfillmentScore * 0.2) / 0.9
-        : reviewScore + fulfillmentScore * 0.2 + responseScore * 0.1,
-    );
-    const customerSatisfactionScore = this.round(
-      averageRating === 0 ? 0 : averageRating * 20,
-    );
+    const performanceScore = healthOwned
+      ? existing.performanceScore
+      : this.round(
+          responseScore === null
+            ? // Without a measured response score the remaining components
+              // carry the whole weight, scaled up so a shop is not silently
+              // docked ten points for a conversation that never happened.
+              (reviewScore + fulfillmentScore * 0.2) / 0.9
+            : reviewScore + fulfillmentScore * 0.2 + responseScore * 0.1,
+        );
+    const customerSatisfactionScore = healthOwned
+      ? existing.customerSatisfactionScore
+      : this.round(averageRating === 0 ? 0 : averageRating * 20);
+    const fulfillmentWritten = healthOwned
+      ? existing.fulfillmentScore
+      : this.round(fulfillmentScore);
     const topSellerTier = this.programTier(
       performanceScore,
       reviews._count._all,
@@ -946,7 +967,7 @@ export class ReputationService {
         // Only written when it was measured. Writing a null through as a zero
         // would put a fabricated number back on the row by another route.
         ...(responseScore === null ? {} : { responseScore }),
-        fulfillmentScore: this.round(fulfillmentScore),
+        fulfillmentScore: fulfillmentWritten,
         topSellerTier,
         trustedStatus,
         calculatedAt: new Date(),

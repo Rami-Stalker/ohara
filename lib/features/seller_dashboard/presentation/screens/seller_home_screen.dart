@@ -11,7 +11,6 @@ import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_conv
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_goals_widget.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_header.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_recent_reviews_widget.dart';
-import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_store_score_widget.dart';
 import 'package:ohara/features/seller_intelligence/presentation/widgets/intelligence_entry_card.dart';
 import 'package:ohara/features/store_ads/presentation/widgets/ads_entry_card.dart';
 
@@ -27,7 +26,7 @@ import 'package:ohara/features/store_ads/presentation/widgets/ads_entry_card.dar
 /// sells and what is running out, each piece with a gift tag; and the rhythm
 /// of sales as a satin ribbon.
 ///
-/// The older panels (store health, funnel, insights, reviews, goals) follow
+/// The older panels (funnel, insights, reviews, goals) follow
 /// under «المزيد عن متجركِ»: still there, no longer in the way.
 class SellerHomeScreen extends ConsumerWidget {
   const SellerHomeScreen({super.key});
@@ -102,9 +101,11 @@ class SellerHomeScreen extends ConsumerWidget {
         section(6, AtelierHeading(title: l10n.sellerBenchMoreTitle)),
         const _Gap(small: true),
         // The other widgets carry their own side padding.
+        // Her shop's health lives on this card, with its dial. The gauge that
+        // used to follow it showed a second score for the same shop; it now
+        // stands on her store page, reading the same number.
         const _More(child: IntelligenceEntryCard()),
         const _More(child: SellerMarketEntryCard()),
-        const _More(child: SellerStoreScoreWidget()),
         const _More(child: SellerConversionMetricsWidget()),
         const _More(child: SellerAiInsightsWidget()),
         const _More(child: SellerRecentReviewsWidget()),
