@@ -829,6 +829,9 @@ String adminStatusLabel(AppLocalizations l10n, String token) {
     'NEEDS_MORE_DOCUMENTS' => l10n.verificationStatusNeedsMoreDocuments,
     'NEEDS_MORE_INFO' => l10n.verificationStatusNeedsMoreInfo,
     'SUSPENDED' => l10n.verificationStatusSuspended,
+    'REVOKED' => l10n.adminStatusRevoked,
+    'VERIFIED' => l10n.adminStatusVerified,
+    'WITHDRAWN' => l10n.adminStatusWithdrawn,
     'LOW' => l10n.adminPriorityLow,
     'NORMAL' => l10n.adminPriorityNormal,
     'HIGH' => l10n.adminPriorityHigh,
@@ -941,8 +944,18 @@ String adminRecordTitle(
       _ => record.title,
     };
   }
+  if (section == 'settings') return adminSettingName(l10n, record.title);
   if (section != 'audit') return record.title;
-  return switch (record.title) {
+  return adminAuditActionLabel(l10n, record.title);
+}
+
+/// The audit log's action code, in words.
+///
+/// Shared by the audit screen and the «خيط اليوم» thread on the console's
+/// home, which used to print the code itself — `support_ticket_claimed` in the
+/// middle of an Arabic page.
+String adminAuditActionLabel(AppLocalizations l10n, String action) {
+  return switch (action) {
     'login' => l10n.adminAuditLogin,
     'logout' => l10n.adminAuditLogout,
     'logout_all' => l10n.adminAuditLogoutAll,
@@ -975,15 +988,87 @@ String adminRecordTitle(
     'admin_revoke_sessions' => l10n.adminAuditRevokeSessions,
     'cool_off_started' => l10n.adminAuditCoolOffStarted,
     'review_seller_verification' => l10n.adminAuditReviewSellerVerification,
+    'account_verification_decided' => l10n.adminAuditAccountVerificationDecided,
+    'user_suspension_lifted' => l10n.adminAuditUserSuspensionLifted,
+    'approval_requested' => l10n.adminAuditApprovalRequested,
+    'approval_granted' => l10n.adminAuditApprovalGranted,
+    'approval_withdrawn' => l10n.adminAuditApprovalWithdrawn,
+    'approval_refused' => l10n.adminAuditApprovalRefused,
+    'order_cancelled_by_support' => l10n.adminAuditOrderCancelledBySupport,
+    'order_refund_retried' => l10n.adminAuditOrderRefundRetried,
+    'password_replaced' => l10n.adminAuditPasswordReplaced,
+    'password_enabled' => l10n.adminAuditPasswordEnabled,
+    'update_account' => l10n.adminAuditAccountUpdated,
+    'account_deleted' => l10n.adminAuditAccountDeleted,
+    'payout.status_changed' => l10n.adminAuditPayoutStatusChanged,
+    'payout.account_changed' => l10n.adminAuditPayoutAccountChanged,
+    'fx.rate_published' => l10n.adminAuditRatePublished,
+    'fx.rate_rejected' => l10n.adminAuditRateRejected,
+    'dispute.opened' => l10n.adminAuditDisputeOpened,
+    'dispute.decided' => l10n.adminAuditDisputeDecided,
+    'order.cancellation_refunded' => l10n.adminAuditCancellationRefunded,
+    'return.refunded' => l10n.adminAuditReturnRefunded,
+    'courier.cash_settled' => l10n.adminAuditCourierCashSettled,
+    'payment.transfer_confirmed' => l10n.adminAuditTransferConfirmed,
+    'payment.transfer_rejected' => l10n.adminAuditTransferRejected,
+    'ledger.manual_entry' => l10n.adminAuditManualLedgerEntry,
+    'commission.rule_changed' => l10n.adminAuditCommissionRuleChanged,
+    'commission_rule_created' => l10n.adminAuditCommissionRuleCreated,
+    'commission_ledger_updated' => l10n.adminAuditCommissionLedgerUpdated,
+    'cod_confirmation_satisfied' => l10n.adminAuditCodConfirmationSatisfied,
+    'cod_assurance_required' => l10n.adminAuditCodAssuranceRequired,
+    'content_reports_dismissed' => l10n.adminAuditContentReportsDismissed,
+    'audit_log_exported' => l10n.adminAuditLogExported,
+    'moderation_case_decided' => l10n.adminAuditModerationCaseDecided,
+    'product_curated' => l10n.adminAuditProductCurated,
+    'report_decided' => l10n.adminAuditReportDecided,
+    'support_ticket_claimed' => l10n.adminAuditSupportTicketClaimed,
+    'support_ticket_released' => l10n.adminAuditSupportTicketReleased,
+    'support_ticket_updated' => l10n.adminAuditSupportTicketUpdated,
+    'system_setting_changed' => l10n.adminAuditSystemSettingChanged,
+    'user_access_changed' => l10n.adminAuditUserAccessChanged,
+    'user_role_changed' => l10n.adminAuditUserRoleChanged,
+    'campaign_created' => l10n.adminAuditCampaignCreated,
+    'campaign_run' => l10n.adminAuditCampaignRun,
+    'campaign_status_changed' => l10n.adminAuditCampaignStatusChanged,
+    'notification_dispatched' => l10n.adminAuditNotificationDispatched,
+    'transport_route_updated' => l10n.adminAuditTransportRouteUpdated,
     // Logged from the request itself: «PATCH /admin/…». The line stays in the
     // record's details, where an operator investigating it will look.
     // l10n-ignore: a pattern for HTTP methods, not copy
     final code when RegExp(r'^(GET|POST|PUT|PATCH|DELETE) /').hasMatch(code) =>
       l10n.adminAuditAdminRequest,
-    // A new action still shows, as its code, until it is named here.
-    _ => record.title,
+    // An action the console has not been taught yet. Never the code itself:
+    // an operator reading Arabic is not helped by `foo_bar_changed`. The code
+    // stays in the record's details for whoever needs it.
+    _ => l10n.adminAuditOtherAction,
   };
 }
+
+/// A system setting's key, named for the operator who changes it.
+String adminSettingName(AppLocalizations l10n, String key) => switch (key) {
+  'feed.ranking_enabled' => l10n.adminSettingRankingEnabled,
+  'feed.ranking_weights' => l10n.adminSettingRankingWeights,
+  'promotions.payment_instructions' => l10n.adminSettingPaymentInstructions,
+  'promotions.min_daily_fee_syp' => l10n.adminSettingMinDailyFee,
+  'promotions.rate_card_syp' => l10n.adminSettingRateCard,
+  'promotions.plan_prices_syp' => l10n.adminSettingPlanPrices,
+  // A setting created by hand from the console: its key is the only name it
+  // has, and the operator who made it chose it.
+  _ => key,
+};
+
+/// What a known system setting controls, or null when the console does not
+/// know the key.
+String? adminSettingHint(AppLocalizations l10n, String key) => switch (key) {
+  'feed.ranking_enabled' => l10n.adminSettingRankingEnabledHint,
+  'feed.ranking_weights' => l10n.adminSettingRankingWeightsHint,
+  'promotions.payment_instructions' => l10n.adminSettingPaymentInstructionsHint,
+  'promotions.min_daily_fee_syp' => l10n.adminSettingMinDailyFeeHint,
+  'promotions.rate_card_syp' => l10n.adminSettingRateCardHint,
+  'promotions.plan_prices_syp' => l10n.adminSettingPlanPricesHint,
+  _ => null,
+};
 
 /// The line under a record's title, with the codes it may carry named.
 String adminRecordSubtitle(
@@ -999,6 +1084,19 @@ String adminRecordSubtitle(
   ].where((part) => part.isNotEmpty).join(' · '),
   ('audit', 'auth') => l10n.adminAuditAreaAuth,
   ('audit', 'account') => l10n.adminAuditAreaAccount,
+  ('audit', 'admin') => l10n.adminAuditAreaAdmin,
+  ('audit', 'finance') => l10n.adminAuditAreaFinance,
+  ('audit', 'order' || 'orders') => l10n.adminAuditAreaOrder,
+  ('audit', 'seller' || 'seller_verification') => l10n.adminAuditAreaSeller,
+  ('audit', 'privacy') => l10n.adminAuditAreaPrivacy,
+  ('audit', 'verification') => l10n.adminAuditAreaVerification,
+  // The value, printed raw, is JSON — a line of braces under every setting.
+  // What the setting is *for* is what she needs to read on the row; the value
+  // itself is in the detail sheet, laid out as fields.
+  ('settings', _) =>
+    record.field('sensitive') == 'true'
+        ? l10n.adminSettingSensitiveValue
+        : adminSettingHint(l10n, record.title) ?? '',
   ('reports', 'sales') => l10n.adminReportTypeSales,
   ('reports', 'sellers') => l10n.adminReportTypeSellers,
   ('reports', 'content') => l10n.adminReportTypeContent,

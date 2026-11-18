@@ -19580,6 +19580,414 @@ abstract class AppLocalizations {
   /// **'Admin action'**
   String get adminAuditAdminRequest;
 
+  /// Status of an account verification that was granted and later withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get adminStatusRevoked;
+
+  /// Status: verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get adminStatusVerified;
+
+  /// Status: an approval request withdrawn by its requester.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get adminStatusWithdrawn;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account verification decided'**
+  String get adminAuditAccountVerificationDecided;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account suspension lifted'**
+  String get adminAuditUserSuspensionLifted;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval requested'**
+  String get adminAuditApprovalRequested;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval granted'**
+  String get adminAuditApprovalGranted;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval request withdrawn'**
+  String get adminAuditApprovalWithdrawn;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval refused'**
+  String get adminAuditApprovalRefused;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled by support'**
+  String get adminAuditOrderCancelledBySupport;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Order refund retried'**
+  String get adminAuditOrderRefundRetried;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get adminAuditPasswordReplaced;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Password enabled'**
+  String get adminAuditPasswordEnabled;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details updated'**
+  String get adminAuditAccountUpdated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get adminAuditAccountDeleted;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout status changed'**
+  String get adminAuditPayoutStatusChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout account changed'**
+  String get adminAuditPayoutAccountChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange rate published'**
+  String get adminAuditRatePublished;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange rate rejected'**
+  String get adminAuditRateRejected;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute opened'**
+  String get adminAuditDisputeOpened;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute decided'**
+  String get adminAuditDisputeDecided;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled order refunded'**
+  String get adminAuditCancellationRefunded;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Return refunded'**
+  String get adminAuditReturnRefunded;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier cash settled'**
+  String get adminAuditCourierCashSettled;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer confirmed'**
+  String get adminAuditTransferConfirmed;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer rejected'**
+  String get adminAuditTransferRejected;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual ledger entry'**
+  String get adminAuditManualLedgerEntry;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rule changed'**
+  String get adminAuditCommissionRuleChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rule created'**
+  String get adminAuditCommissionRuleCreated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission entry updated'**
+  String get adminAuditCommissionLedgerUpdated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash-on-delivery confirmed'**
+  String get adminAuditCodConfirmationSatisfied;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash-on-delivery deposit required'**
+  String get adminAuditCodAssuranceRequired;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Content reports dismissed'**
+  String get adminAuditContentReportsDismissed;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log exported'**
+  String get adminAuditLogExported;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderation case decided'**
+  String get adminAuditModerationCaseDecided;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Product curated'**
+  String get adminAuditProductCurated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Report decided'**
+  String get adminAuditReportDecided;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Support ticket claimed'**
+  String get adminAuditSupportTicketClaimed;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Support ticket released'**
+  String get adminAuditSupportTicketReleased;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Support ticket updated'**
+  String get adminAuditSupportTicketUpdated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'System setting changed'**
+  String get adminAuditSystemSettingChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account access changed'**
+  String get adminAuditUserAccessChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Account role changed'**
+  String get adminAuditUserRoleChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification campaign created'**
+  String get adminAuditCampaignCreated;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification campaign sent'**
+  String get adminAuditCampaignRun;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign status changed'**
+  String get adminAuditCampaignStatusChanged;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification sent'**
+  String get adminAuditNotificationDispatched;
+
+  /// Audit log action.
+  ///
+  /// In en, this message translates to:
+  /// **'Code delivery route updated'**
+  String get adminAuditTransportRouteUpdated;
+
+  /// Audit log action the console has no name for yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded action'**
+  String get adminAuditOtherAction;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get adminAuditAreaAdmin;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get adminAuditAreaFinance;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get adminAuditAreaOrder;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get adminAuditAreaSeller;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get adminAuditAreaPrivacy;
+
+  /// Audit log area.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get adminAuditAreaVerification;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked feed'**
+  String get adminSettingRankingEnabled;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the feed and reels are ordered by relevance rather than by date.'**
+  String get adminSettingRankingEnabledHint;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed ranking weights'**
+  String get adminSettingRankingWeights;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'How much each signal counts when ordering the feed.'**
+  String get adminSettingRankingWeightsHint;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad payment instructions'**
+  String get adminSettingPaymentInstructions;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Where boutiques send money when paying for an ad plan.'**
+  String get adminSettingPaymentInstructionsHint;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum daily ad fee'**
+  String get adminSettingMinDailyFee;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'The lowest daily price of any ad placement, in SYP.'**
+  String get adminSettingMinDailyFeeHint;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad rate card'**
+  String get adminSettingRateCard;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily price of each ad placement, in SYP.'**
+  String get adminSettingRateCardHint;
+
+  /// System setting name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad plan prices'**
+  String get adminSettingPlanPrices;
+
+  /// System setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Price of each store ad plan, in SYP.'**
+  String get adminSettingPlanPricesHint;
+
+  /// Subtitle for a sensitive system setting whose value is not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden value'**
+  String get adminSettingSensitiveValue;
+
   /// Her first name on its own line in the home hero, before the question.
   ///
   /// In en, this message translates to:

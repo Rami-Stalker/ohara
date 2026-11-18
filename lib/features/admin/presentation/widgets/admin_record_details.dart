@@ -40,6 +40,12 @@ class AdminRecordDetails extends StatelessWidget {
     'password_hash',
     'token',
     'secret',
+    // The audit chain's bookkeeping: a sequence number and a hash. Proof the
+    // log was not edited, checked by the integrity screen — not something an
+    // operator reads.
+    'chain_seq',
+    'row_hash',
+    'prev_hash',
   };
 
   @override
@@ -166,7 +172,9 @@ class _GroupHeading extends StatelessWidget {
 String adminFieldLabel(BuildContext context, String key) {
   final arabic = context.l10n.localeName.startsWith('ar');
   if (!arabic) return _humanise(key);
-  return _arabicFieldLabels[key] ?? _humanise(key);
+  return _arabicFieldLabels[key] ??
+      _arabicFieldLabels[key.toUpperCase()] ??
+      _humanise(key);
 }
 
 const Map<String, String> _arabicFieldLabels = {
@@ -280,6 +288,45 @@ const Map<String, String> _arabicFieldLabels = {
   'live_stock': 'المخزون المتاح',
   'min_price_syp': 'أقل سعر',
   'max_price_syp': 'أعلى سعر',
+  'outcome': 'النتيجة',
+  'actor_name': 'المنفّذة',
+  'target_type': 'نوع الهدف',
+  'ip_address': 'عنوان IP',
+  'user_agent': 'الجهاز',
+  'sensitive': 'حسّاس',
+  'updated_by': 'عدّلها',
+  'changed_by': 'عدّلها',
+  'feed': 'المنشورات',
+  'reels': 'الريلز',
+  'follow': 'المتابعة',
+  'affinity': 'القرب من الحساب',
+  'interest': 'الاهتمام',
+  'engagement': 'التفاعل',
+  'momentum': 'الزخم',
+  'commerce': 'الشراء',
+  'quality': 'الجودة',
+  'watch': 'المشاهدة',
+  'base': 'الأساس',
+  'halfLifeHours': 'عمر المنشور (ساعات)',
+  'freshnessFloor': 'أدنى حداثة',
+  'exploreEvery': 'اكتشاف كل',
+  'SEARCH': 'البحث',
+  'CATEGORY': 'صفحة الفئة',
+  'FEED_TOP': 'أعلى المنشورات',
+  'HOME_SPOTLIGHT': 'واجهة الرئيسية',
+  'FREE': 'مجانية',
+  'SILVER': 'فضية',
+  'GOLD': 'ذهبية',
+  'DIAMOND': 'ماسية',
+  'COD': 'الدفع عند الاستلام',
+  'COURIER_COLLECT': 'التحصيل عبر المندوب',
+  'SYRIATEL_CASH': 'سيريتل كاش',
+  'MTN_CASH': 'MTN كاش',
+  'SHAM_CASH': 'شام كاش',
+  'BANK_CARD': 'بطاقة مصرفية',
+  'BANK_TRANSFER': 'تحويل مصرفي',
+  'HAWALA': 'حوالة',
+  'PLATFORM_WALLET': 'محفظة المنصة',
 };
 
 /// Fields whose value is an enum the console already knows how to say.
@@ -294,6 +341,15 @@ const _sellerLevels = <String, String>{
   'BASIC': 'أساسية',
   'VERIFIED': 'موثّقة',
   'PREMIUM': 'مميّزة',
+};
+
+/// How an audited attempt ended, as the server records it.
+const _arabicOutcomes = <String, String>{
+  'success': 'نجح',
+  'failure': 'فشل',
+  'failed': 'فشل',
+  'refused': 'انرفض',
+  'denied': 'انرفض',
 };
 
 const _enumFields = <String>{
@@ -346,6 +402,18 @@ String adminFieldValue(BuildContext context, String key, Object value) {
   }
 
   final text = value.toString();
+
+  // An audit line's action is a code — `support_ticket_claimed`. Named where
+  // the console knows the name; otherwise the code is the only honest answer.
+  if (key == 'action') {
+    final label = adminAuditActionLabel(context.l10n, text);
+    if (label != context.l10n.adminAuditOtherAction) return label;
+    return text;
+  }
+  if (key == 'outcome' && context.l10n.localeName.startsWith('ar')) {
+    final outcome = _arabicOutcomes[text.toLowerCase()];
+    if (outcome != null) return outcome;
+  }
 
   // A timestamp is only useful once it is in her calendar.
   final parsed = DateTime.tryParse(text);

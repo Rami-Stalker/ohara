@@ -11380,6 +11380,210 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAuditAdminRequest => 'Admin action';
 
   @override
+  String get adminStatusRevoked => 'Revoked';
+
+  @override
+  String get adminStatusVerified => 'Verified';
+
+  @override
+  String get adminStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get adminAuditAccountVerificationDecided => 'Account verification decided';
+
+  @override
+  String get adminAuditUserSuspensionLifted => 'Account suspension lifted';
+
+  @override
+  String get adminAuditApprovalRequested => 'Approval requested';
+
+  @override
+  String get adminAuditApprovalGranted => 'Approval granted';
+
+  @override
+  String get adminAuditApprovalWithdrawn => 'Approval request withdrawn';
+
+  @override
+  String get adminAuditApprovalRefused => 'Approval refused';
+
+  @override
+  String get adminAuditOrderCancelledBySupport => 'Order cancelled by support';
+
+  @override
+  String get adminAuditOrderRefundRetried => 'Order refund retried';
+
+  @override
+  String get adminAuditPasswordReplaced => 'Password changed';
+
+  @override
+  String get adminAuditPasswordEnabled => 'Password enabled';
+
+  @override
+  String get adminAuditAccountUpdated => 'Account details updated';
+
+  @override
+  String get adminAuditAccountDeleted => 'Account deleted';
+
+  @override
+  String get adminAuditPayoutStatusChanged => 'Payout status changed';
+
+  @override
+  String get adminAuditPayoutAccountChanged => 'Payout account changed';
+
+  @override
+  String get adminAuditRatePublished => 'Exchange rate published';
+
+  @override
+  String get adminAuditRateRejected => 'Exchange rate rejected';
+
+  @override
+  String get adminAuditDisputeOpened => 'Dispute opened';
+
+  @override
+  String get adminAuditDisputeDecided => 'Dispute decided';
+
+  @override
+  String get adminAuditCancellationRefunded => 'Cancelled order refunded';
+
+  @override
+  String get adminAuditReturnRefunded => 'Return refunded';
+
+  @override
+  String get adminAuditCourierCashSettled => 'Courier cash settled';
+
+  @override
+  String get adminAuditTransferConfirmed => 'Transfer confirmed';
+
+  @override
+  String get adminAuditTransferRejected => 'Transfer rejected';
+
+  @override
+  String get adminAuditManualLedgerEntry => 'Manual ledger entry';
+
+  @override
+  String get adminAuditCommissionRuleChanged => 'Commission rule changed';
+
+  @override
+  String get adminAuditCommissionRuleCreated => 'Commission rule created';
+
+  @override
+  String get adminAuditCommissionLedgerUpdated => 'Commission entry updated';
+
+  @override
+  String get adminAuditCodConfirmationSatisfied => 'Cash-on-delivery confirmed';
+
+  @override
+  String get adminAuditCodAssuranceRequired => 'Cash-on-delivery deposit required';
+
+  @override
+  String get adminAuditContentReportsDismissed => 'Content reports dismissed';
+
+  @override
+  String get adminAuditLogExported => 'Audit log exported';
+
+  @override
+  String get adminAuditModerationCaseDecided => 'Moderation case decided';
+
+  @override
+  String get adminAuditProductCurated => 'Product curated';
+
+  @override
+  String get adminAuditReportDecided => 'Report decided';
+
+  @override
+  String get adminAuditSupportTicketClaimed => 'Support ticket claimed';
+
+  @override
+  String get adminAuditSupportTicketReleased => 'Support ticket released';
+
+  @override
+  String get adminAuditSupportTicketUpdated => 'Support ticket updated';
+
+  @override
+  String get adminAuditSystemSettingChanged => 'System setting changed';
+
+  @override
+  String get adminAuditUserAccessChanged => 'Account access changed';
+
+  @override
+  String get adminAuditUserRoleChanged => 'Account role changed';
+
+  @override
+  String get adminAuditCampaignCreated => 'Notification campaign created';
+
+  @override
+  String get adminAuditCampaignRun => 'Notification campaign sent';
+
+  @override
+  String get adminAuditCampaignStatusChanged => 'Campaign status changed';
+
+  @override
+  String get adminAuditNotificationDispatched => 'Notification sent';
+
+  @override
+  String get adminAuditTransportRouteUpdated => 'Code delivery route updated';
+
+  @override
+  String get adminAuditOtherAction => 'Recorded action';
+
+  @override
+  String get adminAuditAreaAdmin => 'Administration';
+
+  @override
+  String get adminAuditAreaFinance => 'Finance';
+
+  @override
+  String get adminAuditAreaOrder => 'Orders';
+
+  @override
+  String get adminAuditAreaSeller => 'Store';
+
+  @override
+  String get adminAuditAreaPrivacy => 'Privacy';
+
+  @override
+  String get adminAuditAreaVerification => 'Verification';
+
+  @override
+  String get adminSettingRankingEnabled => 'Ranked feed';
+
+  @override
+  String get adminSettingRankingEnabledHint => 'Whether the feed and reels are ordered by relevance rather than by date.';
+
+  @override
+  String get adminSettingRankingWeights => 'Feed ranking weights';
+
+  @override
+  String get adminSettingRankingWeightsHint => 'How much each signal counts when ordering the feed.';
+
+  @override
+  String get adminSettingPaymentInstructions => 'Ad payment instructions';
+
+  @override
+  String get adminSettingPaymentInstructionsHint => 'Where boutiques send money when paying for an ad plan.';
+
+  @override
+  String get adminSettingMinDailyFee => 'Minimum daily ad fee';
+
+  @override
+  String get adminSettingMinDailyFeeHint => 'The lowest daily price of any ad placement, in SYP.';
+
+  @override
+  String get adminSettingRateCard => 'Ad rate card';
+
+  @override
+  String get adminSettingRateCardHint => 'Daily price of each ad placement, in SYP.';
+
+  @override
+  String get adminSettingPlanPrices => 'Ad plan prices';
+
+  @override
+  String get adminSettingPlanPricesHint => 'Price of each store ad plan, in SYP.';
+
+  @override
+  String get adminSettingSensitiveValue => 'Hidden value';
+
+  @override
   String homeAuraAddress(String name) {
     return '$name,';
   }

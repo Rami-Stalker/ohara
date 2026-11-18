@@ -156,7 +156,18 @@ String? authGuard(BuildContext context, GoRouterState state, AuthState auth) {
   final isPublic = _publicRoutes.contains(pattern);
   final isAuthenticated = auth.isAuthenticated;
 
+  final isSellerToolRoute = _matchesRouteGroup(location, _sellerToolRoutes);
+
   if (!isAuthenticated && !isPublic) {
+    // A store's own tools are not a place to come back to after signing in.
+    // Signing out of the seller account leaves the app standing on her store
+    // page; carrying that as `from` handed it to whoever signed in next — an
+    // administrator on the same phone opened the console on the seller's
+    // home, drawn inside the admin frame. Without `from`, the next account
+    // lands on its own home.
+    if (isSellerToolRoute || location.startsWith(RoutePaths.admin)) {
+      return RoutePaths.authRequired;
+    }
     final from = Uri.encodeComponent(state.uri.toString());
     return '${RoutePaths.authRequired}?from=$from';
   }
@@ -201,10 +212,19 @@ String? authGuard(BuildContext context, GoRouterState state, AuthState auth) {
 
   // Seller tools are explicit so `/seller-verification` remains available to
   // customers who are applying for seller access.
-  final isSellerToolRoute = _matchesRouteGroup(location, _sellerToolRoutes);
   // A team member with a shop open works its tools; the server checks her
   // role on every request.
   final actingForShop = StoreActingContext.storeId != null;
+
+  // The store's home is the seller's front door, not anyone else's. Staff may
+  // open a seller tool on purpose, but arriving on the seller dashboard means
+  // something carried her there — and she should be at her own home.
+  if (isAuthenticated &&
+      location == RoutePaths.sellerDashboard &&
+      experience.defaultPath != RoutePaths.sellerDashboard &&
+      !actingForShop) {
+    return experience.defaultPath;
+  }
   if (isSellerToolRoute && !_canUseSellerTools(role) && !actingForShop) {
     return RoutePaths.home;
   }
