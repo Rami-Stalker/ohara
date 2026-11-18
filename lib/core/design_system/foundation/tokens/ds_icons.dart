@@ -46,5 +46,6 @@ abstract final class DsIcons {
   /// The lotus — marks everything the AI stylist and smart features do.
   static const IconData lotus = IconData(0xE002, fontFamily: _brandFont);
 
+  // l10n-ignore: the font family registered in pubspec.yaml, not copy.
   static const String _brandFont = 'ReemIcons';
 }
