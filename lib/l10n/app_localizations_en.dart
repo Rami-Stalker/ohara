@@ -11389,7 +11389,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminStatusWithdrawn => 'Withdrawn';
 
   @override
-  String get adminAuditAccountVerificationDecided => 'Account verification decided';
+  String get adminAuditAccountVerificationDecided =>
+      'Account verification decided';
 
   @override
   String get adminAuditUserSuspensionLifted => 'Account suspension lifted';
@@ -11473,7 +11474,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAuditCodConfirmationSatisfied => 'Cash-on-delivery confirmed';
 
   @override
-  String get adminAuditCodAssuranceRequired => 'Cash-on-delivery deposit required';
+  String get adminAuditCodAssuranceRequired =>
+      'Cash-on-delivery deposit required';
 
   @override
   String get adminAuditContentReportsDismissed => 'Content reports dismissed';
@@ -11548,37 +11550,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSettingRankingEnabled => 'Ranked feed';
 
   @override
-  String get adminSettingRankingEnabledHint => 'Whether the feed and reels are ordered by relevance rather than by date.';
+  String get adminSettingRankingEnabledHint =>
+      'Whether the feed and reels are ordered by relevance rather than by date.';
 
   @override
   String get adminSettingRankingWeights => 'Feed ranking weights';
 
   @override
-  String get adminSettingRankingWeightsHint => 'How much each signal counts when ordering the feed.';
+  String get adminSettingRankingWeightsHint =>
+      'How much each signal counts when ordering the feed.';
 
   @override
   String get adminSettingPaymentInstructions => 'Ad payment instructions';
 
   @override
-  String get adminSettingPaymentInstructionsHint => 'Where boutiques send money when paying for an ad plan.';
+  String get adminSettingPaymentInstructionsHint =>
+      'Where boutiques send money when paying for an ad plan.';
 
   @override
   String get adminSettingMinDailyFee => 'Minimum daily ad fee';
 
   @override
-  String get adminSettingMinDailyFeeHint => 'The lowest daily price of any ad placement, in SYP.';
+  String get adminSettingMinDailyFeeHint =>
+      'The lowest daily price of any ad placement, in SYP.';
 
   @override
   String get adminSettingRateCard => 'Ad rate card';
 
   @override
-  String get adminSettingRateCardHint => 'Daily price of each ad placement, in SYP.';
+  String get adminSettingRateCardHint =>
+      'Daily price of each ad placement, in SYP.';
 
   @override
   String get adminSettingPlanPrices => 'Ad plan prices';
 
   @override
-  String get adminSettingPlanPricesHint => 'Price of each store ad plan, in SYP.';
+  String get adminSettingPlanPricesHint =>
+      'Price of each store ad plan, in SYP.';
 
   @override
   String get adminSettingSensitiveValue => 'Hidden value';
@@ -17057,5 +17065,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String quickReplyStarterThanks(String token) {
     return 'Thank you so much, $token! If you need anything, I’m here.';
+  }
+
+  @override
+  String get myOffers => 'My offers';
+
+  @override
+  String get sellerGradeExcellent => 'Excellent';
+
+  @override
+  String get sellerGradeGood => 'Good';
+
+  @override
+  String get sellerGradeFair => 'Fair';
+
+  @override
+  String get sellerGradeNeedsWork => 'Needs work';
+
+  @override
+  String sellerBenchPatternSummary(String total, String peak) {
+    return '$total in this view · peak $peak';
   }
 }

@@ -18550,5 +18550,37 @@
         "type": "String"
       }
     }
+  },
+  "myOffers": "My offers",
+  "@myOffers": {
+    "description": "Seller screen and menu row for sale prices and discount codes"
+  },
+  "sellerGradeExcellent": "Excellent",
+  "@sellerGradeExcellent": {
+    "description": "Store performance grade, score 90 and above"
+  },
+  "sellerGradeGood": "Good",
+  "@sellerGradeGood": {
+    "description": "Store performance grade, score 75 to 89"
+  },
+  "sellerGradeFair": "Fair",
+  "@sellerGradeFair": {
+    "description": "Store performance grade, score 60 to 74"
+  },
+  "sellerGradeNeedsWork": "Needs work",
+  "@sellerGradeNeedsWork": {
+    "description": "Store performance grade, below 60"
+  },
+  "sellerBenchPatternSummary": "{total} in this view · peak {peak}",
+  "@sellerBenchPatternSummary": {
+    "description": "Line above the seller sales chart: the total of the plotted period and the value of its highest point",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
   }
 }

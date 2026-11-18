@@ -181,6 +181,7 @@ final class _SellerDashboardMapper {
       priority: _priority(_string(json['priority'])),
       icon: _taskIcon(kind),
       count: json.containsKey('count') ? _int(json['count']) : null,
+      kind: kind,
     );
   }
 

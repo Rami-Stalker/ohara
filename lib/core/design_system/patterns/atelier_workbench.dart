@@ -907,6 +907,15 @@ class _TagPainter extends CustomPainter {
 /// A soft fill under the line, the line itself a plum ribbon with a fine
 /// champagne sheen along it, and a pearl at every point — the last one
 /// larger and gold, because it is now.
+///
+/// Time runs left to right in either reading direction, like every other
+/// chart in the app, and the labels under it follow the same order. They
+/// used to lay out with the page, so in Arabic each day's name sat under the
+/// mirror-image day's pearl: the gold pearl for today was captioned with the
+/// week's first day.
+///
+/// [peakLabel], when given, is written over the highest pearl — the one
+/// figure a seller wants from the shape without reaching for a tooltip.
 class RibbonChart extends StatelessWidget {
   const RibbonChart({
     super.key,
@@ -914,12 +923,14 @@ class RibbonChart extends StatelessWidget {
     required this.labels,
     this.height = 180,
     this.semanticLabel,
+    this.peakLabel,
   });
 
   final List<double> values;
   final List<String> labels;
   final double height;
   final String? semanticLabel;
+  final String? peakLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -943,24 +954,30 @@ class RibbonChart extends StatelessWidget {
                   pearl: palette.gold,
                   grid: palette.line,
                   ground: palette.surface,
+                  peakLabel: peakLabel,
+                  peakStyle: context.dsText.captionStrong.tint(palette.primary),
                 ),
               ),
             ),
             if (labels.isNotEmpty) ...[
               DsGaps.vXs,
-              Row(
-                children: [
-                  for (final label in labels)
-                    Expanded(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: context.dsText.caption.tint(palette.muted),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  children: [
+                    for (final label in labels)
+                      Expanded(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          textDirection: Directionality.of(context),
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          style: context.dsText.caption.tint(palette.muted),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           ],
@@ -978,6 +995,8 @@ class _RibbonChartPainter extends CustomPainter {
     required this.pearl,
     required this.grid,
     required this.ground,
+    this.peakLabel,
+    this.peakStyle,
   });
 
   final List<double> values;
@@ -986,6 +1005,8 @@ class _RibbonChartPainter extends CustomPainter {
   final Color pearl;
   final Color grid;
   final Color ground;
+  final String? peakLabel;
+  final TextStyle? peakStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1070,6 +1091,24 @@ class _RibbonChartPainter extends CustomPainter {
       );
       if (last) canvas.drawCircle(points[i], 3, Paint()..color = pearl);
     }
+
+    // The peak's figure, once the ribbon has risen to it.
+    final label = peakLabel;
+    if (label != null && label.isNotEmpty && progress > 0.85) {
+      var peak = 0;
+      for (var i = 1; i < values.length; i++) {
+        if (values[i] > values[peak]) peak = i;
+      }
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: peakStyle),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(maxWidth: size.width);
+      final at = points[peak];
+      final dx = (at.dx - painter.width / 2).clamp(0.0, size.width - painter.width);
+      final dy = math.max(0.0, at.dy - 10 - painter.height);
+      painter.paint(canvas, Offset(dx, dy));
+    }
   }
 
   @override
@@ -1079,7 +1118,8 @@ class _RibbonChartPainter extends CustomPainter {
       old.ribbon != ribbon ||
       old.pearl != pearl ||
       old.grid != grid ||
-      old.ground != ground;
+      old.ground != ground ||
+      old.peakLabel != peakLabel;
 }
 
 /// A chapter heading in the shop: the name, a short line under it, and a

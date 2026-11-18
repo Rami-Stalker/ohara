@@ -6,6 +6,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_misc.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_format.dart';
 
 class SellerGoalsWidget extends ConsumerWidget {
   const SellerGoalsWidget({super.key});
@@ -152,8 +153,7 @@ class _GoalRow extends StatelessWidget {
   static String _unit(String unit) => unit.isEmpty ? '' : ' $unit';
 
   static String _fmt(double v) {
-    if (v >= 1000000) return '${(v / 1000000).toStringAsFixed(1)}M';
-    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}k';
+    if (v >= 1000) return formatCount(v.round());
     return v.toStringAsFixed(v == v.toInt() ? 0 : 1);
   }
 }

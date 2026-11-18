@@ -13,6 +13,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { StockForecastService } from './stock-forecast.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Money, REVENUE_STATUSES } from '../../common/money';
+import { arabicCount } from '../seller-intelligence/kernel/seller-health';
 
 /**
  * Seller revenue is read off SELLER_ORDERS now. The previous implementation
@@ -67,6 +68,17 @@ interface DateRange {
   start: Date;
   end: Date;
 }
+
+/**
+ * The nouns her task list counts, in the case each title puts them in.
+ *
+ * The titles used to set a bare number before a singular noun — «5 طلب جاهز
+ * للشحن», «3 منتج أوشك على النفاد» — which is how a machine counts, not how
+ * she does. Each count is now the object of a verb, so one noun form serves.
+ */
+const TASK_ORDERS = { one: 'طلباً واحداً', two: 'طلبين', few: 'طلبات', many: 'طلباً' };
+const TASK_PRODUCTS = { one: 'منتج واحد', two: 'منتجين', few: 'منتجات', many: 'منتجاً' };
+const TASK_DRAFTS = { one: 'مسودة واحدة', two: 'مسودتين', few: 'مسودات', many: 'مسودة' };
 
 @Injectable()
 export class SellerCommerceService {
@@ -871,7 +883,7 @@ export class SellerCommerceService {
       tasks.push({
         id: 'ship-ready-orders',
         kind: 'fulfillment',
-        title: `${input.orders.ready_for_shipment} طلب جاهز للشحن`,
+        title: `سلّمي للمندوب ${arabicCount(input.orders.ready_for_shipment, TASK_ORDERS)}`,
         subtitle: 'سلّميها للمندوب حتى لا يتأخر التسليم',
         priority: 'high',
         count: input.orders.ready_for_shipment,
@@ -881,8 +893,8 @@ export class SellerCommerceService {
       tasks.push({
         id: 'review-low-stock',
         kind: 'inventory',
-        title: `${input.lowStockCount} منتج أوشك على النفاد`,
-        subtitle: 'أعيدي تعبئة المخزون قبل أن تضيع مبيعات',
+        title: `راجعي مخزون ${arabicCount(input.lowStockCount, TASK_PRODUCTS)}`,
+        subtitle: 'الكمية قاربت على النفاد — أعيدي التعبئة قبل أن تضيع مبيعات',
         priority: input.lowStockCount >= 3 ? 'high' : 'medium',
         count: input.lowStockCount,
       });
@@ -891,7 +903,7 @@ export class SellerCommerceService {
       tasks.push({
         id: 'complete-product-drafts',
         kind: 'products',
-        title: `${input.draftProducts} منتج ما زال مسودة`,
+        title: `أكملي ${arabicCount(input.draftProducts, TASK_DRAFTS)}`,
         subtitle: 'المسودات لا تظهر للزبونات',
         priority: 'medium',
         count: input.draftProducts,

@@ -8,6 +8,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_misc.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_labels.dart';
 
 class SellerStoreScoreWidget extends ConsumerWidget {
   const SellerStoreScoreWidget({super.key});
@@ -142,7 +143,7 @@ class _ScoreGaugeState extends State<_ScoreGauge>
                   ),
                 ),
                 Text(
-                  score.grade,
+                  score.grade.labelOf(context.l10n),
                   style: context.dsText.caption
                       .copyWith(
                         color: c.onSurfaceVariant,

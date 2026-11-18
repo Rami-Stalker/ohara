@@ -32,7 +32,7 @@ class MyOffersScreen extends ConsumerWidget {
 
     return StoreSettingsPage(
       icon: Icons.local_offer_rounded,
-      title: l10n.myProducts,
+      title: l10n.myOffers,
       subtitle: l10n.myOffersSubtitle,
       onRefresh: refresh,
       child: Column(

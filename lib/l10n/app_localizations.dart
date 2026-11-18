@@ -29070,6 +29070,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you so much, {token}! If you need anything, I’m here.'**
   String quickReplyStarterThanks(String token);
+
+  /// Seller screen and menu row for sale prices and discount codes
+  ///
+  /// In en, this message translates to:
+  /// **'My offers'**
+  String get myOffers;
+
+  /// Store performance grade, score 90 and above
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get sellerGradeExcellent;
+
+  /// Store performance grade, score 75 to 89
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get sellerGradeGood;
+
+  /// Store performance grade, score 60 to 74
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get sellerGradeFair;
+
+  /// Store performance grade, below 60
+  ///
+  /// In en, this message translates to:
+  /// **'Needs work'**
+  String get sellerGradeNeedsWork;
+
+  /// Line above the seller sales chart: the total of the plotted period and the value of its highest point
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in this view · peak {peak}'**
+  String sellerBenchPatternSummary(String total, String peak);
 }
 
 class _AppLocalizationsDelegate
