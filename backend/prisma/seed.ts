@@ -464,6 +464,10 @@ async function main() {
       name: 'إدارة أوهارا',
       username: 'reem_admin',
       phone: '+966500000001',
+      // Every printed demo login must be able to sign in. Sign-in refuses an
+      // account whose number was never proved, and these hand-written ones
+      // were created without it — the demo admin could not log in at all.
+      phoneVerifiedAt: new Date(),
       passwordHash: adminHash,
       passwordSetAt: new Date(),
       role: UserRole.SUPER_ADMIN,
@@ -484,6 +488,7 @@ async function main() {
       name: 'سارة المنصوري',
       username: 'sara_reem',
       phone: '+966500000002',
+      phoneVerifiedAt: new Date(),
       passwordHash: sellerHash,
       passwordSetAt: new Date(),
       role: UserRole.SELLER,
@@ -506,6 +511,7 @@ async function main() {
       name: 'ليلى الخوري',
       username: 'layla_style',
       phone: '+966500000003',
+      phoneVerifiedAt: new Date(),
       passwordHash: sellerHash,
       passwordSetAt: new Date(),
       role: UserRole.SELLER,
@@ -528,6 +534,7 @@ async function main() {
       name: 'نور العبادي',
       username: 'nour_chic',
       phone: '+966500000004',
+      phoneVerifiedAt: new Date(),
       passwordHash: sellerHash,
       passwordSetAt: new Date(),
       role: UserRole.SELLER,
@@ -545,6 +552,7 @@ async function main() {
       name: 'مها',
       username: 'maha_shops',
       phone: '+966500000005',
+      phoneVerifiedAt: new Date(),
       passwordHash: customerHash,
       passwordSetAt: new Date(),
       role: UserRole.CUSTOMER,
@@ -1497,6 +1505,11 @@ async function main() {
   console.log('  Customer: +966500000005 / Password123! (مها)');
   console.log('  Customer: +963932000201 / Password123! (نور الدين)');
   console.log('  Courier:  +963940000001 / Courier123!  (فريق أوهارا للتوصيل)');
+  console.log(
+    '\n  A password on a device the account has not used before asks for a\n' +
+      '  one-time code as well. Locally, start the API with\n' +
+      '  OTP_DEV_INBOX_ENABLED=true and read it at GET /auth/dev/inbox.',
+  );
   console.log('\n  Every demo seller uses Seller123!, every shopper Password123!,');
   console.log('  every courier Courier123! (+96394000000{1..4}).');
   console.log('  Backend: http://localhost:3000\n');

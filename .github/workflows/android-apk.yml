@@ -91,7 +91,7 @@ jobs:
             echo "keyPassword=reem-testing"
           } > android/key.properties
 
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
 
       - name: Build APK (one per processor)
         env:

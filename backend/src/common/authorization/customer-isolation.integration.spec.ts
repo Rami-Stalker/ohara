@@ -155,7 +155,9 @@ async function twoCustomers(db: PrismaService) {
   const make = async (tag: string) =>
     db.user.create({
       data: {
-        phone: `+9639${String(Date.now()).slice(-8)}${(seq += 1) % 10}`,
+        // Random eight digits: a slice of the clock repeats across spec files
+        // running in parallel in the same millisecond.
+        phone: `+9639${Math.floor(10_000_000 + Math.random() * 89_999_999)}`,
         name: `عميلة ${tag}`,
         username: uniq(tag),
         role: UserRole.CUSTOMER,
