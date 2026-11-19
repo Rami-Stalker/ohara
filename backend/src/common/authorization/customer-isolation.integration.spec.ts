@@ -5,6 +5,7 @@ import {
   MediaAssetStatus,
   MediaType,
   MediaVisibility,
+  OrderStatus,
   OutfitSlot,
   PrismaClient,
   RoomKind,
@@ -395,8 +396,24 @@ dbTest('a private asset is not served to another account', async (world) => {
 dbTest('an invoice carries her address, so only she and staff may render it', async (world) => {
   const { layla, fatima } = await twoCustomers(world.db);
 
+  // An order that can actually be invoiced. "The first order with a buyer"
+  // depended on the seed's row order: on a fresh seed it was sometimes one
+  // still being prepared, which invoicing rightly refuses — and the case
+  // failed for a reason that had nothing to do with who may read an invoice.
   const order = await world.db.order.findFirst({
-    where: { userId: { not: null } },
+    where: {
+      userId: { not: null },
+      status: {
+        in: [
+          OrderStatus.SHIPPED,
+          OrderStatus.PARTIALLY_SHIPPED,
+          OrderStatus.DELIVERED,
+          OrderStatus.PARTIALLY_DELIVERED,
+          OrderStatus.CLOSED,
+        ],
+      },
+    },
+    orderBy: { createdAt: 'asc' },
     select: { id: true, userId: true },
   });
   if (!order?.userId) {

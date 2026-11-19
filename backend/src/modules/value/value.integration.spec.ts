@@ -114,6 +114,7 @@ function build(tx: Tx): World {
 
 async function someCustomer(db: PrismaService): Promise<string> {
   const user = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: 'CUSTOMER', disabledAt: null },
     select: { id: true },
   });

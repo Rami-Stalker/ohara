@@ -527,6 +527,7 @@ dbTest('a seller sees only products she actually lists', async (world) => {
   // they compete for one page and the demand on it is demand both of them can
   // act on. The isolation being tested is against sellers with no offer at all.
   const stranger = await world.db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: {
       role: 'SELLER',
       id: { not: offer.sellerId },

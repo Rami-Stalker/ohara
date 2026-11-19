@@ -136,6 +136,7 @@ async function aSellerPost(db: PrismaService) {
 
 async function aShopper(db: PrismaService, authorId: string) {
   const user = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER, id: { not: authorId } },
     select: { id: true, profileIsPublic: true },
   });
@@ -270,6 +271,7 @@ dbTest('a like is one row and one increment, and toggles back', async ({
     select: { userId: true },
   });
   const shopper = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: {
       role: UserRole.CUSTOMER,
       id: { notIn: [post.authorId, ...likedBy.map((like) => like.userId)] },
@@ -351,6 +353,7 @@ dbTest('a reply is re-parented to the thread root, never deeper', async ({
 dbTest('a takedown demands a reason', async ({ db, moderation }) => {
   const post = await aSellerPost(db);
   const admin = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.SUPER_ADMIN },
     select: { id: true },
   });
@@ -369,6 +372,7 @@ dbTest('a takedown is a state, a trail and an audit row — never a delete', asy
 }) => {
   const post = await aSellerPost(db);
   const admin = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.SUPER_ADMIN },
     select: { id: true },
   });
@@ -407,6 +411,7 @@ dbTest('removed content cannot be interacted with', async ({
   const post = await aSellerPost(db);
   const shopper = await aShopper(db, post.authorId);
   const admin = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.SUPER_ADMIN },
     select: { id: true },
   });
@@ -447,10 +452,12 @@ dbTest('a private page keeps its content out of a stranger\'s feed', async ({
   feed,
 }) => {
   const author = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER },
     select: { id: true },
   });
   const stranger = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER, id: { not: author!.id } },
     select: { id: true },
   });
@@ -526,6 +533,7 @@ dbTest('a takedown reaches every page the post was added to', async ({
   const post = await aSellerPost(db);
   const shopper = await anOpenShopper(db, post.authorId);
   const admin = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.SUPER_ADMIN },
     select: { id: true },
   });

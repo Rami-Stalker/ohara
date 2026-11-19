@@ -425,6 +425,7 @@ dbTest('the radar only ever reports her own categories and listings', async (wor
 
 dbTest('a seller with no listings gets an empty radar, not a crash', async (world) => {
   const stranger = await world.db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { sellerOffers: { none: {} } },
     select: { id: true },
   });
