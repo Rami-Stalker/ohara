@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ohara/core/base/repository_handler.dart';
 import 'package:ohara/core/errors/app_exception.dart';
 import 'package:ohara/core/network/network_info.dart';
+import 'package:ohara/core/platform/app_version.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/security/device_identity_service.dart';
 import 'package:ohara/core/shared/entities/user.dart';
@@ -344,6 +345,7 @@ class AuthRepositoryImpl with RepositoryHandler implements AuthRepository {
       // reflects reality rather than an aspiration.
       hardwareBacked: false,
       platform: defaultTargetPlatform.name,
+      appVersion: AppVersion.known,
     );
     await identity.saveDeviceKeyId(id);
   });

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ohara/core/config/app_env.dart';
 import 'package:ohara/core/network/http_cache/http_cache_store.dart';
+import 'package:ohara/core/network/interceptors/app_version_interceptor.dart';
 import 'package:ohara/core/network/interceptors/auth_interceptor.dart';
 import 'package:ohara/core/network/interceptors/cache_interceptor.dart';
 import 'package:ohara/core/network/interceptors/device_proof_interceptor.dart';
@@ -38,6 +39,10 @@ class ApiClient {
         headers: const {'Accept': 'application/json'},
       ),
     );
+
+    // First, on every client: which build is asking, and whether the server
+    // has said it is too old to be answered.
+    dio.interceptors.add(const AppVersionInterceptor());
 
     if (storage != null) {
       // Order matters: the auth interceptor attaches the bearer token first,

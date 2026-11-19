@@ -97,6 +97,8 @@ class HealthController {
       api: {
         current: CURRENT_API_VERSION,
         supported: SUPPORTED_API_VERSIONS,
+        // The oldest app build still served, or null when none is enforced.
+        min_app_version: this.config.get<string>('appVersion.minimum') || null,
       },
     };
   }

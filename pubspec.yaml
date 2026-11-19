@@ -191,6 +191,11 @@ dependencies:
   # «قيّمي التطبيق»: the stores' own rating sheet, asked after a happy review.
   in_app_review: ^2.0.12
 
+  # The build's own version, sent as `X-App-Version` on every request so the
+  # server can tell an outdated build to update (HTTP 426). Already in the
+  # graph through other plugins; listed directly because the app now uses it.
+  package_info_plus: ^10.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

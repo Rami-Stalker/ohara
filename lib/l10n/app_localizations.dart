@@ -28399,6 +28399,42 @@ abstract class AppLocalizations {
   /// **'We couldn\'t confirm it\'s you'**
   String get appLockFailed;
 
+  /// Full-screen notice when the server no longer serves this app version
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get appUpdateRequiredTitle;
+
+  /// Explains that the app must be updated to continue
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.'**
+  String get appUpdateRequiredBody;
+
+  /// Minimum app version the server accepts
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} or newer is needed.'**
+  String appUpdateRequiredVersion(String version);
+
+  /// Opens the store page to update the app
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateRequiredButton;
+
+  /// Shown when no store link is available, or it could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Update Ohara from the store you installed it from.'**
+  String get appUpdateRequiredNoStore;
+
+  /// Dismisses the update notice so the next request asks the server again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appUpdateRequiredRetry;
+
   /// No description provided for @rateApp.
   ///
   /// In en, this message translates to:

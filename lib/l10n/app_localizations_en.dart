@@ -16593,6 +16593,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockFailed => 'We couldn\'t confirm it\'s you';
 
   @override
+  String get appUpdateRequiredTitle => 'Time to update';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.';
+
+  @override
+  String appUpdateRequiredVersion(String version) {
+    return 'Version $version or newer is needed.';
+  }
+
+  @override
+  String get appUpdateRequiredButton => 'Update';
+
+  @override
+  String get appUpdateRequiredNoStore =>
+      'Update Ohara from the store you installed it from.';
+
+  @override
+  String get appUpdateRequiredRetry => 'Try again';
+
+  @override
   String get rateApp => 'Rate the app';
 
   @override

@@ -4,6 +4,19 @@ export default () => ({
   port: parseInt(process.env.PORT ?? '3000', 10),
   apiPrefix: process.env.API_PREFIX ?? '',
   /**
+   * The oldest app build still allowed to call the API. Unset (the default)
+   * enforces nothing; set, an older build that sends `X-App-Version` is
+   * answered 426 with the store to update from. See
+   * `common/versioning/app-version.ts`.
+   */
+  appVersion: {
+    minimum: process.env.MIN_APP_VERSION ?? '',
+    storeUrls: {
+      android: process.env.APP_STORE_URL_ANDROID ?? '',
+      ios: process.env.APP_STORE_URL_IOS ?? '',
+    },
+  },
+  /**
    * Behind a reverse proxy every request arrives from the proxy's address, so
    * IP-scoped rate limiting collapses into one shared bucket for the whole
    * platform. Enabling this makes Express read `X-Forwarded-For` — which is

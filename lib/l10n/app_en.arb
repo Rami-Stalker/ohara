@@ -17941,6 +17941,35 @@
   "appLockOn": "App lock is on",
   "appLockOff": "App lock is off",
   "appLockFailed": "We couldn't confirm it's you",
+  "appUpdateRequiredTitle": "Time to update",
+  "@appUpdateRequiredTitle": {
+    "description": "Full-screen notice when the server no longer serves this app version"
+  },
+  "appUpdateRequiredBody": "This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.",
+  "@appUpdateRequiredBody": {
+    "description": "Explains that the app must be updated to continue"
+  },
+  "appUpdateRequiredVersion": "Version {version} or newer is needed.",
+  "@appUpdateRequiredVersion": {
+    "description": "Minimum app version the server accepts",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequiredButton": "Update",
+  "@appUpdateRequiredButton": {
+    "description": "Opens the store page to update the app"
+  },
+  "appUpdateRequiredNoStore": "Update Ohara from the store you installed it from.",
+  "@appUpdateRequiredNoStore": {
+    "description": "Shown when no store link is available, or it could not be opened"
+  },
+  "appUpdateRequiredRetry": "Try again",
+  "@appUpdateRequiredRetry": {
+    "description": "Dismisses the update notice so the next request asks the server again"
+  },
   "rateApp": "Rate the app",
   "adminActionClaimTicket": "Take this ticket",
   "@adminActionClaimTicket": {

@@ -16780,6 +16780,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockFailed => 'ما قدرنا نتأكد إنّو إنتِ';
 
   @override
+  String get appUpdateRequiredTitle => 'وقت التحديث';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'هالنسخة من أوهارا ما عاد تشتغل. حدّثيها لتكملي — حسابكِ وسلّتكِ وطلباتكِ ناطرينكِ.';
+
+  @override
+  String appUpdateRequiredVersion(String version) {
+    return 'لازم النسخة $version أو أحدث.';
+  }
+
+  @override
+  String get appUpdateRequiredButton => 'حدّثي التطبيق';
+
+  @override
+  String get appUpdateRequiredNoStore =>
+      'حدّثي أوهارا من المتجر يلي نزّلتيه منه.';
+
+  @override
+  String get appUpdateRequiredRetry => 'جرّبي مرة تانية';
+
+  @override
   String get rateApp => 'قيّمي التطبيق';
 
   @override

@@ -10,6 +10,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/notifications/push_coordinator.dart';
 import 'package:ohara/core/platform/app_scroll_behavior.dart';
 import 'package:ohara/core/platform/system_chrome_controller.dart';
+import 'package:ohara/core/platform/update_required_gate.dart';
 import 'package:ohara/core/router/app_router_provider.dart';
 import 'package:ohara/core/security/app_lock_gate.dart';
 
@@ -124,8 +125,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           // fact about the screen she happens to be on.
           // The app lock sits inside the chrome and over the navigator, so no
           // route — a deep link, a notification tap — can be reached around it.
+          // Above the lock, the update gate: a build the server no longer
+          // answers is covered whatever else is on screen.
           builder: (context, child) => AppChrome(
-            child: AppLockGate(child: child ?? const SizedBox.shrink()),
+            child: UpdateRequiredGate(
+              child: AppLockGate(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

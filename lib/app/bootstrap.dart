@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ohara/core/design_system/foundation/theme/theme_controller.dart';
 import 'package:ohara/core/di/di.dart';
 import 'package:ohara/core/localization/locale_controller.dart';
+import 'package:ohara/core/platform/app_version.dart';
 import 'package:ohara/core/platform/system_chrome_controller.dart';
 
 /// Application initialization — call once from [main].
@@ -16,6 +17,12 @@ abstract final class AppBootstrap {
     // between opaque system bars and then jumps.
     await AppSystemChrome.configure();
     await configureDependencies();
-    await Future.wait([themeController.load(), localeController.load()]);
+    await Future.wait([
+      themeController.load(),
+      localeController.load(),
+      // Read once, before the first request: every call says which build it
+      // is (`X-App-Version`).
+      AppVersion.load(),
+    ]);
   }
 }

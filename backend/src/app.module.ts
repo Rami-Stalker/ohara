@@ -79,6 +79,7 @@ import { ExperienceModule } from './modules/experience/experience.module';
 import { HealthModule } from './modules/health/health.module';
 import { LinksModule } from './modules/links/links.module';
 import { ApiVersionInterceptor } from './common/versioning/api-version.interceptor';
+import { AppVersionGuard } from './common/versioning/app-version';
 
 @Module({
   imports: [
@@ -188,7 +189,10 @@ import { ApiVersionInterceptor } from './common/versioning/api-version.intercept
     LinksModule,
   ],
   providers: [
-    // Order matters: throttle → authenticate → authorize.
+    // Order matters: app version → throttle → authenticate → authorize. An
+    // outdated build is told to update before anything can refuse it with a
+    // 401 it would read as a sign-out or a 429 it would retry.
+    { provide: APP_GUARD, useClass: AppVersionGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     // After JwtAuth so a proof can be bound to the presented access token,

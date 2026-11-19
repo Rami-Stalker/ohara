@@ -32,12 +32,33 @@ Every route is served at **both** `/v1/<path>` and the bare `/<path>`
   prefix and the version. Comparing the raw path made `/v1` deny every shop
   team member and let a client skip a required idempotency key.
 
-Not yet in place: a minimum supported app version. The app does not send its
-version on each request (push registration hard-codes `1.0.0` while
-`pubspec.yaml` says `1.0.1`), so the server cannot tell an outdated build to
-update. That needs a real version source in the app (e.g. `package_info_plus`)
-and an `X-App-Version` header, and should land before the first public
-release — a build already installed can never be taught to send it.
+### Minimum app version
+
+Every request from the app carries `X-App-Version` (its real version, read
+with `package_info_plus` at startup) and `X-App-Platform` (`android`, `ios`,
+`web`, …). With `MIN_APP_VERSION` set, an older build is answered **426**,
+before rate limiting or authentication can answer it with something it would
+misread:
+
+```json
+{ "statusCode": 426, "error": "Upgrade Required", "code": "UPGRADE_REQUIRED",
+  "message": "…", "details": { "min_version": "1.2.0", "store_url": "https://…" } }
+```
+
+The app covers itself with an update screen (`UpdateRequiredGate`), with a
+button to `APP_STORE_URL_ANDROID` / `APP_STORE_URL_IOS` for its platform (only
+`https` links are opened). Versions compare numerically (`1.10.0` is newer
+than `1.9.0`); a build suffix (`+7`) is ignored.
+
+Deliberately not refused: requests with no version header (every build from
+before the header existed, and anything that is not the app — for those
+builds the lever is retiring the bare paths), a header that is not a
+version, and `/health`. `MIN_APP_VERSION` unset enforces nothing; set to
+something that is not a version, the server refuses to start.
+`GET /health/version` publishes `api.min_app_version`.
+
+**To retire a build:** ship the new version, wait until it is in the
+stores, then set `MIN_APP_VERSION` to it and restart.
 
 All JSON fields use **snake_case**. Authenticated routes expect:
 
