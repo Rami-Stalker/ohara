@@ -115,6 +115,26 @@ test('a line is one JSON object carrying its request', () => {
   assert.equal(line.level, 'log');
 });
 
+test('a line says which API version the request asked for', () => {
+  const context = (apiVersion: string | null | undefined) => ({
+    requestId: 'abc1234567',
+    method: 'GET',
+    route: '/products',
+    startedAt: Date.now(),
+    ...(apiVersion === undefined ? {} : { apiVersion }),
+  });
+  const lines = captureJson((logger) => {
+    runWithRequestContext(context('1'), () => logger.log('versioned'));
+    runWithRequestContext(context(null), () => logger.log('bare path'));
+    // Work that is not an HTTP request has no version — not "unversioned".
+    runWithRequestContext(context(undefined), () => logger.log('job'));
+  }).map((line) => JSON.parse(line));
+
+  assert.equal(lines[0].apiVersion, '1');
+  assert.equal(lines[1].apiVersion, 'unversioned');
+  assert.equal('apiVersion' in lines[2], false);
+});
+
 test('a line outside any request still logs', () => {
   const lines = captureJson((logger) => logger.log('nightly sweep'));
   const line = JSON.parse(lines[0]);

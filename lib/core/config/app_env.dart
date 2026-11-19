@@ -45,6 +45,21 @@ abstract final class AppEnv {
   /// talk to the wrong server; every request would fail and it would present
   /// as dead, on a store listing, to everyone. Forgetting one `--dart-define`
   /// should not be able to do that quietly, so it stops the build instead.
+  /// The API version this build speaks. See `backend/src/common/versioning`.
+  static const String apiVersion = 'v1';
+
+  /// Where API calls go: [baseUrl] plus the version, e.g.
+  /// `https://api.reem.shop/v1`.
+  ///
+  /// Only API requests use it. The server keeps the bare paths for builds
+  /// shipped before versioning, so this build moving to `/v1` changes nothing
+  /// for them — and from here on a breaking change to a response can ship as
+  /// `/v2` without breaking this build. Things that are not API calls stay on
+  /// [baseUrl]: the chat WebSocket, stored media URLs, and links opened in a
+  /// browser.
+  static String get apiBaseUrl =>
+      '${baseUrl.replaceAll(RegExp(r'/+$'), '')}/$apiVersion';
+
   static String get baseUrl {
     final configured = _configuredBaseUrl.trim();
     if (configured.isNotEmpty) {

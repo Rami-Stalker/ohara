@@ -44,7 +44,7 @@ class AuthInterceptor extends Interceptor {
   static Dio _buildBareClient(SecureStorageService storage) {
     final client = Dio(
       BaseOptions(
-        baseUrl: AppEnv.baseUrl,
+        baseUrl: AppEnv.apiBaseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         headers: const {'Accept': 'application/json'},

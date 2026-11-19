@@ -78,6 +78,7 @@ import { SellerCommerceModule } from './modules/seller-commerce/seller-commerce.
 import { ExperienceModule } from './modules/experience/experience.module';
 import { HealthModule } from './modules/health/health.module';
 import { LinksModule } from './modules/links/links.module';
+import { ApiVersionInterceptor } from './common/versioning/api-version.interceptor';
 
 @Module({
   imports: [
@@ -214,6 +215,8 @@ import { LinksModule } from './modules/links/links.module';
     // where most of this platform's ownership checks live.
     { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SellerActivityInterceptor },
+    // Requests per API version — see `common/versioning`.
+    { provide: APP_INTERCEPTOR, useClass: ApiVersionInterceptor },
   ],
 })
 export class AppModule {}

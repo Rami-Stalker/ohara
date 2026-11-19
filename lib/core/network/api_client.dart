@@ -31,7 +31,7 @@ class ApiClient {
         // elsewhere) and is overridden for physical devices with
         // `--dart-define=API_BASE_URL=http://<LAN-IP>:3000`. It used to be a
         // hardcoded LAN address, which only worked on one machine's network.
-        baseUrl: AppEnv.baseUrl,
+        baseUrl: AppEnv.apiBaseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         sendTimeout: const Duration(seconds: 30),

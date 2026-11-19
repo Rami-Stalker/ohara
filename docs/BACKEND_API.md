@@ -1,6 +1,43 @@
 # Node.js Backend API Contract
 
-Base URL: `/api/v1` (configurable via `AppEnv.baseUrl`)
+Base URL: `<host>/v1` — `AppEnv.apiBaseUrl` in the app (`AppEnv.baseUrl` +
+`/v1`). With `API_PREFIX` set on the server it is `<host>/<prefix>/v1`. Paths
+below are written without the version.
+
+## Versioning
+
+Every route is served at **both** `/v1/<path>` and the bare `/<path>`
+(`backend/src/common/versioning/api-versioning.ts`).
+
+- **The bare path is a compatibility promise.** Builds shipped before
+  versioning call it, and it answers exactly as `/v1` does. New builds call
+  `/v1` (the Flutter client does as of this change).
+- **A shipped version never changes shape.** A breaking change — a field
+  removed, renamed or retyped, a status code changed, a list turned into a
+  page — ships as a new handler under `@Version('2')`. `/v2/<path>` gets the
+  new shape; `/v1/<path>` and the bare path keep the old one. Adding a field
+  is not breaking and needs no new version.
+- **Retiring a version** is decided from traffic, not from a calendar:
+  `GET /health/api-versions` (super admin / admin) counts requests per version
+  since the process started, and only requests that reached a handler —
+  health probes, media downloads and unknown paths are not counted. The bare
+  paths can be withdrawn once that count for `unversioned` has been at zero
+  through a full release cycle; a version likewise. `GET /health/version`
+  publishes `api.current` and `api.supported` to anyone.
+- **Not versioned:** stored media URLs (`/media/files/...`, mounted outside
+  the API so saved URLs never break), the chat WebSocket (`/ws/chats`), and
+  links meant for a browser (share pages, the driver link).
+- **Code that reasons about paths** — permissions, required idempotency keys,
+  audit categories — must compare `canonicalPath(...)`, which strips the
+  prefix and the version. Comparing the raw path made `/v1` deny every shop
+  team member and let a client skip a required idempotency key.
+
+Not yet in place: a minimum supported app version. The app does not send its
+version on each request (push registration hard-codes `1.0.0` while
+`pubspec.yaml` says `1.0.1`), so the server cannot tell an outdated build to
+update. That needs a real version source in the app (e.g. `package_info_plus`)
+and an `X-App-Version` header, and should land before the first public
+release — a build already installed can never be taught to send it.
 
 All JSON fields use **snake_case**. Authenticated routes expect:
 

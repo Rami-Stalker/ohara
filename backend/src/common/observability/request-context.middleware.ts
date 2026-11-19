@@ -7,6 +7,7 @@ import {
   newRequestId,
   runWithRequestContext,
 } from './request-context';
+import { requestedApiVersion } from '../versioning/api-versioning';
 
 /** Accepted from a trusted caller so a trace survives a hop. */
 const INBOUND_HEADER = 'x-request-id';
@@ -44,6 +45,7 @@ export class RequestContextMiddleware implements NestMiddleware {
       // The pattern is not resolved until routing has run, so this starts as
       // the path and is narrowed by the interceptor once the handler is known.
       route: request.path,
+      apiVersion: requestedApiVersion(request.path),
       startedAt: Date.now(),
     };
 
