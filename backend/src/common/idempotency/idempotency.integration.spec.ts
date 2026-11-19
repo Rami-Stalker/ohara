@@ -387,7 +387,10 @@ dbTest('a completed record carries the status it answered', async () => {
 
 const enforcing = (routes: string[]) =>
   new IdempotencyInterceptor(prisma as unknown as PrismaService, {
-    get: () => routes,
+    // Answers by key, as the real ConfigService does — the interceptor also
+    // reads the API prefix, and must not be handed the route list for it.
+    get: (key: string) =>
+      key === 'idempotency.requiredRoutes' ? routes : undefined,
   } as never);
 
 const runWith = (
@@ -413,6 +416,26 @@ dbTest('a guarded route refuses a request with no key', async () => {
       error.response?.code === 'IDEMPOTENCY_KEY_REQUIRED',
   );
   assert.equal(calls.count, 0, 'and no order is placed on the way to refusing');
+});
+
+dbTest('a guarded route demands its key on the versioned path too', async () => {
+  // `/v1/orders/checkout` is the same endpoint. Matching the raw route path
+  // let a client skip the key — and the protection against a double order —
+  // just by calling the versioned URL.
+  const calls = { count: 0 };
+  const guard = enforcing(['POST /orders/checkout']);
+
+  await assert.rejects(
+    async () =>
+      runWith(
+        guard,
+        request({ userId: randomUUID(), path: '/v1/orders/checkout' }),
+        handler({}, calls),
+      ),
+    (error: { response?: { code?: string } }) =>
+      error.response?.code === 'IDEMPOTENCY_KEY_REQUIRED',
+  );
+  assert.equal(calls.count, 0);
 });
 
 dbTest('an unguarded route still passes without one', async () => {

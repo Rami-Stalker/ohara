@@ -144,11 +144,13 @@ async function cast(db: PrismaService) {
   });
   assert.ok(sellerContent, 'the seed has no boutique with an open page');
   const shopper = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER, id: { not: sellerContent.authorId } },
     select: { id: true },
   });
   assert.ok(shopper, 'the seed has no shopper');
   const admin = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.SUPER_ADMIN },
     select: { id: true },
   });

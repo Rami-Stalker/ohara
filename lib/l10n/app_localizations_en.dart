@@ -2303,6 +2303,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeDiscrepancy => 'Discrepancy';
 
   @override
+  String get financeCourierPayable => 'Owed to carriers';
+
+  @override
   String get financeDisputeHeld => 'Held for disputes';
 
   @override
@@ -11844,6 +11847,82 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get financeCarrierPayables => 'Carrier payables';
+
+  @override
+  String get financeCarrierPayablesEmpty =>
+      'No carrier is owed delivery fees right now.';
+
+  @override
+  String get financeCarrierPayablesError =>
+      'Could not load carrier payables. Refresh to try again.';
+
+  @override
+  String get financeCarrierFeesOwed => 'Fees owed';
+
+  @override
+  String get financeCarrierCashHeld => 'Our cash it holds';
+
+  @override
+  String financeCarrierOwesUs(String amount) {
+    return 'After netting, the carrier owes us $amount';
+  }
+
+  @override
+  String financeCarrierWeOwe(String amount) {
+    return 'After netting, we owe the carrier $amount';
+  }
+
+  @override
+  String get financeCarrierPay => 'Pay';
+
+  @override
+  String financeCarrierPayTitle(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String get financeCarrierPayAmount => 'Amount';
+
+  @override
+  String get financeCarrierPayMethodCash => 'Transfer or cash';
+
+  @override
+  String get financeCarrierPayMethodOffset => 'Keep from collected cash';
+
+  @override
+  String get financeCarrierPayCashHint =>
+      'The platform sends this amount to the carrier.';
+
+  @override
+  String get financeCarrierPayOffsetHint =>
+      'The carrier keeps this amount out of the cash-on-delivery money it holds for us. Nothing leaves the bank.';
+
+  @override
+  String get financeCarrierPayReference => 'Transfer or receipt number';
+
+  @override
+  String get financeCarrierPayNote => 'Note (optional)';
+
+  @override
+  String get financeCarrierPayInvalidAmount =>
+      'Enter an amount greater than zero.';
+
+  @override
+  String financeCarrierPayTooMuch(String amount) {
+    return 'No more than $amount.';
+  }
+
+  @override
+  String get financeCarrierPayNeedsReference => 'The reference is required.';
+
+  @override
+  String get financeCarrierPaySubmit => 'Record payment';
+
+  @override
+  String get financeCarrierPaid => 'Payment recorded.';
+
+  @override
   String get reverseSmsTitle => 'Verify with one message';
 
   @override
@@ -16512,6 +16591,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockFailed => 'We couldn\'t confirm it\'s you';
+
+  @override
+  String get appUpdateRequiredTitle => 'Time to update';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.';
+
+  @override
+  String appUpdateRequiredVersion(String version) {
+    return 'Version $version or newer is needed.';
+  }
+
+  @override
+  String get appUpdateRequiredButton => 'Update';
+
+  @override
+  String get appUpdateRequiredNoStore =>
+      'Update Ohara from the store you installed it from.';
+
+  @override
+  String get appUpdateRequiredRetry => 'Try again';
 
   @override
   String get rateApp => 'Rate the app';

@@ -8,6 +8,7 @@ import 'package:ohara/core/utils/arabic_numerals.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_page_header.dart';
 import 'package:ohara/features/admin_finance/domain/entities/finance_overview.dart';
 import 'package:ohara/features/admin_finance/presentation/providers/admin_finance_provider.dart';
+import 'package:ohara/features/admin_finance/presentation/widgets/carrier_payables_section.dart';
 import 'package:ohara/features/admin_finance/presentation/widgets/finance_position_grid.dart';
 import 'package:ohara/features/admin_finance/presentation/widgets/ledger_health_banner.dart';
 import 'package:ohara/features/admin_finance/presentation/widgets/pending_transfers_section.dart';
@@ -110,6 +111,11 @@ class _AdminFinanceScreenState extends ConsumerState<AdminFinanceScreen> {
                   const SizedBox(height: DsSpacing.xl),
 
                   _CourierCashSection(overview: overview),
+                  const SizedBox(height: DsSpacing.xl),
+
+                  // The other side of each carrier: the delivery fees we owe
+                  // it, and the one place they can be paid.
+                  const CarrierPayablesSection(),
                   const SizedBox(height: DsSpacing.xl),
 
                   _OverdueDisputesSection(overview: overview),

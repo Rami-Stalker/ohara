@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ohara/core/config/app_env.dart';
 import 'package:ohara/core/network/api_endpoints.dart';
+import 'package:ohara/core/network/interceptors/app_version_interceptor.dart';
 import 'package:ohara/core/network/interceptors/device_proof_interceptor.dart';
 import 'package:ohara/core/security/device_identity_service.dart';
 import 'package:ohara/core/security/device_proof_signer.dart';
@@ -44,12 +45,15 @@ class AuthInterceptor extends Interceptor {
   static Dio _buildBareClient(SecureStorageService storage) {
     final client = Dio(
       BaseOptions(
-        baseUrl: AppEnv.baseUrl,
+        baseUrl: AppEnv.apiBaseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         headers: const {'Accept': 'application/json'},
       ),
     );
+    // A refresh is a request like any other: an outdated build is told so
+    // here too, rather than looking signed out.
+    client.interceptors.add(const AppVersionInterceptor());
     client.interceptors.add(
       DeviceProofInterceptor(
         DeviceProofSigner(DeviceIdentityService(storage)),

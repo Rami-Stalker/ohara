@@ -8,6 +8,13 @@ export interface RequestContext {
   readonly method: string;
   /** The route *pattern* where one is known, so ids do not fan the logs out. */
   readonly route: string;
+  /**
+   * The API version the client asked for (`'1'`), or null for the bare,
+   * unversioned path that builds shipped before versioning still call. Logged
+   * on every line so that share can be watched falling before anything about
+   * the unversioned paths is retired. Absent outside an HTTP request.
+   */
+  readonly apiVersion?: string | null;
   readonly userId?: string;
   readonly role?: string;
   readonly startedAt: number;

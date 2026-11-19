@@ -489,7 +489,8 @@ dbTest('the platform’s own refund rate is what a customer is judged against', 
 
 dbTest('two accounts shipping to one phone are linked, not condemned', async (world) => {
   const u = uniq();
-  const phone = `+96399${u.slice(-7)}`;
+  // Random rather than clock-derived, so a parallel run cannot land on it.
+  const phone = `+96399${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
   const first = await makeUser(world.tx, { ageDays: 200 });
   const second = await makeUser(world.tx, { ageDays: 200 });
 

@@ -15,6 +15,7 @@ class SellerEarningsModel extends SellerEarnings {
     required super.lifetimePaid,
     required super.lifetimeCommission,
     required super.lifetimeGross,
+    super.inPayoutRequests,
     super.pendingPayouts,
     super.movements,
   });
@@ -31,6 +32,7 @@ class SellerEarningsModel extends SellerEarnings {
       lifetimePaid: money('lifetime_paid'),
       lifetimeCommission: money('lifetime_commission'),
       lifetimeGross: money('lifetime_gross'),
+      inPayoutRequests: money('in_payout_requests'),
       pendingPayouts: (json['pending_payouts'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map((row) => _payout(row, currency))

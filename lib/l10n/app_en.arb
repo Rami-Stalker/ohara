@@ -2800,6 +2800,10 @@
   "@financeDiscrepancy": {
     "description": "Label for the gap between total debits and total credits."
   },
+  "financeCourierPayable": "Owed to carriers",
+  "@financeCourierPayable": {
+    "description": "Account label: delivery fees the platform owes carriers."
+  },
   "financeDisputeHeld": "Held for disputes",
   "@financeDisputeHeld": {
     "description": "Account label."
@@ -13761,6 +13765,110 @@
       }
     }
   },
+  "financeCarrierPayables": "Carrier payables",
+  "@financeCarrierPayables": {
+    "description": "Finance console - section title for delivery fees owed to carriers"
+  },
+  "financeCarrierPayablesEmpty": "No carrier is owed delivery fees right now.",
+  "@financeCarrierPayablesEmpty": {
+    "description": "Finance console - no carrier payables"
+  },
+  "financeCarrierPayablesError": "Could not load carrier payables. Refresh to try again.",
+  "@financeCarrierPayablesError": {
+    "description": "Finance console - carrier payables failed to load"
+  },
+  "financeCarrierFeesOwed": "Fees owed",
+  "@financeCarrierFeesOwed": {
+    "description": "Finance console - delivery fees owed to a carrier"
+  },
+  "financeCarrierCashHeld": "Our cash it holds",
+  "@financeCarrierCashHeld": {
+    "description": "Finance console - cash-on-delivery money a carrier holds for the platform"
+  },
+  "financeCarrierOwesUs": "After netting, the carrier owes us {amount}",
+  "@financeCarrierOwesUs": {
+    "description": "Finance console - net position when the carrier owes the platform",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeCarrierWeOwe": "After netting, we owe the carrier {amount}",
+  "@financeCarrierWeOwe": {
+    "description": "Finance console - net position when the platform owes the carrier",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeCarrierPay": "Pay",
+  "@financeCarrierPay": {
+    "description": "Finance console - button to pay a carrier"
+  },
+  "financeCarrierPayTitle": "Pay {name}",
+  "@financeCarrierPayTitle": {
+    "description": "Finance console - pay carrier dialog title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "financeCarrierPayAmount": "Amount",
+  "@financeCarrierPayAmount": {
+    "description": "Finance console - pay carrier amount field"
+  },
+  "financeCarrierPayMethodCash": "Transfer or cash",
+  "@financeCarrierPayMethodCash": {
+    "description": "Finance console - pay carrier from platform cash"
+  },
+  "financeCarrierPayMethodOffset": "Keep from collected cash",
+  "@financeCarrierPayMethodOffset": {
+    "description": "Finance console - carrier keeps its fee out of cash it collected"
+  },
+  "financeCarrierPayCashHint": "The platform sends this amount to the carrier.",
+  "@financeCarrierPayCashHint": {
+    "description": "Finance console - explains paying a carrier in cash"
+  },
+  "financeCarrierPayOffsetHint": "The carrier keeps this amount out of the cash-on-delivery money it holds for us. Nothing leaves the bank.",
+  "@financeCarrierPayOffsetHint": {
+    "description": "Finance console - explains offsetting a carrier fee against collected cash"
+  },
+  "financeCarrierPayReference": "Transfer or receipt number",
+  "@financeCarrierPayReference": {
+    "description": "Finance console - reference for a carrier payment"
+  },
+  "financeCarrierPayNote": "Note (optional)",
+  "@financeCarrierPayNote": {
+    "description": "Finance console - optional note on a carrier payment"
+  },
+  "financeCarrierPayInvalidAmount": "Enter an amount greater than zero.",
+  "@financeCarrierPayInvalidAmount": {
+    "description": "Finance console - invalid carrier payment amount"
+  },
+  "financeCarrierPayTooMuch": "No more than {amount}.",
+  "@financeCarrierPayTooMuch": {
+    "description": "Finance console - carrier payment above the allowed maximum",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeCarrierPayNeedsReference": "The reference is required.",
+  "@financeCarrierPayNeedsReference": {
+    "description": "Finance console - missing carrier payment reference"
+  },
+  "financeCarrierPaySubmit": "Record payment",
+  "@financeCarrierPaySubmit": {
+    "description": "Finance console - confirm a carrier payment"
+  },
+  "financeCarrierPaid": "Payment recorded.",
+  "@financeCarrierPaid": {
+    "description": "Finance console - carrier payment succeeded"
+  },
   "reverseSmsTitle": "Verify with one message",
   "@reverseSmsTitle": {
     "description": "Title of the reverse-SMS step, where she sends the code instead of receiving one"
@@ -17833,6 +17941,35 @@
   "appLockOn": "App lock is on",
   "appLockOff": "App lock is off",
   "appLockFailed": "We couldn't confirm it's you",
+  "appUpdateRequiredTitle": "Time to update",
+  "@appUpdateRequiredTitle": {
+    "description": "Full-screen notice when the server no longer serves this app version"
+  },
+  "appUpdateRequiredBody": "This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.",
+  "@appUpdateRequiredBody": {
+    "description": "Explains that the app must be updated to continue"
+  },
+  "appUpdateRequiredVersion": "Version {version} or newer is needed.",
+  "@appUpdateRequiredVersion": {
+    "description": "Minimum app version the server accepts",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequiredButton": "Update",
+  "@appUpdateRequiredButton": {
+    "description": "Opens the store page to update the app"
+  },
+  "appUpdateRequiredNoStore": "Update Ohara from the store you installed it from.",
+  "@appUpdateRequiredNoStore": {
+    "description": "Shown when no store link is available, or it could not be opened"
+  },
+  "appUpdateRequiredRetry": "Try again",
+  "@appUpdateRequiredRetry": {
+    "description": "Dismisses the update notice so the next request asks the server again"
+  },
   "rateApp": "Rate the app",
   "adminActionClaimTicket": "Take this ticket",
   "@adminActionClaimTicket": {

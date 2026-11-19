@@ -5436,6 +5436,11 @@ model AnalyticsEvent {
   createdAt  DateTime           @default(now()) @map("created_at")
 
   @@index([type, occurredAt])
+  /// Every nightly trend roll-up reads one day of the whole stream, across all
+  /// types — a range no other index here starts with. BRIN fits an append-only
+  /// timestamp: it stores one summary per block range, so it costs a few pages
+  /// however large the table grows.
+  @@index([occurredAt], type: Brin)
   @@index([userId, occurredAt])
   @@index([productId, occurredAt])
   @@index([sellerId, occurredAt])
@@ -6521,6 +6526,8 @@ enum JournalEntryType {
   COURIER_CASH_SETTLED
   /// What a delivered parcel cost the platform to carry.
   DELIVERY_COST_ACCRUED
+  /// The platform paid a carrier the delivery fees it was owed.
+  CARRIER_FEES_PAID
   COMMISSION_EARNED
   ESCROW_RELEASED
   PAYOUT_ACCRUED

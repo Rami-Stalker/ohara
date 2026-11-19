@@ -11,6 +11,7 @@ import { Request } from 'express';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { STORE_HEADER, mayActFor } from './store-access';
+import { canonicalPath } from '../../common/versioning/api-versioning';
 
 /** Who is really acting when a request runs as a shop. */
 export interface StoreActor {
@@ -48,15 +49,13 @@ export class StoreDelegationGuard implements CanActivate {
    * With `API_PREFIX=api` every path arrives as `/api/seller/…`, matched no
    * prefix in the table, and every delegated request was refused.
    */
+  /**
+   * The route as the permission table names it: without the global prefix
+   * and without the API version. A team member on a build that calls `/v1`
+   * must be judged by the same rules as one on a build that does not.
+   */
   private routePath(path: string): string {
-    const prefix = (this.config.get<string>('apiPrefix') ?? '')
-      .trim()
-      .replace(/^\/+|\/+$/g, '');
-    if (!prefix) return path;
-    const lead = `/${prefix}`;
-    return path === lead || path.startsWith(`${lead}/`)
-      ? path.slice(lead.length) || '/'
-      : path;
+    return canonicalPath(path, this.config.get<string>('apiPrefix') ?? '');
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

@@ -38,6 +38,7 @@ import {
   RequestPayoutDto,
   SavePayoutAccountDto,
   SellerReportQueryDto,
+  PayCarrierDto,
   SettleCourierCashDto,
 } from './dto/finance.dto';
 import { LoyaltyService } from './loyalty.service';
@@ -261,11 +262,11 @@ export class FinanceController {
   @HttpCode(HttpStatus.CREATED)
   openDispute(
     @Body() dto: OpenDisputeDto,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.disputes.open({
+    // Only a party to the sale, or staff — checked in the service.
+    return this.disputes.openFor(user, {
       sellerOrderId: dto.seller_order_id,
-      openedById: userId,
       subject: dto.subject,
       // Passed through as a string — the service applies the sub-order's own
       // currency to it.
@@ -372,6 +373,35 @@ export class FinanceController {
   @Roles(UserRole.SUPER_ADMIN, UserRole.FINANCE_ADMIN)
   outstandingCash(@Query() query: CurrencyQueryDto) {
     return this.couriers.outstanding(query.currency ?? Currency.SYP);
+  }
+
+  /** Delivery fees owed to each carrier, beside the cash it holds of ours. */
+  @Get('couriers/payables')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.FINANCE_ADMIN)
+  carrierPayables(@Query() query: CurrencyQueryDto) {
+    return this.couriers.payables(query.currency ?? Currency.SYP);
+  }
+
+  /**
+   * Pays a carrier its delivery fees — in cash, or by letting it keep that
+   * much of the cash-on-delivery money it holds.
+   */
+  @Post('couriers/:courierId/pay')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.FINANCE_ADMIN)
+  @HttpCode(HttpStatus.CREATED)
+  payCarrier(
+    @Param('courierId', ParseUUIDPipe) courierId: string,
+    @Body() dto: PayCarrierDto,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.couriers.payCarrier({
+      courierId,
+      amount: Money.of(dto.amount, dto.currency ?? Currency.SYP),
+      method: dto.method,
+      reference: dto.reference,
+      paidById: adminId,
+      note: dto.note,
+    });
   }
 
   // ── Loyalty (Q43) ────────────────────────────────────────────────────

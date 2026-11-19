@@ -157,6 +157,36 @@ export class SettleCourierCashDto {
   note?: string;
 }
 
+export const CARRIER_PAYMENT_METHODS = ['cash', 'offset'] as const;
+
+export class PayCarrierDto {
+  /** What is paid — a decimal string, never a float. */
+  @Transform(({ value }) => String(value))
+  @IsNumberString()
+  amount!: string;
+
+  @IsOptional()
+  @IsEnum(Currency)
+  currency?: Currency;
+
+  /**
+   * `cash`: the platform transfers it. `offset`: the carrier keeps it out of
+   * the cash-on-delivery money it is holding for us.
+   */
+  @IsIn(CARRIER_PAYMENT_METHODS)
+  method!: (typeof CARRIER_PAYMENT_METHODS)[number];
+
+  /** The bank or receipt reference. Also what makes a retry safe. */
+  @IsString()
+  @MaxLength(120)
+  reference!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
 // ── Loyalty (Q43) ──────────────────────────────────────────────────────────
 
 export class ConvertPointsDto {

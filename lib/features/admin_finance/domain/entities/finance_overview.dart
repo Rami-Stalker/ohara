@@ -168,6 +168,7 @@ class FinancePositions extends Equatable {
     required this.disputeHeld,
     required this.loyaltyLiability,
     required this.commissionRevenue,
+    this.courierPayable = Money.zeroSyp,
     required this.totalOwed,
     required this.totalHeld,
     required this.coverage,
@@ -182,6 +183,9 @@ class FinancePositions extends Equatable {
   final Money customerWallets;
   final Money disputeHeld;
   final Money loyaltyLiability;
+
+  /// Delivery fees the platform owes carriers and has not paid yet.
+  final Money courierPayable;
 
   final Money commissionRevenue;
 

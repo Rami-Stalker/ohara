@@ -19,7 +19,9 @@ import { OtpOutboxCron } from './otp-outbox.cron';
  * challenge is retired once, and an already-retired one is never picked again.
  */
 const prisma = new PrismaClient();
-const tag = `+9639${String(Date.now()).slice(-8)}`;
+// This prefix is also what the clean-up deletes by, so it must be this run's
+// alone: a slice of the clock is shared by any other run in that millisecond.
+const tag = `+9639${Math.floor(10_000_000 + Math.random() * 89_999_999)}`;
 
 let reachable = false;
 test.before(async () => {

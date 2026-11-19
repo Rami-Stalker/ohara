@@ -12,6 +12,7 @@ import {
   MinLength,
   validateSync,
 } from 'class-validator';
+import { parseAppVersion } from '../common/versioning/app-version';
 
 /**
  * Fail-fast validation of the environment at boot. Misconfigured secrets are
@@ -207,6 +208,18 @@ export function validateEnv(config: Record<string, unknown>) {
    * Fixed test codes: malformed, undated or open-ended configuration is
    * refused outright, in every environment.
    */
+  // A minimum that does not parse would enforce nothing while looking set —
+  // or, read differently tomorrow, refuse everyone. Neither is a boot.
+  const minimumAppVersion = (config.MIN_APP_VERSION as string | undefined)?.trim();
+  if (minimumAppVersion && !parseAppVersion(minimumAppVersion)) {
+    throw new Error(
+      [
+        'Invalid environment configuration:',
+        `  - MIN_APP_VERSION "${minimumAppVersion}" is not a version like 1.2.0`,
+      ].join('\n'),
+    );
+  }
+
   let otpTestAccountsActive = false;
   try {
     const accounts = parseOtpTestAccounts(

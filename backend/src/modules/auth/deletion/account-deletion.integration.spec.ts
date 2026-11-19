@@ -58,7 +58,10 @@ async function makeUser(role: UserRole = UserRole.CUSTOMER) {
     data: {
       name: `Deletion Spec ${seq}`,
       username: `deletion_spec_${stamp}`,
-      phone: `+9639${stamp.slice(-8)}`,
+      // Random, not a slice of the clock: spec files run in parallel, and two
+      // reaching this line in the same millisecond with the same counter got
+      // the same number and died on the unique index.
+      phone: `+9639${Math.floor(10_000_000 + Math.random() * 89_999_999)}`,
       email: `deletion_${stamp}@example.test`,
       bio: 'a bio that names her',
       role,

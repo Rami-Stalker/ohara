@@ -508,7 +508,12 @@ dbTest('every region detector value round-trips through the database', async (wo
   const [product] = await liveProducts(world.db, 1);
   const session = await world.db.visualSearchSession.create({
     data: {
-      userId: (await world.db.user.findFirstOrThrow({ select: { id: true } })).id,
+      userId: (
+        await world.db.user.findFirstOrThrow({
+          orderBy: { createdAt: 'asc' },
+          select: { id: true },
+        })
+      ).id,
       checksum: 'x'.repeat(64),
       embedder: world.embeddings.name,
       dimensions: world.embeddings.dimensions,

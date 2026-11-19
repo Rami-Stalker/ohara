@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { StoreTeamRole } from '@prisma/client';
 
+import { canonicalPath } from '../../common/versioning/api-versioning';
 import { mayActFor } from './store-access';
 
 /**
@@ -53,4 +54,29 @@ test('a manager reaches the shop, and still never its money or team', () => {
 test('a prefix is a whole segment, not a substring', () => {
   assert.equal(mayActFor(StoreTeamRole.ORDERS, '/seller/ordersx'), false);
   assert.equal(mayActFor(StoreTeamRole.CATALOG, '/productsfoo'), false);
+});
+
+/**
+ * A build that calls `/v1/...` is judged by the same table. The guard hands
+ * `mayActFor` the canonical route; fed the raw versioned path, every team
+ * member was refused everything. The other direction matters more: making
+ * the versioned path match must not open anything the bare one keeps shut.
+ */
+test('the versioned path gets exactly the access the bare one does', () => {
+  const judged = (role: StoreTeamRole, path: string) =>
+    mayActFor(role, canonicalPath(path, ''));
+
+  assert.equal(judged(StoreTeamRole.ORDERS, '/v1/seller/orders/abc/confirm'), true);
+  assert.equal(judged(StoreTeamRole.CATALOG, '/v1/seller/offers/abc'), true);
+  assert.equal(judged(StoreTeamRole.CATALOG, '/v1/seller/orders'), false);
+  for (const role of Object.values(StoreTeamRole)) {
+    for (const path of ['/v1/finance/seller/payouts', '/v1/seller/team', '/v1/auth/account/password']) {
+      assert.equal(judged(role, path), false, `${role} reached ${path}`);
+    }
+  }
+  // Behind a global prefix too.
+  assert.equal(
+    mayActFor(StoreTeamRole.ORDERS, canonicalPath('/api/v1/seller/orders', 'api')),
+    true,
+  );
 });

@@ -295,6 +295,7 @@ dbTest('«غير مهتمة» and a mute leave her feed, not the page', async ({
   });
   assert.ok(post, 'the seeded shop has no public post');
   const viewer = await db.user.findFirstOrThrow({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER, id: { not: post.authorId } },
     select: { id: true },
   });
