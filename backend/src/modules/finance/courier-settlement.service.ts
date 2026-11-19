@@ -308,7 +308,13 @@ export class CourierSettlementService {
           net_position: cashHeld.minus(owedToCarrier).toJSON(),
         };
       })
-      .filter((row) => row.fees_owed.amount !== '0.0000');
+      .filter((row) => row.fees_owed.amount !== '0.0000')
+      // Largest debt first: that is the bill someone is waiting on.
+      .sort((a, b) =>
+        Money.of(b.fees_owed.amount, currency)
+          .minus(Money.of(a.fees_owed.amount, currency))
+          .amount.toNumber(),
+      );
   }
 
   /**

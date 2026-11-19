@@ -11847,6 +11847,82 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get financeCarrierPayables => 'Carrier payables';
+
+  @override
+  String get financeCarrierPayablesEmpty =>
+      'No carrier is owed delivery fees right now.';
+
+  @override
+  String get financeCarrierPayablesError =>
+      'Could not load carrier payables. Refresh to try again.';
+
+  @override
+  String get financeCarrierFeesOwed => 'Fees owed';
+
+  @override
+  String get financeCarrierCashHeld => 'Our cash it holds';
+
+  @override
+  String financeCarrierOwesUs(String amount) {
+    return 'After netting, the carrier owes us $amount';
+  }
+
+  @override
+  String financeCarrierWeOwe(String amount) {
+    return 'After netting, we owe the carrier $amount';
+  }
+
+  @override
+  String get financeCarrierPay => 'Pay';
+
+  @override
+  String financeCarrierPayTitle(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String get financeCarrierPayAmount => 'Amount';
+
+  @override
+  String get financeCarrierPayMethodCash => 'Transfer or cash';
+
+  @override
+  String get financeCarrierPayMethodOffset => 'Keep from collected cash';
+
+  @override
+  String get financeCarrierPayCashHint =>
+      'The platform sends this amount to the carrier.';
+
+  @override
+  String get financeCarrierPayOffsetHint =>
+      'The carrier keeps this amount out of the cash-on-delivery money it holds for us. Nothing leaves the bank.';
+
+  @override
+  String get financeCarrierPayReference => 'Transfer or receipt number';
+
+  @override
+  String get financeCarrierPayNote => 'Note (optional)';
+
+  @override
+  String get financeCarrierPayInvalidAmount =>
+      'Enter an amount greater than zero.';
+
+  @override
+  String financeCarrierPayTooMuch(String amount) {
+    return 'No more than $amount.';
+  }
+
+  @override
+  String get financeCarrierPayNeedsReference => 'The reference is required.';
+
+  @override
+  String get financeCarrierPaySubmit => 'Record payment';
+
+  @override
+  String get financeCarrierPaid => 'Payment recorded.';
+
+  @override
   String get reverseSmsTitle => 'Verify with one message';
 
   @override

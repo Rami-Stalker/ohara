@@ -7,6 +7,7 @@ import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/admin_finance/data/datasources/admin_finance_remote_datasource.dart';
 import 'package:ohara/features/admin_finance/data/datasources/impl/admin_finance_remote_datasource_impl.dart';
 import 'package:ohara/features/admin_finance/data/repositories/admin_finance_repository_impl.dart';
+import 'package:ohara/features/admin_finance/domain/entities/carrier_payable.dart';
 import 'package:ohara/features/admin_finance/domain/entities/finance_overview.dart';
 import 'package:ohara/features/admin_finance/domain/entities/pending_transfer.dart';
 import 'package:ohara/features/admin_finance/domain/repositories/admin_finance_repository.dart';
@@ -27,6 +28,18 @@ final pendingTransfersProvider =
       final result = await ref
           .watch(adminFinanceRepositoryProvider)
           .loadPendingTransfers();
+      return switch (result) {
+        Success(:final data) => data,
+        Error(:final failure) => throw FailureException(failure),
+      };
+    });
+
+/// Delivery fees owed to each carrier, with the cash it holds of ours.
+final carrierPayablesProvider =
+    FutureProvider.autoDispose<List<CarrierPayable>>((ref) async {
+      final result = await ref
+          .watch(adminFinanceRepositoryProvider)
+          .loadCarrierPayables();
       return switch (result) {
         Success(:final data) => data,
         Error(:final failure) => throw FailureException(failure),
