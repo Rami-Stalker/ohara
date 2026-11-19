@@ -643,6 +643,74 @@ dbTest('a distinct-viewer count below the k-anonymity floor is stored as zero', 
   );
 });
 
+dbTest('a repeat view and an anonymous view are views, not extra viewers', async (world) => {
+  // Distinct viewers are counted by Postgres now (`count(DISTINCT user_id)`),
+  // not by a Set in the process; this pins that the two agree.
+  const offer = await quietOffer(world.db);
+  const customers = await world.db.user.findMany({
+    where: { role: 'CUSTOMER', disabledAt: null },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true },
+    take: 5,
+  });
+  if (customers.length < 5) return;
+
+  const today = utcToday();
+  const noon = new Date(today.getTime() + 12 * 3_600_000);
+  await world.db.analyticsEvent.createMany({
+    data: [
+      ...customers.map((customer) => ({ userId: customer.id })),
+      { userId: customers[0].id }, // she looked twice
+      { userId: null }, // and somebody signed out looked once
+    ].map((viewer) => ({
+      type: AnalyticsEventType.PRODUCT_VIEW,
+      productId: offer.productId,
+      userId: viewer.userId,
+      occurredAt: noon,
+    })),
+  });
+  await world.collector.rollupDay(today);
+
+  const fact = await world.db.productDemandDaily.findUnique({
+    where: { productId_day: { productId: offer.productId, day: today } },
+  });
+  assert.ok(fact);
+  assert.equal(fact.views, 7);
+  assert.equal(fact.viewers, 5, 'five women looked, however many times');
+});
+
+dbTest('a search listing odd ids still rolls up, and counts only real products', async (world) => {
+  // Clients write `product_ids` themselves. A non-uuid in that list used to
+  // reach a uuid cast and fail the whole night's roll-up; numbers and ids of
+  // products that do not exist must simply not count.
+  const offer = await quietOffer(world.db);
+  const ghost = '00000000-0000-4000-8000-0000000000ff';
+  const today = utcToday();
+  await world.db.analyticsEvent.create({
+    data: {
+      type: AnalyticsEventType.PRODUCT_SEARCH,
+      occurredAt: new Date(today.getTime() + 12 * 3_600_000),
+      metadata: {
+        q: 'فستان',
+        results: 2,
+        product_ids: [offer.productId, offer.productId, 7, 'not-a-uuid', ghost],
+      },
+    },
+  });
+
+  await world.collector.rollupDay(today);
+
+  const fact = await world.db.productDemandDaily.findUnique({
+    where: { productId_day: { productId: offer.productId, day: today } },
+  });
+  assert.ok(fact);
+  assert.equal(fact.searchHits, 2, 'listed twice in one search is two hits');
+  const phantom = await world.db.productDemandDaily.findFirst({
+    where: { productId: ghost, day: today },
+  });
+  assert.equal(phantom, null, 'a product that does not exist got a fact row');
+});
+
 dbTest('a fact row carries counts and money, and no identity at all', async (world) => {
   const offer = await someOffer(world.db);
   await plantClimb(world.db, offer.productId, 2);
