@@ -94,6 +94,33 @@ export class DisputesService {
    * Accepts a caller's transaction so a dispute raised as part of a larger
    * flow — a return being rejected, say — commits atomically with it.
    */
+  /**
+   * Opens a dispute on behalf of a signed-in caller.
+   *
+   * Only someone on the sale may: the customer who bought it, the seller who
+   * sold it, or staff. The endpoint used to pass any caller straight through,
+   * so any account could freeze any seller's money on any parcel by guessing
+   * its id — no ownership check stood between a stranger and a seller's
+   * payable. A stranger gets "not found", for the same reason a dispute
+   * number does not confirm itself to one.
+   */
+  async openFor(
+    user: AuthUser,
+    input: Omit<OpenDisputeInput, 'openedById'>,
+  ): Promise<Dispute> {
+    const parcel = await this.prisma.sellerOrder.findUnique({
+      where: { id: input.sellerOrderId },
+      select: { sellerId: true, order: { select: { userId: true } } },
+    });
+    const isParty =
+      parcel !== null &&
+      (parcel.sellerId === user.id || parcel.order.userId === user.id);
+    if (!parcel || (!isParty && !this.isStaff(user.role))) {
+      throw new NotFoundException('Sub-order not found');
+    }
+    return this.open({ ...input, openedById: user.id });
+  }
+
   async open(input: OpenDisputeInput, tx?: Tx): Promise<Dispute> {
     const db = tx ?? this.prisma;
     const sellerOrder = await db.sellerOrder.findUnique({
@@ -108,18 +135,57 @@ export class DisputesService {
     }
 
     const currency = sellerOrder.currency;
-    const frozen =
-      input.amount === undefined
-        ? Money.of(sellerOrder.sellerNet, currency)
-        : Money.of(input.amount, currency);
-    if (frozen.isZero() || frozen.isNegative()) {
-      throw new BadRequestException('Nothing to freeze on this sub-order');
+    const zero = Money.zero(currency);
+
+    // Nothing is held for a sale before it settles: the money is still the
+    // customer's, sitting wherever her payment left it. Freezing "the net" of
+    // an unsettled parcel took it out of the escrow other sales had filled,
+    // pushing the seller's escrow below zero for money she was never credited.
+    const settled = await db.journalEntry.findUnique({
+      where: { reference: `settle:${sellerOrder.id}` },
+      select: { id: true },
+    });
+    if (!settled) {
+      throw new BadRequestException({
+        code: 'DISPUTE_BEFORE_SETTLEMENT',
+        message:
+          'This parcel has not been delivered and settled yet — there is no seller money to hold',
+      });
     }
 
+    // What is still hers on this sale: the net, less whatever a settled
+    // return has already given back to the customer. The rest is gone from
+    // her accounts, and freezing it again would freeze other sales' money.
     const net = Money.of(sellerOrder.sellerNet, currency);
-    if (frozen.greaterThan(net)) {
+    const refunded = (
+      await Promise.all(
+        [LedgerAccountCode.SELLER_ESCROW, LedgerAccountCode.SELLER_PAYABLE].map(
+          (code) =>
+            this.ledger.movementFor(
+              {
+                account: { code, ownerId: sellerOrder.sellerId },
+                currency,
+                direction: LedgerDirection.DEBIT,
+                sellerOrderId: sellerOrder.id,
+                types: [JournalEntryType.RETURN_SETTLED],
+              },
+              tx,
+            ),
+        ),
+      )
+    ).reduce((sum, part) => sum.plus(part), zero);
+    const holdable = net.minus(refunded).clampMin(zero);
+
+    const frozen =
+      input.amount === undefined
+        ? holdable
+        : Money.of(input.amount, currency).quantize();
+    if (frozen.isNegative() || (input.amount !== undefined && frozen.isZero())) {
+      throw new BadRequestException('Nothing to freeze on this sub-order');
+    }
+    if (frozen.greaterThan(holdable)) {
       throw new BadRequestException(
-        `Cannot freeze ${frozen.toString()} — the sub-order is only worth ${net.toString()}`,
+        `Cannot freeze ${frozen.toString()} — the sub-order is only worth ${holdable.toString()} to the seller now`,
       );
     }
 
@@ -141,6 +207,11 @@ export class DisputesService {
       const source = sellerOrder.escrowReleased
         ? LedgerAccountCode.SELLER_PAYABLE
         : LedgerAccountCode.SELLER_ESCROW;
+
+      // A dispute over a parcel whose money has already gone back in full —
+      // she escalates a settled return — still deserves a review, but there
+      // is nothing left to hold, and a zero entry cannot be posted.
+      if (frozen.isZero()) return dispute;
 
       await this.ledger.post(
         {
@@ -246,6 +317,19 @@ export class DisputesService {
     }
 
     const run = async (inner: Tx): Promise<Dispute> => {
+      if (held.isZero()) {
+        // Nothing was frozen, so the ruling moves no money — only the record.
+        return inner.dispute.update({
+          where: { id: dispute.id },
+          data: {
+            status,
+            decidedById,
+            decidedAt: new Date(),
+            decisionNote: ruling.note ?? null,
+          },
+        });
+      }
+
       const lines: PostingLine[] = [
         {
           account: {

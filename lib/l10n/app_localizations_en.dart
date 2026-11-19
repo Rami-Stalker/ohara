@@ -2303,6 +2303,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeDiscrepancy => 'Discrepancy';
 
   @override
+  String get financeCourierPayable => 'Owed to carriers';
+
+  @override
   String get financeDisputeHeld => 'Held for disputes';
 
   @override

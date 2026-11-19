@@ -183,6 +183,19 @@ class SellerEarningsNotifier extends StateNotifier<SellerEarningsState> {
   }
 }
 
+/// The ledger-backed statement on its own, for surfaces that only show its
+/// headline figures — the dashboard's withdrawal card. The earnings screen
+/// keeps using [sellerEarningsNotifierProvider], which also drives requests.
+final sellerEarningsSummaryProvider = FutureProvider.autoDispose<SellerEarnings>((
+  ref,
+) async {
+  final result = await ref.watch(sellerEarningsRepositoryProvider).load();
+  return switch (result) {
+    Success(:final data) => data,
+    Error(:final failure) => throw failure.message,
+  };
+});
+
 /// «إعدادات الدفع» — where she is paid; null before she has said.
 final payoutAccountProvider = FutureProvider.autoDispose<PayoutAccount?>((
   ref,

@@ -235,10 +235,13 @@ dbTest('a super administrator, and an ordinary change, act directly', async ({ t
   assert.equal(await tx.adminApprovalRequest.count({ where: { requestedBy: admin.id } }), 0);
 });
 
-dbTest('declaring commission paid waits for a second accountant', async ({ tx, approvals }) => {
+dbTest('declaring commission paid by hand is refused, alone or with a second accountant', async ({ tx, approvals }) => {
+  // A sale becomes paid when the payout carrying it is released, which moves
+  // the cash in the same transaction. Flipping the status by hand moved no
+  // money and took the sale out of every future payout, so it is refused
+  // before any approval is even opened.
   const seller = await makeUser(tx, UserRole.SELLER);
   const first = await makeUser(tx, UserRole.FINANCE_ADMIN);
-  const second = await makeUser(tx, UserRole.FINANCE_ADMIN);
   const entry = await tx.commissionLedger.create({
     data: {
       sellerId: seller.id,
@@ -249,17 +252,28 @@ dbTest('declaring commission paid waits for a second accountant', async ({ tx, a
     },
   });
 
-  const held = await approvals.updateCommissionLedger(first, entry.id, {
-    status: CommissionStatus.PAID,
-  });
-  isRequest(held);
-  let row = await tx.commissionLedger.findUniqueOrThrow({ where: { id: entry.id } });
+  for (const status of [CommissionStatus.PAID, CommissionStatus.REVERSED]) {
+    await assert.rejects(
+      () => approvals.updateCommissionLedger(first, entry.id, { status }),
+      (error: unknown) =>
+        JSON.stringify((error as { response?: unknown }).response ?? '').includes(
+          'COMMISSION_STATUS_NEEDS_MONEY_MOVEMENT',
+        ),
+    );
+  }
+  const row = await tx.commissionLedger.findUniqueOrThrow({ where: { id: entry.id } });
   assert.equal(row.status, CommissionStatus.EARNED);
+  assert.equal(
+    await tx.adminApprovalRequest.count({ where: { requestedBy: first.id } }),
+    0,
+  );
 
-  await approvals.approve(second, held.request.id);
-  row = await tx.commissionLedger.findUniqueOrThrow({ where: { id: entry.id } });
-  assert.equal(row.status, CommissionStatus.PAID);
-  assert.ok(row.paidAt);
+  // Holding a sale back and letting it go remain a person's call.
+  await approvals.updateCommissionLedger(first, entry.id, {
+    status: CommissionStatus.PENDING,
+  });
+  const held = await tx.commissionLedger.findUniqueOrThrow({ where: { id: entry.id } });
+  assert.equal(held.status, CommissionStatus.PENDING);
 });
 
 dbTest('whoever asked may withdraw; a lapsed request cannot be approved', async ({ tx, approvals }) => {

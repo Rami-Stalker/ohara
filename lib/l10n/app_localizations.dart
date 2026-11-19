@@ -4322,6 +4322,12 @@ abstract class AppLocalizations {
   /// **'Discrepancy'**
   String get financeDiscrepancy;
 
+  /// Account label: delivery fees the platform owes carriers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to carriers'**
+  String get financeCourierPayable;
+
   /// Account label.
   ///
   /// In en, this message translates to:

@@ -2318,6 +2318,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeDiscrepancy => 'الفارق';
 
   @override
+  String get financeCourierPayable => 'مستحق لشركات التوصيل';
+
+  @override
   String get financeDisputeHeld => 'مجمّد لنزاعات';
 
   @override

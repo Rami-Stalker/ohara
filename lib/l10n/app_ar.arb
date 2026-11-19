@@ -742,6 +742,7 @@
   "financeCoverageShort": "التزاماتنا أكتر من اللي معنا",
   "financeCustomerWallets": "محافظ الزبونات",
   "financeDiscrepancy": "الفارق",
+  "financeCourierPayable": "مستحق لشركات التوصيل",
   "financeDisputeHeld": "مجمّد لنزاعات",
   "financeFindings": "{count, plural, =1{ملاحظة وحدة} =2{ملاحظتين} few{{count} ملاحظات} other{{count} ملاحظة}}",
   "financeFx": "مركز العملة الأجنبية",

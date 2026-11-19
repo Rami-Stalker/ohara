@@ -125,6 +125,11 @@ class FinancePositionGrid extends StatelessWidget {
               icon: Icons.wallet_outlined,
             ),
             _Tile(
+              label: l10n.financeCourierPayable,
+              amount: positions.courierPayable,
+              icon: Icons.receipt_long_outlined,
+            ),
+            _Tile(
               label: l10n.financeDisputeHeld,
               amount: positions.disputeHeld,
               icon: Icons.gavel_rounded,

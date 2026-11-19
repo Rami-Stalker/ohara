@@ -21,7 +21,7 @@ import {
 } from './financial-audit.service';
 import { SellerPayoutAccountService } from './seller-payout-account.service';
 import {
-  cappedPayout,
+  payoutAmount,
   lockSellerPayouts,
   payableHeadroom,
 } from './payout-headroom';
@@ -72,9 +72,9 @@ export class SellerPayoutsService {
       this.accounts.get(sellerId),
     ]);
 
-    // The same cap `request` applies, so the figure on the button is the
+    // The same sizing `request` applies, so the figure on the button is the
     // figure the request would carry.
-    const { net } = cappedPayout(this.sumNet(ledgers, currency), headroom);
+    const { net } = payoutAmount(this.sumNet(ledgers, currency), headroom);
     const offset = ledgers.length > 0 && (net.isZero() || net.isNegative());
 
     return {
@@ -175,8 +175,8 @@ export class SellerPayoutsService {
         const platformFees = this.sum(ledgers, 'platformFee', currency);
         const ledgerNet = this.sumNet(ledgers, currency);
 
-        // Never more than the books say is owed — see `payableHeadroom`.
-        const capped = cappedPayout(
+        // Exactly what the books say is owed — see `payoutAmount`.
+        const capped = payoutAmount(
           ledgerNet,
           await payableHeadroom(tx, sellerId, currency),
         );

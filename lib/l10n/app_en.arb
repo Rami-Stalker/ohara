@@ -2800,6 +2800,10 @@
   "@financeDiscrepancy": {
     "description": "Label for the gap between total debits and total credits."
   },
+  "financeCourierPayable": "Owed to carriers",
+  "@financeCourierPayable": {
+    "description": "Account label: delivery fees the platform owes carriers."
+  },
   "financeDisputeHeld": "Held for disputes",
   "@financeDisputeHeld": {
     "description": "Account label."

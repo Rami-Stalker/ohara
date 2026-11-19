@@ -282,6 +282,7 @@ class SellerEarnings extends Equatable {
     required this.lifetimePaid,
     required this.lifetimeCommission,
     required this.lifetimeGross,
+    this.inPayoutRequests = Money.zeroSyp,
     this.pendingPayouts = const [],
     this.movements = const [],
   });
@@ -289,8 +290,12 @@ class SellerEarnings extends Equatable {
   /// Earned, but the return window has not closed yet (Q24).
   final Money heldInEscrow;
 
-  /// Released and drainable by the next weekly payout (Q25).
+  /// Released, and not yet inside a withdrawal request she has made.
   final Money availableForPayout;
+
+  /// Released money her open withdrawal requests already carry. Shown on its
+  /// own so it is never counted twice with [availableForPayout].
+  final Money inPayoutRequests;
 
   /// Hers, but contested and therefore unpayable until a ruling (Q107).
   final Money frozenInDisputes;
@@ -314,6 +319,7 @@ class SellerEarnings extends Equatable {
   List<Object?> get props => [
     heldInEscrow,
     availableForPayout,
+    inPayoutRequests,
     frozenInDisputes,
     lifetimePaid,
     movements,

@@ -90,11 +90,31 @@ export class SellerEarningsService {
       this.recentMovements(sellerId, currency, db),
     ]);
 
+    // Money already inside a withdrawal request she made is still on her
+    // payable account until the request is paid, so the raw balance showed it
+    // twice: once as «متاح للسحب» and again under the pending request. What
+    // she can still ask for is the balance less what open requests carry —
+    // the same figure a new request would be sized against.
+    // Summed rather than read off `pendingPayouts`, which is capped at five.
+    const openTotal = await db.sellerPayout.aggregate({
+      where: {
+        sellerId,
+        currency,
+        status: { in: [PayoutStatus.PENDING, PayoutStatus.APPROVED] },
+      },
+      _sum: { net: true },
+    });
+    const inRequests = Money.of(openTotal._sum.net ?? 0, currency);
+
     return {
       currency,
       // Deliberately three figures, not one total.
       held_in_escrow: held.toJSON(),
-      available_for_payout: available.toJSON(),
+      available_for_payout: available.minus(inRequests).toJSON(),
+      /// The payable balance as the ledger holds it, requests included.
+      payable_balance: available.toJSON(),
+      /// What open withdrawal requests already carry.
+      in_payout_requests: inRequests.toJSON(),
       frozen_in_disputes: frozen.toJSON(),
 
       lifetime_paid: lifetime.paid.toJSON(),
