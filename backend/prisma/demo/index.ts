@@ -38,6 +38,7 @@ import {
 } from './auth-trail';
 import { reconcileCounters } from './reconcile';
 import { seedTrendActivity } from './trend-activity';
+import { seedBusinesses } from './businesses';
 
 /** Community accounts created so engagement counters are real, not invented. */
 const COMMUNITY_SIZE = 40;
@@ -235,4 +236,9 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
 
   await reconcileCounters(prisma);
   log('counters reconciled against real rows');
+
+  // After the boutiques were read back as catalogue sellers: these two are
+  // SELLERs whose business kind opens the salon and rental shop apps.
+  const businesses = await seedBusinesses(ctx);
+  log(`salon «${businesses.salon}» and rental shop «${businesses.rental}»`);
 }

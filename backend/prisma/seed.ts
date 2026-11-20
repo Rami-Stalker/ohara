@@ -1497,6 +1497,8 @@ async function main() {
   console.log('  Customer: +966500000005 / Password123! (مها)');
   console.log('  Customer: +963932000201 / Password123! (نور الدين)');
   console.log('  Courier:  +963940000001 / Courier123!  (فريق أوهارا للتوصيل)');
+  console.log('  Salon:    +963935000101 / Seller123!  (صالون لمسة — opens the salon app)');
+  console.log('  Rentals:  +963936000101 / Seller123!  (بيت الفساتين — opens the rental shop app)');
   console.log('\n  Every demo seller uses Seller123!, every shopper Password123!,');
   console.log('  every courier Courier123! (+96394000000{1..4}).');
   console.log('  Backend: http://localhost:3000\n');
