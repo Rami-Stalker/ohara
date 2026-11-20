@@ -47,6 +47,15 @@ export const AppPermission = {
    */
   salonManage: 'salon:manage',
   appointmentBook: 'appointment:book',
+  /**
+   * «تأجير الفساتين والأزياء».
+   *
+   * `rentalManage` is running a rental shop: the wardrobe, the sizes, the
+   * calendar, pickups and returns. Held by a SELLER, like `salonManage`.
+   * `rentalBook` is renting a piece, and every customer holds it.
+   */
+  rentalManage: 'rental:manage',
+  rentalBook: 'rental:book',
   orderManage: 'order:manage',
   orderRead: 'order:read',
   checkoutCreate: 'checkout:create',

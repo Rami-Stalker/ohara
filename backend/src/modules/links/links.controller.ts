@@ -135,9 +135,22 @@ export class LinksController {
    * forwarded link carries and what makes it readable in a message.
    */
   @Public()
-  @Get('salons/:id')
+  @Get(['salons/:id', 'l/salons/:id'])
   salon(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
     return this.render('salon', { id }, req, res);
+  }
+
+  /** تأجير الفساتين والأزياء — a shop, by slug like a salon. */
+  @Public()
+  @Get(['rentals/:id', 'l/rentals/:id'])
+  rentalShop(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
+    return this.render('rental-shop', { id }, req, res);
+  }
+
+  @Public()
+  @Get('rental-items/:id')
+  rentalItem(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
+    return this.render('rental-item', { id }, req, res);
   }
 
   @Public()
@@ -314,6 +327,8 @@ const NOT_FOUND_DETAIL: Record<ShareLinkKind, string> = {
   'room-invite': 'قد تكون صاحبة الغرفة أوقفت الدعوة.',
   referral: 'انتهت صلاحية رمز الدعوة أو لم يعد مفعّلاً.',
   salon: 'قد يكون الصالون أغلق صفحته أو لم يعد متاحاً.',
+  'rental-shop': 'قد يكون المحل أغلق صفحته أو لم يعد متاحاً.',
+  'rental-item': 'قد يكون المحل أزال هذه القطعة أو لم تعد متاحة للإيجار.',
 };
 
 /** Re-exported so `SHARE_PATHS` and the routes above cannot drift unnoticed. */

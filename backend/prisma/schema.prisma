@@ -316,6 +316,11 @@ enum NotificationType {
   /// than no reminder.
   appointment
 
+  /// A rental: requested, confirmed, ready for pickup, due back, overdue,
+  /// closed. Transactional for the same reason an appointment is — a reminder
+  /// to return a wedding dress that arrives after the return date is a fee.
+  rental
+
   /// «مناسباتي» — the countdown to an occasion she wrote down herself: a week
   /// to go, three days, tomorrow. Only ever about her own calendar, never a
   /// campaign wearing one.
@@ -736,6 +741,18 @@ enum SessionStatus {
   EXPIRED
 }
 
+/// What a seller account runs. Chooses the workspace the app opens; see
+/// `User.businessKind`.
+enum BusinessKind {
+  /// A boutique: a catalogue, offers, orders that ship.
+  STORE
+  /// A salon or beauty provider: a menu and a calendar of appointments.
+  SALON
+  /// A rental shop: a wardrobe of pieces lent by the day, picked up and
+  /// brought back — wedding and evening dresses, abayas, accessories.
+  RENTAL
+}
+
 enum SellerVerificationStatus {
   NOT_SUBMITTED
   PENDING
@@ -1021,6 +1038,12 @@ model User {
   preferredCurrency          Currency           @default(SYP) @map("preferred_currency")
   sellerLevel                SellerLevel        @default(BASIC) @map("seller_level")
   sellerVerifiedAt           DateTime?          @map("seller_verified_at")
+  /// What kind of business a SELLER account runs, and so which workspace the
+  /// app opens for it: a boutique's catalogue and orders, a salon's calendar,
+  /// or a rental shop's wardrobe and returns. Meaningless on a customer. It
+  /// chooses the experience, not the permissions — a boutique may still open
+  /// a salon, and a salon may still list a product.
+  businessKind               BusinessKind       @default(STORE) @map("business_kind")
   sellerPremiumUntil         DateTime?          @map("seller_premium_until")
   mfaEnabled                 Boolean            @default(false) @map("mfa_enabled")
   /// True for every privileged role. Enforced when a role is granted and
@@ -1107,9 +1130,12 @@ model User {
   // One account, both sides of the counter. A woman who owns a salon books
   // appointments at other salons with the same row — which is the whole reason
   // this feature gained no role of its own.
-  salons       Salon[]       @relation("SalonOwner")
-  appointments Appointment[] @relation("CustomerAppointments")
-  salonReviews SalonReview[] @relation("CustomerSalonReviews")
+  salons         Salon[]         @relation("SalonOwner")
+  appointments   Appointment[]   @relation("CustomerAppointments")
+  rentalShops    RentalShop[]    @relation("RentalShopOwner")
+  rentalBookings RentalBooking[] @relation("CustomerRentalBookings")
+  rentalReviews  RentalReview[]  @relation("CustomerRentalReviews")
+  salonReviews   SalonReview[]   @relation("CustomerSalonReviews")
 
   // «مناسباتي» — the weddings, Eids and birthdays she is getting ready for.
   occasions Occasion[]
@@ -5503,7 +5529,8 @@ model Address {
 
   /// Where a home appointment is performed. `SetNull` on the appointment side:
   /// deleting an address must not delete a booking she still has.
-  appointments Appointment[]
+  appointments   Appointment[]
+  rentalBookings RentalBooking[]
 
   @@index([userId, isDefault])
   @@map("addresses")
@@ -11113,6 +11140,11 @@ model Salon {
   appointmentsCount Int   @default(0) @map("appointments_count")
   servicesCount     Int   @default(0) @map("services_count")
 
+  /// The cheapest live service, normalised to SYP. Kept beside
+  /// `servicesCount` and refreshed with it, so the directory can honour
+  /// «الأرخص أولاً» with an index instead of aggregating every menu per page.
+  minPriceSyp Decimal? @map("min_price_syp") @db.Decimal(18, 4)
+
   isFeatured Boolean @default(false) @map("is_featured")
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -11128,6 +11160,7 @@ model Salon {
   /// The directory's own query: live salons in a locality, best first.
   @@index([status, governorate, city])
   @@index([status, rating])
+  @@index([status, minPriceSyp])
   @@index([ownerId])
   @@map("salons")
 }
@@ -11310,6 +11343,12 @@ model Appointment {
   /// Stamped by the reminder job, so it is idempotent across the catch-up runs
   /// a sleeping Free instance performs on waking.
   reminderSentAt DateTime? @map("reminder_sent_at")
+
+  /// A move to another time, made under the same salon lock as a booking so
+  /// the old slot is never released before the new one is held.
+  rescheduledAt   DateTime?         @map("rescheduled_at")
+  rescheduledBy   AppointmentActor? @map("rescheduled_by")
+  rescheduleCount Int               @default(0) @map("reschedule_count")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -11519,4 +11558,425 @@ model SellerDeliverySettings {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("seller_delivery_settings")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// «تأجير الفساتين والأزياء» — rental shops
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// A shop lends pieces by the day: she chooses a dress, a size and the days she
+// needs it, picks it up, wears it, and brings it back. The shop checks it,
+// settles the deposit, and she reviews it.
+//
+// It is built the way salons are, and for the same reasons: owned by a SELLER
+// account, talking through the chat that exists, notifying through the
+// service that exists, and carrying no money through the ledger. The price,
+// the deposit, a late fee and a deduction are *recorded* — frozen at booking
+// and settled at the counter — never moved. See docs/RENTALS.md.
+//
+// ## The one invariant
+//
+// **A piece cannot be lent twice for the same day.** A size of a dress has
+// `quantity` units; a booking holds one unit from its pickup date to its
+// `blockedUntil` date (the return date plus the shop's cleaning days). A
+// booking is admitted only when the live bookings overlapping that range are
+// fewer than the units, counted under a `FOR UPDATE` lock on the size row —
+// the same discipline `AppointmentsService.book` uses on the salon row.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum RentalShopStatus {
+  /// Being built. Only its owner sees it.
+  DRAFT
+  /// Open for business.
+  ACTIVE
+  /// Taken off the directory by an operator. Existing rentals stand.
+  SUSPENDED
+}
+
+/// The directory's vocabulary. Closed for the reason salon categories are: a
+/// filter is only answerable when two shops spell "evening dress" the same.
+enum RentalCategory {
+  WEDDING_DRESS
+  EVENING_DRESS
+  ENGAGEMENT_DRESS
+  TRADITIONAL
+  ABAYA
+  KIDS
+  ACCESSORIES
+  JEWELRY
+  BAGS
+  SHOES
+  OTHER
+}
+
+/// How the piece reaches her and comes back.
+enum RentalFulfilment {
+  PICKUP
+  DELIVERY
+}
+
+enum RentalBookingStatus {
+  /// She asked; the shop has not answered. Holds the unit.
+  REQUESTED
+  /// The shop said yes. Holds the unit.
+  CONFIRMED
+  /// It is with her. Holds the unit.
+  PICKED_UP
+  /// It is back at the shop, waiting to be checked and the deposit settled.
+  RETURNED
+  /// Checked and settled. The only state a review may be written from.
+  COMPLETED
+  /// Called off by her, by the shop after confirming, or by the platform.
+  CANCELLED
+  /// The shop said no to a request.
+  DECLINED
+  /// She never came for it.
+  NO_SHOW
+}
+
+enum RentalActor {
+  CUSTOMER
+  SHOP
+  SYSTEM
+}
+
+model RentalShop {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner   User   @relation("RentalShopOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  name    String
+  slug    String  @unique
+  tagline String?
+  about   String?
+
+  status RentalShopStatus @default(DRAFT)
+
+  governorate String
+  city        String
+  district    String?
+  addressLine String  @map("address_line")
+  landmark    String?
+  latitude    Float?
+  longitude   Float?
+
+  phone    String?
+  whatsapp String?
+
+  logoUrl  String? @map("logo_url")
+  coverUrl String? @map("cover_url")
+
+  // ── The calendar's shape ───────────────────────────────────────────────
+
+  /// Weekdays the counter is shut, `0 = Sunday`. A pickup or a return cannot
+  /// fall on one.
+  closedWeekdays Int[]  @default([5]) @map("closed_weekdays")
+  opensAt        String @default("10:00") @map("opens_at") @db.VarChar(5)
+  closesAt       String @default("21:00") @map("closes_at") @db.VarChar(5)
+
+  /// How many days ahead the earliest pickup may be. A dress that needs
+  /// pressing is not ready this afternoon.
+  leadDays      Int @default(1) @map("lead_days")
+  /// How far ahead the calendar is open — wedding season is booked months out.
+  horizonDays   Int @default(180) @map("horizon_days")
+  minRentalDays Int @default(1) @map("min_rental_days")
+  maxRentalDays Int @default(7) @map("max_rental_days")
+
+  /// Days after a return the piece is out of circulation: cleaning, pressing,
+  /// repairs. Part of every booking's held range, so the next woman is never
+  /// promised a dress still at the dry cleaner's.
+  cleaningBufferDays Int @default(1) @map("cleaning_buffer_days")
+
+  /// Free cancellation up to this many hours before pickup. Past it she can
+  /// still cancel — and it is recorded as late.
+  cancellationHours Int @default(48) @map("cancellation_hours")
+
+  /// Whether a request is confirmed by the act of booking. Off by default:
+  /// most shops want to look at a request before holding a piece for it.
+  instantBooking Boolean @default(false) @map("instant_booking")
+
+  /// Whether the shop delivers, and what it charges to.
+  delivers    Boolean  @default(false)
+  deliveryFee Decimal? @map("delivery_fee") @db.Decimal(18, 4)
+
+  /// Alterations to fit — «تعديل المقاس». Offered, not priced: it is agreed
+  /// at the fitting.
+  offersAlterations Boolean @default(false) @map("offers_alterations")
+
+  /// The shop's own terms, in its own words: what the deposit covers, what
+  /// counts as damage, how a stain is handled.
+  rentalTerms String? @map("rental_terms")
+
+  currency Currency @default(SYP)
+
+  rating        Float    @default(0)
+  reviewsCount  Int      @default(0) @map("reviews_count")
+  bookingsCount Int      @default(0) @map("bookings_count")
+  itemsCount    Int      @default(0) @map("items_count")
+  minPriceSyp   Decimal? @map("min_price_syp") @db.Decimal(18, 4)
+  isFeatured    Boolean  @default(false) @map("is_featured")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  media    RentalShopMedia[]
+  items    RentalItem[]
+  closures RentalClosure[]
+  bookings RentalBooking[]
+  reviews  RentalReview[]
+
+  @@index([status, governorate, city])
+  @@index([status, rating])
+  @@index([status, minPriceSyp])
+  @@index([ownerId])
+  @@map("rental_shops")
+}
+
+model RentalShopMedia {
+  id        String     @id @default(uuid()) @db.Uuid
+  shopId    String     @map("shop_id") @db.Uuid
+  shop      RentalShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  url       String
+  type      MediaType  @default(image)
+  blurHash  String?    @map("blur_hash")
+  sortOrder Int        @default(0) @map("sort_order")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([shopId, sortOrder])
+  @@map("rental_shop_media")
+}
+
+/// A day the counter is shut — a feast, a holiday. No pickup and no return.
+model RentalClosure {
+  id        String     @id @default(uuid()) @db.Uuid
+  shopId    String     @map("shop_id") @db.Uuid
+  shop      RentalShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  date      DateTime   @db.Date
+  reason    String?
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@unique([shopId, date])
+  @@map("rental_closures")
+}
+
+/// One piece in the wardrobe: a dress, an abaya, a set of jewellery.
+model RentalItem {
+  id     String     @id @default(uuid()) @db.Uuid
+  shopId String     @map("shop_id") @db.Uuid
+  shop   RentalShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  category    RentalCategory @default(OTHER)
+  color       String?
+  designer    String?
+  material    String?
+
+  /// What comes with it — a veil, a belt, a bag. Read out at pickup and at
+  /// return, so nothing is argued over afterwards.
+  includes String?
+
+  /// The price for `basePeriodDays`. Each day past that costs
+  /// `extraDayPrice`; with no extra-day price the base period is the maximum.
+  price          Decimal  @db.Decimal(18, 4)
+  basePeriodDays Int      @default(3) @map("base_period_days")
+  extraDayPrice  Decimal? @map("extra_day_price") @db.Decimal(18, 4)
+
+  /// Held against damage and returned at check-in, less any deduction.
+  deposit Decimal @default(0) @db.Decimal(18, 4)
+
+  /// Charged per day the piece comes back after its return date.
+  lateFeePerDay Decimal? @map("late_fee_per_day") @db.Decimal(18, 4)
+
+  /// What it would cost to buy — «قيمتها الأصلية». Shown for context only.
+  retailValue Decimal? @map("retail_value") @db.Decimal(18, 4)
+
+  currency Currency @default(SYP)
+  priceSyp Decimal? @map("price_syp") @db.Decimal(18, 4)
+
+  /// Notes the size grid cannot carry: "runs small", "adjustable corset".
+  sizeNotes String? @map("size_notes")
+  careNotes String? @map("care_notes")
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  rating        Float @default(0)
+  reviewsCount  Int   @default(0) @map("reviews_count")
+  bookingsCount Int   @default(0) @map("bookings_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  media    RentalItemMedia[]
+  variants RentalItemVariant[]
+  bookings RentalBooking[]
+  reviews  RentalReview[]
+
+  @@index([shopId, isActive, sortOrder])
+  @@index([category, isActive])
+  @@index([isActive, priceSyp])
+  @@map("rental_items")
+}
+
+model RentalItemMedia {
+  id        String     @id @default(uuid()) @db.Uuid
+  itemId    String     @map("item_id") @db.Uuid
+  item      RentalItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  url       String
+  type      MediaType  @default(image)
+  blurHash  String?    @map("blur_hash")
+  sortOrder Int        @default(0) @map("sort_order")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([itemId, sortOrder])
+  @@map("rental_item_media")
+}
+
+/// One size of a piece, and how many of it the shop owns. The row the
+/// booking lock is taken on.
+model RentalItemVariant {
+  id     String     @id @default(uuid()) @db.Uuid
+  itemId String     @map("item_id") @db.Uuid
+  item   RentalItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  /// As the shop labels it: «S», «38», «Free size».
+  size     String @db.VarChar(24)
+  quantity Int    @default(1)
+
+  /// Optional, in centimetres: bust, waist, hips, length. A size label means
+  /// different things in different shops; a tape measure does not.
+  bustCm   Int? @map("bust_cm")
+  waistCm  Int? @map("waist_cm")
+  hipsCm   Int? @map("hips_cm")
+  lengthCm Int? @map("length_cm")
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  bookings RentalBooking[]
+
+  @@unique([itemId, size])
+  @@map("rental_item_variants")
+}
+
+model RentalBooking {
+  id String @id @default(uuid()) @db.Uuid
+
+  /// What she reads out at the counter.
+  reference String @unique @db.VarChar(16)
+
+  shopId String     @map("shop_id") @db.Uuid
+  shop   RentalShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  customerId String @map("customer_id") @db.Uuid
+  customer   User   @relation("CustomerRentalBookings", fields: [customerId], references: [id], onDelete: Cascade)
+
+  itemId    String            @map("item_id") @db.Uuid
+  item      RentalItem        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  variantId String            @map("variant_id") @db.Uuid
+  variant   RentalItemVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  status RentalBookingStatus @default(REQUESTED)
+
+  /// Local calendar dates. She collects on `startDate` and brings it back on
+  /// `endDate`; the unit is held until `blockedUntil` (return + cleaning).
+  /// Every overlap question is asked of `startDate` and `blockedUntil`.
+  startDate    DateTime @map("start_date") @db.Date
+  endDate      DateTime @map("end_date") @db.Date
+  blockedUntil DateTime @map("blocked_until") @db.Date
+
+  // ── Frozen at booking ──────────────────────────────────────────────────
+  itemTitle     String   @map("item_title")
+  size          String   @db.VarChar(24)
+  rentalDays    Int      @map("rental_days")
+  rentalPrice   Decimal  @map("rental_price") @db.Decimal(18, 4)
+  deposit       Decimal  @db.Decimal(18, 4)
+  deliveryFee   Decimal  @default(0) @map("delivery_fee") @db.Decimal(18, 4)
+  lateFeePerDay Decimal? @map("late_fee_per_day") @db.Decimal(18, 4)
+  currency      Currency @default(SYP)
+
+  fulfilment RentalFulfilment @default(PICKUP)
+  addressId  String?          @map("address_id") @db.Uuid
+  address    Address?         @relation(fields: [addressId], references: [id], onDelete: SetNull)
+
+  customerNote String? @map("customer_note")
+  shopNote     String? @map("shop_note")
+
+  confirmedAt DateTime? @map("confirmed_at")
+  pickedUpAt  DateTime? @map("picked_up_at")
+  returnedAt  DateTime? @map("returned_at")
+  completedAt DateTime? @map("completed_at")
+  cancelledAt DateTime? @map("cancelled_at")
+
+  cancelledBy        RentalActor? @map("cancelled_by")
+  cancellationReason String?      @map("cancellation_reason")
+  cancelledLate      Boolean      @default(false) @map("cancelled_late")
+
+  // ── Settled at the counter, recorded here ──────────────────────────────
+  lateDays         Int     @default(0) @map("late_days")
+  lateFee          Decimal @default(0) @map("late_fee") @db.Decimal(18, 4)
+  depositDeduction Decimal @default(0) @map("deposit_deduction") @db.Decimal(18, 4)
+  deductionReason  String? @map("deduction_reason")
+
+  rescheduledAt   DateTime?    @map("rescheduled_at")
+  rescheduledBy   RentalActor? @map("rescheduled_by")
+  rescheduleCount Int          @default(0) @map("reschedule_count")
+
+  pickupReminderSentAt DateTime? @map("pickup_reminder_sent_at")
+  returnReminderSentAt DateTime? @map("return_reminder_sent_at")
+  overdueNotifiedOn    DateTime? @map("overdue_notified_on") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  review RentalReview?
+
+  /// The overlap query: one size, a range, the live statuses.
+  @@index([variantId, startDate, blockedUntil])
+  @@index([shopId, status, startDate])
+  @@index([customerId, startDate(sort: Desc)])
+  @@index([status, startDate])
+  @@index([status, endDate])
+  @@index([itemId])
+  @@index([addressId])
+  @@map("rental_bookings")
+}
+
+/// Her verdict, after it came back and the deposit was settled.
+model RentalReview {
+  id String @id @default(uuid()) @db.Uuid
+
+  bookingId String        @unique @map("booking_id") @db.Uuid
+  booking   RentalBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  shopId String     @map("shop_id") @db.Uuid
+  shop   RentalShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  itemId String     @map("item_id") @db.Uuid
+  item   RentalItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation("CustomerRentalReviews", fields: [userId], references: [id], onDelete: Cascade)
+
+  rating Int
+  /// How the size ran: `small`, `true`, `large`. The most useful sentence a
+  /// renter can leave the next woman choosing the same dress.
+  fit    String? @db.VarChar(8)
+  body   String?
+
+  status ReviewStatus @default(APPROVED)
+
+  shopReply     String?   @map("shop_reply")
+  shopRepliedAt DateTime? @map("shop_replied_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([shopId, status, createdAt(sort: Desc)])
+  @@index([itemId, status])
+  @@index([userId])
+  @@map("rental_reviews")
 }

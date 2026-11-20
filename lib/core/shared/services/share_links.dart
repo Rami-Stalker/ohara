@@ -31,6 +31,8 @@ enum ShareLinkKind {
   /// الصالونات والجمال. Carries the salon's *slug*, so a link
   /// forwarded on WhatsApp reads as a name rather than as a UUID.
   salon,
+  rentalShop,
+  rentalItem,
 }
 
 /// Path patterns, in the `:param` spelling both GoRouter and Nest use.
@@ -43,6 +45,8 @@ const Map<ShareLinkKind, String> _paths = {
   ShareLinkKind.roomInvite: '/rooms/join/:slug',
   ShareLinkKind.referral: '/invite/:code',
   ShareLinkKind.salon: '/salons/:id',
+  ShareLinkKind.rentalShop: '/rentals/:id',
+  ShareLinkKind.rentalItem: '/rental-items/:id',
 };
 
 abstract final class ShareLinks {
@@ -70,6 +74,12 @@ abstract final class ShareLinks {
   /// Takes a slug in preference to an id — `…/salons/salwn-lma` rather than
   /// `…/salons/3f2504e0-…`. The server resolves either.
   static String salon(String idOrSlug) => url(ShareLinkKind.salon, idOrSlug);
+
+  /// A rental shop, by slug like a salon.
+  static String rentalShop(String idOrSlug) => url(ShareLinkKind.rentalShop, idOrSlug);
+
+  /// One piece in a rental shop's wardrobe.
+  static String rentalItem(String id) => url(ShareLinkKind.rentalItem, id);
 
   /// The in-app route a share path opens, or null when [location] is not one.
   ///
@@ -110,6 +120,9 @@ abstract final class ShareLinks {
         // A salon page, by id or by slug. Two segments exactly: `/salons` on
         // its own is the directory, which the app also routes.
         (head == 'salons' && segments.length <= 2) ||
+        // A rental shop, and one piece. Same rule as salons.
+        (head == 'rentals' && segments.length <= 2) ||
+        (head == 'rental-items' && segments.length == 2) ||
         (head == 'user' && segments.length == 2) ||
         (head == 'user' && segments.length == 3 && segments[2] == 'products') ||
         (head == 'content' && segments.length == 2) ||

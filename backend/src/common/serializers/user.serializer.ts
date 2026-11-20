@@ -27,6 +27,7 @@ export type UserPublic = Pick<
       | 'phoneVerifiedAt'
       | 'emailVerifiedAt'
       | 'profileIsPublic'
+      | 'businessKind'
     >
   >;
 
@@ -59,6 +60,9 @@ export function serializeUser(user: UserPublic) {
     seller_level: user.sellerLevel?.toLowerCase() ?? 'basic',
     seller_verified_at: user.sellerVerifiedAt?.toISOString() ?? null,
     seller_premium_until: user.sellerPremiumUntil?.toISOString() ?? null,
+    /// Which workspace a seller opens: `store`, `salon` or `rental`. Public on
+    /// purpose — a storefront header says "salon" or "rental shop" too.
+    business_kind: (user.businessKind ?? 'STORE').toLowerCase(),
     is_verified: user.isVerified,
     phone_verified_at: user.phoneVerifiedAt?.toISOString() ?? null,
     email_verified_at: user.emailVerifiedAt?.toISOString() ?? null,

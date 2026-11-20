@@ -32,7 +32,11 @@ export type ShareLinkKind =
   | 'referral'
   /// الصالونات والجمال. Carries the slug, so a forwarded link reads as
   /// a name; the resolver accepts either.
-  | 'salon';
+  | 'salon'
+  /// تأجير الفساتين والأزياء — a rental shop, by slug like a salon.
+  | 'rental-shop'
+  /// One piece in a rental shop's wardrobe.
+  | 'rental-item';
 
 /**
  * Path *patterns*, in Nest/GoRouter `:param` spelling.
@@ -50,6 +54,8 @@ export const SHARE_PATHS: Record<ShareLinkKind, string> = {
   'room-invite': '/rooms/join/:slug',
   referral: '/invite/:code',
   salon: '/salons/:id',
+  'rental-shop': '/rentals/:id',
+  'rental-item': '/rental-items/:id',
 };
 
 /**
@@ -81,6 +87,8 @@ export const APP_HANDLED_KINDS: readonly ShareLinkKind[] = [
   'collection',
   'room-invite',
   'salon',
+  'rental-shop',
+  'rental-item',
 ];
 
 /**

@@ -78,6 +78,10 @@ export class SharePreviewService {
         return this.referral(params.code, origin);
       case 'salon':
         return this.salon(params.id, origin);
+      case 'rental-shop':
+        return this.rentalShop(params.id, origin);
+      case 'rental-item':
+        return this.rentalItem(params.id, origin);
       default:
         return null;
     }
@@ -495,6 +499,127 @@ export class SharePreviewService {
         this.absolutise(salon.logoUrl, origin),
       price: cheapest ? formatMoney(cheapest.price, cheapest.currency) : null,
       byline: `${salon.governorate} · ${salon.city}`,
+      facts,
+    };
+  }
+
+  /** تأجير الفساتين والأزياء — a shop, by slug or id. Live only. */
+  private async rentalShop(
+    idOrSlug: string,
+    origin: string,
+  ): Promise<SharePreview | null> {
+    const shop = await this.prisma.rentalShop.findFirst({
+      where: {
+        status: 'ACTIVE',
+        ...(isUuid(idOrSlug) ? { id: idOrSlug } : { slug: idOrSlug }),
+      },
+      select: {
+        slug: true,
+        name: true,
+        tagline: true,
+        about: true,
+        city: true,
+        governorate: true,
+        rating: true,
+        reviewsCount: true,
+        itemsCount: true,
+        delivers: true,
+        coverUrl: true,
+        logoUrl: true,
+        items: {
+          where: { isActive: true },
+          orderBy: [{ priceSyp: 'asc' }, { price: 'asc' }],
+          take: 1,
+          select: { price: true, currency: true },
+        },
+      },
+    });
+    if (!shop) return null;
+    const cheapest = shop.items[0] ?? null;
+    const facts: { label: string; value: string }[] = [];
+    if (shop.reviewsCount > 0) {
+      facts.push({
+        label: 'التقييم',
+        value: `${shop.rating.toFixed(1)} ★ (${shop.reviewsCount})`,
+      });
+    }
+    if (shop.itemsCount > 0) {
+      facts.push({ label: 'القطع', value: String(shop.itemsCount) });
+    }
+    if (shop.delivers) facts.push({ label: 'توصيل', value: 'متاح' });
+    return {
+      kind: 'rental-shop',
+      path: buildPath(SHARE_PATHS['rental-shop'], { id: shop.slug }),
+      appRoute: appRouteFor('rental-shop', { id: shop.slug }),
+      label: 'محل تأجير على أوهارا',
+      title: shop.name,
+      description: summarise(
+        shop.tagline ?? shop.about,
+        `${shop.city} — استأجري إطلالتكِ على أوهارا`,
+      ),
+      body: shop.about?.trim() || null,
+      imageUrl:
+        this.absolutise(shop.coverUrl, origin) ??
+        this.absolutise(shop.logoUrl, origin),
+      price: cheapest ? formatMoney(cheapest.price, cheapest.currency) : null,
+      byline: `${shop.governorate} · ${shop.city}`,
+      facts,
+    };
+  }
+
+  /** One piece. Hidden when it or its shop is not live. */
+  private async rentalItem(id: string, origin: string): Promise<SharePreview | null> {
+    if (!isUuid(id)) return null;
+    const item = await this.prisma.rentalItem.findFirst({
+      where: { id, isActive: true, shop: { status: 'ACTIVE' } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        price: true,
+        currency: true,
+        basePeriodDays: true,
+        rating: true,
+        reviewsCount: true,
+        media: {
+          where: { type: MediaType.image },
+          orderBy: { sortOrder: 'asc' },
+          take: 1,
+          select: { url: true },
+        },
+        variants: {
+          where: { isActive: true, quantity: { gt: 0 } },
+          orderBy: { sortOrder: 'asc' },
+          select: { size: true },
+        },
+        shop: { select: { name: true, city: true, logoUrl: true } },
+      },
+    });
+    if (!item) return null;
+    const facts: { label: string; value: string }[] = [
+      { label: 'المدة', value: `${item.basePeriodDays} أيام` },
+    ];
+    if (item.variants.length > 0) {
+      facts.push({ label: 'المقاسات', value: item.variants.map((v) => v.size).join('، ') });
+    }
+    if (item.reviewsCount > 0) {
+      facts.push({
+        label: 'التقييم',
+        value: `${item.rating.toFixed(1)} ★ (${item.reviewsCount})`,
+      });
+    }
+    return {
+      kind: 'rental-item',
+      path: buildPath(SHARE_PATHS['rental-item'], { id: item.id }),
+      appRoute: appRouteFor('rental-item', { id: item.id }),
+      label: 'للإيجار على أوهارا',
+      title: item.title,
+      description: summarise(item.description, `من ${item.shop.name} — ${item.shop.city}`),
+      body: item.description?.trim() || null,
+      imageUrl: this.absolutise(item.media[0]?.url ?? null, origin),
+      price: formatMoney(item.price, item.currency),
+      byline: item.shop.name,
+      bylineImageUrl: this.absolutise(item.shop.logoUrl, origin),
       facts,
     };
   }

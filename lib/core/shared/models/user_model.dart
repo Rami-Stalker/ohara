@@ -21,6 +21,7 @@ class UserModel extends User {
     super.followingCount,
     super.permissions,
     super.isCourier,
+    super.businessKind,
     required super.createdAt,
   });
 
@@ -49,6 +50,7 @@ class UserModel extends User {
           if (permission is String) permission,
       },
       isCourier: json['is_courier'] as bool? ?? false,
+      businessKind: BusinessKind.fromWire(json['business_kind'] as String?),
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -95,6 +97,7 @@ class UserModel extends User {
         followingCount: user.followingCount,
         permissions: user.permissions,
         isCourier: user.isCourier,
+        businessKind: user.businessKind,
         createdAt: user.createdAt,
       );
 
@@ -116,6 +119,8 @@ class UserModel extends User {
       'followers_count': followersCount,
       'following_count': followingCount,
       'permissions': permissions.toList(),
+      'is_courier': isCourier,
+      'business_kind': businessKind.name,
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -137,6 +142,8 @@ class UserModel extends User {
     int? followersCount,
     int? followingCount,
     Set<String>? permissions,
+    bool? isCourier,
+    BusinessKind? businessKind,
     DateTime? createdAt,
   }) {
     return UserModel(
@@ -157,6 +164,10 @@ class UserModel extends User {
       followersCount: followersCount ?? this.followersCount,
       followingCount: followingCount ?? this.followingCount,
       permissions: permissions ?? this.permissions,
+      // Carried, not dropped: a copy that forgot these turned a courier back
+      // into a shopper and a salon back into a boutique on the next save.
+      isCourier: isCourier ?? this.isCourier,
+      businessKind: businessKind ?? this.businessKind,
       createdAt: createdAt ?? this.createdAt,
     );
   }

@@ -714,6 +714,43 @@ export default () => ({
       process.env.SALON_AUTO_COMPLETE_AFTER_HOURS ?? '24',
       10,
     ),
+    /**
+     * How many times a customer may move one booking herself. Past it she
+     * talks to the salon — a booking moved four times is a booking the salon
+     * has stopped being able to plan around.
+     */
+    maxReschedules: parseInt(process.env.SALON_MAX_RESCHEDULES ?? '3', 10),
+  },
+
+  rentals: {
+    /** The wall-clock offset rental dates are reckoned in. Same as salons. */
+    utcOffsetMinutes: parseInt(
+      process.env.RENTAL_UTC_OFFSET_MINUTES ??
+        process.env.SALON_UTC_OFFSET_MINUTES ??
+        '180',
+      10,
+    ),
+    /** Hours before pickup the reminder goes out. */
+    pickupReminderLeadHours: parseInt(
+      process.env.RENTAL_PICKUP_REMINDER_LEAD_HOURS ?? '24',
+      10,
+    ),
+    /** Hours before the return date the "bring it back" reminder goes out. */
+    returnReminderLeadHours: parseInt(
+      process.env.RENTAL_RETURN_REMINDER_LEAD_HOURS ?? '24',
+      10,
+    ),
+    /**
+     * How long a request may wait for the shop's answer before the platform
+     * withdraws it, in hours. A dress held by an unanswered request is a
+     * dress nobody else can book for the wedding season.
+     */
+    requestExpiryHours: parseInt(
+      process.env.RENTAL_REQUEST_EXPIRY_HOURS ?? '48',
+      10,
+    ),
+    /** How many times a customer may move one rental herself. */
+    maxReschedules: parseInt(process.env.RENTAL_MAX_RESCHEDULES ?? '2', 10),
   },
 
   payments: {

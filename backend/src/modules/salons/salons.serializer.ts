@@ -118,6 +118,7 @@ export function serializeSalonCard(salon: SalonCardRow) {
     services_count: salon.servicesCount,
     home_service: salon.homeService,
     is_featured: salon.isFeatured,
+    price_from_syp: salon.minPriceSyp ? Number(salon.minPriceSyp) : null,
     /// The cheapest live service, so a card can say «من ٢٥٬٠٠٠ ل.س» without
     /// the client pulling the whole menu for every salon in a list.
     price_from:
@@ -219,6 +220,14 @@ export function serializeAppointment(appointment: AppointmentWithRelations) {
     can_cancel:
       appointment.status === 'PENDING' || appointment.status === 'CONFIRMED',
     can_review: appointment.status === 'COMPLETED' && !appointment.review,
+    /// Live and not yet begun. The server still re-checks the reschedule
+    /// limit; this only stops a button being drawn for a visit already over.
+    can_reschedule:
+      (appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') &&
+      appointment.startsAt.getTime() > Date.now(),
+    rescheduled_at: appointment.rescheduledAt?.toISOString() ?? null,
+    rescheduled_by: appointment.rescheduledBy ?? null,
+    reschedule_count: appointment.rescheduleCount ?? 0,
     review: appointment.review
       ? serializeSalonReview(appointment.review)
       : null,

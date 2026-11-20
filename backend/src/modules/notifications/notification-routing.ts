@@ -76,6 +76,10 @@ export function channelFor(type: NotificationType): PushChannelId {
     case 'room':
       return PushChannel.Rooms;
     case 'appointment':
+    // A rental is a booking too, and its reminders are as time-bound as a
+    // salon's: «الإرجاع بكرا» read on Saturday is a late fee. One drawer for
+    // every booking she holds, so muting parcels never mutes either.
+    case 'rental':
       return PushChannel.Appointments;
     case 'occasion':
       return PushChannel.Occasions;
@@ -113,6 +117,9 @@ export function ttlFor(type: NotificationType): number {
       // not a late notification, it is a wrong one — and a confirmation she
       // reads the next day has already been overtaken by the visit itself.
       return 6 * 60 * 60;
+    case 'rental':
+      // Twelve hours: pickups and returns are reckoned in days, not hours.
+      return 12 * 60 * 60;
     case 'occasion':
       // Twelve hours. A "three days to go" read the next morning says two days
       // and is wrong; after half a day the next mark is closer than this one.
@@ -194,6 +201,12 @@ export function deepLinkFor(
       return appointmentId
         ? `${SCHEME}appointments/${appointmentId}`
         : `${SCHEME}appointments`;
+    }
+    case 'rental': {
+      const bookingId = str(data, 'rentalBookingId', 'rental_booking_id');
+      return bookingId
+        ? `${SCHEME}rental-bookings/${bookingId}`
+        : `${SCHEME}rental-bookings`;
     }
     case 'occasion': {
       const occasionId = str(data, 'occasionId', 'occasion_id');

@@ -32,6 +32,10 @@ export const MEDIA_PURPOSES = [
   'closet',
   'return_evidence',
   'review',
+  /// A salon's logo, cover, gallery or service photograph. Public.
+  'salon',
+  /// A rental shop's photographs and its pieces'. Public.
+  'rental',
 ] as const;
 
 export type MediaPurpose = (typeof MEDIA_PURPOSES)[number];
