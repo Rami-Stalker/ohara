@@ -34,6 +34,8 @@ import 'package:ohara/features/home/presentation/widgets/living/home_style_deck.
 import 'package:ohara/features/market/presentation/screens/drops_screen.dart';
 import 'package:ohara/features/market/presentation/widgets/bundles_rail.dart';
 import 'package:ohara/features/profile/presentation/providers/profile_provider.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_workspace_screen.dart';
+import 'package:ohara/features/salons/presentation/screens/salon_workspace_screen.dart';
 import 'package:ohara/features/salons/presentation/widgets/home_salons_rail.dart';
 import 'package:ohara/features/seller_dashboard/presentation/screens/seller_home_screen.dart';
 import 'package:ohara/features/value/presentation/widgets/value_standing_card.dart';
@@ -51,6 +53,8 @@ class HomeScreen extends ConsumerWidget {
     );
     return switch (role) {
       ExperienceRole.seller => const SellerHomeScreen(),
+      ExperienceRole.salon => const SalonWorkspaceScreen(),
+      ExperienceRole.rental => const RentalWorkspaceScreen(),
       ExperienceRole.admin => const ExperienceSurfaceScreen(
         surface: ExperienceSurface.dashboard,
       ),

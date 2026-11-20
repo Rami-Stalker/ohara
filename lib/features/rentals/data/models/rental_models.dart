@@ -16,18 +16,18 @@ List<Map<String, dynamic>> _maps(Object? value) => value is List
     : const [];
 
 int _int(Object? value) => switch (value) {
-      final num n => n.toInt(),
-      final String s => int.tryParse(s) ?? 0,
-      _ => 0,
-    };
+  final num n => n.toInt(),
+  final String s => int.tryParse(s) ?? 0,
+  _ => 0,
+};
 
 int? _intOrNull(Object? value) => value == null ? null : _int(value);
 
 double _double(Object? value) => switch (value) {
-      final num n => n.toDouble(),
-      final String s => double.tryParse(s) ?? 0,
-      _ => 0,
-    };
+  final num n => n.toDouble(),
+  final String s => double.tryParse(s) ?? 0,
+  _ => 0,
+};
 
 double? _doubleOrNull(Object? value) => value == null ? null : _double(value);
 
@@ -45,21 +45,21 @@ DateTime _date(Object? value) =>
     DateTime.fromMillisecondsSinceEpoch(0);
 
 RentalMedia rentalMediaFromJson(Map<String, dynamic> json) => RentalMedia(
-      id: _string(json['id']),
-      url: _string(json['url']),
-      blurHash: json['blur_hash'] as String?,
-    );
+  id: _string(json['id']),
+  url: _string(json['url']),
+  blurHash: json['blur_hash'] as String?,
+);
 
 RentalVariant rentalVariantFromJson(Map<String, dynamic> json) => RentalVariant(
-      id: _string(json['id']),
-      size: _string(json['size']),
-      quantity: _int(json['quantity']),
-      bustCm: _intOrNull(json['bust_cm']),
-      waistCm: _intOrNull(json['waist_cm']),
-      hipsCm: _intOrNull(json['hips_cm']),
-      lengthCm: _intOrNull(json['length_cm']),
-      isActive: json['is_active'] == null ? true : _bool(json['is_active']),
-    );
+  id: _string(json['id']),
+  size: _string(json['size']),
+  quantity: _int(json['quantity']),
+  bustCm: _intOrNull(json['bust_cm']),
+  waistCm: _intOrNull(json['waist_cm']),
+  hipsCm: _intOrNull(json['hips_cm']),
+  lengthCm: _intOrNull(json['length_cm']),
+  isActive: json['is_active'] == null ? true : _bool(json['is_active']),
+);
 
 RentalShop rentalShopFromJson(Map<String, dynamic> json) {
   final owner = json['owner'];
@@ -98,20 +98,35 @@ RentalShop rentalShopFromJson(Map<String, dynamic> json) {
     opensAt: _nonEmpty(json['opens_at']),
     closesAt: _nonEmpty(json['closes_at']),
     leadDays: json['lead_days'] == null ? 1 : _int(json['lead_days']),
-    horizonDays: json['horizon_days'] == null ? 180 : _int(json['horizon_days']),
-    minRentalDays: json['min_rental_days'] == null ? 1 : _int(json['min_rental_days']),
-    maxRentalDays: json['max_rental_days'] == null ? 7 : _int(json['max_rental_days']),
-    cleaningBufferDays:
-        json['cleaning_buffer_days'] == null ? 1 : _int(json['cleaning_buffer_days']),
-    cancellationHours:
-        json['cancellation_hours'] == null ? 48 : _int(json['cancellation_hours']),
+    horizonDays: json['horizon_days'] == null
+        ? 180
+        : _int(json['horizon_days']),
+    minRentalDays: json['min_rental_days'] == null
+        ? 1
+        : _int(json['min_rental_days']),
+    maxRentalDays: json['max_rental_days'] == null
+        ? 7
+        : _int(json['max_rental_days']),
+    cleaningBufferDays: json['cleaning_buffer_days'] == null
+        ? 1
+        : _int(json['cleaning_buffer_days']),
+    cancellationHours: json['cancellation_hours'] == null
+        ? 48
+        : _int(json['cancellation_hours']),
     deliveryFee: Money.tryFromJson(json['delivery_fee']),
     rentalTerms: _nonEmpty(json['rental_terms']),
     currency: _nonEmpty(json['currency']) ?? 'SYP',
     bookingsCount: _int(json['bookings_count']),
-    media: _maps(json['media']).map(rentalMediaFromJson).toList(growable: false),
+    media: _maps(
+      json['media'],
+    ).map(rentalMediaFromJson).toList(growable: false),
     closures: _maps(json['closures'])
-        .map((c) => RentalClosure(date: _string(c['date']), reason: _nonEmpty(c['reason'])))
+        .map(
+          (c) => RentalClosure(
+            date: _string(c['date']),
+            reason: _nonEmpty(c['reason']),
+          ),
+        )
         .toList(growable: false),
     items: _maps(json['items']).map(rentalItemFromJson).toList(growable: false),
   );
@@ -127,7 +142,9 @@ RentalItem rentalItemFromJson(Map<String, dynamic> json) {
     category: RentalCategory.fromWire(json['category'] as String?),
     price: Money.fromJson(json['price']),
     deposit: Money.fromJson(json['deposit']),
-    basePeriodDays: json['base_period_days'] == null ? 3 : _int(json['base_period_days']),
+    basePeriodDays: json['base_period_days'] == null
+        ? 3
+        : _int(json['base_period_days']),
     color: _nonEmpty(json['color']),
     designer: _nonEmpty(json['designer']),
     coverUrl: _nonEmpty(json['cover_url']),
@@ -136,8 +153,12 @@ RentalItem rentalItemFromJson(Map<String, dynamic> json) {
     rating: _double(json['rating']),
     reviewsCount: _int(json['reviews_count']),
     isActive: json['is_active'] == null ? true : _bool(json['is_active']),
-    sizes: (json['sizes'] as List? ?? const []).map(_string).toList(growable: false),
-    shop: shop is Map ? rentalShopFromJson(Map<String, dynamic>.from(shop)) : null,
+    sizes: (json['sizes'] as List? ?? const [])
+        .map(_string)
+        .toList(growable: false),
+    shop: shop is Map
+        ? rentalShopFromJson(Map<String, dynamic>.from(shop))
+        : null,
     description: _nonEmpty(json['description']),
     material: _nonEmpty(json['material']),
     includes: _nonEmpty(json['includes']),
@@ -146,21 +167,35 @@ RentalItem rentalItemFromJson(Map<String, dynamic> json) {
     sizeNotes: _nonEmpty(json['size_notes']),
     careNotes: _nonEmpty(json['care_notes']),
     bookingsCount: _int(json['bookings_count']),
-    media: _maps(json['media']).map(rentalMediaFromJson).toList(growable: false),
-    variants: _maps(json['variants']).map(rentalVariantFromJson).toList(growable: false),
+    media: _maps(
+      json['media'],
+    ).map(rentalMediaFromJson).toList(growable: false),
+    variants: _maps(
+      json['variants'],
+    ).map(rentalVariantFromJson).toList(growable: false),
     fitSummary: {for (final entry in fit.entries) entry.key: _int(entry.value)},
   );
 }
 
-RentalCalendar rentalCalendarFromJson(Map<String, dynamic> json) => RentalCalendar(
+RentalCalendar rentalCalendarFromJson(Map<String, dynamic> json) =>
+    RentalCalendar(
       from: _string(json['from']),
       today: _string(json['today']),
-      minRentalDays: json['min_rental_days'] == null ? 1 : _int(json['min_rental_days']),
-      maxRentalDays: json['max_rental_days'] == null ? 7 : _int(json['max_rental_days']),
-      cleaningBufferDays:
-          json['cleaning_buffer_days'] == null ? 1 : _int(json['cleaning_buffer_days']),
-      basePeriodDays: json['base_period_days'] == null ? 3 : _int(json['base_period_days']),
-      hasExtraDays: json['has_extra_days'] == null ? true : _bool(json['has_extra_days']),
+      minRentalDays: json['min_rental_days'] == null
+          ? 1
+          : _int(json['min_rental_days']),
+      maxRentalDays: json['max_rental_days'] == null
+          ? 7
+          : _int(json['max_rental_days']),
+      cleaningBufferDays: json['cleaning_buffer_days'] == null
+          ? 1
+          : _int(json['cleaning_buffer_days']),
+      basePeriodDays: json['base_period_days'] == null
+          ? 3
+          : _int(json['base_period_days']),
+      hasExtraDays: json['has_extra_days'] == null
+          ? true
+          : _bool(json['has_extra_days']),
       days: _maps(json['days'])
           .map(
             (day) => RentalCalendarDay(
@@ -176,25 +211,27 @@ RentalCalendar rentalCalendarFromJson(Map<String, dynamic> json) => RentalCalend
               id: _string(variant['id']),
               size: _string(variant['size']),
               quantity: _int(variant['quantity']),
-              free: (variant['free'] as List? ?? const []).map(_int).toList(growable: false),
+              free: (variant['free'] as List? ?? const [])
+                  .map(_int)
+                  .toList(growable: false),
             ),
           )
           .toList(growable: false),
     );
 
 RentalQuote rentalQuoteFromJson(Map<String, dynamic> json) => RentalQuote(
-      available: _bool(json['available']),
-      reason: _nonEmpty(json['reason']),
-      message: _nonEmpty(json['message']),
-      rentalDays: _intOrNull(json['rental_days']),
-      rentalPrice: Money.tryFromJson(json['rental_price']),
-      deliveryFee: Money.tryFromJson(json['delivery_fee']),
-      total: Money.tryFromJson(json['total']),
-      deposit: Money.tryFromJson(json['deposit']),
-      lateFeePerDay: Money.tryFromJson(json['late_fee_per_day']),
-      blockedUntil: _nonEmpty(json['blocked_until']),
-      instant: _bool(json['instant']),
-    );
+  available: _bool(json['available']),
+  reason: _nonEmpty(json['reason']),
+  message: _nonEmpty(json['message']),
+  rentalDays: _intOrNull(json['rental_days']),
+  rentalPrice: Money.tryFromJson(json['rental_price']),
+  deliveryFee: Money.tryFromJson(json['delivery_fee']),
+  total: Money.tryFromJson(json['total']),
+  deposit: Money.tryFromJson(json['deposit']),
+  lateFeePerDay: Money.tryFromJson(json['late_fee_per_day']),
+  blockedUntil: _nonEmpty(json['blocked_until']),
+  instant: _bool(json['instant']),
+);
 
 RentalReview rentalReviewFromJson(Map<String, dynamic> json) {
   final user = json['user'];
@@ -237,8 +274,13 @@ RentalBooking rentalBookingFromJson(Map<String, dynamic> json) {
     depositDeduction: Money.fromJson(json['deposit_deduction']),
     fulfilment: RentalFulfilment.fromWire(json['fulfilment'] as String?),
     createdAt: _date(json['created_at']),
-    shop: shop is Map ? rentalShopFromJson(Map<String, dynamic>.from(shop)) : null,
-    customer: customer is Map && customer['id'] != null && customer['created_at'] != null
+    shop: shop is Map
+        ? rentalShopFromJson(Map<String, dynamic>.from(shop))
+        : null,
+    customer:
+        customer is Map &&
+            customer['id'] != null &&
+            customer['created_at'] != null
         ? UserModel.fromJson(Map<String, dynamic>.from(customer))
         : null,
     itemCoverUrl: _nonEmpty(json['item_cover_url']),
@@ -246,10 +288,10 @@ RentalBooking rentalBookingFromJson(Map<String, dynamic> json) {
     depositRefund: Money.tryFromJson(json['deposit_refund']),
     addressLine: address.isEmpty
         ? null
-        : [address['address_line'], address['city']]
-            .whereType<String>()
-            .where((s) => s.isNotEmpty)
-            .join('، '),
+        : [
+            address['address_line'],
+            address['city'],
+          ].whereType<String>().where((s) => s.isNotEmpty).join('، '),
     customerNote: _nonEmpty(json['customer_note']),
     shopNote: _nonEmpty(json['shop_note']),
     cancellationReason: _nonEmpty(json['cancellation_reason']),
@@ -262,7 +304,9 @@ RentalBooking rentalBookingFromJson(Map<String, dynamic> json) {
     canCancel: _bool(json['can_cancel']),
     canReschedule: _bool(json['can_reschedule']),
     canReview: _bool(json['can_review']),
-    review: review is Map ? rentalReviewFromJson(Map<String, dynamic>.from(review)) : null,
+    review: review is Map
+        ? rentalReviewFromJson(Map<String, dynamic>.from(review))
+        : null,
   );
 }
 

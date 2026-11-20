@@ -76,12 +76,15 @@ class _List extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.all(DsSpacing.lg),
                 itemCount: page.items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: DsSpacing.sm),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: DsSpacing.sm),
                 itemBuilder: (context, index) {
                   final booking = page.items[index];
                   return RentalBookingCard(
                     booking: booking,
-                    onTap: () => unawaited(context.push(RoutePaths.rentalBookingOf(booking.id))),
+                    onTap: () => unawaited(
+                      context.push(RoutePaths.rentalBookingOf(booking.id)),
+                    ),
                   );
                 },
               ),

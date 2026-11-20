@@ -6,20 +6,38 @@ import 'package:ohara/core/design_system/foundation/tokens/ds_icons.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 
-enum ExperienceRole { buyer, seller, admin }
+/// Which app the shell draws. `salon` and `rental` are SELLER accounts whose
+/// `businessKind` says they run a salon or a rental shop: the same role and
+/// permissions as a boutique, a different working day — so a different app.
+enum ExperienceRole { buyer, seller, salon, rental, admin }
 
 extension ExperienceRoleX on ExperienceRole {
   String get key => switch (this) {
     ExperienceRole.buyer => 'buyer',
     ExperienceRole.seller => 'seller',
+    ExperienceRole.salon => 'salon',
+    ExperienceRole.rental => 'rental',
     ExperienceRole.admin => 'admin',
   };
 
   String get label => switch (this) {
     ExperienceRole.buyer => 'Buyer',
     ExperienceRole.seller => 'Seller',
+    ExperienceRole.salon => 'Salon',
+    ExperienceRole.rental => 'Rental shop',
     ExperienceRole.admin => 'Admin',
   };
+
+  /// The app for an account: its role, and for a seller its business kind.
+  static ExperienceRole fromUser(UserRole? role, BusinessKind? kind) =>
+      switch (fromUserRole(role)) {
+        ExperienceRole.seller => switch (kind) {
+          BusinessKind.salon => ExperienceRole.salon,
+          BusinessKind.rental => ExperienceRole.rental,
+          _ => ExperienceRole.seller,
+        },
+        final other => other,
+      };
 
   static ExperienceRole fromUserRole(UserRole? role) => switch (role) {
     UserRole.seller => ExperienceRole.seller,
@@ -305,9 +323,15 @@ class AppRoleExperience {
     );
   }
 
-  static AppRoleExperience forUserRole(UserRole? role) {
-    return switch (ExperienceRoleX.fromUserRole(role)) {
+  static AppRoleExperience forUserRole(UserRole? role) => forUser(role, null);
+
+  /// The experience for an account, honouring what kind of business a seller
+  /// runs. Prefer this wherever the signed-in [User] is to hand.
+  static AppRoleExperience forUser(UserRole? role, BusinessKind? kind) {
+    return switch (ExperienceRoleX.fromUser(role, kind)) {
       ExperienceRole.seller => seller,
+      ExperienceRole.salon => salon,
+      ExperienceRole.rental => rental,
       ExperienceRole.admin => admin,
       ExperienceRole.buyer => buyer,
     };
@@ -395,6 +419,15 @@ class AppRoleExperience {
         label: 'Salons & beauty',
         path: RoutePaths.salons,
         icon: Icons.content_cut_rounded,
+        feature: ExperienceFeature.personalizedDiscovery,
+      ),
+      // Renting a dress for one night sits beside booking the salon for it:
+      // both are errands for the same occasion.
+      RoleAction(
+        id: 'rentals',
+        label: 'Dress rental',
+        path: RoutePaths.rentals,
+        icon: Icons.checkroom_rounded,
         feature: ExperienceFeature.personalizedDiscovery,
       ),
       RoleAction(
@@ -585,11 +618,146 @@ class AppRoleExperience {
       // Mirrors `role-permissions.ts`: a SELLER may run a salon. Presentation
       // only, as with the rest of this list.
       'salon:manage',
+      'rental:manage',
     },
     analyticsContext: {
       'experience': 'seller',
       'north_star': 'seller_revenue_growth',
     },
+  );
+
+  /// The salon app: today's chairs, the queue, the menu, the reviews, the
+  /// account. No catalogue, no parcels, no payouts — none of it is a salon's.
+  static const salon = AppRoleExperience(
+    role: ExperienceRole.salon,
+    title: 'Ohara Salon',
+    tagline: 'Your calendar, your menu and your clients in one place.',
+    defaultPath: RoutePaths.salonWorkspace,
+    profilePath: RoutePaths.salonAccount,
+    visualIdentity: RoleVisualIdentity(
+      primary: DsColors.primary600,
+      secondary: DsColors.secondary600,
+      accent: DsColors.champagneGold,
+      gradient: LinearGradient(colors: [DsColors.primary500, DsColors.primary600]),
+      icon: Icons.content_cut_rounded,
+    ),
+    navigation: [
+      RoleNavigationItem(
+        surface: ExperienceSurface.dashboard,
+        label: 'Today',
+        path: RoutePaths.salonWorkspace,
+        icon: Icons.today_outlined,
+        selectedIcon: Icons.today_rounded,
+        permission: 'salon:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.orders,
+        label: 'Bookings',
+        path: RoutePaths.salonQueue,
+        icon: Icons.event_note_outlined,
+        selectedIcon: Icons.event_note_rounded,
+        permission: 'salon:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.products,
+        label: 'Menu',
+        path: RoutePaths.salonServicesEditor,
+        icon: Icons.spa_outlined,
+        selectedIcon: Icons.spa_rounded,
+        permission: 'salon:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.customers,
+        label: 'Reviews',
+        path: RoutePaths.salonReviews,
+        icon: Icons.reviews_outlined,
+        selectedIcon: Icons.reviews_rounded,
+        permission: 'salon:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.profile,
+        label: 'Account',
+        path: RoutePaths.salonAccount,
+        icon: Icons.manage_accounts_outlined,
+        selectedIcon: Icons.manage_accounts_rounded,
+      ),
+    ],
+    quickActions: [],
+    homeSections: [],
+    profileSections: [],
+    dashboardSections: [],
+    dataSources: [],
+    menuGroups: [],
+    featureFlags: {ExperienceFeature.sellerOperations},
+    permissions: {'salon:manage', 'appointment:book', 'content:author', 'content:interact'},
+    analyticsContext: {'experience': 'salon', 'north_star': 'kept_appointments'},
+  );
+
+  /// The rental shop app: today's counter, the bookings, the wardrobe, the
+  /// reviews, the account.
+  static const rental = AppRoleExperience(
+    role: ExperienceRole.rental,
+    title: 'Ohara Rentals',
+    tagline: 'Your wardrobe, its calendar and every pickup and return.',
+    defaultPath: RoutePaths.rentalWorkspace,
+    profilePath: RoutePaths.rentalAccount,
+    visualIdentity: RoleVisualIdentity(
+      primary: DsColors.secondary600,
+      secondary: DsColors.primary600,
+      accent: DsColors.champagneGold,
+      gradient: LinearGradient(colors: [DsColors.secondary900, DsColors.secondary600]),
+      icon: Icons.checkroom_rounded,
+    ),
+    navigation: [
+      RoleNavigationItem(
+        surface: ExperienceSurface.dashboard,
+        label: 'Today',
+        path: RoutePaths.rentalWorkspace,
+        icon: Icons.today_outlined,
+        selectedIcon: Icons.today_rounded,
+        permission: 'rental:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.orders,
+        label: 'Bookings',
+        path: RoutePaths.rentalQueue,
+        icon: Icons.event_note_outlined,
+        selectedIcon: Icons.event_note_rounded,
+        permission: 'rental:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.products,
+        label: 'Wardrobe',
+        path: RoutePaths.rentalWardrobe,
+        icon: Icons.checkroom_outlined,
+        selectedIcon: Icons.checkroom_rounded,
+        permission: 'rental:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.customers,
+        label: 'Reviews',
+        path: RoutePaths.rentalReviews,
+        icon: Icons.reviews_outlined,
+        selectedIcon: Icons.reviews_rounded,
+        permission: 'rental:manage',
+      ),
+      RoleNavigationItem(
+        surface: ExperienceSurface.profile,
+        label: 'Account',
+        path: RoutePaths.rentalAccount,
+        icon: Icons.manage_accounts_outlined,
+        selectedIcon: Icons.manage_accounts_rounded,
+      ),
+    ],
+    quickActions: [],
+    homeSections: [],
+    profileSections: [],
+    dashboardSections: [],
+    dataSources: [],
+    menuGroups: [],
+    featureFlags: {ExperienceFeature.sellerOperations},
+    permissions: {'rental:manage', 'rental:book', 'content:author', 'content:interact'},
+    analyticsContext: {'experience': 'rental', 'north_star': 'returned_on_time'},
   );
 
   static const admin = AppRoleExperience(
@@ -952,6 +1120,18 @@ const _buyerMenuGroups = [
         path: RoutePaths.appointments,
         icon: Icons.event_available_rounded,
       ),
+      RoleAction(
+        id: 'rentals',
+        label: 'Dress rental',
+        path: RoutePaths.rentals,
+        icon: Icons.checkroom_rounded,
+      ),
+      RoleAction(
+        id: 'rental-bookings',
+        label: 'My rentals',
+        path: RoutePaths.rentalBookings,
+        icon: Icons.event_available_rounded,
+      ),
       // «مناسباتي» beside her bookings: the salon is most often booked for
       // one of these days, and the two are planned together.
       RoleAction(
@@ -1192,6 +1372,14 @@ const _sellerMenuGroups = [
         path: RoutePaths.salonWorkspace,
         icon: Icons.content_cut_rounded,
         permission: 'salon:manage',
+      ),
+      // A boutique may also lend: the rental app's screens open from here.
+      RoleAction(
+        id: 'rental-workspace',
+        label: 'My rental shop',
+        path: RoutePaths.rentalWorkspace,
+        icon: Icons.checkroom_rounded,
+        permission: 'rental:manage',
       ),
       RoleAction(
         id: 'verification',

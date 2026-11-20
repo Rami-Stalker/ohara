@@ -68,10 +68,20 @@ class _Body extends StatelessWidget {
           expandedHeight: 220,
           backgroundColor: c.background,
           flexibleSpace: FlexibleSpaceBar(
-            title: Text(shop.name, style: context.dsText.cardTitle.tint(c.onSurface)),
+            title: Text(
+              shop.name,
+              style: context.dsText.cardTitle.tint(c.onSurface),
+            ),
             background: cover == null
-                ? DecoratedBox(decoration: BoxDecoration(gradient: context.primaryGradient))
-                : AuthorizedMediaImage(url: cover, fallback: ColoredBox(color: c.surfaceVariant)),
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: context.primaryGradient,
+                    ),
+                  )
+                : AuthorizedMediaImage(
+                    url: cover,
+                    fallback: ColoredBox(color: c.surfaceVariant),
+                  ),
           ),
         ),
         SliverPadding(
@@ -81,13 +91,19 @@ class _Body extends StatelessWidget {
               if (!shop.status.isLive)
                 Padding(
                   padding: const EdgeInsets.only(bottom: DsSpacing.sm),
-                  child: DsBadge(label: l10n.rentalShopDraftPreview, tone: DsBadgeTone.warning),
+                  child: DsBadge(
+                    label: l10n.rentalShopDraftPreview,
+                    tone: DsBadgeTone.warning,
+                  ),
                 ),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      [shop.area, shop.governorate].where((s) => s.isNotEmpty).join(' · '),
+                      [
+                        shop.area,
+                        shop.governorate,
+                      ].where((s) => s.isNotEmpty).join(' · '),
                       style: context.dsText.body.tint(c.onSurfaceVariant),
                     ),
                   ),
@@ -96,17 +112,27 @@ class _Body extends StatelessWidget {
               ),
               if (shop.tagline != null) ...[
                 DsGaps.vXs,
-                Text(shop.tagline!, style: context.dsText.body.tint(c.onSurface)),
+                Text(
+                  shop.tagline!,
+                  style: context.dsText.body.tint(c.onSurface),
+                ),
               ],
               DsGaps.vSm,
               Wrap(
                 spacing: DsSpacing.xs,
                 runSpacing: DsSpacing.xxs,
                 children: [
-                  if (shop.instantBooking) DsBadge(label: l10n.rentalInstant, tone: DsBadgeTone.success),
+                  if (shop.instantBooking)
+                    DsBadge(
+                      label: l10n.rentalInstant,
+                      tone: DsBadgeTone.success,
+                    ),
                   if (shop.delivers) DsBadge(label: l10n.rentalDelivers),
                   if (shop.offersAlterations)
-                    DsBadge(label: l10n.rentalAlterations, tone: DsBadgeTone.accent),
+                    DsBadge(
+                      label: l10n.rentalAlterations,
+                      tone: DsBadgeTone.accent,
+                    ),
                 ],
               ),
               DsGaps.vMd,
@@ -122,7 +148,10 @@ class _Body extends StatelessWidget {
                 _Location(shop: shop),
               ],
               DsGaps.vLg,
-              Text(l10n.rentalWardrobe, style: context.dsText.sectionTitle.tint(c.onSurface)),
+              Text(
+                l10n.rentalWardrobe,
+                style: context.dsText.sectionTitle.tint(c.onSurface),
+              ),
               DsGaps.vSm,
               if (shop.items.isEmpty)
                 DsEmptyState(
@@ -135,7 +164,12 @@ class _Body extends StatelessWidget {
         ),
         if (shop.items.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(DsSpacing.lg, 0, DsSpacing.lg, DsSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              DsSpacing.lg,
+              0,
+              DsSpacing.lg,
+              DsSpacing.lg,
+            ),
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 240,
@@ -149,13 +183,19 @@ class _Body extends StatelessWidget {
                 return RentalItemCard(
                   item: item,
                   showShop: false,
-                  onTap: () => unawaited(context.push(RoutePaths.rentalItemOf(item.id))),
+                  onTap: () =>
+                      unawaited(context.push(RoutePaths.rentalItemOf(item.id))),
                 );
               },
             ),
           ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(DsSpacing.lg, 0, DsSpacing.lg, DsSpacing.xxxl),
+          padding: const EdgeInsets.fromLTRB(
+            DsSpacing.lg,
+            0,
+            DsSpacing.lg,
+            DsSpacing.xxxl,
+          ),
           sliver: SliverToBoxAdapter(child: _Reviews(shopId: shop.id)),
         ),
       ],
@@ -187,7 +227,8 @@ class _Actions extends StatelessWidget {
             icon: Icons.call_outlined,
             tooltip: l10n.rentalCall,
             variant: DsIconButtonVariant.surface,
-            onPressed: () => unawaited(launchUrl(Uri.parse('tel:${shop.phone}'))),
+            onPressed: () =>
+                unawaited(launchUrl(Uri.parse('tel:${shop.phone}'))),
           ),
         ],
         const SizedBox(width: DsSpacing.sm),
@@ -220,41 +261,73 @@ class _HowItWorks extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dsColors;
     final l10n = context.l10n;
-    final closed = shop.closedWeekdays.map((d) => RentalLabels.weekday(l10n, d)).join('، ');
+    final closed = shop.closedWeekdays
+        .map((d) => RentalLabels.weekday(l10n, d))
+        .join('، ');
     Widget line(IconData icon, String text) => Padding(
-          padding: const EdgeInsets.only(bottom: DsSpacing.xs),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 18, color: c.primary),
-              const SizedBox(width: DsSpacing.sm),
-              Expanded(child: Text(text, style: context.dsText.body.tint(c.onSurface))),
-            ],
+      padding: const EdgeInsets.only(bottom: DsSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: c.primary),
+          const SizedBox(width: DsSpacing.sm),
+          Expanded(
+            child: Text(text, style: context.dsText.body.tint(c.onSurface)),
           ),
-        );
+        ],
+      ),
+    );
     return SurfaceCard(
       padding: const EdgeInsets.all(DsSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.rentalHowItWorks, style: context.dsText.cardTitle.tint(c.onSurface)),
+          Text(
+            l10n.rentalHowItWorks,
+            style: context.dsText.cardTitle.tint(c.onSurface),
+          ),
           DsGaps.vSm,
-          line(Icons.event_rounded, l10n.rentalRuleLength(shop.minRentalDays, shop.maxRentalDays)),
-          line(Icons.hourglass_bottom_rounded, l10n.rentalRuleLead(shop.leadDays)),
+          line(
+            Icons.event_rounded,
+            l10n.rentalRuleLength(shop.minRentalDays, shop.maxRentalDays),
+          ),
+          line(
+            Icons.hourglass_bottom_rounded,
+            l10n.rentalRuleLead(shop.leadDays),
+          ),
           if (shop.cleaningBufferDays > 0)
-            line(Icons.dry_cleaning_rounded, l10n.rentalRuleCleaning(shop.cleaningBufferDays)),
-          line(Icons.event_busy_rounded, l10n.rentalRuleCancellation(shop.cancellationHours)),
+            line(
+              Icons.dry_cleaning_rounded,
+              l10n.rentalRuleCleaning(shop.cleaningBufferDays),
+            ),
+          line(
+            Icons.event_busy_rounded,
+            l10n.rentalRuleCancellation(shop.cancellationHours),
+          ),
           if (shop.opensAt != null && shop.closesAt != null)
-            line(Icons.schedule_rounded, l10n.rentalRuleHours(shop.opensAt!, shop.closesAt!)),
-          if (closed.isNotEmpty) line(Icons.door_front_door_outlined, l10n.rentalRuleClosed(closed)),
+            line(
+              Icons.schedule_rounded,
+              l10n.rentalRuleHours(shop.opensAt!, shop.closesAt!),
+            ),
+          if (closed.isNotEmpty)
+            line(Icons.door_front_door_outlined, l10n.rentalRuleClosed(closed)),
           if (shop.delivers && shop.deliveryFee != null)
-            line(Icons.local_shipping_outlined, l10n.rentalRuleDelivery(shop.deliveryFee!.format())),
+            line(
+              Icons.local_shipping_outlined,
+              l10n.rentalRuleDelivery(shop.deliveryFee!.format()),
+            ),
           if (shop.rentalTerms != null) ...[
             DsGaps.vXs,
-            Text(l10n.rentalTerms, style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
+            Text(
+              l10n.rentalTerms,
+              style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+            ),
             DsGaps.vXxs,
-            Text(shop.rentalTerms!, style: context.dsText.body.tint(c.onSurfaceVariant)),
+            Text(
+              shop.rentalTerms!,
+              style: context.dsText.body.tint(c.onSurfaceVariant),
+            ),
           ],
         ],
       ),
@@ -270,26 +343,33 @@ class _Location extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
-    final address = [shop.addressLine, shop.landmark, shop.area]
-        .whereType<String>()
-        .where((s) => s.isNotEmpty)
-        .join('، ');
+    final address = [
+      shop.addressLine,
+      shop.landmark,
+      shop.area,
+    ].whereType<String>().where((s) => s.isNotEmpty).join('، ');
     final hasPin = shop.latitude != null && shop.longitude != null;
-    final query = hasPin ? '${shop.latitude},${shop.longitude}' : Uri.encodeComponent('$address ${shop.governorate}');
+    final query = hasPin
+        ? '${shop.latitude},${shop.longitude}'
+        : Uri.encodeComponent('$address ${shop.governorate}');
     return SurfaceCard(
       padding: const EdgeInsets.all(DsSpacing.md),
       child: Row(
         children: [
           Icon(Icons.place_rounded, size: 18, color: c.primary),
           const SizedBox(width: DsSpacing.xs),
-          Expanded(child: Text(address, style: context.dsText.body.tint(c.onSurface))),
+          Expanded(
+            child: Text(address, style: context.dsText.body.tint(c.onSurface)),
+          ),
           DsIconButton(
             icon: Icons.map_outlined,
             tooltip: context.l10n.rentalOpenMap,
             variant: DsIconButtonVariant.surface,
             onPressed: () => unawaited(
               launchUrl(
-                Uri.parse('https://www.google.com/maps/search/?api=1&query=$query'),
+                Uri.parse(
+                  'https://www.google.com/maps/search/?api=1&query=$query',
+                ),
                 mode: LaunchMode.externalApplication,
               ),
             ),
@@ -317,7 +397,10 @@ class _Reviews extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DsGaps.vLg,
-            Text(l10n.rentalReviews, style: context.dsText.sectionTitle.tint(c.onSurface)),
+            Text(
+              l10n.rentalReviews,
+              style: context.dsText.sectionTitle.tint(c.onSurface),
+            ),
             DsGaps.vSm,
             for (final review in page.items.take(10)) ...[
               RentalReviewTile(review: review),
@@ -352,7 +435,9 @@ class RentalReviewTile extends StatelessWidget {
             children: [
               for (var i = 1; i <= 5; i += 1)
                 Icon(
-                  i <= review.rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                  i <= review.rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
                   size: 16,
                   color: c.warning,
                 ),
@@ -365,7 +450,10 @@ class RentalReviewTile extends StatelessWidget {
                   style: context.dsText.caption.semibold.tint(c.onSurface),
                 ),
               ),
-              DsBadge(label: l10n.rentalVerifiedRental, tone: DsBadgeTone.success),
+              DsBadge(
+                label: l10n.rentalVerifiedRental,
+                tone: DsBadgeTone.success,
+              ),
             ],
           ),
           if (review.fit != null) ...[
@@ -399,7 +487,9 @@ class RentalReviewTile extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: DsButton(
-                label: review.shopReply == null ? l10n.rentalReply : l10n.rentalEditReply,
+                label: review.shopReply == null
+                    ? l10n.rentalReply
+                    : l10n.rentalEditReply,
                 size: DsButtonSize.sm,
                 isExpanded: false,
                 variant: DsButtonVariant.ghost,

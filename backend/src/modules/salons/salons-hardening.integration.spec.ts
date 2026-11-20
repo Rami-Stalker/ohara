@@ -442,3 +442,34 @@ dbTest('«الأرخص أولاً» orders salons by their cheapest service', as
     await cleanup(owners.map((owner) => owner.id));
   }
 });
+
+dbTest('publishing with only the required fields does not wipe the rest', async () => {
+  const [owner] = await users(1, UserRole.SELLER);
+  try {
+    await prisma.user.update({ where: { id: owner.id }, data: { sellerVerifiedAt: new Date() } });
+    const { salons } = build();
+    const base = { name: 'صالون كامل', governorate: 'دمشق', city: 'دمشق', address_line: 'المزة' };
+    await salons.upsert(as(owner.id, UserRole.SELLER), {
+      ...base,
+      tagline: 'تسريحات العرايس',
+      about: 'منذ ٢٠١٠',
+      phone: '0933000000',
+      logo_url: 'https://example.test/logo.jpg',
+    });
+    // The workspace's one-tap «انشري» sends the four required fields only.
+    const live = await salons.upsert(as(owner.id, UserRole.SELLER), {
+      ...base,
+      status: SalonStatus.ACTIVE,
+    });
+    assert.equal(live?.status, SalonStatus.ACTIVE);
+    assert.equal(live?.tagline, 'تسريحات العرايس');
+    assert.equal(live?.about, 'منذ ٢٠١٠');
+    assert.equal(live?.phone, '0933000000');
+    assert.equal(live?.logo_url, 'https://example.test/logo.jpg');
+    // An empty string is how a field is cleared on purpose.
+    const cleared = await salons.upsert(as(owner.id, UserRole.SELLER), { ...base, tagline: '' });
+    assert.equal(cleared?.tagline, null);
+  } finally {
+    await cleanup([owner.id]);
+  }
+});

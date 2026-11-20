@@ -9,7 +9,12 @@ import 'package:ohara/features/rentals/presentation/widgets/rental_labels.dart';
 /// One piece on a grid: the photograph, what it is, what it costs for how
 /// long, and the sizes. The deposit waits for the piece's page.
 class RentalItemCard extends StatelessWidget {
-  const RentalItemCard({super.key, required this.item, this.onTap, this.showShop = true});
+  const RentalItemCard({
+    super.key,
+    required this.item,
+    this.onTap,
+    this.showShop = true,
+  });
 
   final RentalItem item;
   final VoidCallback? onTap;
@@ -49,7 +54,9 @@ class RentalItemCard extends StatelessWidget {
                       )
                     else
                       DecoratedBox(
-                        decoration: BoxDecoration(gradient: context.primaryGradient),
+                        decoration: BoxDecoration(
+                          gradient: context.primaryGradient,
+                        ),
                         child: Icon(
                           Icons.checkroom_rounded,
                           size: 36,
@@ -60,7 +67,11 @@ class RentalItemCard extends StatelessWidget {
                       PositionedDirectional(
                         top: DsSpacing.xs,
                         start: DsSpacing.xs,
-                        child: DsBadge(label: l10n.rentalHidden, tone: DsBadgeTone.neutral, solid: true),
+                        child: DsBadge(
+                          label: l10n.rentalHidden,
+                          tone: DsBadgeTone.neutral,
+                          solid: true,
+                        ),
                       ),
                   ],
                 ),
@@ -88,10 +99,16 @@ class RentalItemCard extends StatelessWidget {
                     ],
                     DsGaps.vXxs,
                     Text(
-                      l10n.rentalPriceForDays(item.price.format(), item.basePeriodDays),
+                      l10n.rentalPriceForDays(
+                        item.price.format(),
+                        item.basePeriodDays,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: DsTypography.price(c.price, size: DsTypography.bodySmall),
+                      style: DsTypography.price(
+                        c.price,
+                        size: DsTypography.bodySmall,
+                      ),
                     ),
                     if (item.sizes.isNotEmpty) ...[
                       DsGaps.vXxxs,
@@ -145,8 +162,14 @@ class RentalShopCard extends StatelessWidget {
                   )
                 else
                   DecoratedBox(
-                    decoration: BoxDecoration(gradient: context.primaryGradient),
-                    child: Icon(Icons.storefront_rounded, size: 36, color: c.onPrimary),
+                    decoration: BoxDecoration(
+                      gradient: context.primaryGradient,
+                    ),
+                    child: Icon(
+                      Icons.storefront_rounded,
+                      size: 36,
+                      color: c.onPrimary,
+                    ),
                   ),
                 PositionedDirectional(
                   top: DsSpacing.xs,
@@ -154,9 +177,14 @@ class RentalShopCard extends StatelessWidget {
                   child: Wrap(
                     spacing: DsSpacing.xxs,
                     children: [
-                      if (shop.delivers) DsBadge(label: l10n.rentalDelivers, solid: true),
+                      if (shop.delivers)
+                        DsBadge(label: l10n.rentalDelivers, solid: true),
                       if (shop.offersAlterations)
-                        DsBadge(label: l10n.rentalAlterations, tone: DsBadgeTone.accent, solid: true),
+                        DsBadge(
+                          label: l10n.rentalAlterations,
+                          tone: DsBadgeTone.accent,
+                          solid: true,
+                        ),
                     ],
                   ),
                 ),
@@ -172,10 +200,16 @@ class RentalShopCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(shop.name, style: context.dsText.cardTitle.tint(c.onSurface)),
+                      Text(
+                        shop.name,
+                        style: context.dsText.cardTitle.tint(c.onSurface),
+                      ),
                       DsGaps.vXxxs,
                       Text(
-                        [shop.area, l10n.rentalPiecesCount(shop.itemsCount)].join(' · '),
+                        [
+                          shop.area,
+                          l10n.rentalPiecesCount(shop.itemsCount),
+                        ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.dsText.caption.tint(c.onSurfaceVariant),
@@ -205,14 +239,20 @@ class RatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dsColors;
     if (count == 0) {
-      return Text(context.l10n.rentalNew, style: context.dsText.caption.semibold.tint(c.primary));
+      return Text(
+        context.l10n.rentalNew,
+        style: context.dsText.caption.semibold.tint(c.primary),
+      );
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.star_rounded, size: 15, color: c.warning),
         DsGaps.hXxxs,
-        Text(rating.toStringAsFixed(1), style: context.dsText.caption.semibold.tint(c.onSurface)),
+        Text(
+          rating.toStringAsFixed(1),
+          style: context.dsText.caption.semibold.tint(c.onSurface),
+        ),
         DsGaps.hXxxs,
         Text('($count)', style: context.dsText.micro.tint(c.onSurfaceVariant)),
       ],
@@ -222,7 +262,12 @@ class RatingPill extends StatelessWidget {
 
 /// One rental in a list — hers, or the shop's queue.
 class RentalBookingCard extends StatelessWidget {
-  const RentalBookingCard({super.key, required this.booking, this.onTap, this.trailing});
+  const RentalBookingCard({
+    super.key,
+    required this.booking,
+    this.onTap,
+    this.trailing,
+  });
 
   final RentalBooking booking;
   final VoidCallback? onTap;
@@ -253,7 +298,10 @@ class RentalBookingCard extends StatelessWidget {
                   child: booking.itemCoverUrl == null
                       ? ColoredBox(
                           color: c.surfaceVariant,
-                          child: Icon(Icons.checkroom_rounded, color: c.onSurfaceVariant),
+                          child: Icon(
+                            Icons.checkroom_rounded,
+                            color: c.onSurfaceVariant,
+                          ),
                         )
                       : AuthorizedMediaImage(
                           url: booking.itemCoverUrl!,
@@ -275,7 +323,9 @@ class RentalBookingCard extends StatelessWidget {
                             booking.itemTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+                            style: context.dsText.tileTitle.semibold.tint(
+                              c.onSurface,
+                            ),
                           ),
                         ),
                         DsBadge(
@@ -293,7 +343,11 @@ class RentalBookingCard extends StatelessWidget {
                     ),
                     DsGaps.vXxxs,
                     Text(
-                      RentalLabels.range(l10n, booking.startDate, booking.endDate),
+                      RentalLabels.range(
+                        l10n,
+                        booking.startDate,
+                        booking.endDate,
+                      ),
                       style: context.dsText.caption.semibold.tint(c.onSurface),
                     ),
                     if (who != null) ...[
@@ -348,14 +402,19 @@ class RentalRangeCalendar extends StatelessWidget {
   final ({String start, String end})? ignoreBookingOf;
 
   int _free(int index) {
-    final variant = calendar.variants.where((v) => v.id == variantId).firstOrNull;
+    final variant = calendar.variants
+        .where((v) => v.id == variantId)
+        .firstOrNull;
     if (variant == null || index < 0 || index >= variant.free.length) return 0;
     var free = variant.free[index];
     final own = ignoreBookingOf;
     if (own != null) {
       final from = calendar.indexOf(own.start);
       final to = calendar.indexOf(own.end);
-      if (from >= 0 && to >= 0 && index >= from && index <= to + calendar.cleaningBufferDays) {
+      if (from >= 0 &&
+          to >= 0 &&
+          index >= from &&
+          index <= to + calendar.cleaningBufferDays) {
         free += 1;
       }
     }
@@ -376,7 +435,8 @@ class RentalRangeCalendar extends StatelessWidget {
     final choosingEnd = start != null && end == null && index >= startIndex;
     if (choosingEnd) {
       final length = index - startIndex + 1;
-      final ok = day.open &&
+      final ok =
+          day.open &&
           length <= calendar.longestRental &&
           length >= calendar.minRentalDays &&
           _rangeFree(startIndex, index);
@@ -437,16 +497,24 @@ class RentalRangeCalendar extends StatelessWidget {
             final day = calendar.days[index];
             final date = RentalLabels.parse(day.date)!;
             final free = _free(index) > 0;
-            final inRange = startIndex >= 0 &&
-                ((endIndex >= 0 && index >= startIndex && index <= endIndex) || index == startIndex);
+            final inRange =
+                startIndex >= 0 &&
+                ((endIndex >= 0 && index >= startIndex && index <= endIndex) ||
+                    index == startIndex);
             final edge = index == startIndex || index == endIndex;
-            final selectable = (day.canStart && free) ||
-                (startIndex >= 0 && endIndex < 0 && index >= startIndex && day.open && free);
+            final selectable =
+                (day.canStart && free) ||
+                (startIndex >= 0 &&
+                    endIndex < 0 &&
+                    index >= startIndex &&
+                    day.open &&
+                    free);
             final showMonth = date.day == 1 || index == 0;
             return Semantics(
               button: selectable,
               selected: inRange,
-              label: '${RentalLabels.date(l10n, day.date)}'
+              label:
+                  '${RentalLabels.date(l10n, day.date)}'
                   '${free ? '' : ' — ${l10n.rentalBooked}'}',
               child: InkWell(
                 borderRadius: DsRadius.borderMd,
@@ -456,8 +524,8 @@ class RentalRangeCalendar extends StatelessWidget {
                     color: edge
                         ? c.primary
                         : inRange
-                            ? c.primary.withValues(alpha: 0.14)
-                            : null,
+                        ? c.primary.withValues(alpha: 0.14)
+                        : null,
                     borderRadius: DsRadius.borderMd,
                     border: !free && day.open
                         ? Border.all(color: c.border.withValues(alpha: 0.6))
@@ -469,20 +537,26 @@ class RentalRangeCalendar extends StatelessWidget {
                     children: [
                       Text(
                         '${date.day}',
-                        style: context.dsText.body.semibold.tint(
-                          edge
-                              ? c.onPrimary
-                              : selectable
+                        style: context.dsText.body.semibold
+                            .tint(
+                              edge
+                                  ? c.onPrimary
+                                  : selectable
                                   ? c.onSurface
                                   : c.onSurfaceVariant.withValues(alpha: 0.4),
-                        ).copyWith(
-                          decoration: !free && day.open ? TextDecoration.lineThrough : null,
-                        ),
+                            )
+                            .copyWith(
+                              decoration: !free && day.open
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
                       ),
                       if (showMonth)
                         Text(
                           '${date.month}/${date.year % 100}',
-                          style: context.dsText.micro.tint(edge ? c.onPrimary : c.onSurfaceVariant),
+                          style: context.dsText.micro.tint(
+                            edge ? c.onPrimary : c.onSurfaceVariant,
+                          ),
                         ),
                     ],
                   ),

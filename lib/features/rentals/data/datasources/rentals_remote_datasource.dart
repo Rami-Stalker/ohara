@@ -23,13 +23,13 @@ class RentalRequest {
   final String? note;
 
   Map<String, dynamic> toJson() => {
-        'variant_id': variantId,
-        'start_date': startDate,
-        'end_date': endDate,
-        'fulfilment': fulfilment.wire,
-        'address_id': ?addressId,
-        if (note != null && note!.trim().isNotEmpty) 'note': note!.trim(),
-      };
+    'variant_id': variantId,
+    'start_date': startDate,
+    'end_date': endDate,
+    'fulfilment': fulfilment.wire,
+    'address_id': ?addressId,
+    if (note != null && note!.trim().isNotEmpty) 'note': note!.trim(),
+  };
 }
 
 /// The shop's own description of itself.
@@ -93,33 +93,33 @@ class RentalShopDraft {
   final bool? publish;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'governorate': governorate,
-        'city': city,
-        'address_line': addressLine,
-        'tagline': ?tagline,
-        'about': ?about,
-        'district': ?district,
-        'landmark': ?landmark,
-        'phone': ?phone,
-        'whatsapp': ?whatsapp,
-        'logo_url': ?logoUrl,
-        'cover_url': ?coverUrl,
-        'closed_weekdays': ?closedWeekdays,
-        'opens_at': ?opensAt,
-        'closes_at': ?closesAt,
-        'lead_days': ?leadDays,
-        'min_rental_days': ?minRentalDays,
-        'max_rental_days': ?maxRentalDays,
-        'cleaning_buffer_days': ?cleaningBufferDays,
-        'cancellation_hours': ?cancellationHours,
-        'instant_booking': ?instantBooking,
-        'delivers': ?delivers,
-        'delivery_fee': ?deliveryFee,
-        'offers_alterations': ?offersAlterations,
-        'rental_terms': ?rentalTerms,
-        if (publish != null) 'status': publish! ? 'ACTIVE' : 'DRAFT',
-      };
+    'name': name,
+    'governorate': governorate,
+    'city': city,
+    'address_line': addressLine,
+    'tagline': ?tagline,
+    'about': ?about,
+    'district': ?district,
+    'landmark': ?landmark,
+    'phone': ?phone,
+    'whatsapp': ?whatsapp,
+    'logo_url': ?logoUrl,
+    'cover_url': ?coverUrl,
+    'closed_weekdays': ?closedWeekdays,
+    'opens_at': ?opensAt,
+    'closes_at': ?closesAt,
+    'lead_days': ?leadDays,
+    'min_rental_days': ?minRentalDays,
+    'max_rental_days': ?maxRentalDays,
+    'cleaning_buffer_days': ?cleaningBufferDays,
+    'cancellation_hours': ?cancellationHours,
+    'instant_booking': ?instantBooking,
+    'delivers': ?delivers,
+    'delivery_fee': ?deliveryFee,
+    'offers_alterations': ?offersAlterations,
+    'rental_terms': ?rentalTerms,
+    if (publish != null) 'status': publish! ? 'ACTIVE' : 'DRAFT',
+  };
 }
 
 class RentalVariantDraft {
@@ -142,14 +142,14 @@ class RentalVariantDraft {
   final int? lengthCm;
 
   Map<String, dynamic> toJson() => {
-        'id': ?id,
-        'size': size.trim(),
-        'quantity': quantity,
-        'bust_cm': ?bustCm,
-        'waist_cm': ?waistCm,
-        'hips_cm': ?hipsCm,
-        'length_cm': ?lengthCm,
-      };
+    'id': ?id,
+    'size': size.trim(),
+    'quantity': quantity,
+    'bust_cm': ?bustCm,
+    'waist_cm': ?waistCm,
+    'hips_cm': ?hipsCm,
+    'length_cm': ?lengthCm,
+  };
 }
 
 class RentalItemDraft {
@@ -196,34 +196,38 @@ class RentalItemDraft {
   final List<String>? mediaUrls;
 
   Map<String, dynamic> toJson() => {
-        'title': title.trim(),
-        'category': category.wire,
-        'price': price,
-        'variants': variants.map((v) => v.toJson()).toList(growable: false),
-        'description': ?description,
-        'color': ?color,
-        'designer': ?designer,
-        'material': ?material,
-        'includes': ?includes,
-        'base_period_days': ?basePeriodDays,
-        // Sent even when null: clearing it is a decision (the base period
-        // becomes the longest rental), and omitting it would mean "unchanged".
-        'extra_day_price': extraDayPrice,
-        'deposit': ?deposit,
-        'late_fee_per_day': lateFeePerDay,
-        'retail_value': retailValue,
-        'size_notes': ?sizeNotes,
-        'care_notes': ?careNotes,
-        'is_active': ?isActive,
-        if (mediaUrls != null)
-          'media': mediaUrls!.map((url) => {'url': url}).toList(growable: false),
-      };
+    'title': title.trim(),
+    'category': category.wire,
+    'price': price,
+    'variants': variants.map((v) => v.toJson()).toList(growable: false),
+    'description': ?description,
+    'color': ?color,
+    'designer': ?designer,
+    'material': ?material,
+    'includes': ?includes,
+    'base_period_days': ?basePeriodDays,
+    // Sent even when null: clearing it is a decision (the base period
+    // becomes the longest rental), and omitting it would mean "unchanged".
+    'extra_day_price': extraDayPrice,
+    'deposit': ?deposit,
+    'late_fee_per_day': lateFeePerDay,
+    'retail_value': retailValue,
+    'size_notes': ?sizeNotes,
+    'care_notes': ?careNotes,
+    'is_active': ?isActive,
+    if (mediaUrls != null)
+      'media': mediaUrls!.map((url) => {'url': url}).toList(growable: false),
+  };
 }
 
 abstract interface class RentalsRemoteDataSource {
   // Browsing
   Future<PaginatedData<RentalShop>> shops({RentalFilters filters, int page});
-  Future<PaginatedData<RentalItem>> items({RentalFilters filters, String? shopId, int page});
+  Future<PaginatedData<RentalItem>> items({
+    RentalFilters filters,
+    String? shopId,
+    int page,
+  });
   Future<RentalShop> shop(String idOrSlug);
   Future<RentalItem> item(String id);
   Future<PaginatedData<RentalReview>> reviews(String shopId, {int page});
@@ -241,8 +245,17 @@ abstract interface class RentalsRemoteDataSource {
   Future<PaginatedData<RentalBooking>> myBookings({String? filter, int page});
   Future<RentalBooking> booking(String id);
   Future<RentalBooking> cancel(String id, {String? reason});
-  Future<RentalBooking> reschedule(String id, {required String startDate, required String endDate});
-  Future<RentalReview> review(String id, {required int rating, String? fit, String? body});
+  Future<RentalBooking> reschedule(
+    String id, {
+    required String startDate,
+    required String endDate,
+  });
+  Future<RentalReview> review(
+    String id, {
+    required int rating,
+    String? fit,
+    String? body,
+  });
 
   // Running a shop
   Future<RentalShop?> myShop();
@@ -254,8 +267,16 @@ abstract interface class RentalsRemoteDataSource {
   Future<void> deactivateItem(String itemId);
   Future<void> addClosure(String date, {String? reason});
   Future<void> removeClosure(String date);
-  Future<PaginatedData<RentalBooking>> queue({String? filter, String? date, int page});
-  Future<RentalBooking> shopAction(String id, String verb, {Map<String, dynamic>? body});
+  Future<PaginatedData<RentalBooking>> queue({
+    String? filter,
+    String? date,
+    int page,
+  });
+  Future<RentalBooking> shopAction(
+    String id,
+    String verb, {
+    Map<String, dynamic>? body,
+  });
   Future<PaginatedData<RentalReview>> ownReviews({bool unanswered, int page});
   Future<RentalReview> reply(String reviewId, String body);
 }
@@ -268,24 +289,27 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
   Future<PaginatedData<RentalShop>> shops({
     RentalFilters filters = const RentalFilters(),
     int page = 1,
-  }) =>
-      getPaginated(
-        ApiEndpoints.rentals,
-        query: {...filters.toShopQuery(), 'page': page, 'limit': 20},
-        itemFromJson: rentalShopFromJson,
-      );
+  }) => getPaginated(
+    ApiEndpoints.rentals,
+    query: {...filters.toShopQuery(), 'page': page, 'limit': 20},
+    itemFromJson: rentalShopFromJson,
+  );
 
   @override
   Future<PaginatedData<RentalItem>> items({
     RentalFilters filters = const RentalFilters(),
     String? shopId,
     int page = 1,
-  }) =>
-      getPaginated(
-        ApiEndpoints.rentalItems,
-        query: {...filters.toItemQuery(), 'shop_id': ?shopId, 'page': page, 'limit': 20},
-        itemFromJson: rentalItemFromJson,
-      );
+  }) => getPaginated(
+    ApiEndpoints.rentalItems,
+    query: {
+      ...filters.toItemQuery(),
+      'shop_id': ?shopId,
+      'page': page,
+      'limit': 20,
+    },
+    itemFromJson: rentalItemFromJson,
+  );
 
   @override
   Future<RentalShop> shop(String idOrSlug) =>
@@ -296,18 +320,23 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
       getDecoded(ApiEndpoints.rentalItem(id), decode: rentalItemFromJson);
 
   @override
-  Future<PaginatedData<RentalReview>> reviews(String shopId, {int page = 1}) => getPaginated(
+  Future<PaginatedData<RentalReview>> reviews(String shopId, {int page = 1}) =>
+      getPaginated(
         ApiEndpoints.rentalShopReviews(shopId),
         query: {'page': page, 'limit': 20},
         itemFromJson: rentalReviewFromJson,
       );
 
   @override
-  Future<RentalCalendar> calendar(String itemId, {String? from, int days = 90}) => getDecoded(
-        ApiEndpoints.rentalItemCalendar(itemId),
-        query: {'from': ?from, 'days': days},
-        decode: rentalCalendarFromJson,
-      );
+  Future<RentalCalendar> calendar(
+    String itemId, {
+    String? from,
+    int days = 90,
+  }) => getDecoded(
+    ApiEndpoints.rentalItemCalendar(itemId),
+    query: {'from': ?from, 'days': days},
+    decode: rentalCalendarFromJson,
+  );
 
   @override
   Future<RentalQuote> quote(
@@ -316,37 +345,43 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
     required String startDate,
     required String endDate,
     RentalFulfilment fulfilment = RentalFulfilment.pickup,
-  }) =>
-      getDecoded(
-        ApiEndpoints.rentalItemQuote(itemId),
-        query: {
-          'variant_id': variantId,
-          'start_date': startDate,
-          'end_date': endDate,
-          'fulfilment': fulfilment.wire,
-        },
-        decode: rentalQuoteFromJson,
-      );
+  }) => getDecoded(
+    ApiEndpoints.rentalItemQuote(itemId),
+    query: {
+      'variant_id': variantId,
+      'start_date': startDate,
+      'end_date': endDate,
+      'fulfilment': fulfilment.wire,
+    },
+    decode: rentalQuoteFromJson,
+  );
 
   @override
   Future<RentalBooking> book(String itemId, RentalRequest request) async =>
       rentalBookingFromJson(
-        await postJson(ApiEndpoints.rentalItemBook(itemId), body: request.toJson()),
+        await postJson(
+          ApiEndpoints.rentalItemBook(itemId),
+          body: request.toJson(),
+        ),
       );
 
   @override
-  Future<PaginatedData<RentalBooking>> myBookings({String? filter, int page = 1}) => getPaginated(
-        ApiEndpoints.rentalBookings,
-        query: {'filter': ?filter, 'page': page, 'limit': 20},
-        itemFromJson: rentalBookingFromJson,
-      );
+  Future<PaginatedData<RentalBooking>> myBookings({
+    String? filter,
+    int page = 1,
+  }) => getPaginated(
+    ApiEndpoints.rentalBookings,
+    query: {'filter': ?filter, 'page': page, 'limit': 20},
+    itemFromJson: rentalBookingFromJson,
+  );
 
   @override
   Future<RentalBooking> booking(String id) =>
       getDecoded(ApiEndpoints.rentalBooking(id), decode: rentalBookingFromJson);
 
   @override
-  Future<RentalBooking> cancel(String id, {String? reason}) async => rentalBookingFromJson(
+  Future<RentalBooking> cancel(String id, {String? reason}) async =>
+      rentalBookingFromJson(
         await postJson(
           ApiEndpoints.rentalBookingAction(id, 'cancel'),
           body: {if (reason != null && reason.isNotEmpty) 'reason': reason},
@@ -358,26 +393,29 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
     String id, {
     required String startDate,
     required String endDate,
-  }) async =>
-      rentalBookingFromJson(
-        await postJson(
-          ApiEndpoints.rentalBookingAction(id, 'reschedule'),
-          body: {'start_date': startDate, 'end_date': endDate},
-        ),
-      );
+  }) async => rentalBookingFromJson(
+    await postJson(
+      ApiEndpoints.rentalBookingAction(id, 'reschedule'),
+      body: {'start_date': startDate, 'end_date': endDate},
+    ),
+  );
 
   @override
-  Future<RentalReview> review(String id, {required int rating, String? fit, String? body}) async =>
-      rentalReviewFromJson(
-        await postJson(
-          ApiEndpoints.rentalBookingAction(id, 'review'),
-          body: {
-            'rating': rating,
-            'fit': ?fit,
-            if (body != null && body.trim().isNotEmpty) 'body': body.trim(),
-          },
-        ),
-      );
+  Future<RentalReview> review(
+    String id, {
+    required int rating,
+    String? fit,
+    String? body,
+  }) async => rentalReviewFromJson(
+    await postJson(
+      ApiEndpoints.rentalBookingAction(id, 'review'),
+      body: {
+        'rating': rating,
+        'fit': ?fit,
+        if (body != null && body.trim().isNotEmpty) 'body': body.trim(),
+      },
+    ),
+  );
 
   @override
   Future<RentalShop?> myShop() async {
@@ -400,7 +438,9 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
   Future<RentalShop?> setShopMedia(List<String> urls) async {
     final json = await putJson(
       ApiEndpoints.rentalShopMedia,
-      body: {'items': urls.map((url) => {'url': url}).toList(growable: false)},
+      body: {
+        'items': urls.map((url) => {'url': url}).toList(growable: false),
+      },
     );
     return json['id'] == null ? null : rentalShopFromJson(json);
   }
@@ -418,45 +458,68 @@ final class RentalsRemoteDataSourceImpl extends BaseRemoteDataSource
   Future<RentalItem> saveItem(String? itemId, RentalItemDraft draft) async {
     final json = itemId == null
         ? await postJson(ApiEndpoints.rentalItemsWrite, body: draft.toJson())
-        : await patchJson(ApiEndpoints.rentalItemWrite(itemId), body: draft.toJson());
+        : await patchJson(
+            ApiEndpoints.rentalItemWrite(itemId),
+            body: draft.toJson(),
+          );
     return rentalItemFromJson(json);
   }
 
   @override
-  Future<void> deactivateItem(String itemId) => deleteRequest(ApiEndpoints.rentalItemWrite(itemId));
+  Future<void> deactivateItem(String itemId) =>
+      deleteRequest(ApiEndpoints.rentalItemWrite(itemId));
 
   @override
   Future<void> addClosure(String date, {String? reason}) async {
-    await postJson(ApiEndpoints.rentalClosures, body: {'date': date, 'reason': ?reason});
+    await postJson(
+      ApiEndpoints.rentalClosures,
+      body: {'date': date, 'reason': ?reason},
+    );
   }
 
   @override
-  Future<void> removeClosure(String date) => deleteRequest(ApiEndpoints.rentalClosure(date));
+  Future<void> removeClosure(String date) =>
+      deleteRequest(ApiEndpoints.rentalClosure(date));
 
   @override
-  Future<PaginatedData<RentalBooking>> queue({String? filter, String? date, int page = 1}) =>
-      getPaginated(
-        ApiEndpoints.rentalQueue,
-        query: {'filter': ?filter, 'date': ?date, 'page': page, 'limit': 30},
-        itemFromJson: rentalBookingFromJson,
-      );
+  Future<PaginatedData<RentalBooking>> queue({
+    String? filter,
+    String? date,
+    int page = 1,
+  }) => getPaginated(
+    ApiEndpoints.rentalQueue,
+    query: {'filter': ?filter, 'date': ?date, 'page': page, 'limit': 30},
+    itemFromJson: rentalBookingFromJson,
+  );
 
   @override
-  Future<RentalBooking> shopAction(String id, String verb, {Map<String, dynamic>? body}) async =>
-      rentalBookingFromJson(
-        await postJson(ApiEndpoints.rentalBookingAction(id, verb), body: body ?? const {}),
-      );
+  Future<RentalBooking> shopAction(
+    String id,
+    String verb, {
+    Map<String, dynamic>? body,
+  }) async => rentalBookingFromJson(
+    await postJson(
+      ApiEndpoints.rentalBookingAction(id, verb),
+      body: body ?? const {},
+    ),
+  );
 
   @override
-  Future<PaginatedData<RentalReview>> ownReviews({bool unanswered = false, int page = 1}) =>
-      getPaginated(
-        ApiEndpoints.rentalOwnReviews,
-        query: {if (unanswered) 'unanswered': true, 'page': page, 'limit': 20},
-        itemFromJson: rentalReviewFromJson,
-      );
+  Future<PaginatedData<RentalReview>> ownReviews({
+    bool unanswered = false,
+    int page = 1,
+  }) => getPaginated(
+    ApiEndpoints.rentalOwnReviews,
+    query: {if (unanswered) 'unanswered': true, 'page': page, 'limit': 20},
+    itemFromJson: rentalReviewFromJson,
+  );
 
   @override
-  Future<RentalReview> reply(String reviewId, String body) async => rentalReviewFromJson(
-        await postJson(ApiEndpoints.rentalReviewReply(reviewId), body: {'body': body}),
+  Future<RentalReview> reply(String reviewId, String body) async =>
+      rentalReviewFromJson(
+        await postJson(
+          ApiEndpoints.rentalReviewReply(reviewId),
+          body: {'body': body},
+        ),
       );
 }

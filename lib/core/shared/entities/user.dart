@@ -129,6 +129,10 @@ class User extends Equatable {
   /// Which workspace a seller opens. Meaningless on a customer.
   final BusinessKind businessKind;
 
+  /// When her business application was approved; null while it is pending.
+  /// A salon or rental shop can be built before this and published after.
+  final DateTime? sellerVerifiedAt;
+
   const User({
     required this.id,
     required this.name,
@@ -148,6 +152,7 @@ class User extends Equatable {
     this.permissions = const {},
     this.isCourier = false,
     this.businessKind = BusinessKind.store,
+    this.sellerVerifiedAt,
     required this.createdAt,
   });
 
@@ -195,6 +200,7 @@ class User extends Equatable {
         permissions,
         isCourier,
         businessKind,
+        sellerVerifiedAt,
         createdAt,
       ];
 }

@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/errors/app_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
 
 /// «صالوني» — the owner's side of «الصالونات والجمال».
 ///
@@ -29,7 +32,7 @@ class SalonWorkspaceScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.background,
-      appBar: OharaAppBar(title: context.l10n.salonMySalon),
+      appBar: OharaAppBar(title: context.l10n.salonMySalon, showBack: context.canPop()),
       body: async.when(
         loading: () => const Center(child: DsLoadingIndicator()),
         error: (_, _) => DsErrorState(
@@ -41,7 +44,9 @@ class SalonWorkspaceScreen extends ConsumerWidget {
         data: (salon) => salon == null
             ? const _NoSalonYet()
             : RefreshIndicator(
-                onRefresh: () async => ref.invalidate(mySalonProvider),
+                onRefresh: () async => ref
+                  ..invalidate(mySalonProvider)
+                  ..invalidate(salonSummaryProvider),
                 child: _Hub(salon: salon),
               ),
       ),
@@ -140,6 +145,10 @@ class _Hub extends ConsumerWidget {
           ),
         ),
 
+        // The day first: what needs answering and who is coming.
+        DsGaps.vMd,
+        const _Today(),
+
         // A salon with no services or no hours cannot be booked. The hub says
         // so here rather than letting her discover it from silence.
         DsGaps.vMd,
@@ -150,14 +159,14 @@ class _Hub extends ConsumerWidget {
           icon: Icons.event_note_rounded,
           title: context.l10n.salonAppointments,
           subtitle: context.l10n.salonAppointmentsSubtitle,
-          onTap: () => unawaited(context.push(RoutePaths.salonQueue)),
+          onTap: () => context.go(RoutePaths.salonQueue),
         ),
         DsGaps.vSm,
         _Door(
           icon: Icons.spa_outlined,
           title: context.l10n.salonServicesAndPrices,
           subtitle: context.l10n.salonActiveServicesCount(live),
-          onTap: () => unawaited(context.push(RoutePaths.salonServicesEditor)),
+          onTap: () => context.go(RoutePaths.salonServicesEditor),
         ),
         DsGaps.vSm,
         _Door(
@@ -194,8 +203,7 @@ class _Hub extends ConsumerWidget {
         _Warning(
           message: context.l10n.salonNoActiveServices,
           actionLabel: context.l10n.salonAddService,
-          onAction: () =>
-              unawaited(context.push(RoutePaths.salonServicesEditor)),
+          onAction: () => context.go(RoutePaths.salonServicesEditor),
         ),
       ];
     }
@@ -237,6 +245,12 @@ class _Hub extends ConsumerWidget {
           );
       if (!context.mounted) return;
       DsSnackbar.success(context, context.l10n.salonPublishedDone);
+    } on AppException catch (error) {
+      if (!context.mounted) return;
+      DsSnackbar.error(
+        context,
+        error.message.isNotEmpty ? error.message : context.l10n.salonPublishFailed,
+      );
     } catch (_) {
       if (!context.mounted) return;
       DsSnackbar.error(context, context.l10n.salonPublishFailed);
@@ -374,6 +388,157 @@ class _Door extends StatelessWidget {
             color: c.onSurfaceVariant,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Today at the salon, from the server's summary: requests waiting for a yes,
+/// visits today and this week, the next few clients, and the month so far.
+class _Today extends ConsumerWidget {
+  const _Today();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.dsColors;
+    final l10n = context.l10n;
+    final async = ref.watch(salonSummaryProvider);
+    return async.maybeWhen(
+      data: (s) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _Kpi(
+                value: '${s.pendingRequests}',
+                label: l10n.salonKpiPending,
+                urgent: s.pendingRequests > 0,
+                onTap: () => context.go(RoutePaths.salonQueue),
+              ),
+              const SizedBox(width: DsSpacing.sm),
+              _Kpi(value: '${s.todayCount}', label: l10n.salonKpiToday, onTap: () => context.go(RoutePaths.salonQueue)),
+              const SizedBox(width: DsSpacing.sm),
+              _Kpi(value: '${s.weekCount}', label: l10n.salonKpiWeek),
+            ],
+          ),
+          if (s.nextUp.isNotEmpty) ...[
+            DsGaps.vMd,
+            SurfaceCard(
+              padding: const EdgeInsets.all(DsSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.salonNextUp, style: context.dsText.cardTitle.tint(c.onSurface)),
+                  DsGaps.vXs,
+                  for (final next in s.nextUp)
+                    InkWell(
+                      onTap: () => unawaited(context.push(RoutePaths.appointmentOf('${next['id']}'))),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
+                        child: Row(
+                          children: [
+                            Icon(
+                              next['status'] == 'PENDING' ? Icons.hourglass_top_rounded : Icons.event_available_rounded,
+                              size: 16,
+                              color: next['status'] == 'PENDING' ? c.warning : c.primary,
+                            ),
+                            const SizedBox(width: DsSpacing.xs),
+                            Expanded(
+                              child: Text(
+                                '${next['customer_name'] ?? ''} · ${next['service_name'] ?? ''}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.dsText.body.tint(c.onSurface),
+                              ),
+                            ),
+                            Text(
+                              SalonLabels.dateTime(
+                                l10n,
+                                DateTime.parse('${next['starts_at']}').toLocal(),
+                              ),
+                              style: context.dsText.caption.tint(c.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          DsGaps.vMd,
+          SurfaceCard(
+            padding: const EdgeInsets.all(DsSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.rentalThisMonth, style: context.dsText.cardTitle.tint(c.onSurface)),
+                DsGaps.vXs,
+                Text(
+                  l10n.salonMonthLine(
+                    s.completedThisMonth,
+                    s.noShowsThisMonth,
+                    (s.noShowRate * 100).round(),
+                  ),
+                  style: context.dsText.body.tint(c.onSurface),
+                ),
+                if (s.bookedValue.isNotEmpty) ...[
+                  DsGaps.vXxs,
+                  Text(
+                    l10n.salonBookedValue(
+                      s.bookedValue.map((m) => Money.fromJson(m).format()).join(' + '),
+                    ),
+                    style: context.dsText.caption.tint(c.onSurfaceVariant),
+                  ),
+                ],
+                if (s.unansweredReviews > 0) ...[
+                  DsGaps.vXs,
+                  DsButton(
+                    label: l10n.salonUnansweredReviews(s.unansweredReviews),
+                    size: DsButtonSize.sm,
+                    isExpanded: false,
+                    variant: DsButtonVariant.tonal,
+                    onPressed: () => context.go(RoutePaths.salonReviews),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+      orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _Kpi extends StatelessWidget {
+  const _Kpi({required this.value, required this.label, this.urgent = false, this.onTap});
+
+  final String value;
+  final String label;
+  final bool urgent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dsColors;
+    return Expanded(
+      child: SurfaceCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(DsSpacing.sm),
+        child: Column(
+          children: [
+            Text(value, style: context.dsText.sectionTitle.tint(urgent ? c.error : c.onSurface)),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: context.dsText.micro.tint(c.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }

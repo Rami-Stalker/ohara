@@ -106,6 +106,8 @@ class Appointment extends Equatable {
     this.cancellationReason,
     this.cancelledLate = false,
     this.canCancel = false,
+    this.canReschedule = false,
+    this.rescheduleCount = 0,
     this.canReview = false,
     this.review,
   });
@@ -154,6 +156,10 @@ class Appointment extends Equatable {
   /// **Decided by the server**, so a screen can never offer a button the API
   /// would refuse. The client draws; it does not adjudicate.
   final bool canCancel;
+
+  /// Live and not yet begun — the server's answer, as with [canCancel].
+  final bool canReschedule;
+  final int rescheduleCount;
   final bool canReview;
 
   final SalonReview? review;
@@ -163,5 +169,5 @@ class Appointment extends Equatable {
   bool get isUpcoming => status.isLive && startsAt.isAfter(DateTime.now());
 
   @override
-  List<Object?> get props => [id, status, startsAt, canCancel, canReview];
+  List<Object?> get props => [id, status, startsAt, canCancel, canReschedule, canReview];
 }

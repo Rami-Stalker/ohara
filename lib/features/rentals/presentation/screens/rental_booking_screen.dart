@@ -22,13 +22,18 @@ import 'package:ohara/features/settings/presentation/providers/address_book_prov
 /// it and the booking re-checks it under a lock. If somebody takes the last
 /// size-38 in between, she is told in words, and the calendar refreshes.
 class RentalBookingScreen extends ConsumerStatefulWidget {
-  const RentalBookingScreen({super.key, required this.itemId, this.initialSize});
+  const RentalBookingScreen({
+    super.key,
+    required this.itemId,
+    this.initialSize,
+  });
 
   final String itemId;
   final String? initialSize;
 
   @override
-  ConsumerState<RentalBookingScreen> createState() => _RentalBookingScreenState();
+  ConsumerState<RentalBookingScreen> createState() =>
+      _RentalBookingScreenState();
 }
 
 class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
@@ -47,10 +52,10 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
   }
 
   void _chooseSize(RentalVariant variant) => setState(() {
-        _variantId = variant.id;
-        _start = null;
-        _end = null;
-      });
+    _variantId = variant.id;
+    _start = null;
+    _end = null;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -71,14 +76,21 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
         data: (item) {
           final variants = item.rentableVariants;
           if (_variantId == null && variants.isNotEmpty) {
-            final preferred = variants.where((v) => v.size == widget.initialSize).firstOrNull;
-            _variantId = (preferred ?? (variants.length == 1 ? variants.first : null))?.id;
+            final preferred = variants
+                .where((v) => v.size == widget.initialSize)
+                .firstOrNull;
+            _variantId =
+                (preferred ?? (variants.length == 1 ? variants.first : null))
+                    ?.id;
           }
           final shop = item.shop;
           return ListView(
             padding: const EdgeInsets.all(DsSpacing.lg),
             children: [
-              Text(item.title, style: context.dsText.sectionTitle.tint(c.onSurface)),
+              Text(
+                item.title,
+                style: context.dsText.sectionTitle.tint(c.onSurface),
+              ),
               DsGaps.vLg,
               _Step(number: 1, title: l10n.rentalStepSize),
               DsGaps.vSm,
@@ -101,10 +113,10 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
                 _variantId == null
                     ? l10n.rentalPickSizeFirst
                     : _start == null
-                        ? l10n.rentalPickPickupDay
-                        : _end == null
-                            ? l10n.rentalPickReturnDay
-                            : RentalLabels.range(l10n, _start!, _end!),
+                    ? l10n.rentalPickPickupDay
+                    : _end == null
+                    ? l10n.rentalPickReturnDay
+                    : RentalLabels.range(l10n, _start!, _end!),
                 style: context.dsText.caption.tint(c.onSurfaceVariant),
               ),
               DsGaps.vSm,
@@ -115,7 +127,8 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
                 ),
                 error: (_, _) => DsErrorState(
                   message: l10n.rentalCalendarLoadError,
-                  onRetry: () => ref.invalidate(rentalCalendarProvider(widget.itemId)),
+                  onRetry: () =>
+                      ref.invalidate(rentalCalendarProvider(widget.itemId)),
                 ),
                 data: (calendar) => AbsorbPointer(
                   absorbing: _variantId == null,
@@ -153,7 +166,8 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
                   ],
                   selected: {_fulfilment},
                   showSelectedIcon: false,
-                  onSelectionChanged: (value) => setState(() => _fulfilment = value.first),
+                  onSelectionChanged: (value) =>
+                      setState(() => _fulfilment = value.first),
                 ),
                 if (_fulfilment == RentalFulfilment.delivery) ...[
                   DsGaps.vSm,
@@ -185,9 +199,15 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
               ],
               if (shop?.rentalTerms != null) ...[
                 DsGaps.vMd,
-                Text(l10n.rentalTerms, style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
+                Text(
+                  l10n.rentalTerms,
+                  style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+                ),
                 DsGaps.vXxs,
-                Text(shop!.rentalTerms!, style: context.dsText.caption.tint(c.onSurfaceVariant)),
+                Text(
+                  shop!.rentalTerms!,
+                  style: context.dsText.caption.tint(c.onSurfaceVariant),
+                ),
               ],
             ],
           );
@@ -214,21 +234,27 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
     }
     setState(() => _submitting = true);
     try {
-      final booking = await ref.read(rentalActionsProvider).book(
+      final booking = await ref
+          .read(rentalActionsProvider)
+          .book(
             item.id,
             RentalRequest(
               variantId: _variantId!,
               startDate: _start!,
               endDate: _end!,
               fulfilment: _fulfilment,
-              addressId: _fulfilment == RentalFulfilment.delivery ? _addressId : null,
+              addressId: _fulfilment == RentalFulfilment.delivery
+                  ? _addressId
+                  : null,
               note: _note.text,
             ),
           );
       if (!mounted) return;
       DsSnackbar.success(
         context,
-        booking.status == RentalBookingStatus.confirmed ? l10n.rentalBookedConfirmed : l10n.rentalBookedRequested,
+        booking.status == RentalBookingStatus.confirmed
+            ? l10n.rentalBookedConfirmed
+            : l10n.rentalBookedRequested,
       );
       context.pushReplacement(RoutePaths.rentalBookingOf(booking.id));
     } on AppException catch (error) {
@@ -236,7 +262,10 @@ class _RentalBookingScreenState extends ConsumerState<RentalBookingScreen> {
       // Somebody may have just taken it: show her the calendar as it is now.
       ref.invalidate(rentalCalendarProvider(item.id));
       setState(() => _end = null);
-      DsSnackbar.error(context, error.message.isNotEmpty ? error.message : l10n.rentalBookFailed);
+      DsSnackbar.error(
+        context,
+        error.message.isNotEmpty ? error.message : l10n.rentalBookFailed,
+      );
     } catch (_) {
       if (!mounted) return;
       DsSnackbar.error(context, l10n.rentalBookFailed);
@@ -260,7 +289,10 @@ class _Step extends StatelessWidget {
         CircleAvatar(
           radius: 12,
           backgroundColor: c.primary,
-          child: Text('$number', style: context.dsText.micro.semibold.tint(c.onPrimary)),
+          child: Text(
+            '$number',
+            style: context.dsText.micro.semibold.tint(c.onPrimary),
+          ),
         ),
         const SizedBox(width: DsSpacing.sm),
         Text(title, style: context.dsText.cardTitle.tint(c.onSurface)),
@@ -285,7 +317,10 @@ class _QuoteCard extends ConsumerWidget {
         padding: EdgeInsets.all(DsSpacing.md),
         child: Center(child: DsLoadingIndicator()),
       ),
-      error: (_, _) => Text(l10n.rentalQuoteFailed, style: context.dsText.caption.tint(c.error)),
+      error: (_, _) => Text(
+        l10n.rentalQuoteFailed,
+        style: context.dsText.caption.tint(c.error),
+      ),
       data: (quote) {
         if (!quote.available) {
           return Container(
@@ -294,22 +329,31 @@ class _QuoteCard extends ConsumerWidget {
               color: c.warning.withValues(alpha: 0.10),
               borderRadius: DsRadius.borderLg,
             ),
-            child: Text(quote.message ?? l10n.rentalUnavailable, style: context.dsText.body.tint(c.onSurface)),
+            child: Text(
+              quote.message ?? l10n.rentalUnavailable,
+              style: context.dsText.body.tint(c.onSurface),
+            ),
           );
         }
-        Widget row(String label, String value, {bool strong = false}) => Padding(
+        Widget row(String label, String value, {bool strong = false}) =>
+            Padding(
               padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       label,
-                      style: (strong ? context.dsText.body.semibold : context.dsText.body).tint(
-                        strong ? c.onSurface : c.onSurfaceVariant,
-                      ),
+                      style:
+                          (strong
+                                  ? context.dsText.body.semibold
+                                  : context.dsText.body)
+                              .tint(strong ? c.onSurface : c.onSurfaceVariant),
                     ),
                   ),
-                  Text(value, style: context.dsText.body.semibold.tint(c.onSurface)),
+                  Text(
+                    value,
+                    style: context.dsText.body.semibold.tint(c.onSurface),
+                  ),
                 ],
               ),
             );
@@ -318,18 +362,28 @@ class _QuoteCard extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              row(l10n.rentalDaysCount(quote.rentalDays ?? 0), quote.rentalPrice?.format() ?? ''),
+              row(
+                l10n.rentalDaysCount(quote.rentalDays ?? 0),
+                quote.rentalPrice?.format() ?? '',
+              ),
               if (quote.deliveryFee != null && !quote.deliveryFee!.isZero)
                 row(l10n.rentalDeliveryFee, quote.deliveryFee!.format()),
               const Divider(),
-              row(l10n.rentalTotalAtCounter, quote.total?.format() ?? '', strong: true),
+              row(
+                l10n.rentalTotalAtCounter,
+                quote.total?.format() ?? '',
+                strong: true,
+              ),
               if (quote.deposit != null && !quote.deposit!.isZero)
                 row(l10n.rentalDepositHeld, quote.deposit!.format()),
-              if (quote.lateFeePerDay != null) row(l10n.rentalLateFee, quote.lateFeePerDay!.format()),
+              if (quote.lateFeePerDay != null)
+                row(l10n.rentalLateFee, quote.lateFeePerDay!.format()),
               if (quote.blockedUntil != null) ...[
                 DsGaps.vXs,
                 Text(
-                  l10n.rentalReturnBy(RentalLabels.date(l10n, quoteKey.endDate)),
+                  l10n.rentalReturnBy(
+                    RentalLabels.date(l10n, quoteKey.endDate),
+                  ),
                   style: context.dsText.caption.tint(c.onSurfaceVariant),
                 ),
               ],
@@ -351,7 +405,9 @@ class _Addresses extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.dsColors;
     final book = ref.watch(addressBookProvider);
-    if (book.isLoading && book.addresses.isEmpty) return const DsLoadingIndicator();
+    if (book.isLoading && book.addresses.isEmpty) {
+      return const DsLoadingIndicator();
+    }
     if (book.addresses.isEmpty) {
       return DsButton(
         label: context.l10n.rentalAddAddress,
@@ -374,7 +430,9 @@ class _Addresses extends ConsumerWidget {
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_unchecked_rounded,
                     size: 20,
-                    color: selected == address.id ? c.primary : c.onSurfaceVariant,
+                    color: selected == address.id
+                        ? c.primary
+                        : c.onSurfaceVariant,
                   ),
                   const SizedBox(width: DsSpacing.sm),
                   Expanded(
@@ -431,8 +489,8 @@ class _BookBar extends StatelessWidget {
             label: !ready
                 ? l10n.rentalPickDatesButton
                 : instant
-                    ? l10n.rentalConfirmRental
-                    : l10n.rentalSendRequest,
+                ? l10n.rentalConfirmRental
+                : l10n.rentalSendRequest,
             isLoading: submitting,
             onPressed: ready ? onBook : null,
           ),

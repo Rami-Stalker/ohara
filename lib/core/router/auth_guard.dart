@@ -55,6 +55,11 @@ const _publicRoutes = <String>{
   // lands back on the salon she was looking at.
   RoutePaths.salons,
   RoutePaths.salon,
+  // «تأجير الفساتين والأزياء», the browsing half, for the same reason: a
+  // shared shop or dress link must open for someone without an account.
+  RoutePaths.rentals,
+  RoutePaths.rentalShop,
+  RoutePaths.rentalItem,
   RoutePaths.likeSheet,
   RoutePaths.commentSheet,
   // A guest may browse the community and the reels feed, and that is the whole
@@ -176,11 +181,11 @@ String? authGuard(BuildContext context, GoRouterState state, AuthState auth) {
       (location == RoutePaths.login ||
           location == RoutePaths.register ||
           location == RoutePaths.forgotPassword)) {
-    return AppRoleExperience.forUserRole(auth.user?.role).defaultPath;
+    return AppRoleExperience.forUser(auth.user?.role, auth.user?.businessKind).defaultPath;
   }
 
   final role = auth.user?.role;
-  final experience = AppRoleExperience.forUserRole(role);
+  final experience = AppRoleExperience.forUser(role, auth.user?.businessKind);
 
   if (isAuthenticated &&
       (location == RoutePaths.home || location == RoutePaths.profile) &&

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/errors/app_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/platform/app_haptics.dart';
 import 'package:ohara/core/router/route_paths.dart';
@@ -276,6 +277,22 @@ class _ActionsState extends ConsumerState<_Actions> {
       }
     }
 
+    // Moving it is one atomic step on the server — the old hour is released
+    // and the new one held together — so there is no cancel-and-rebook gap
+    // in which someone else takes the slot.
+    if (appointment.canReschedule) {
+      if (actions.isNotEmpty) actions.add(DsGaps.vSm);
+      actions.add(
+        DsButton(
+          label: context.l10n.salonChangeTime,
+          icon: Icons.edit_calendar_rounded,
+          variant: DsButtonVariant.tonal,
+          isLoading: _busy,
+          onPressed: _reschedule,
+        ),
+      );
+    }
+
     // `can_cancel` is the server's answer, not the screen's guess.
     if (appointment.canCancel) {
       if (actions.isNotEmpty) actions.add(DsGaps.vSm);
@@ -314,6 +331,18 @@ class _ActionsState extends ConsumerState<_Actions> {
     }
 
     return Column(mainAxisSize: MainAxisSize.min, children: actions);
+  }
+
+  Future<void> _reschedule() async {
+    final picked = await DsBottomSheet.show<DateTime>(
+      context,
+      builder: (_) => _RescheduleSheet(appointment: appointment),
+    );
+    if (picked == null || !mounted) return;
+    await _run(
+      () => ref.read(appointmentActionsProvider).reschedule(appointment.id, picked),
+      widget.isSalonView ? context.l10n.salonMovedBySalon : context.l10n.salonMoveRequested,
+    );
   }
 
   Future<void> _confirmCancel() async {
@@ -364,6 +393,14 @@ class _ActionsState extends ConsumerState<_Actions> {
       if (!mounted) return;
       AppHaptics.confirm();
       DsSnackbar.success(context, success);
+    } on AppException catch (error) {
+      // The server's words: «غيّرتِ موعد هالحجز أكتر من مرة», "that time has
+      // just been taken" — each tells her what to do next.
+      if (!mounted) return;
+      DsSnackbar.error(
+        context,
+        error.message.isNotEmpty ? error.message : context.l10n.salonActionFailed,
+      );
     } catch (_) {
       if (!mounted) return;
       DsSnackbar.error(context, context.l10n.salonActionFailed);
@@ -498,3 +535,93 @@ class _Note extends StatelessWidget {
 /// How early a salon may record a visit as served — the server's
 /// `EARLY_SERVICE_MS`.
 const salonEarlyServiceWindow = Duration(minutes: 30);
+
+/// A new time for the same service: a strip of days, then that day's free
+/// slots — both from the server, which counts this appointment's own hour as
+/// free so she can move it by thirty minutes.
+class _RescheduleSheet extends ConsumerStatefulWidget {
+  const _RescheduleSheet({required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  ConsumerState<_RescheduleSheet> createState() => _RescheduleSheetState();
+}
+
+class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
+  String? _date;
+  DateTime? _slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dsColors;
+    final l10n = context.l10n;
+    final a = widget.appointment;
+    final days = ref.watch(
+      salonOpenDaysProvider(OpenDaysQuery(salonId: a.salonId, serviceId: a.serviceId)),
+    );
+    return DsSheetScaffold(
+      title: l10n.salonChangeTime,
+      subtitle: l10n.salonChangeTimeBody,
+      footer: DsButton(
+        label: l10n.salonMoveHere,
+        onPressed: _slot == null ? null : () => Navigator.of(context).pop(_slot),
+      ),
+      child: days.when(
+        loading: () => const Center(child: DsLoadingIndicator()),
+        error: (_, _) => Text(l10n.salonWorkspaceLoadError),
+        data: (open) {
+          final usable = open.where((day) => day.slots > 0).toList();
+          _date ??= usable.firstOrNull?.date;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: DsSpacing.xs,
+                runSpacing: DsSpacing.xs,
+                children: [
+                  for (final day in usable)
+                    DsChip(
+                      label: SalonLabels.date(l10n, DateTime.parse(day.date)),
+                      selected: _date == day.date,
+                      onTap: () => setState(() {
+                        _date = day.date;
+                        _slot = null;
+                      }),
+                    ),
+                ],
+              ),
+              DsGaps.vMd,
+              if (_date == null)
+                Text(l10n.salonNoFreeTimes, style: context.dsText.body.tint(c.onSurfaceVariant))
+              else
+                ref
+                    .watch(
+                      salonAvailabilityProvider(
+                        AvailabilityQuery(salonId: a.salonId, serviceId: a.serviceId, date: _date!),
+                      ),
+                    )
+                    .when(
+                      loading: () => const Center(child: DsLoadingIndicator()),
+                      error: (_, _) => Text(l10n.salonWorkspaceLoadError),
+                      data: (slots) => Wrap(
+                        spacing: DsSpacing.xs,
+                        runSpacing: DsSpacing.xs,
+                        children: [
+                          for (final slot in slots)
+                            DsChip(
+                              label: SalonLabels.time(l10n, slot.startsAt.toLocal()),
+                              selected: _slot == slot.startsAt,
+                              onTap: () => setState(() => _slot = slot.startsAt),
+                            ),
+                        ],
+                      ),
+                    ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -29136,6 +29136,2154 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Increase {label}'**
   String a11yIncrease(String label);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Dress rental'**
+  String get actionRentals;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'My rentals'**
+  String get actionRentalBookings;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'My rental shop'**
+  String get actionRentalWorkspace;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get navBusinessToday;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get navBusinessBookings;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get navSalonMenu;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get navRentalWardrobe;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get navBusinessReviews;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navBusinessAccount;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar, your menu and your clients in one place.'**
+  String get experienceTaglineSalon;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your wardrobe, its calendar, and every pickup and return.'**
+  String get experienceTaglineRental;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Salon app'**
+  String get salonAppName;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rental shop app'**
+  String get rentalAppName;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get businessAccount;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'My business application'**
+  String get businessApplication;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get businessApproved;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get businessPendingApproval;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'You can set everything up now. You can publish once your application is approved.'**
+  String get businessPendingBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Salon details and photos'**
+  String get businessEditSalon;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shop details, rules and photos'**
+  String get businessEditShop;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'See it as a customer'**
+  String get businessPreview;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Share your link'**
+  String get businessShareLink;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your page in WhatsApp with a preview, or in the app.'**
+  String get businessShareLinkHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get businessMessages;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get businessNotifications;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get businessSettings;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get businessSignOut;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'What do you run?'**
+  String get businessKindQuestion;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Boutique'**
+  String get businessKindStore;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Salon'**
+  String get businessKindSalon;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rental shop'**
+  String get businessKindRental;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'You sell pieces that are shipped to customers: catalogue, orders and payouts.'**
+  String get businessKindStoreHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Clients book appointments and pay at the salon. No shipping or bank details needed.'**
+  String get businessKindSalonHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Customers rent pieces by the day, collect and return them. Paid at your counter.'**
+  String get businessKindRentalHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get salonPhotos;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 12 photos of the salon and your work.'**
+  String get salonGalleryHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the photos to finish uploading.'**
+  String get salonWaitForUploads;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get salonReviewsTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Requests waiting'**
+  String get salonKpiPending;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Visits today'**
+  String get salonKpiToday;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get salonKpiWeek;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get salonNextUp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} served · {noShows} no-shows ({rate}%)'**
+  String salonMonthLine(int completed, int noShows, int rate);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Booked value this month: {amount}'**
+  String salonBookedValue(String amount);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews waiting for your answer'**
+  String salonUnansweredReviews(int count);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time'**
+  String get salonChangeTime;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a new day and time. The current time is kept until the new one is confirmed.'**
+  String get salonChangeTimeBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Move it here'**
+  String get salonMoveHere;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No free times in the next days.'**
+  String get salonNoFreeTimes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'New time sent to the salon'**
+  String get salonMoveRequested;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment moved and the client told'**
+  String get salonMovedBySalon;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Dress rental'**
+  String get rentalsTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Dress, designer, colour or shop'**
+  String get rentalsSearchHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the rentals.'**
+  String get rentalsLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No rental shops yet'**
+  String get rentalsNoneYet;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rental shops are joining Ohara — check back soon.'**
+  String get rentalsComingSoon;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get rentalsNoMatch;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Try other dates, another size or fewer filters.'**
+  String get rentalsWidenFilters;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get rentalPieces;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get rentalShops;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rentalAll;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get rentalFilterDates;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and return'**
+  String get rentalFilterDatesHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get rentalFilterSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Another size'**
+  String get rentalSizeOther;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get rentalSort;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Most rented'**
+  String get rentalSortPopular;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get rentalSortCheapest;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Highest price'**
+  String get rentalSortPriciest;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Best rated'**
+  String get rentalSortRating;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get rentalSortNewest;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'My rentals'**
+  String get rentalMyRentals;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding dresses'**
+  String get rentalCategoryWeddingDress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Evening dresses'**
+  String get rentalCategoryEveningDress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Engagement dresses'**
+  String get rentalCategoryEngagementDress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional'**
+  String get rentalCategoryTraditional;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Abayas'**
+  String get rentalCategoryAbaya;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Kids'**
+  String get rentalCategoryKids;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get rentalCategoryAccessories;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Jewellery'**
+  String get rentalCategoryJewelry;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bags'**
+  String get rentalCategoryBags;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes'**
+  String get rentalCategoryShoes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get rentalCategoryOther;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{price} for {days} days'**
+  String rentalPriceForDays(String price, int days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pieces'**
+  String rentalPiecesCount(int count);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Size {size}'**
+  String rentalSizeLabel(String size);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String rentalDaysCount(int count);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get rentalNew;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get rentalHidden;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'booked'**
+  String get rentalBooked;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers'**
+  String get rentalDelivers;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Alterations to fit'**
+  String get rentalAlterations;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Instant confirmation'**
+  String get rentalInstant;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open this shop.'**
+  String get rentalShopLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this — it is not published yet'**
+  String get rentalShopDraftPreview;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Message the shop'**
+  String get rentalMessageShop;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Message her'**
+  String get rentalMessageCustomer;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get rentalCall;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get rentalShare;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get rentalOpenMap;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'How renting here works'**
+  String get rentalHowItWorks;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rentals from {min} to {max} days'**
+  String rentalRuleLength(int min, int max);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Book at least {days} day(s) before pickup'**
+  String rentalRuleLead(int days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{days} day(s) of cleaning after each return'**
+  String rentalRuleCleaning(int days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation up to {hours} hours before pickup'**
+  String rentalRuleCancellation(int hours);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Counter open {opens}–{closes}'**
+  String rentalRuleHours(String opens, String closes);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on {days}'**
+  String rentalRuleClosed(String days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery for {fee}'**
+  String rentalRuleDelivery(String fee);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s terms'**
+  String get rentalTerms;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The wardrobe'**
+  String get rentalWardrobe;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No pieces yet'**
+  String get rentalShopNoPieces;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This shop is still adding its wardrobe.'**
+  String get rentalShopNoPiecesBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get rentalReviews;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rented here'**
+  String get rentalVerifiedRental;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Fit: {fit}'**
+  String rentalFitWas(String fit);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'runs small'**
+  String get rentalFitSmall;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'true to size'**
+  String get rentalFitTrue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'runs large'**
+  String get rentalFitLarge;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shop: {reply}'**
+  String rentalShopReplied(String reply);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get rentalReply;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get rentalEditReply;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Thank her, or explain — she and other renters will read it.'**
+  String get rentalReplyHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open this piece.'**
+  String get rentalItemLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Choose size and dates'**
+  String get rentalChooseDates;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Not available to rent'**
+  String get rentalNotAvailable;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes'**
+  String get rentalSizes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get rentalDeposit;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get rentalNoDeposit;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Each extra day'**
+  String get rentalExtraDay;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {days} days'**
+  String rentalNoExtraDays(int days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Late fee per day'**
+  String get rentalLateFee;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Retail value'**
+  String get rentalRetailValue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bust {cm} cm'**
+  String rentalBust(int cm);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Waist {cm} cm'**
+  String rentalWaist(int cm);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Hips {cm} cm'**
+  String rentalHips(int cm);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Length {cm} cm'**
+  String rentalLength(int cm);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'How it fitted ({count} renters)'**
+  String rentalHowItFits(int count);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Comes with'**
+  String get rentalIncludes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get rentalMaterial;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Care'**
+  String get rentalCare;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rent this piece'**
+  String get rentalBookTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get rentalStepSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and return'**
+  String get rentalStepDates;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup or delivery'**
+  String get rentalStepFulfilment;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size to see its free days.'**
+  String get rentalPickSizeFirst;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the day you will collect it.'**
+  String get rentalPickPickupDay;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap the day you will bring it back.'**
+  String get rentalPickReturnDay;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the calendar.'**
+  String get rentalCalendarLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up'**
+  String get rentalPickup;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get rentalDelivery;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address'**
+  String get rentalAddAddress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a delivery address.'**
+  String get rentalPickAddress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the shop'**
+  String get rentalNoteLabel;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Occasion, fitting, anything they should know'**
+  String get rentalNoteHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t price these dates.'**
+  String get rentalQuoteFailed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Not available for these dates.'**
+  String get rentalUnavailable;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get rentalDeliveryFee;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'To pay at the shop'**
+  String get rentalTotalAtCounter;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit (returned)'**
+  String get rentalDepositHeld;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bring it back by {date}'**
+  String rentalReturnBy(String date);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your dates'**
+  String get rentalPickDatesButton;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm rental'**
+  String get rentalConfirmRental;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Send request to the shop'**
+  String get rentalSendRequest;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at the shop, not in the app. Free cancellation up to {hours} hours before pickup.'**
+  String rentalPayAtCounter(int hours);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Booked — it\'s yours for those days.'**
+  String get rentalBookedConfirmed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent — the shop will answer soon.'**
+  String get rentalBookedRequested;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t book it. Try again.'**
+  String get rentalBookFailed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get rentalTabUpcoming;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get rentalTabWithMe;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get rentalTabPast;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the rentals.'**
+  String get rentalBookingsLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No rentals here'**
+  String get rentalNoBookings;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'A dress for one night, without buying it.'**
+  String get rentalNoBookingsBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Browse pieces'**
+  String get rentalBrowse;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get rentalStatusRequested;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get rentalStatusConfirmed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get rentalStatusPickedUp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get rentalStatusReturned;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get rentalStatusCompleted;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get rentalStatusCancelled;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get rentalStatusDeclined;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Not collected'**
+  String get rentalStatusNoShow;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get rentalOverdue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has your request and will confirm it soon.'**
+  String get rentalHintRequested;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed. Collect it on your pickup day.'**
+  String get rentalHintConfirmed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy it! Please bring it back by {date}.'**
+  String rentalHintPickedUp(String date);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Returned. The shop is checking it and will settle your deposit.'**
+  String get rentalHintReturned;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'All settled. How was it?'**
+  String get rentalHintCompleted;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This rental was cancelled.'**
+  String get rentalHintCancelled;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shop didn\'t answer in time, so the request was withdrawn.'**
+  String get rentalHintExpired;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shop couldn\'t take this rental.'**
+  String get rentalHintDeclined;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This rental was not collected.'**
+  String get rentalHintNoShow;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This piece is overdue. Please return it as soon as you can.'**
+  String get rentalHintOverdue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'New request. Confirm it, or decline with a reason.'**
+  String get rentalShopHintRequested;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed. Mark it collected when she picks it up.'**
+  String get rentalShopHintConfirmed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'With her. Mark it returned when it comes back.'**
+  String get rentalShopHintPickedUp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Back with you. Check it and settle the deposit.'**
+  String get rentalShopHintReturned;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Late. She has been reminded; any late fee is recorded on return.'**
+  String get rentalShopHintOverdue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get rentalBookingTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open this rental.'**
+  String get rentalBookingLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to: {address}'**
+  String rentalDeliverTo(String address);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Her note: {note}'**
+  String rentalHerNote(String note);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shop note: {note}'**
+  String rentalShopNote(String note);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled inside the shop\'s notice window.'**
+  String get rentalCancelledLate;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get rentalYourReview;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days late'**
+  String rentalLateDays(int days);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Kept from the deposit'**
+  String get rentalDeduction;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit returned'**
+  String get rentalDepositReturned;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'All amounts are paid and settled at the shop; Ohara records them.'**
+  String get rentalPaidAtCounterNote;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this rental'**
+  String get rentalRateIt;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Change dates'**
+  String get rentalChangeDates;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your current days stay held until the new ones are saved.'**
+  String get rentalChangeDatesBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Save new dates'**
+  String get rentalSaveDates;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel rental'**
+  String get rentalCancel;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this rental?'**
+  String get rentalCancelTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling within {hours} hours of pickup is recorded as late.'**
+  String rentalCancelNotice(int hours);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get rentalCancelReasonHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you — your review helps the next renter.'**
+  String get rentalReviewThanks;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get rentalConfirm;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get rentalDecline;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get rentalDeclineTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Tell her why — e.g. the size is being altered'**
+  String get rentalDeclineHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Mark collected'**
+  String get rentalMarkPickedUp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Mark returned'**
+  String get rentalMarkReturned;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Not collected'**
+  String get rentalMarkNoShow;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Check and settle'**
+  String get rentalCloseAndSettle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit held: {deposit}. Keep part of it only for real damage, with a reason she will see.'**
+  String rentalSettleBody(String deposit);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Keep from deposit'**
+  String get rentalDeductionLabel;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get rentalDeductionReason;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the deposit.'**
+  String get rentalDeductionTooHigh;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Say why part of the deposit is kept.'**
+  String get rentalDeductionNeedsReason;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Waive the late fee ({fee})'**
+  String rentalWaiveLateFee(String fee);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'How did the size fit?'**
+  String get rentalHowDidItFit;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The piece, the shop, the fit — anything that helps'**
+  String get rentalReviewHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Send review'**
+  String get rentalSendReview;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get rentalSaved;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get rentalActionFailed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rentalAppToday;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get rentalAppBookings;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get rentalAppWardrobe;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your shop.'**
+  String get rentalWorkspaceLoadError;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Open your rental shop on Ohara'**
+  String get rentalOpenOnOhara;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add your pieces with their sizes and prices; women book days, collect, and return.'**
+  String get rentalOpenOnOharaBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Set up my shop'**
+  String get rentalStart;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add a piece'**
+  String get rentalAddPiece;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get rentalLive;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get rentalDraft;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get rentalSuspended;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop has been taken off the directory. Existing rentals stand — contact support.'**
+  String get rentalSuspendedBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get rentalKpiRequests;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups today'**
+  String get rentalKpiPickupsToday;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Returns today'**
+  String get rentalKpiReturnsToday;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get rentalKpiOverdue;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Out now'**
+  String get rentalKpiOutNow;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'To check'**
+  String get rentalKpiAwaitingCheck;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get rentalThisMonth;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Completed rentals'**
+  String get rentalCompletedRentals;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Earned (recorded)'**
+  String get rentalEarnedRecorded;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits you hold'**
+  String get rentalDepositsHeld;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups this week'**
+  String get rentalPickupsThisWeek;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rentalRating;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at your counter; recorded here for your books.'**
+  String get rentalRecordedNote;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews waiting for your answer'**
+  String rentalUnansweredReviews(int count);
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get rentalAnswer;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first piece so women can rent from you.'**
+  String get rentalChecklistItems;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add a logo or cover photo — a shop without a face gets few bookings.'**
+  String get rentalChecklistPhoto;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Publish your shop to appear in the directory.'**
+  String get rentalChecklistPublish;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get rentalPublish;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop is live.'**
+  String get rentalPublished;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t publish it.'**
+  String get rentalPublishFailed;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shop details'**
+  String get rentalEditShop;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get rentalTabAttention;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get rentalTabOut;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'All clear'**
+  String get rentalQueueAllClear;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs you right now.'**
+  String get rentalQueueAllClearBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get rentalQueueEmpty;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your wardrobe is empty'**
+  String get rentalWardrobeEmpty;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add a piece with its sizes, photos and price.'**
+  String get rentalWardrobeEmptyBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered'**
+  String get rentalReviewsUnanswered;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rentalReviewsAll;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Every review has an answer'**
+  String get rentalReviewsAllAnswered;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get rentalReviewsNone;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Edit piece'**
+  String get rentalEditPiece;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get rentalPreview;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Save piece'**
+  String get rentalSavePiece;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one size.'**
+  String get rentalAddOneSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this piece'**
+  String get rentalHidePiece;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this piece?'**
+  String get rentalHidePieceTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the directory. Rentals already booked stand.'**
+  String get rentalHidePieceBody;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get rentalPhotos;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Front, back and a detail. Up to 8.'**
+  String get rentalPhotosHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get rentalRequired;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the piece'**
+  String get rentalFieldTitle;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get rentalFieldCategory;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get rentalFieldColor;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Designer or brand'**
+  String get rentalFieldDesigner;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get rentalFieldDescription;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Price and deposit'**
+  String get rentalPricing;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get rentalFieldPrice;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'For days'**
+  String get rentalFieldPeriod;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Each extra day'**
+  String get rentalFieldExtraDay;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to cap the rental at the base days.'**
+  String get rentalFieldExtraDayHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get rentalFieldDeposit;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Late fee per day'**
+  String get rentalFieldLateFee;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Retail value (optional)'**
+  String get rentalFieldRetail;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add size'**
+  String get rentalAddSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'How many of each size you own. Measurements are optional but help her choose.'**
+  String get rentalSizesHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get rentalFieldSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get rentalFieldQuantity;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Remove size'**
+  String get rentalRemoveSize;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Bust'**
+  String get rentalFieldBust;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get rentalFieldWaist;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get rentalFieldHips;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get rentalFieldLength;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Size notes (e.g. runs small)'**
+  String get rentalFieldSizeNotes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Comes with (veil, belt…)'**
+  String get rentalFieldIncludes;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get rentalFieldMaterial;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Care notes'**
+  String get rentalFieldCare;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Available to rent'**
+  String get rentalFieldActive;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to hide it without losing it.'**
+  String get rentalFieldActiveHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get rentalSaveShop;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get rentalLogo;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get rentalCover;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get rentalGallery;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Your counter, your fitting room, your best pieces.'**
+  String get rentalGalleryHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get rentalSectionAbout;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get rentalSectionWhere;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Days and hours'**
+  String get rentalSectionCounter;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Rental rules'**
+  String get rentalSectionRules;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get rentalFieldShopName;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'One line about you'**
+  String get rentalFieldTagline;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'About the shop'**
+  String get rentalFieldAbout;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get rentalFieldGovernorate;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get rentalFieldCity;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get rentalFieldDistrict;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Street and building'**
+  String get rentalFieldAddress;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark'**
+  String get rentalFieldLandmark;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get rentalFieldPhone;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get rentalFieldWhatsapp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on'**
+  String get rentalClosedDays;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Opens (HH:mm)'**
+  String get rentalFieldOpens;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Closes (HH:mm)'**
+  String get rentalFieldCloses;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Use HH:mm, e.g. 10:00'**
+  String get rentalTimeFormat;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest rental (days)'**
+  String get rentalFieldMinDays;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Longest rental (days)'**
+  String get rentalFieldMaxDays;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Book ahead (days)'**
+  String get rentalFieldLeadDays;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning days'**
+  String get rentalFieldBufferDays;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation (hours before pickup)'**
+  String get rentalFieldCancelHours;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Later cancellations are still allowed and recorded as late.'**
+  String get rentalFieldCancelHoursHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm bookings instantly'**
+  String get rentalFieldInstant;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Off: you approve each request first.'**
+  String get rentalFieldInstantHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get rentalFieldDeliveryFee;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'What the deposit covers, stains, alterations, ID at pickup…'**
+  String get rentalTermsHint;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'The shortest rental can\'t be longer than the longest.'**
+  String get rentalMinOverMax;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Days off'**
+  String get rentalClosures;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'No pickups or returns are offered on these days.'**
+  String get rentalClosuresHelp;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Add a day off'**
+  String get rentalAddClosure;
+
+  /// Salons and rentals
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get rentalRemoveClosure;
 }
 
 class _AppLocalizationsDelegate

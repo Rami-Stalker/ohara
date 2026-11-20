@@ -237,6 +237,17 @@ abstract interface class SalonsRemoteDataSource {
   Future<Appointment> noShow(String id, {String? note});
 
   Future<SalonReview> replyToReview(String reviewId, String body);
+
+  /// The salon app's first screen: what needs answering and who is coming.
+  Future<Map<String, dynamic>> summary();
+
+  Future<PaginatedData<SalonReview>> ownReviews({bool unanswered, int page});
+
+  /// Move a booking to an instant the availability call offered. Either side.
+  Future<Appointment> reschedule(String id, DateTime startsAt);
+
+  /// The whole gallery, in order.
+  Future<void> setMedia(List<String> urls);
 }
 
 final class SalonsRemoteDataSourceImpl extends BaseRemoteDataSource
@@ -478,6 +489,33 @@ final class SalonsRemoteDataSourceImpl extends BaseRemoteDataSource
           body: {'note': ?note},
         ),
       );
+
+  @override
+  Future<Map<String, dynamic>> summary() => getJson(ApiEndpoints.salonSummary);
+
+  @override
+  Future<PaginatedData<SalonReview>> ownReviews({bool unanswered = false, int page = 1}) =>
+      getPaginated<SalonReview>(
+        ApiEndpoints.salonOwnReviews,
+        query: {if (unanswered) 'unanswered': true, 'page': page, 'limit': 20},
+        itemFromJson: salonReviewFromJson,
+      );
+
+  @override
+  Future<Appointment> reschedule(String id, DateTime startsAt) async => appointmentFromJson(
+        await postJson(
+          ApiEndpoints.appointmentReschedule(id),
+          body: {'starts_at': startsAt.toUtc().toIso8601String()},
+        ),
+      );
+
+  @override
+  Future<void> setMedia(List<String> urls) async {
+    await putJson(
+      ApiEndpoints.salonMedia,
+      body: {'items': urls.map((url) => {'url': url}).toList(growable: false)},
+    );
+  }
 
   @override
   Future<SalonReview> replyToReview(String reviewId, String body) async =>

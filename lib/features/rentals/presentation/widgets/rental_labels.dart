@@ -5,7 +5,8 @@ import 'package:ohara/l10n/app_localizations.dart';
 
 /// The words «تأجير الفساتين والأزياء» is drawn in, in one place.
 abstract final class RentalLabels {
-  static String category(AppLocalizations l10n, RentalCategory value) => switch (value) {
+  static String category(AppLocalizations l10n, RentalCategory value) =>
+      switch (value) {
         RentalCategory.weddingDress => l10n.rentalCategoryWeddingDress,
         RentalCategory.eveningDress => l10n.rentalCategoryEveningDress,
         RentalCategory.engagementDress => l10n.rentalCategoryEngagementDress,
@@ -19,7 +20,8 @@ abstract final class RentalLabels {
         RentalCategory.other => l10n.rentalCategoryOther,
       };
 
-  static String status(AppLocalizations l10n, RentalBookingStatus value) => switch (value) {
+  static String status(AppLocalizations l10n, RentalBookingStatus value) =>
+      switch (value) {
         RentalBookingStatus.requested => l10n.rentalStatusRequested,
         RentalBookingStatus.confirmed => l10n.rentalStatusConfirmed,
         RentalBookingStatus.pickedUp => l10n.rentalStatusPickedUp,
@@ -36,12 +38,15 @@ abstract final class RentalLabels {
     return switch (booking.status) {
       RentalBookingStatus.requested => l10n.rentalHintRequested,
       RentalBookingStatus.confirmed => l10n.rentalHintConfirmed,
-      RentalBookingStatus.pickedUp => l10n.rentalHintPickedUp(date(l10n, booking.endDate)),
+      RentalBookingStatus.pickedUp => l10n.rentalHintPickedUp(
+        date(l10n, booking.endDate),
+      ),
       RentalBookingStatus.returned => l10n.rentalHintReturned,
       RentalBookingStatus.completed => l10n.rentalHintCompleted,
-      RentalBookingStatus.cancelled => booking.cancelledBy == 'SYSTEM'
-          ? l10n.rentalHintExpired
-          : l10n.rentalHintCancelled,
+      RentalBookingStatus.cancelled =>
+        booking.cancelledBy == 'SYSTEM'
+            ? l10n.rentalHintExpired
+            : l10n.rentalHintCancelled,
       RentalBookingStatus.declined => l10n.rentalHintDeclined,
       RentalBookingStatus.noShow => l10n.rentalHintNoShow,
     };
@@ -57,16 +62,15 @@ abstract final class RentalLabels {
       RentalBookingStatus.completed => DsBadgeTone.success,
       RentalBookingStatus.cancelled ||
       RentalBookingStatus.declined ||
-      RentalBookingStatus.noShow =>
-        DsBadgeTone.neutral,
+      RentalBookingStatus.noShow => DsBadgeTone.neutral,
     };
   }
 
   static String fit(AppLocalizations l10n, String value) => switch (value) {
-        'small' => l10n.rentalFitSmall,
-        'large' => l10n.rentalFitLarge,
-        _ => l10n.rentalFitTrue,
-      };
+    'small' => l10n.rentalFitSmall,
+    'large' => l10n.rentalFitLarge,
+    _ => l10n.rentalFitTrue,
+  };
 
   /// `2026-12-24` → «الخميس 24 كانون الأول», reusing the salon calendar's words.
   static String date(AppLocalizations l10n, String value) {
@@ -76,7 +80,9 @@ abstract final class RentalLabels {
 
   /// «الخميس 24 ← السبت 26 كانون الأول», or one date when it is one day.
   static String range(AppLocalizations l10n, String start, String end) =>
-      start == end ? date(l10n, start) : '${date(l10n, start)} ← ${date(l10n, end)}';
+      start == end
+      ? date(l10n, start)
+      : '${date(l10n, start)} ← ${date(l10n, end)}';
 
   /// A local date as a wall-calendar `DateTime` with no time zone in it.
   static DateTime? parse(String value) {
@@ -94,5 +100,6 @@ abstract final class RentalLabels {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  static String weekday(AppLocalizations l10n, int weekday) => SalonLabels.weekday(l10n, weekday);
+  static String weekday(AppLocalizations l10n, int weekday) =>
+      SalonLabels.weekday(l10n, weekday);
 }

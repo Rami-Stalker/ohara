@@ -31,6 +31,12 @@ extension RoleNavigationItemLabel on RoleNavigationItem {
     RoutePaths.sellerOrders => l10n.navSellerOrders,
     RoutePaths.sellerAnalytics => l10n.navSellerAnalytics,
     RoutePaths.sellerStore => l10n.navSellerStore,
+    RoutePaths.salonWorkspace || RoutePaths.rentalWorkspace => l10n.navBusinessToday,
+    RoutePaths.salonQueue || RoutePaths.rentalQueue => l10n.navBusinessBookings,
+    RoutePaths.salonServicesEditor => l10n.navSalonMenu,
+    RoutePaths.rentalWardrobe => l10n.navRentalWardrobe,
+    RoutePaths.salonReviews || RoutePaths.rentalReviews => l10n.navBusinessReviews,
+    RoutePaths.salonAccount || RoutePaths.rentalAccount => l10n.navBusinessAccount,
     // The console's own destinations keep the console's own strings. The
     // admin shell used to carry this mapping privately; both reading it from
     // here is what stops the rail and the bottom bar naming the same screen
@@ -80,6 +86,9 @@ extension RoleActionLabel on RoleAction {
     'appointments' => l10n.actionAppointments,
     'occasions' => l10n.actionOccasions,
     'salon-workspace' => l10n.actionSalonWorkspace,
+    'rentals' => l10n.actionRentals,
+    'rental-bookings' => l10n.actionRentalBookings,
+    'rental-workspace' => l10n.actionRentalWorkspace,
     'addresses' => l10n.actionAddresses,
     'payments' => l10n.actionPayments,
     'notifications' => l10n.actionNotifications,
@@ -148,6 +157,8 @@ extension AppRoleExperienceTagline on AppRoleExperience {
   String taglineOf(AppLocalizations l10n) => switch (role) {
     ExperienceRole.buyer => l10n.experienceTaglineBuyer,
     ExperienceRole.seller => l10n.experienceTaglineSeller,
+    ExperienceRole.salon => l10n.experienceTaglineSalon,
+    ExperienceRole.rental => l10n.experienceTaglineRental,
     ExperienceRole.admin => l10n.experienceTaglineAdmin,
   };
 }

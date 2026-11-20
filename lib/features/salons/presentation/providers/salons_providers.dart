@@ -291,6 +291,11 @@ class AppointmentActions {
   Future<Appointment> noShow(String id, {String? note}) =>
       _salonAction(id, () => _api.noShow(id, note: note));
 
+  /// Either side. The server decides what the move means: hers goes back to
+  /// the salon for a yes, the salon's is confirmed by the act.
+  Future<Appointment> reschedule(String id, DateTime startsAt) =>
+      _salonAction(id, () => _api.reschedule(id, startsAt));
+
   Future<Appointment> _salonAction(
     String id,
     Future<Appointment> Function() action,
@@ -298,6 +303,7 @@ class AppointmentActions {
     final appointment = await action();
     _ref.invalidate(appointmentProvider(id));
     _ref.invalidate(salonQueueProvider);
+    _ref.invalidate(salonSummaryProvider);
     _invalidateLists();
     return appointment;
   }
@@ -369,9 +375,54 @@ class SalonOwnerActions {
     _ref.invalidate(mySalonProvider);
   }
 
-  Future<SalonReview> replyToReview(String reviewId, String body) =>
-      _api.replyToReview(reviewId, body);
+  Future<SalonReview> replyToReview(String reviewId, String body) async {
+    final review = await _api.replyToReview(reviewId, body);
+    _ref
+      ..invalidate(salonOwnReviewsProvider)
+      ..invalidate(salonSummaryProvider);
+    return review;
+  }
+
+  Future<void> setMedia(List<String> urls) async {
+    await _api.setMedia(urls);
+    _ref.invalidate(mySalonProvider);
+  }
 }
+
+/// The salon app's dashboard, as the server summarised it.
+class SalonSummary {
+  const SalonSummary(this.json);
+
+  final Map<String, dynamic> json;
+
+  int _int(String key) => (json[key] as num?)?.toInt() ?? 0;
+
+  int get pendingRequests => _int('pending_requests');
+  int get todayCount => _int('today_count');
+  int get weekCount => _int('week_count');
+  int get completedThisMonth => _int('completed_this_month');
+  int get noShowsThisMonth => _int('no_shows_this_month');
+  double get noShowRate => (json['no_show_rate'] as num?)?.toDouble() ?? 0;
+  int get unansweredReviews => _int('unanswered_reviews');
+  List<Map<String, dynamic>> get nextUp => (json['next_up'] as List? ?? const [])
+      .whereType<Map>()
+      .map((e) => Map<String, dynamic>.from(e))
+      .toList(growable: false);
+  List<Map<String, dynamic>> get bookedValue => (json['booked_value_this_month'] as List? ?? const [])
+      .whereType<Map>()
+      .map((e) => Map<String, dynamic>.from(e))
+      .toList(growable: false);
+}
+
+final salonSummaryProvider = FutureProvider.autoDispose<SalonSummary>((ref) async {
+  ref.watch(authNotifierProvider.select((s) => s.user?.id));
+  return SalonSummary(await ref.watch(salonsDataSourceProvider).summary());
+});
+
+final salonOwnReviewsProvider =
+    FutureProvider.autoDispose.family<PaginatedData<SalonReview>, bool>(
+  (ref, unanswered) => ref.watch(salonsDataSourceProvider).ownReviews(unanswered: unanswered),
+);
 
 final salonOwnerActionsProvider = Provider<SalonOwnerActions>(
   SalonOwnerActions.new,

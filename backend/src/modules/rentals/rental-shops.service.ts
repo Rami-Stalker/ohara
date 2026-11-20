@@ -365,8 +365,13 @@ export class RentalShopsService {
       select: { id: true, logoUrl: true, coverUrl: true, status: true },
     });
 
-    const logoUrl = dto.logo_url?.trim() || null;
-    const coverUrl = dto.cover_url?.trim() || null;
+    // `undefined` keeps what is there; an empty string clears it.
+    const logoUrl =
+      dto.logo_url === undefined ? existing?.logoUrl ?? null : dto.logo_url.trim() || null;
+    const coverUrl =
+      dto.cover_url === undefined ? existing?.coverUrl ?? null : dto.cover_url.trim() || null;
+    const optional = (value: string | undefined) =>
+      value === undefined ? undefined : value.trim() || null;
     await this.media.assertOwnUploads(
       user.id,
       [logoUrl, coverUrl],
@@ -391,17 +396,17 @@ export class RentalShopsService {
 
     const data: Prisma.RentalShopUncheckedUpdateInput = {
       name: dto.name.trim(),
-      tagline: dto.tagline?.trim() || null,
-      about: dto.about?.trim() || null,
+      tagline: optional(dto.tagline),
+      about: optional(dto.about),
       governorate: dto.governorate.trim(),
       city: dto.city.trim(),
-      district: dto.district?.trim() || null,
+      district: optional(dto.district),
       addressLine: dto.address_line.trim(),
-      landmark: dto.landmark?.trim() || null,
-      latitude: dto.latitude ?? null,
-      longitude: dto.longitude ?? null,
-      phone: dto.phone?.trim() || null,
-      whatsapp: dto.whatsapp?.trim() || null,
+      landmark: optional(dto.landmark),
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      phone: optional(dto.phone),
+      whatsapp: optional(dto.whatsapp),
       logoUrl,
       coverUrl,
       ...(dto.closed_weekdays ? { closedWeekdays: [...new Set(dto.closed_weekdays)].sort() } : {}),

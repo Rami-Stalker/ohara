@@ -52,7 +52,9 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
   void _onSearch(String value) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
-      if (mounted) ref.read(rentalDirectoryProvider.notifier).search(value.trim());
+      if (mounted) {
+        ref.read(rentalDirectoryProvider.notifier).search(value.trim());
+      }
     });
   }
 
@@ -86,7 +88,12 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.sm, DsSpacing.lg, DsSpacing.xs),
+                padding: const EdgeInsets.fromLTRB(
+                  DsSpacing.lg,
+                  DsSpacing.sm,
+                  DsSpacing.lg,
+                  DsSpacing.xs,
+                ),
                 child: DsInputField(
                   controller: _search,
                   hint: l10n.rentalsSearchHint,
@@ -116,12 +123,18 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                   showSelectedIcon: false,
                   onSelectionChanged: (value) {
                     AppHaptics.selection();
-                    unawaited(ref.read(rentalDirectoryProvider.notifier).setView(value.first));
+                    unawaited(
+                      ref
+                          .read(rentalDirectoryProvider.notifier)
+                          .setView(value.first),
+                    );
                   },
                 ),
               ),
             ),
-            SliverToBoxAdapter(child: _filterBar(context, state.filters, pieces)),
+            SliverToBoxAdapter(
+              child: _filterBar(context, state.filters, pieces),
+            ),
             SliverToBoxAdapter(child: _categoryStrip(context, state.filters)),
             if (state.isLoading)
               const SliverFillRemaining(
@@ -133,7 +146,8 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                 hasScrollBody: false,
                 child: DsErrorState(
                   message: l10n.rentalsLoadError,
-                  onRetry: () => ref.read(rentalDirectoryProvider.notifier).load(),
+                  onRetry: () =>
+                      ref.read(rentalDirectoryProvider.notifier).load(),
                 ),
               )
             else if (state.isEmpty)
@@ -141,13 +155,22 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                 hasScrollBody: false,
                 child: DsEmptyState(
                   icon: Icons.checkroom_outlined,
-                  title: state.filters.isEmpty ? l10n.rentalsNoneYet : l10n.rentalsNoMatch,
-                  message: state.filters.isEmpty ? l10n.rentalsComingSoon : l10n.rentalsWidenFilters,
+                  title: state.filters.isEmpty
+                      ? l10n.rentalsNoneYet
+                      : l10n.rentalsNoMatch,
+                  message: state.filters.isEmpty
+                      ? l10n.rentalsComingSoon
+                      : l10n.rentalsWidenFilters,
                 ),
               )
             else if (pieces)
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.sm, DsSpacing.lg, DsSpacing.xxxl),
+                padding: const EdgeInsets.fromLTRB(
+                  DsSpacing.lg,
+                  DsSpacing.sm,
+                  DsSpacing.lg,
+                  DsSpacing.xxxl,
+                ),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 240,
@@ -160,22 +183,32 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                     final item = state.items[index];
                     return RentalItemCard(
                       item: item,
-                      onTap: () => unawaited(context.push(RoutePaths.rentalItemOf(item.id))),
+                      onTap: () => unawaited(
+                        context.push(RoutePaths.rentalItemOf(item.id)),
+                      ),
                     );
                   },
                 ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.sm, DsSpacing.lg, DsSpacing.xxxl),
+                padding: const EdgeInsets.fromLTRB(
+                  DsSpacing.lg,
+                  DsSpacing.sm,
+                  DsSpacing.lg,
+                  DsSpacing.xxxl,
+                ),
                 sliver: SliverList.separated(
                   itemCount: state.shops.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: DsSpacing.md),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: DsSpacing.md),
                   itemBuilder: (context, index) {
                     final shop = state.shops[index];
                     return RentalShopCard(
                       shop: shop,
-                      onTap: () => unawaited(context.push(RoutePaths.rentalShopOf(shop.slug))),
+                      onTap: () => unawaited(
+                        context.push(RoutePaths.rentalShopOf(shop.slug)),
+                      ),
                     );
                   },
                 ),
@@ -200,7 +233,12 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
     if (!pieces) return const SizedBox(height: DsSpacing.xs);
     final hasDates = filters.startDate != null && filters.endDate != null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.sm, DsSpacing.lg, 0),
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.lg,
+        DsSpacing.sm,
+        DsSpacing.lg,
+        0,
+      ),
       child: Wrap(
         spacing: DsSpacing.xs,
         runSpacing: DsSpacing.xxs,
@@ -212,14 +250,20 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                 : l10n.rentalFilterDates,
             selected: hasDates,
             onTap: () => unawaited(_pickDates(filters)),
-            onDeleted: hasDates ? () => _apply(filters.copyWith(clearDates: true)) : null,
+            onDeleted: hasDates
+                ? () => _apply(filters.copyWith(clearDates: true))
+                : null,
           ),
           DsChip(
             icon: Icons.straighten_rounded,
-            label: filters.size == null ? l10n.rentalFilterSize : l10n.rentalSizeLabel(filters.size!),
+            label: filters.size == null
+                ? l10n.rentalFilterSize
+                : l10n.rentalSizeLabel(filters.size!),
             selected: filters.size != null,
             onTap: () => unawaited(_pickSize(filters)),
-            onDeleted: filters.size != null ? () => _apply(filters.copyWith(clearSize: true)) : null,
+            onDeleted: filters.size != null
+                ? () => _apply(filters.copyWith(clearSize: true))
+                : null,
           ),
           DsChip(
             icon: Icons.sort_rounded,
@@ -244,7 +288,12 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
       height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.xs, DsSpacing.lg, 0),
+        padding: const EdgeInsets.fromLTRB(
+          DsSpacing.lg,
+          DsSpacing.xs,
+          DsSpacing.lg,
+          0,
+        ),
         itemCount: RentalCategory.values.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: DsSpacing.xs),
         itemBuilder: (context, index) {
@@ -289,7 +338,19 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
   Future<void> _pickSize(RentalFilters filters) async {
     final controller = TextEditingController(text: filters.size);
     final l10n = context.l10n;
-    const common = ['XS', 'S', 'M', 'L', 'XL', '36', '38', '40', '42', '44', '46'];
+    const common = [
+      'XS',
+      'S',
+      'M',
+      'L',
+      'XL',
+      '36',
+      '38',
+      '40',
+      '42',
+      '44',
+      '46',
+    ];
     final size = await DsBottomSheet.show<String>(
       context,
       builder: (sheet) => DsSheetScaffold(
@@ -323,7 +384,11 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
     );
     controller.dispose();
     if (size == null) return;
-    _apply(size.isEmpty ? filters.copyWith(clearSize: true) : filters.copyWith(size: size));
+    _apply(
+      size.isEmpty
+          ? filters.copyWith(clearSize: true)
+          : filters.copyWith(size: size),
+    );
   }
 
   Future<void> _pickSort(RentalFilters filters) async {
@@ -343,7 +408,9 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
           DsSheetChoice(
             value: entry.key,
             label: entry.value,
-            icon: (filters.sort ?? 'popular') == entry.key ? Icons.check_rounded : null,
+            icon: (filters.sort ?? 'popular') == entry.key
+                ? Icons.check_rounded
+                : null,
           ),
       ],
     );

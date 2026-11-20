@@ -43,7 +43,8 @@ class RentalWorkspaceScreen extends ConsumerWidget {
                     title: l10n.rentalOpenOnOhara,
                     message: l10n.rentalOpenOnOharaBody,
                     actionLabel: l10n.rentalStart,
-                    onAction: () => unawaited(context.push(RoutePaths.rentalShopEditor)),
+                    onAction: () =>
+                        unawaited(context.push(RoutePaths.rentalShopEditor)),
                   ),
                 ],
               )
@@ -56,10 +57,11 @@ class RentalWorkspaceScreen extends ConsumerWidget {
                 child: _Dashboard(shop: shop),
               ),
       ),
-      floatingActionButton: shop.valueOrNull == null
+      floatingActionButton: shop.value == null
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => unawaited(context.push(RoutePaths.rentalItemEditorOf(null))),
+              onPressed: () =>
+                  unawaited(context.push(RoutePaths.rentalItemEditorOf(null))),
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.rentalAddPiece),
             ),
@@ -78,11 +80,21 @@ class _Dashboard extends ConsumerWidget {
     final l10n = context.l10n;
     final summary = ref.watch(rentalSummaryProvider);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(DsSpacing.lg, DsSpacing.lg, DsSpacing.lg, 96),
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.lg,
+        DsSpacing.lg,
+        DsSpacing.lg,
+        96,
+      ),
       children: [
         Row(
           children: [
-            Expanded(child: Text(shop.name, style: context.dsText.sectionTitle.tint(c.onSurface))),
+            Expanded(
+              child: Text(
+                shop.name,
+                style: context.dsText.sectionTitle.tint(c.onSurface),
+              ),
+            ),
             DsBadge(
               label: switch (shop.status) {
                 RentalShopStatus.active => l10n.rentalLive,
@@ -166,26 +178,44 @@ class _Dashboard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(l10n.rentalThisMonth, style: context.dsText.cardTitle.tint(c.onSurface)),
+                    Text(
+                      l10n.rentalThisMonth,
+                      style: context.dsText.cardTitle.tint(c.onSurface),
+                    ),
                     DsGaps.vSm,
-                    _Row(label: l10n.rentalCompletedRentals, value: '${s.completedThisMonth}'),
+                    _Row(
+                      label: l10n.rentalCompletedRentals,
+                      value: '${s.completedThisMonth}',
+                    ),
                     _Row(
                       label: l10n.rentalEarnedRecorded,
                       value: s.earnedThisMonth.isEmpty
                           ? '—'
-                          : s.earnedThisMonth.map((m) => m.format()).join(' + '),
+                          : s.earnedThisMonth
+                                .map((m) => m.format())
+                                .join(' + '),
                     ),
                     _Row(
                       label: l10n.rentalDepositsHeld,
-                      value: s.depositsHeld.isEmpty ? '—' : s.depositsHeld.map((m) => m.format()).join(' + '),
+                      value: s.depositsHeld.isEmpty
+                          ? '—'
+                          : s.depositsHeld.map((m) => m.format()).join(' + '),
                     ),
-                    _Row(label: l10n.rentalPickupsThisWeek, value: '${s.pickupsThisWeek}'),
+                    _Row(
+                      label: l10n.rentalPickupsThisWeek,
+                      value: '${s.pickupsThisWeek}',
+                    ),
                     _Row(
                       label: l10n.rentalRating,
-                      value: s.reviewsCount == 0 ? '—' : '${s.rating.toStringAsFixed(1)} ★ (${s.reviewsCount})',
+                      value: s.reviewsCount == 0
+                          ? '—'
+                          : '${s.rating.toStringAsFixed(1)} ★ (${s.reviewsCount})',
                     ),
                     DsGaps.vXs,
-                    Text(l10n.rentalRecordedNote, style: context.dsText.micro.tint(c.onSurfaceVariant)),
+                    Text(
+                      l10n.rentalRecordedNote,
+                      style: context.dsText.micro.tint(c.onSurfaceVariant),
+                    ),
                   ],
                 ),
               ),
@@ -206,26 +236,43 @@ class _Dashboard extends ConsumerWidget {
 
   /// What stands between this shop and a woman renting from it, one step at
   /// a time in the order they must be done.
-  List<Widget> _checklist(BuildContext context, WidgetRef ref, RentalShopSummary s) {
+  List<Widget> _checklist(
+    BuildContext context,
+    WidgetRef ref,
+    RentalShopSummary s,
+  ) {
     final l10n = context.l10n;
-    Widget notice(String message, String action, VoidCallback onAction) => Padding(
+    Widget notice(String message, String action, VoidCallback onAction) =>
+        Padding(
           padding: const EdgeInsets.only(bottom: DsSpacing.md),
           child: _Notice(message: message, action: action, onAction: onAction),
         );
     if (!s.hasItems) {
       return [
-        notice(l10n.rentalChecklistItems, l10n.rentalAddPiece,
-            () => unawaited(context.push(RoutePaths.rentalItemEditorOf(null)))),
+        notice(
+          l10n.rentalChecklistItems,
+          l10n.rentalAddPiece,
+          () => unawaited(context.push(RoutePaths.rentalItemEditorOf(null))),
+        ),
       ];
     }
     if (!s.hasPhoto) {
       return [
-        notice(l10n.rentalChecklistPhoto, l10n.rentalEditShop,
-            () => unawaited(context.push(RoutePaths.rentalShopEditor))),
+        notice(
+          l10n.rentalChecklistPhoto,
+          l10n.rentalEditShop,
+          () => unawaited(context.push(RoutePaths.rentalShopEditor)),
+        ),
       ];
     }
     if (s.status == RentalShopStatus.draft) {
-      return [notice(l10n.rentalChecklistPublish, l10n.rentalPublish, () => unawaited(_publish(context, ref)))];
+      return [
+        notice(
+          l10n.rentalChecklistPublish,
+          l10n.rentalPublish,
+          () => unawaited(_publish(context, ref)),
+        ),
+      ];
     }
     if (s.status == RentalShopStatus.suspended) {
       return [
@@ -241,7 +288,9 @@ class _Dashboard extends ConsumerWidget {
   Future<void> _publish(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     try {
-      await ref.read(rentalActionsProvider).saveShop(
+      await ref
+          .read(rentalActionsProvider)
+          .saveShop(
             RentalShopDraft(
               name: shop.name,
               governorate: shop.governorate,
@@ -254,13 +303,22 @@ class _Dashboard extends ConsumerWidget {
       DsSnackbar.success(context, l10n.rentalPublished);
     } on AppException catch (error) {
       if (!context.mounted) return;
-      DsSnackbar.error(context, error.message.isNotEmpty ? error.message : l10n.rentalPublishFailed);
+      DsSnackbar.error(
+        context,
+        error.message.isNotEmpty ? error.message : l10n.rentalPublishFailed,
+      );
     }
   }
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.value, required this.label, required this.icon, this.urgent = false, this.onTap});
+  const _Tile({
+    required this.value,
+    required this.label,
+    required this.icon,
+    this.urgent = false,
+    this.onTap,
+  });
 
   final int value;
   final String label;
@@ -283,7 +341,12 @@ class _Tile extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: tint),
             DsGaps.vXxs,
-            Text('$value', style: context.dsText.sectionTitle.tint(urgent ? c.error : c.onSurface)),
+            Text(
+              '$value',
+              style: context.dsText.sectionTitle.tint(
+                urgent ? c.error : c.onSurface,
+              ),
+            ),
             Text(
               label,
               maxLines: 2,
@@ -311,7 +374,12 @@ class _Row extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: context.dsText.body.tint(c.onSurfaceVariant))),
+          Expanded(
+            child: Text(
+              label,
+              style: context.dsText.body.tint(c.onSurfaceVariant),
+            ),
+          ),
           Flexible(
             child: Text(
               value,
@@ -350,7 +418,12 @@ class _Notice extends StatelessWidget {
             children: [
               Icon(Icons.info_outline_rounded, size: 16, color: c.warning),
               const SizedBox(width: DsSpacing.xs),
-              Expanded(child: Text(message, style: context.dsText.body.tint(c.onSurface))),
+              Expanded(
+                child: Text(
+                  message,
+                  style: context.dsText.body.tint(c.onSurface),
+                ),
+              ),
             ],
           ),
           if (action != null && onAction != null) ...[

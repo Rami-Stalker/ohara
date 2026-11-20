@@ -22,6 +22,7 @@ class UserModel extends User {
     super.permissions,
     super.isCourier,
     super.businessKind,
+    super.sellerVerifiedAt,
     required super.createdAt,
   });
 
@@ -51,6 +52,7 @@ class UserModel extends User {
       },
       isCourier: json['is_courier'] as bool? ?? false,
       businessKind: BusinessKind.fromWire(json['business_kind'] as String?),
+      sellerVerifiedAt: DateTime.tryParse(json['seller_verified_at'] as String? ?? ''),
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -98,6 +100,7 @@ class UserModel extends User {
         permissions: user.permissions,
         isCourier: user.isCourier,
         businessKind: user.businessKind,
+        sellerVerifiedAt: user.sellerVerifiedAt,
         createdAt: user.createdAt,
       );
 
@@ -121,6 +124,7 @@ class UserModel extends User {
       'permissions': permissions.toList(),
       'is_courier': isCourier,
       'business_kind': businessKind.name,
+      'seller_verified_at': sellerVerifiedAt?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -168,6 +172,7 @@ class UserModel extends User {
       // into a shopper and a salon back into a boutique on the next save.
       isCourier: isCourier ?? this.isCourier,
       businessKind: businessKind ?? this.businessKind,
+      sellerVerifiedAt: sellerVerifiedAt,
       createdAt: createdAt ?? this.createdAt,
     );
   }

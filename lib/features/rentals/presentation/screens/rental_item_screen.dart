@@ -38,14 +38,14 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
     return Scaffold(
       backgroundColor: c.background,
       appBar: OharaAppBar(
-        title: async.valueOrNull?.title ?? '',
+        title: async.value?.title ?? '',
         actions: [
           DsIconButton(
             icon: Icons.ios_share_rounded,
             tooltip: l10n.rentalShare,
             variant: DsIconButtonVariant.ghost,
             onPressed: () {
-              final item = async.valueOrNull;
+              final item = async.value;
               if (item == null) return;
               unawaited(
                 ShareService.link(
@@ -71,13 +71,19 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
         data: (item) => SafeArea(
           minimum: const EdgeInsets.all(DsSpacing.lg),
           child: DsButton(
-            label: item.rentableVariants.isEmpty ? l10n.rentalNotAvailable : l10n.rentalChooseDates,
+            label: item.rentableVariants.isEmpty
+                ? l10n.rentalNotAvailable
+                : l10n.rentalChooseDates,
             icon: Icons.event_available_rounded,
-            onPressed: item.rentableVariants.isEmpty || item.shop?.status.isLive == false
+            onPressed:
+                item.rentableVariants.isEmpty ||
+                    item.shop?.status.isLive == false
                 ? null
                 : () => unawaited(
-                      context.push(RoutePaths.rentalItemBookOf(item.id, size: _size)),
+                    context.push(
+                      RoutePaths.rentalItemBookOf(item.id, size: _size),
                     ),
+                  ),
           ),
         ),
         orElse: () => null,
@@ -99,7 +105,11 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
           child: media.isEmpty
               ? DecoratedBox(
                   decoration: BoxDecoration(gradient: context.primaryGradient),
-                  child: Icon(Icons.checkroom_rounded, size: 64, color: c.onPrimary),
+                  child: Icon(
+                    Icons.checkroom_rounded,
+                    size: 64,
+                    color: c.onPrimary,
+                  ),
                 )
               : Stack(
                   children: [
@@ -117,7 +127,11 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
                       PositionedDirectional(
                         bottom: DsSpacing.sm,
                         end: DsSpacing.sm,
-                        child: DsBadge(label: '${_photo + 1}/${media.length}', tone: DsBadgeTone.neutral, solid: true),
+                        child: DsBadge(
+                          label: '${_photo + 1}/${media.length}',
+                          tone: DsBadgeTone.neutral,
+                          solid: true,
+                        ),
                       ),
                   ],
                 ),
@@ -132,7 +146,10 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
                 style: context.dsText.caption.semibold.tint(c.primary),
               ),
               DsGaps.vXxs,
-              Text(item.title, style: context.dsText.sectionTitle.tint(c.onSurface)),
+              Text(
+                item.title,
+                style: context.dsText.sectionTitle.tint(c.onSurface),
+              ),
               if (item.designer != null || item.color != null) ...[
                 DsGaps.vXxs,
                 Text(
@@ -145,8 +162,14 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.rentalPriceForDays(item.price.format(), item.basePeriodDays),
-                      style: DsTypography.price(c.price, size: DsTypography.titleSmall),
+                      l10n.rentalPriceForDays(
+                        item.price.format(),
+                        item.basePeriodDays,
+                      ),
+                      style: DsTypography.price(
+                        c.price,
+                        size: DsTypography.titleSmall,
+                      ),
                     ),
                   ),
                   RatingPill(rating: item.rating, count: item.reviewsCount),
@@ -155,7 +178,10 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
               DsGaps.vMd,
               _Facts(item: item),
               DsGaps.vLg,
-              Text(l10n.rentalSizes, style: context.dsText.cardTitle.tint(c.onSurface)),
+              Text(
+                l10n.rentalSizes,
+                style: context.dsText.cardTitle.tint(c.onSurface),
+              ),
               DsGaps.vSm,
               Wrap(
                 spacing: DsSpacing.xs,
@@ -165,7 +191,10 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
                     DsChip(
                       label: variant.size,
                       selected: _size == variant.size,
-                      onTap: () => setState(() => _size = _size == variant.size ? null : variant.size),
+                      onTap: () => setState(
+                        () =>
+                            _size = _size == variant.size ? null : variant.size,
+                      ),
                     ),
                 ],
               ),
@@ -175,7 +204,10 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
               ],
               if (item.sizeNotes != null) ...[
                 DsGaps.vXs,
-                Text(item.sizeNotes!, style: context.dsText.caption.tint(c.onSurfaceVariant)),
+                Text(
+                  item.sizeNotes!,
+                  style: context.dsText.caption.tint(c.onSurfaceVariant),
+                ),
               ],
               if (fitTotal > 0) ...[
                 DsGaps.vMd,
@@ -183,24 +215,41 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
               ],
               if (item.description != null) ...[
                 DsGaps.vLg,
-                Text(item.description!, style: context.dsText.body.tint(c.onSurface)),
+                Text(
+                  item.description!,
+                  style: context.dsText.body.tint(c.onSurface),
+                ),
               ],
               if (item.includes != null) ...[
                 DsGaps.vMd,
-                _Note(icon: Icons.inventory_2_outlined, title: l10n.rentalIncludes, body: item.includes!),
+                _Note(
+                  icon: Icons.inventory_2_outlined,
+                  title: l10n.rentalIncludes,
+                  body: item.includes!,
+                ),
               ],
               if (item.material != null) ...[
                 DsGaps.vSm,
-                _Note(icon: Icons.texture_rounded, title: l10n.rentalMaterial, body: item.material!),
+                _Note(
+                  icon: Icons.texture_rounded,
+                  title: l10n.rentalMaterial,
+                  body: item.material!,
+                ),
               ],
               if (item.careNotes != null) ...[
                 DsGaps.vSm,
-                _Note(icon: Icons.dry_cleaning_outlined, title: l10n.rentalCare, body: item.careNotes!),
+                _Note(
+                  icon: Icons.dry_cleaning_outlined,
+                  title: l10n.rentalCare,
+                  body: item.careNotes!,
+                ),
               ],
               if (shop != null) ...[
                 DsGaps.vLg,
                 SurfaceCard(
-                  onTap: () => unawaited(context.push(RoutePaths.rentalShopOf(shop.slug))),
+                  onTap: () => unawaited(
+                    context.push(RoutePaths.rentalShopOf(shop.slug)),
+                  ),
                   padding: const EdgeInsets.all(DsSpacing.md),
                   child: Row(
                     children: [
@@ -211,8 +260,18 @@ class _RentalItemScreenState extends ConsumerState<RentalItemScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(shop.name, style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
-                            Text(shop.area, style: context.dsText.caption.tint(c.onSurfaceVariant)),
+                            Text(
+                              shop.name,
+                              style: context.dsText.tileTitle.semibold.tint(
+                                c.onSurface,
+                              ),
+                            ),
+                            Text(
+                              shop.area,
+                              style: context.dsText.caption.tint(
+                                c.onSurfaceVariant,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -244,26 +303,38 @@ class _Facts extends StatelessWidget {
     final c = context.dsColors;
     final l10n = context.l10n;
     Widget row(String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: context.dsText.body.tint(c.onSurfaceVariant))),
-              Text(value, style: context.dsText.body.semibold.tint(c.onSurface)),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: context.dsText.body.tint(c.onSurfaceVariant),
+            ),
           ),
-        );
+          Text(value, style: context.dsText.body.semibold.tint(c.onSurface)),
+        ],
+      ),
+    );
     return SurfaceCard(
       padding: const EdgeInsets.all(DsSpacing.md),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          row(l10n.rentalDeposit, item.deposit.isZero ? l10n.rentalNoDeposit : item.deposit.format()),
+          row(
+            l10n.rentalDeposit,
+            item.deposit.isZero ? l10n.rentalNoDeposit : item.deposit.format(),
+          ),
           row(
             l10n.rentalExtraDay,
-            item.extraDayPrice == null ? l10n.rentalNoExtraDays(item.basePeriodDays) : item.extraDayPrice!.format(),
+            item.extraDayPrice == null
+                ? l10n.rentalNoExtraDays(item.basePeriodDays)
+                : item.extraDayPrice!.format(),
           ),
-          if (item.lateFeePerDay != null) row(l10n.rentalLateFee, item.lateFeePerDay!.format()),
-          if (item.retailValue != null) row(l10n.rentalRetailValue, item.retailValue!.format()),
+          if (item.lateFeePerDay != null)
+            row(l10n.rentalLateFee, item.lateFeePerDay!.format()),
+          if (item.retailValue != null)
+            row(l10n.rentalRetailValue, item.retailValue!.format()),
         ],
       ),
     );
@@ -289,7 +360,12 @@ class _Measurements extends StatelessWidget {
       children: [
         Icon(Icons.straighten_rounded, size: 16, color: c.primary),
         const SizedBox(width: DsSpacing.xs),
-        Expanded(child: Text(parts.join(' · '), style: context.dsText.caption.tint(c.onSurface))),
+        Expanded(
+          child: Text(
+            parts.join(' · '),
+            style: context.dsText.caption.tint(c.onSurface),
+          ),
+        ),
       ],
     );
   }
@@ -311,14 +387,23 @@ class _FitSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.rentalHowItFits(total), style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
+          Text(
+            l10n.rentalHowItFits(total),
+            style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+          ),
           DsGaps.vXs,
           for (final key in const ['small', 'true', 'large'])
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(
                 children: [
-                  SizedBox(width: 96, child: Text(RentalLabels.fit(l10n, key), style: context.dsText.caption)),
+                  SizedBox(
+                    width: 96,
+                    child: Text(
+                      RentalLabels.fit(l10n, key),
+                      style: context.dsText.caption,
+                    ),
+                  ),
                   Expanded(
                     child: ClipRRect(
                       borderRadius: DsRadius.borderMd,
@@ -331,7 +416,10 @@ class _FitSummary extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: DsSpacing.xs),
-                  Text('${summary[key] ?? 0}', style: context.dsText.micro.tint(c.onSurfaceVariant)),
+                  Text(
+                    '${summary[key] ?? 0}',
+                    style: context.dsText.micro.tint(c.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
@@ -361,7 +449,10 @@ class _Note extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
+              Text(
+                title,
+                style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+              ),
               Text(body, style: context.dsText.body.tint(c.onSurfaceVariant)),
             ],
           ),

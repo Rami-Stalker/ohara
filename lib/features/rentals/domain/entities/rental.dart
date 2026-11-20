@@ -16,7 +16,8 @@ enum RentalShopStatus {
   active,
   suspended;
 
-  static RentalShopStatus fromWire(String? value) => switch (value?.toUpperCase()) {
+  static RentalShopStatus fromWire(String? value) =>
+      switch (value?.toUpperCase()) {
         'ACTIVE' => RentalShopStatus.active,
         'SUSPENDED' => RentalShopStatus.suspended,
         _ => RentalShopStatus.draft,
@@ -42,8 +43,11 @@ enum RentalCategory {
   const RentalCategory(this.wire);
   final String wire;
 
-  static RentalCategory fromWire(String? value) => RentalCategory.values
-      .firstWhere((c) => c.wire == value?.toUpperCase(), orElse: () => RentalCategory.other);
+  static RentalCategory fromWire(String? value) =>
+      RentalCategory.values.firstWhere(
+        (c) => c.wire == value?.toUpperCase(),
+        orElse: () => RentalCategory.other,
+      );
 }
 
 enum RentalFulfilment {
@@ -54,7 +58,9 @@ enum RentalFulfilment {
   final String wire;
 
   static RentalFulfilment fromWire(String? value) =>
-      value?.toUpperCase() == 'DELIVERY' ? RentalFulfilment.delivery : RentalFulfilment.pickup;
+      value?.toUpperCase() == 'DELIVERY'
+      ? RentalFulfilment.delivery
+      : RentalFulfilment.pickup;
 }
 
 enum RentalBookingStatus {
@@ -67,7 +73,8 @@ enum RentalBookingStatus {
   declined,
   noShow;
 
-  static RentalBookingStatus fromWire(String? value) => switch (value?.toUpperCase()) {
+  static RentalBookingStatus fromWire(String? value) =>
+      switch (value?.toUpperCase()) {
         'CONFIRMED' => RentalBookingStatus.confirmed,
         'PICKED_UP' => RentalBookingStatus.pickedUp,
         'RETURNED' => RentalBookingStatus.returned,
@@ -192,10 +199,21 @@ class RentalShop extends Equatable {
   final List<RentalClosure> closures;
   final List<RentalItem> items;
 
-  String get area => [district, city].whereType<String>().where((s) => s.isNotEmpty).join('، ');
+  String get area => [
+    district,
+    city,
+  ].whereType<String>().where((s) => s.isNotEmpty).join('، ');
 
   @override
-  List<Object?> get props => [id, slug, name, status, rating, reviewsCount, itemsCount];
+  List<Object?> get props => [
+    id,
+    slug,
+    name,
+    status,
+    rating,
+    reviewsCount,
+    itemsCount,
+  ];
 }
 
 class RentalClosure extends Equatable {
@@ -234,7 +252,16 @@ class RentalVariant extends Equatable {
       bustCm != null || waistCm != null || hipsCm != null || lengthCm != null;
 
   @override
-  List<Object?> get props => [id, size, quantity, isActive, bustCm, waistCm, hipsCm, lengthCm];
+  List<Object?> get props => [
+    id,
+    size,
+    quantity,
+    isActive,
+    bustCm,
+    waistCm,
+    hipsCm,
+    lengthCm,
+  ];
 }
 
 class RentalItem extends Equatable {
@@ -303,8 +330,9 @@ class RentalItem extends Equatable {
   /// How the size ran for the women who wore it: `small`, `true`, `large`.
   final Map<String, int> fitSummary;
 
-  List<RentalVariant> get rentableVariants =>
-      variants.where((variant) => variant.isActive && variant.quantity > 0).toList(growable: false);
+  List<RentalVariant> get rentableVariants => variants
+      .where((variant) => variant.isActive && variant.quantity > 0)
+      .toList(growable: false);
 
   @override
   List<Object?> get props => [id, title, price, isActive, variants, media];
@@ -363,7 +391,11 @@ class RentalCalendar extends Equatable {
 }
 
 class RentalCalendarDay extends Equatable {
-  const RentalCalendarDay({required this.date, required this.open, required this.canStart});
+  const RentalCalendarDay({
+    required this.date,
+    required this.open,
+    required this.canStart,
+  });
 
   final String date;
   final bool open;
@@ -506,7 +538,15 @@ class RentalBooking extends Equatable {
   final RentalReview? review;
 
   @override
-  List<Object?> get props => [id, status, startDate, endDate, canCancel, canReschedule, canReview];
+  List<Object?> get props => [
+    id,
+    status,
+    startDate,
+    endDate,
+    canCancel,
+    canReschedule,
+    canReview,
+  ];
 }
 
 class RentalReview extends Equatable {
@@ -577,10 +617,18 @@ class RentalShopSummary extends Equatable {
   final bool hasTerms;
 
   /// What the shop has to act on now.
-  int get needsAttention => requestsWaiting + pickupsToday + returnsToday + overdue + awaitingCheck;
+  int get needsAttention =>
+      requestsWaiting + pickupsToday + returnsToday + overdue + awaitingCheck;
 
   @override
-  List<Object?> get props => [status, requestsWaiting, pickupsToday, returnsToday, overdue, outNow];
+  List<Object?> get props => [
+    status,
+    requestsWaiting,
+    pickupsToday,
+    returnsToday,
+    overdue,
+    outNow,
+  ];
 }
 
 /// Directory filters. Every field narrows; the empty filter is every shop.
@@ -619,30 +667,42 @@ class RentalFilters extends Equatable {
   /// The fields `GET /rentals/items` takes. The API refuses any it does not
   /// know, so the two queries are built separately rather than sharing one.
   Map<String, dynamic> toItemQuery() => {
-        if (query != null && query!.trim().isNotEmpty) 'q': query!.trim(),
-        if (category != null) 'category': category!.wire,
-        if (size != null && size!.trim().isNotEmpty) 'size': size!.trim(),
-        'governorate': ?governorate,
-        'city': ?city,
-        if (startDate != null && endDate != null) ...{
-          'start_date': startDate,
-          'end_date': endDate,
-        },
-        'max_price': ?maxPrice,
-        if (sort != null && _itemSorts.contains(sort)) 'sort': sort,
-      };
+    if (query != null && query!.trim().isNotEmpty) 'q': query!.trim(),
+    if (category != null) 'category': category!.wire,
+    if (size != null && size!.trim().isNotEmpty) 'size': size!.trim(),
+    'governorate': ?governorate,
+    'city': ?city,
+    if (startDate != null && endDate != null) ...{
+      'start_date': startDate,
+      'end_date': endDate,
+    },
+    'max_price': ?maxPrice,
+    if (sort != null && _itemSorts.contains(sort)) 'sort': sort,
+  };
 
   /// The fields `GET /rentals` (the shops) takes.
   Map<String, dynamic> toShopQuery() => {
-        if (query != null && query!.trim().isNotEmpty) 'q': query!.trim(),
-        if (category != null) 'category': category!.wire,
-        'governorate': ?governorate,
-        'city': ?city,
-        if (sort != null && _shopSorts.contains(sort)) 'sort': sort,
-      };
+    if (query != null && query!.trim().isNotEmpty) 'q': query!.trim(),
+    if (category != null) 'category': category!.wire,
+    'governorate': ?governorate,
+    'city': ?city,
+    if (sort != null && _shopSorts.contains(sort)) 'sort': sort,
+  };
 
-  static const _itemSorts = {'popular', 'newest', 'price_asc', 'price_desc', 'rating'};
-  static const _shopSorts = {'rating', 'reviews', 'newest', 'price_asc', 'price_desc'};
+  static const _itemSorts = {
+    'popular',
+    'newest',
+    'price_asc',
+    'price_desc',
+    'rating',
+  };
+  static const _shopSorts = {
+    'rating',
+    'reviews',
+    'newest',
+    'price_asc',
+    'price_desc',
+  };
 
   RentalFilters copyWith({
     String? query,
@@ -672,5 +732,15 @@ class RentalFilters extends Equatable {
   }
 
   @override
-  List<Object?> get props => [query, category, size, governorate, city, startDate, endDate, maxPrice, sort];
+  List<Object?> get props => [
+    query,
+    category,
+    size,
+    governorate,
+    city,
+    startDate,
+    endDate,
+    maxPrice,
+    sort,
+  ];
 }

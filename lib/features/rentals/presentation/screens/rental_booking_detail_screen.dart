@@ -34,7 +34,9 @@ class RentalBookingDetailScreen extends ConsumerWidget {
     final async = ref.watch(rentalBookingProvider(bookingId));
     return Scaffold(
       backgroundColor: c.background,
-      appBar: OharaAppBar(title: async.valueOrNull?.reference ?? l10n.rentalBookingTitle),
+      appBar: OharaAppBar(
+        title: async.value?.reference ?? l10n.rentalBookingTitle,
+      ),
       body: async.when(
         loading: () => const Center(child: DsLoadingIndicator()),
         error: (_, _) => DsErrorState(
@@ -42,7 +44,8 @@ class RentalBookingDetailScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(rentalBookingProvider(bookingId)),
         ),
         data: (booking) => RefreshIndicator(
-          onRefresh: () async => ref.invalidate(rentalBookingProvider(bookingId)),
+          onRefresh: () async =>
+              ref.invalidate(rentalBookingProvider(bookingId)),
           child: _Body(booking: booking),
         ),
       ),
@@ -73,11 +76,18 @@ class _Body extends ConsumerWidget {
               Row(
                 children: [
                   DsBadge(
-                    label: booking.isOverdue ? l10n.rentalOverdue : RentalLabels.status(l10n, booking.status),
+                    label: booking.isOverdue
+                        ? l10n.rentalOverdue
+                        : RentalLabels.status(l10n, booking.status),
                     tone: RentalLabels.tone(booking),
                   ),
                   const Spacer(),
-                  Text(booking.reference, style: context.dsText.caption.semibold.tint(c.onSurfaceVariant)),
+                  Text(
+                    booking.reference,
+                    style: context.dsText.caption.semibold.tint(
+                      c.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
               DsGaps.vSm,
@@ -93,32 +103,49 @@ class _Body extends ConsumerWidget {
         DsGaps.vMd,
         RentalBookingCard(
           booking: booking,
-          onTap: () => unawaited(context.push(RoutePaths.rentalItemOf(booking.itemId))),
+          onTap: () =>
+              unawaited(context.push(RoutePaths.rentalItemOf(booking.itemId))),
         ),
         DsGaps.vMd,
         _Money(booking: booking),
-        if (booking.fulfilment == RentalFulfilment.delivery && booking.addressLine != null) ...[
+        if (booking.fulfilment == RentalFulfilment.delivery &&
+            booking.addressLine != null) ...[
           DsGaps.vMd,
-          _Line(icon: Icons.local_shipping_outlined, text: l10n.rentalDeliverTo(booking.addressLine!)),
+          _Line(
+            icon: Icons.local_shipping_outlined,
+            text: l10n.rentalDeliverTo(booking.addressLine!),
+          ),
         ],
         if (booking.customerNote != null) ...[
           DsGaps.vSm,
-          _Line(icon: Icons.chat_bubble_outline_rounded, text: l10n.rentalHerNote(booking.customerNote!)),
+          _Line(
+            icon: Icons.chat_bubble_outline_rounded,
+            text: l10n.rentalHerNote(booking.customerNote!),
+          ),
         ],
         if (booking.shopNote != null) ...[
           DsGaps.vSm,
-          _Line(icon: Icons.storefront_outlined, text: l10n.rentalShopNote(booking.shopNote!)),
+          _Line(
+            icon: Icons.storefront_outlined,
+            text: l10n.rentalShopNote(booking.shopNote!),
+          ),
         ],
         if (booking.cancellationReason != null) ...[
           DsGaps.vSm,
-          _Line(icon: Icons.info_outline_rounded, text: booking.cancellationReason!),
+          _Line(
+            icon: Icons.info_outline_rounded,
+            text: booking.cancellationReason!,
+          ),
         ],
         if (booking.cancelledLate) ...[
           DsGaps.vSm,
           _Line(icon: Icons.schedule_rounded, text: l10n.rentalCancelledLate),
         ],
         DsGaps.vLg,
-        if (_isShop) _ShopActions(booking: booking) else _HerActions(booking: booking),
+        if (_isShop)
+          _ShopActions(booking: booking)
+        else
+          _HerActions(booking: booking),
         DsGaps.vMd,
         if (_isShop && booking.customer != null)
           MessageSellerButton(
@@ -134,9 +161,14 @@ class _Body extends ConsumerWidget {
           ),
         if (booking.review != null) ...[
           DsGaps.vLg,
-          Text(l10n.rentalYourReview, style: context.dsText.cardTitle.tint(c.onSurface)),
+          Text(
+            l10n.rentalYourReview,
+            style: context.dsText.cardTitle.tint(c.onSurface),
+          ),
           DsGaps.vSm,
-          Text('${'★' * booking.review!.rating}  ${booking.review!.body ?? ''}'),
+          Text(
+            '${'★' * booking.review!.rating}  ${booking.review!.body ?? ''}',
+          ),
         ],
       ],
     );
@@ -168,7 +200,9 @@ class _Line extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: c.primary),
         const SizedBox(width: DsSpacing.sm),
-        Expanded(child: Text(text, style: context.dsText.body.tint(c.onSurface))),
+        Expanded(
+          child: Text(text, style: context.dsText.body.tint(c.onSurface)),
+        ),
       ],
     );
   }
@@ -204,16 +238,22 @@ class _Timeline extends StatelessWidget {
             child: Column(
               children: [
                 Icon(
-                  i <= reached ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  i <= reached
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   size: 20,
-                  color: i <= reached ? c.primary : c.onSurfaceVariant.withValues(alpha: 0.5),
+                  color: i <= reached
+                      ? c.primary
+                      : c.onSurfaceVariant.withValues(alpha: 0.5),
                 ),
                 DsGaps.vXxxs,
                 Text(
                   RentalLabels.status(l10n, steps[i]),
                   textAlign: TextAlign.center,
                   maxLines: 2,
-                  style: context.dsText.micro.tint(i <= reached ? c.onSurface : c.onSurfaceVariant),
+                  style: context.dsText.micro.tint(
+                    i <= reached ? c.onSurface : c.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -233,41 +273,71 @@ class _Money extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dsColors;
     final l10n = context.l10n;
-    Widget row(String label, String value, {bool strong = false, Color? color}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: (strong ? context.dsText.body.semibold : context.dsText.body)
+    Widget row(
+      String label,
+      String value, {
+      bool strong = false,
+      Color? color,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style:
+                  (strong ? context.dsText.body.semibold : context.dsText.body)
                       .tint(strong ? c.onSurface : c.onSurfaceVariant),
-                ),
-              ),
-              Text(value, style: context.dsText.body.semibold.tint(color ?? c.onSurface)),
-            ],
+            ),
           ),
-        );
+          Text(
+            value,
+            style: context.dsText.body.semibold.tint(color ?? c.onSurface),
+          ),
+        ],
+      ),
+    );
     return SurfaceCard(
       padding: const EdgeInsets.all(DsSpacing.md),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          row(l10n.rentalDaysCount(booking.rentalDays), booking.rentalPrice.format()),
-          if (!booking.deliveryFee.isZero) row(l10n.rentalDeliveryFee, booking.deliveryFee.format()),
+          row(
+            l10n.rentalDaysCount(booking.rentalDays),
+            booking.rentalPrice.format(),
+          ),
+          if (!booking.deliveryFee.isZero)
+            row(l10n.rentalDeliveryFee, booking.deliveryFee.format()),
           row(l10n.rentalTotalAtCounter, booking.total.format(), strong: true),
-          if (!booking.deposit.isZero) row(l10n.rentalDepositHeld, booking.deposit.format()),
+          if (!booking.deposit.isZero)
+            row(l10n.rentalDepositHeld, booking.deposit.format()),
           if (booking.lateDays > 0)
-            row(l10n.rentalLateDays(booking.lateDays), booking.lateFee.format(), color: c.error),
+            row(
+              l10n.rentalLateDays(booking.lateDays),
+              booking.lateFee.format(),
+              color: c.error,
+            ),
           if (!booking.depositDeduction.isZero)
-            row(l10n.rentalDeduction, booking.depositDeduction.format(), color: c.error),
+            row(
+              l10n.rentalDeduction,
+              booking.depositDeduction.format(),
+              color: c.error,
+            ),
           if (booking.deductionReason != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(booking.deductionReason!, style: context.dsText.caption.tint(c.onSurfaceVariant)),
+              child: Text(
+                booking.deductionReason!,
+                style: context.dsText.caption.tint(c.onSurfaceVariant),
+              ),
             ),
           if (booking.depositRefund != null)
-            row(l10n.rentalDepositReturned, booking.depositRefund!.format(), strong: true, color: c.success),
+            row(
+              l10n.rentalDepositReturned,
+              booking.depositRefund!.format(),
+              strong: true,
+              color: c.success,
+            ),
           DsGaps.vXs,
           Text(
             l10n.rentalPaidAtCounterNote,
@@ -302,7 +372,8 @@ class _HerActions extends ConsumerWidget {
             label: l10n.rentalChangeDates,
             icon: Icons.edit_calendar_rounded,
             variant: DsButtonVariant.tonal,
-            onPressed: () => unawaited(showRescheduleSheet(context, ref, booking)),
+            onPressed: () =>
+                unawaited(showRescheduleSheet(context, ref, booking)),
           ),
         ],
         if (booking.canCancel) ...[
@@ -332,18 +403,24 @@ class _HerActions extends ConsumerWidget {
       maxLength: 300,
     );
     if (reason == null || !context.mounted) return;
-    await runAction(context, () => ref.read(rentalActionsProvider).cancel(booking.id, reason: reason));
+    await runAction(
+      context,
+      () => ref.read(rentalActionsProvider).cancel(booking.id, reason: reason),
+    );
   }
 
   Future<void> _review(BuildContext context, WidgetRef ref) async {
-    final result = await DsBottomSheet.show<({int rating, String? fit, String body})>(
-      context,
-      builder: (_) => const _ReviewSheet(),
-    );
+    final result =
+        await DsBottomSheet.show<({int rating, String? fit, String body})>(
+          context,
+          builder: (_) => const _ReviewSheet(),
+        );
     if (result == null || !context.mounted) return;
     await runAction(
       context,
-      () => ref.read(rentalActionsProvider).review(
+      () => ref
+          .read(rentalActionsProvider)
+          .review(
             booking.id,
             rating: result.rating,
             fit: result.fit,
@@ -369,50 +446,77 @@ class _ShopActions extends ConsumerWidget {
     switch (booking.status) {
       case RentalBookingStatus.requested:
         buttons
-          ..add(DsButton(
-            label: l10n.rentalConfirm,
-            icon: Icons.check_rounded,
-            onPressed: () => unawaited(runAction(context, () => actions.confirm(booking.id))),
-          ))
-          ..add(DsButton(
-            label: l10n.rentalDecline,
-            variant: DsButtonVariant.ghost,
-            onPressed: () => unawaited(_decline(context, ref)),
-          ));
+          ..add(
+            DsButton(
+              label: l10n.rentalConfirm,
+              icon: Icons.check_rounded,
+              onPressed: () => unawaited(
+                runAction(context, () => actions.confirm(booking.id)),
+              ),
+            ),
+          )
+          ..add(
+            DsButton(
+              label: l10n.rentalDecline,
+              variant: DsButtonVariant.ghost,
+              onPressed: () => unawaited(_decline(context, ref)),
+            ),
+          );
       case RentalBookingStatus.confirmed:
         buttons
-          ..add(DsButton(
-            label: l10n.rentalMarkPickedUp,
-            icon: Icons.shopping_bag_outlined,
-            onPressed: () => unawaited(runAction(context, () => actions.pickedUp(booking.id))),
-          ))
-          ..add(DsButton(
-            label: l10n.rentalChangeDates,
-            variant: DsButtonVariant.tonal,
-            onPressed: () => unawaited(showRescheduleSheet(context, ref, booking)),
-          ))
-          ..add(DsButton(
-            label: l10n.rentalMarkNoShow,
-            variant: DsButtonVariant.ghost,
-            onPressed: () => unawaited(runAction(context, () => actions.noShow(booking.id))),
-          ))
-          ..add(DsButton(
-            label: l10n.rentalCancel,
-            variant: DsButtonVariant.ghost,
-            onPressed: () => unawaited(runAction(context, () => actions.cancel(booking.id))),
-          ));
+          ..add(
+            DsButton(
+              label: l10n.rentalMarkPickedUp,
+              icon: Icons.shopping_bag_outlined,
+              onPressed: () => unawaited(
+                runAction(context, () => actions.pickedUp(booking.id)),
+              ),
+            ),
+          )
+          ..add(
+            DsButton(
+              label: l10n.rentalChangeDates,
+              variant: DsButtonVariant.tonal,
+              onPressed: () =>
+                  unawaited(showRescheduleSheet(context, ref, booking)),
+            ),
+          )
+          ..add(
+            DsButton(
+              label: l10n.rentalMarkNoShow,
+              variant: DsButtonVariant.ghost,
+              onPressed: () => unawaited(
+                runAction(context, () => actions.noShow(booking.id)),
+              ),
+            ),
+          )
+          ..add(
+            DsButton(
+              label: l10n.rentalCancel,
+              variant: DsButtonVariant.ghost,
+              onPressed: () => unawaited(
+                runAction(context, () => actions.cancel(booking.id)),
+              ),
+            ),
+          );
       case RentalBookingStatus.pickedUp:
-        buttons.add(DsButton(
-          label: l10n.rentalMarkReturned,
-          icon: Icons.assignment_return_outlined,
-          onPressed: () => unawaited(runAction(context, () => actions.returned(booking.id))),
-        ));
+        buttons.add(
+          DsButton(
+            label: l10n.rentalMarkReturned,
+            icon: Icons.assignment_return_outlined,
+            onPressed: () => unawaited(
+              runAction(context, () => actions.returned(booking.id)),
+            ),
+          ),
+        );
       case RentalBookingStatus.returned:
-        buttons.add(DsButton(
-          label: l10n.rentalCloseAndSettle,
-          icon: Icons.verified_outlined,
-          onPressed: () => unawaited(_complete(context, ref)),
-        ));
+        buttons.add(
+          DsButton(
+            label: l10n.rentalCloseAndSettle,
+            icon: Icons.verified_outlined,
+            onPressed: () => unawaited(_complete(context, ref)),
+          ),
+        );
       default:
         break;
     }
@@ -434,18 +538,24 @@ class _ShopActions extends ConsumerWidget {
       maxLength: 300,
     );
     if (reason == null || reason.trim().length < 2 || !context.mounted) return;
-    await runAction(context, () => ref.read(rentalActionsProvider).decline(booking.id, reason.trim()));
+    await runAction(
+      context,
+      () => ref.read(rentalActionsProvider).decline(booking.id, reason.trim()),
+    );
   }
 
   Future<void> _complete(BuildContext context, WidgetRef ref) async {
-    final result = await DsBottomSheet.show<({num deduction, String? reason, bool waive})>(
-      context,
-      builder: (_) => _SettleSheet(booking: booking),
-    );
+    final result =
+        await DsBottomSheet.show<({num deduction, String? reason, bool waive})>(
+          context,
+          builder: (_) => _SettleSheet(booking: booking),
+        );
     if (result == null || !context.mounted) return;
     await runAction(
       context,
-      () => ref.read(rentalActionsProvider).complete(
+      () => ref
+          .read(rentalActionsProvider)
+          .complete(
             booking.id,
             deduction: result.deduction,
             reason: result.reason,
@@ -468,7 +578,10 @@ Future<void> runAction(
     DsSnackbar.success(context, success ?? l10n.rentalSaved);
   } on AppException catch (error) {
     if (!context.mounted) return;
-    DsSnackbar.error(context, error.message.isNotEmpty ? error.message : l10n.rentalActionFailed);
+    DsSnackbar.error(
+      context,
+      error.message.isNotEmpty ? error.message : l10n.rentalActionFailed,
+    );
   } catch (_) {
     if (!context.mounted) return;
     DsSnackbar.error(context, l10n.rentalActionFailed);
@@ -477,7 +590,11 @@ Future<void> runAction(
 
 /// New dates for a rental not yet collected, on the piece's own calendar with
 /// this rental's days counted as free.
-Future<void> showRescheduleSheet(BuildContext context, WidgetRef ref, RentalBooking booking) async {
+Future<void> showRescheduleSheet(
+  BuildContext context,
+  WidgetRef ref,
+  RentalBooking booking,
+) async {
   final picked = await DsBottomSheet.show<({String start, String end})>(
     context,
     builder: (_) => _RescheduleSheet(booking: booking),
@@ -485,7 +602,9 @@ Future<void> showRescheduleSheet(BuildContext context, WidgetRef ref, RentalBook
   if (picked == null || !context.mounted) return;
   await runAction(
     context,
-    () => ref.read(rentalActionsProvider).reschedule(booking.id, picked.start, picked.end),
+    () => ref
+        .read(rentalActionsProvider)
+        .reschedule(booking.id, picked.start, picked.end),
   );
 }
 
@@ -523,7 +642,10 @@ class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
           variantId: widget.booking.variantId,
           start: _start,
           end: _end,
-          ignoreBookingOf: (start: widget.booking.startDate, end: widget.booking.endDate),
+          ignoreBookingOf: (
+            start: widget.booking.startDate,
+            end: widget.booking.endDate,
+          ),
           onChanged: (start, end) => setState(() {
             _start = start;
             _end = end;
@@ -560,7 +682,9 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       title: l10n.rentalRateIt,
       footer: DsButton(
         label: l10n.rentalSendReview,
-        onPressed: () => Navigator.of(context).pop((rating: _rating, fit: _fit, body: _body.text)),
+        onPressed: () => Navigator.of(
+          context,
+        ).pop((rating: _rating, fit: _fit, body: _body.text)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,13 +696,22 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               for (var i = 1; i <= 5; i += 1)
                 IconButton(
                   tooltip: '$i',
-                  icon: Icon(i <= _rating ? Icons.star_rounded : Icons.star_outline_rounded, color: c.warning, size: 32),
+                  icon: Icon(
+                    i <= _rating
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    color: c.warning,
+                    size: 32,
+                  ),
                   onPressed: () => setState(() => _rating = i),
                 ),
             ],
           ),
           DsGaps.vSm,
-          Text(l10n.rentalHowDidItFit, style: context.dsText.tileTitle.semibold.tint(c.onSurface)),
+          Text(
+            l10n.rentalHowDidItFit,
+            style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+          ),
           DsGaps.vXs,
           Wrap(
             spacing: DsSpacing.xs,
@@ -592,7 +725,12 @@ class _ReviewSheetState extends State<_ReviewSheet> {
             ],
           ),
           DsGaps.vMd,
-          DsInputField(controller: _body, hint: l10n.rentalReviewHint, maxLines: 4, maxLength: 1000),
+          DsInputField(
+            controller: _body,
+            hint: l10n.rentalReviewHint,
+            maxLines: 4,
+            maxLength: 1000,
+          ),
         ],
       ),
     );
@@ -634,7 +772,9 @@ class _SettleSheetState extends State<_SettleSheet> {
       setState(() => _error = l10n.rentalDeductionNeedsReason);
       return;
     }
-    Navigator.of(context).pop((deduction: amount, reason: _reason.text.trim(), waive: _waive));
+    Navigator.of(
+      context,
+    ).pop((deduction: amount, reason: _reason.text.trim(), waive: _waive));
   }
 
   @override
@@ -657,7 +797,12 @@ class _SettleSheetState extends State<_SettleSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           DsGaps.vSm,
-          DsInputField(controller: _reason, label: l10n.rentalDeductionReason, maxLines: 2, maxLength: 500),
+          DsInputField(
+            controller: _reason,
+            label: l10n.rentalDeductionReason,
+            maxLines: 2,
+            maxLength: 500,
+          ),
           if (booking.lateDays > 0) ...[
             DsGaps.vSm,
             SwitchListTile.adaptive(

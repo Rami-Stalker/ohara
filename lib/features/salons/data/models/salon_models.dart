@@ -203,6 +203,8 @@ Appointment appointmentFromJson(Map<String, dynamic> json) => Appointment(
   // The server decides what she may do, so a screen can never offer a button
   // the API would refuse.
   canCancel: _bool(json['can_cancel']),
+  canReschedule: _bool(json['can_reschedule']),
+  rescheduleCount: _int(json['reschedule_count']),
   canReview: _bool(json['can_review']),
   review: json['review'] == null
       ? null

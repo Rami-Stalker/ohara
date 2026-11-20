@@ -53,6 +53,19 @@ class AppShell extends ConsumerWidget {
     final action = actions.isEmpty ? null : actions.first;
 
     return switch (experience.role) {
+      // The salon and rental apps use the business frame with their own
+      // tabs and their own name under the wordmark; no quick action, because
+      // each tab carries its own primary button.
+      ExperienceRole.salon || ExperienceRole.rental => _SellerProductShell(
+        navigationShell: navigationShell,
+        destinations: destinations,
+        selectedIndex: selectedIndex,
+        brandIcon: experience.visualIdentity.icon,
+        brandSubtitle: experience.role == ExperienceRole.salon
+            ? context.l10n.salonAppName
+            : context.l10n.rentalAppName,
+        onSelected: (index) => _go(context, ref, destinations[index]),
+      ),
       ExperienceRole.seller => _SellerProductShell(
         navigationShell: navigationShell,
         destinations: destinations,
@@ -106,6 +119,16 @@ class AppShell extends ConsumerWidget {
     RoutePaths.sellerOrders => 6,
     RoutePaths.sellerAnalytics => 7,
     RoutePaths.sellerStore => 8,
+    RoutePaths.salonWorkspace => 9,
+    RoutePaths.salonQueue => 10,
+    RoutePaths.salonServicesEditor => 11,
+    RoutePaths.salonReviews => 12,
+    RoutePaths.salonAccount => 13,
+    RoutePaths.rentalWorkspace => 14,
+    RoutePaths.rentalQueue => 15,
+    RoutePaths.rentalWardrobe => 16,
+    RoutePaths.rentalReviews => 17,
+    RoutePaths.rentalAccount => 18,
     _ => null,
   };
 }
@@ -611,6 +634,8 @@ class _SellerProductShell extends StatelessWidget {
     required this.onSelected,
     this.quickAction,
     this.onQuickAction,
+    this.brandIcon,
+    this.brandSubtitle,
   });
 
   final StatefulNavigationShell navigationShell;
@@ -619,6 +644,11 @@ class _SellerProductShell extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final RoleAction? quickAction;
   final VoidCallback? onQuickAction;
+
+  /// The business's own mark and name in the side rail; the boutique's when
+  /// null.
+  final IconData? brandIcon;
+  final String? brandSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -643,6 +673,8 @@ class _SellerProductShell extends StatelessWidget {
             Row(
               children: [
                 _SellerSideNavigation(
+                  brandIcon: brandIcon,
+                  brandSubtitle: brandSubtitle,
                   destinations: destinations,
                   selectedIndex: selectedIndex,
                   onSelected: onSelected,
@@ -678,7 +710,12 @@ class _SellerSideNavigation extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
+    this.brandIcon,
+    this.brandSubtitle,
   });
+
+  final IconData? brandIcon;
+  final String? brandSubtitle;
 
   final List<RoleNavigationItem> destinations;
   final int selectedIndex;
@@ -699,7 +736,7 @@ class _SellerSideNavigation extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SellerBrand(),
+              _SellerBrand(icon: brandIcon, subtitle: brandSubtitle),
               DsGaps.vXl,
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -751,7 +788,10 @@ class _SellerSideNavigation extends StatelessWidget {
 }
 
 class _SellerBrand extends StatelessWidget {
-  const _SellerBrand();
+  const _SellerBrand({this.icon, this.subtitle});
+
+  final IconData? icon;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -766,7 +806,7 @@ class _SellerBrand extends StatelessWidget {
             gradient: palette.headerGradient,
             borderRadius: DsRadius.borderMd,
           ),
-          child: const Icon(Icons.storefront_rounded, color: DsColors.onMedia),
+          child: Icon(icon ?? Icons.storefront_rounded, color: DsColors.onMedia),
         ),
         DsGaps.hSm,
         Expanded(
@@ -780,7 +820,7 @@ class _SellerBrand extends StatelessWidget {
               ),
               DsGaps.vXxxs,
               Text(
-                l10n.sellerCommandCentre,
+                subtitle ?? l10n.sellerCommandCentre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.dsText.caption.tint(palette.muted),

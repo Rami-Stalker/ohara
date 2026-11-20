@@ -233,8 +233,11 @@ export class SalonsService {
     // URL on somebody else's server sees the address of every woman who opens
     // the directory, and can be swapped after the fact. The two already on
     // the record are kept, so a salon saved before this rule re-saves as is.
-    const logoUrl = dto.logo_url?.trim() || null;
-    const coverUrl = dto.cover_url?.trim() || null;
+    // `undefined` keeps what is there; an empty string clears it.
+    const logoUrl =
+      dto.logo_url === undefined ? existing?.logoUrl ?? null : dto.logo_url.trim() || null;
+    const coverUrl =
+      dto.cover_url === undefined ? existing?.coverUrl ?? null : dto.cover_url.trim() || null;
     await this.media.assertOwnUploads(
       user.id,
       [logoUrl, coverUrl],
@@ -253,19 +256,25 @@ export class SalonsService {
       await this.assertMayPublish(user);
     }
 
+    // Optional fields follow one rule: absent means "leave it", an empty
+    // string means "clear it". Treating absent as empty is how the one-tap
+    // «انشري» — which sends only the name and address — used to wipe the
+    // tagline, the about text, the phone numbers and both photographs.
+    const optional = (value: string | undefined) =>
+      value === undefined ? undefined : value.trim() || null;
     const data = {
       name: dto.name.trim(),
-      tagline: dto.tagline?.trim() || null,
-      about: dto.about?.trim() || null,
+      tagline: optional(dto.tagline),
+      about: optional(dto.about),
       governorate: dto.governorate.trim(),
       city: dto.city.trim(),
-      district: dto.district?.trim() || null,
+      district: optional(dto.district),
       addressLine: dto.address_line.trim(),
-      landmark: dto.landmark?.trim() || null,
-      latitude: dto.latitude ?? null,
-      longitude: dto.longitude ?? null,
-      phone: dto.phone?.trim() || null,
-      whatsapp: dto.whatsapp?.trim() || null,
+      landmark: optional(dto.landmark),
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      phone: optional(dto.phone),
+      whatsapp: optional(dto.whatsapp),
       logoUrl,
       coverUrl,
       ...(dto.slot_minutes === undefined ? {} : { slotMinutes: dto.slot_minutes }),

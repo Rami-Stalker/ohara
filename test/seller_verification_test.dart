@@ -14,6 +14,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/errors/failure.dart';
 import 'package:ohara/core/localization/app_localizations.dart';
 import 'package:ohara/core/result/result.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/auth/domain/entities/auth_account.dart';
 import 'package:ohara/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_account_provider.dart';
@@ -197,6 +198,7 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<SellerVerification>> submitSellerVerification({
+    BusinessKind businessKind = BusinessKind.store,
     required String businessName,
     required String legalName,
     required String businessCategory,
