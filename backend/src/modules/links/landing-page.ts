@@ -56,7 +56,7 @@ export interface MessagePageOptions {
   noindex?: boolean;
 }
 
-const BRAND = {
+export const BRAND = {
   rose: '#E85A8A',
   roseDeep: '#D43E73',
   roseInk: '#8C2549',
@@ -78,7 +78,7 @@ const BRAND = {
  * and a browser tab showing a broken-document glyph beside a boutique's name is
  * the sort of small thing that reads as "this is not a real shop".
  */
-const FAVICON =
+export const FAVICON =
   "data:image/svg+xml," +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
@@ -424,7 +424,7 @@ function openAppScript(options: LandingPageOptions): string {
 })();`;
 }
 
-function styles(): string {
+export function styles(): string {
   return `
 :root {
   --rose: ${BRAND.rose};

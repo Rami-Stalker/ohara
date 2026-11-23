@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AppLinksService } from './app-links.service';
+import { LegalController } from './legal.controller';
 import { LinksController } from './links.controller';
+import { PoliciesModule } from '../policies/policies.module';
 import { SharePreviewService } from './share-preview.service';
 
 /**
@@ -15,7 +17,8 @@ import { SharePreviewService } from './share-preview.service';
  * else claimed.
  */
 @Module({
-  controllers: [LinksController],
+  imports: [PoliciesModule],
+  controllers: [LegalController, LinksController],
   providers: [SharePreviewService, AppLinksService],
   exports: [SharePreviewService],
 })

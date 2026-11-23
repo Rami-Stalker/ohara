@@ -346,6 +346,13 @@ export default () => ({
      * this, which is the only thing that works in that window.
      */
     scheme: process.env.APP_LINK_SCHEME ?? 'reem',
+    /**
+     * Where someone who can no longer open the app writes to ask for her
+     * account to be deleted. Shown on the public `/delete-account` page, which
+     * Google Play requires every app with accounts to link from its listing.
+     * Optional: without it the page still explains the in-app route.
+     */
+    supportEmail: (process.env.SUPPORT_EMAIL ?? '').trim(),
     android: {
       packageName: process.env.ANDROID_PACKAGE_NAME ?? 'shop.reem.app',
       /**
