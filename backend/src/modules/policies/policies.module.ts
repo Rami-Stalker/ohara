@@ -5,6 +5,7 @@ import { PoliciesController } from './policies.controller';
 import { PoliciesService } from './policies.service';
 import { PolicyAdminController } from './policy-admin.controller';
 import { PolicyAdminService } from './policy-admin.service';
+import { PolicyPagesController } from './policy-pages.controller';
 import { PolicyBootstrap } from './policy.bootstrap';
 
 /**
@@ -19,7 +20,7 @@ import { PolicyBootstrap } from './policy.bootstrap';
  */
 @Module({
   imports: [PrismaModule],
-  controllers: [PoliciesController, PolicyAdminController],
+  controllers: [PoliciesController, PolicyAdminController, PolicyPagesController],
   providers: [PoliciesService, PolicyAdminService, PolicyBootstrap],
   exports: [PoliciesService],
 })
