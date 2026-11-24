@@ -35,11 +35,21 @@ test('a conversion that matches its rate is accepted', () => {
   );
 });
 
-test('rounding to the nearest 1000 SYP is within tolerance', () => {
+test('rounding to the nearest charging step is within tolerance', () => {
   // Q48 rounds what is charged, so the exact arithmetic almost never matches.
-  // $100.03 at 15,000 is 1,500,450 — charged as 1,500,000.
+  // $100.03 at 150 (the new pound) is 15,004.5 — charged as 15,000.
   assert.doesNotThrow(() =>
-    service.assertRateReconciles(usd('100.03'), syp('1500000'), rate('15000')),
+    service.assertRateReconciles(usd('100.03'), syp('15000'), rate('150')),
+  );
+});
+
+test('the default tolerance follows the SYP rounding step, not the old scale', () => {
+  // Five hundred pounds of slack was half a step when the step was a thousand
+  // old pounds. Since the redenomination the step is ten, and a conversion
+  // that is off by hundreds is no longer rounding.
+  assert.throws(
+    () => service.assertRateReconciles(usd('100'), syp('15400'), rate('150')),
+    /does not reconcile/,
   );
 });
 

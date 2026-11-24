@@ -1,6 +1,64 @@
 # Node.js Backend API Contract
 
-Base URL: `/api/v1` (configurable via `AppEnv.baseUrl`)
+Base URL: `<host>/v1` — `AppEnv.apiBaseUrl` in the app (`AppEnv.baseUrl` +
+`/v1`). With `API_PREFIX` set on the server it is `<host>/<prefix>/v1`. Paths
+below are written without the version.
+
+## Versioning
+
+Every route is served at **both** `/v1/<path>` and the bare `/<path>`
+(`backend/src/common/versioning/api-versioning.ts`).
+
+- **The bare path is a compatibility promise.** Builds shipped before
+  versioning call it, and it answers exactly as `/v1` does. New builds call
+  `/v1` (the Flutter client does as of this change).
+- **A shipped version never changes shape.** A breaking change — a field
+  removed, renamed or retyped, a status code changed, a list turned into a
+  page — ships as a new handler under `@Version('2')`. `/v2/<path>` gets the
+  new shape; `/v1/<path>` and the bare path keep the old one. Adding a field
+  is not breaking and needs no new version.
+- **Retiring a version** is decided from traffic, not from a calendar:
+  `GET /health/api-versions` (super admin / admin) counts requests per version
+  since the process started, and only requests that reached a handler —
+  health probes, media downloads and unknown paths are not counted. The bare
+  paths can be withdrawn once that count for `unversioned` has been at zero
+  through a full release cycle; a version likewise. `GET /health/version`
+  publishes `api.current` and `api.supported` to anyone.
+- **Not versioned:** stored media URLs (`/media/files/...`, mounted outside
+  the API so saved URLs never break), the chat WebSocket (`/ws/chats`), and
+  links meant for a browser (share pages, the driver link).
+- **Code that reasons about paths** — permissions, required idempotency keys,
+  audit categories — must compare `canonicalPath(...)`, which strips the
+  prefix and the version. Comparing the raw path made `/v1` deny every shop
+  team member and let a client skip a required idempotency key.
+
+### Minimum app version
+
+Every request from the app carries `X-App-Version` (its real version, read
+with `package_info_plus` at startup) and `X-App-Platform` (`android`, `ios`,
+`web`, …). With `MIN_APP_VERSION` set, an older build is answered **426**,
+before rate limiting or authentication can answer it with something it would
+misread:
+
+```json
+{ "statusCode": 426, "error": "Upgrade Required", "code": "UPGRADE_REQUIRED",
+  "message": "…", "details": { "min_version": "1.2.0", "store_url": "https://…" } }
+```
+
+The app covers itself with an update screen (`UpdateRequiredGate`), with a
+button to `APP_STORE_URL_ANDROID` / `APP_STORE_URL_IOS` for its platform (only
+`https` links are opened). Versions compare numerically (`1.10.0` is newer
+than `1.9.0`); a build suffix (`+7`) is ignored.
+
+Deliberately not refused: requests with no version header (every build from
+before the header existed, and anything that is not the app — for those
+builds the lever is retiring the bare paths), a header that is not a
+version, and `/health`. `MIN_APP_VERSION` unset enforces nothing; set to
+something that is not a version, the server refuses to start.
+`GET /health/version` publishes `api.min_app_version`.
+
+**To retire a build:** ship the new version, wait until it is in the
+stores, then set `MIN_APP_VERSION` to it and restart.
 
 All JSON fields use **snake_case**. Authenticated routes expect:
 

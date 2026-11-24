@@ -14,7 +14,7 @@ import {
   Prisma,
 } from '@prisma/client';
 
-import { Money } from '../../common/money';
+import { Money, SYP_ROUNDING, roundingStepOf } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
 import { definitionOf, isDebitNormal } from './chart-of-accounts';
 
@@ -26,13 +26,19 @@ export const PLATFORM_OWNER_KEY = 'platform';
 /**
  * How far a converted amount may sit from the arithmetic, per currency.
  *
- * SYP is charged rounded to the nearest 1000 (Q48), so half a step either way
- * is the most an honest conversion can differ by. USD carries cents, so its
- * tolerance is one.
+ * Half of one charging step either way is the most an honest conversion can
+ * differ by. SYP is charged in steps of `SYP_ROUNDING` (Q48, at the
+ * post-redenomination scale), so its tolerance follows that policy rather than
+ * a number written down when the step was a thousand old pounds — a fixed
+ * `500` let a conversion drift fifty times further than any rounding could
+ * explain once two zeros were dropped. USD carries cents, so its tolerance is
+ * one cent.
  */
 const DEFAULT_CONVERSION_TOLERANCE: Readonly<Record<Currency, string>> =
   Object.freeze({
-    [Currency.SYP]: '500',
+    [Currency.SYP]: new Decimal(roundingStepOf(SYP_ROUNDING) ?? 0)
+      .dividedBy(2)
+      .toString(),
     [Currency.USD]: '0.01',
   });
 
@@ -202,13 +208,32 @@ export class LedgerService {
     });
 
     // Move the cached balances in the same transaction as the lines.
+    //
+    // One update per account, in a fixed order. Two entries touching the same
+    // pair of accounts in opposite line order — a settlement and a refund on
+    // one seller, say — would otherwise each lock one row and wait on the
+    // other's, and Postgres would kill one of them as a deadlock. Netting the
+    // lines first also turns a three-line entry on one account into a single
+    // row write.
+    const deltas = new Map<string, { account: LedgerAccount; delta: Money }>();
     for (const line of input.lines) {
       const account = accounts.get(
         this.accountKey(line.account, line.amount.currency),
       )!;
       const delta = this.signedDelta(account, line.direction, line.amount);
+      const current = deltas.get(account.id);
+      deltas.set(account.id, {
+        account,
+        delta: current ? current.delta.plus(delta) : delta,
+      });
+    }
+    const ordered = [...deltas.entries()].sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
+    for (const [accountId, { delta }] of ordered) {
+      if (delta.isZero()) continue;
       await tx.ledgerAccount.update({
-        where: { id: account.id },
+        where: { id: accountId },
         data: { balance: { increment: delta.toPrisma() } },
       });
     }
@@ -503,30 +528,36 @@ export class LedgerService {
       _sum: { amount: true },
     });
 
+    // Indexed once: a `find` per account over every group was quadratic in
+    // the number of accounts, and every customer wallet and seller payable is
+    // an account — the finance console read the whole chart that way on each
+    // load.
+    const totals = new Map<string, { debit: Prisma.Decimal; credit: Prisma.Decimal }>();
+    for (const sum of sums) {
+      const entry =
+        totals.get(sum.accountId) ?? { debit: new Decimal(0), credit: new Decimal(0) };
+      const amount = sum._sum.amount ?? new Decimal(0);
+      if (sum.direction === LedgerDirection.DEBIT) entry.debit = entry.debit.plus(amount);
+      else entry.credit = entry.credit.plus(amount);
+      totals.set(sum.accountId, entry);
+    }
+
     const rows: TrialBalanceRow[] = accounts.map((account) => {
-      const debit = Money.of(
-        sums.find(
-          (s) =>
-            s.accountId === account.id && s.direction === LedgerDirection.DEBIT,
-        )?._sum.amount ?? 0,
-        currency,
-      );
-      const credit = Money.of(
-        sums.find(
-          (s) =>
-            s.accountId === account.id && s.direction === LedgerDirection.CREDIT,
-        )?._sum.amount ?? 0,
-        currency,
-      );
+      const sides = totals.get(account.id);
+      const debit = Money.of(sides?.debit ?? 0, currency);
+      const credit = Money.of(sides?.credit ?? 0, currency);
       return {
         accountId: account.id,
         code: account.code,
         kind: account.kind,
-        ownerId: account.ownerId,
+        ownerId: account.ownerId ?? account.courierId,
         label: definitionOf(account.code).label,
         debit,
         credit,
         balance: Money.of(account.balance, currency),
+        derived: isDebitNormal(account.kind)
+          ? debit.minus(credit)
+          : credit.minus(debit),
       };
     });
 
@@ -806,7 +837,10 @@ export interface TrialBalanceRow {
   label: string;
   debit: Money;
   credit: Money;
+  /** The cached balance, as `LedgerAccount.balance` holds it. */
   balance: Money;
+  /** The balance re-derived from the account's own lines. */
+  derived: Money;
 }
 
 export interface TrialBalance {

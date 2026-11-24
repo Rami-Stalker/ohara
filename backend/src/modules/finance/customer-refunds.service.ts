@@ -272,6 +272,7 @@ export class CustomerRefundsService {
             refund,
             Money.of(parcel.sellerNet, currency),
             Money.of(parcel.commissionBase, currency),
+            goods,
           ),
           metadata: {
             seller_order_id: sellerOrderId,
@@ -409,6 +410,7 @@ export class CustomerRefundsService {
     refund: Money,
     sellerNet: Money,
     commissionBase: Money,
+    customerPaid: Money,
   ): PostingLine[] {
     const lines: PostingLine[] = [
       {
@@ -455,9 +457,25 @@ export class CustomerRefundsService {
         });
       }
 
+      // A platform-funded coupon put the base above what she paid, and
+      // settlement booked the gap as promotion expense. Unwinding the sale
+      // unwinds that too — without it the debits outweighed the refund and
+      // the entry could not balance.
+      const promotion = commissionBase
+        .minus(customerPaid)
+        .clampMin(Money.zero(refund.currency));
+      if (!promotion.isZero()) {
+        lines.push({
+          account: { code: LedgerAccountCode.PLATFORM_PROMOTION_EXPENSE },
+          direction: LedgerDirection.CREDIT,
+          amount: promotion,
+          memo: 'Platform-funded coupon on a cancelled sale',
+        });
+      }
+
       // Whatever the two shares do not cover is the delivery fee, which the
       // platform took as revenue and now gives back.
-      const covered = sellerNet.plus(platformShare);
+      const covered = sellerNet.plus(platformShare).minus(promotion);
       const shipping = refund.minus(covered);
       if (!shipping.isZero() && !shipping.isNegative()) {
         lines.push({

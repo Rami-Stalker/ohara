@@ -11,6 +11,7 @@ import { Observable, catchError, tap, throwError } from 'rxjs';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../decorators/current-user.decorator';
+import { canonicalPath } from '../versioning/api-versioning';
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -126,7 +127,9 @@ export class AdminAuditInterceptor implements NestInterceptor {
     severity: AuditSeverity,
   ): Promise<void> {
     try {
-      const route = request.route?.path ?? request.path;
+      // Filed by the route itself, not by the path it arrived on — `/v1/admin/…`
+      // would otherwise be filed under a category called «v1».
+      const route = canonicalPath(request.route?.path ?? request.path);
       const target = this.targetOf(request, route);
 
       await this.prisma.auditLog.create({

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  PaymentMethodType,
   PaymentStatus,
   PrismaClient,
   SellerOrderStatus,
@@ -123,7 +124,16 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
   });
 }
 
-/** An order whose every parcel sits in [status], paid or not. */
+/**
+ * An order whose every parcel sits in [status], paid or not.
+ *
+ * "Paid" means paid in advance. A cash-on-delivery order marked paid but
+ * never settled has nothing on the books to give back — the refund service
+ * deliberately leaves it for reconciliation — so it cannot stand in for one
+ * whose money is waiting. The pick is ordered: "the first match" without an
+ * order drifted from row to row as other runs updated the table, and landed
+ * on exactly that cash order.
+ */
 async function anOrderAllIn(
   db: PrismaService,
   status: SellerOrderStatus,
@@ -132,8 +142,16 @@ async function anOrderAllIn(
   const order = await db.order.findFirst({
     where: {
       sellerOrders: { some: { status }, every: { status } },
-      payment: { status: paid ? PaymentStatus.PAID : { not: PaymentStatus.PAID } },
+      payment: paid
+        ? {
+            status: PaymentStatus.PAID,
+            method: {
+              notIn: [PaymentMethodType.COD, PaymentMethodType.COURIER_COLLECT],
+            },
+          }
+        : { status: { not: PaymentStatus.PAID } },
     },
+    orderBy: { createdAt: 'asc' },
     select: { id: true, sellerOrders: { select: { id: true, sellerId: true } } },
   });
   assert.ok(order, `the seeded shop has no ${paid ? 'paid' : 'unpaid'} order all ${status}`);

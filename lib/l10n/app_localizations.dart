@@ -4322,6 +4322,12 @@ abstract class AppLocalizations {
   /// **'Discrepancy'**
   String get financeDiscrepancy;
 
+  /// Account label: delivery fees the platform owes carriers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to carriers'**
+  String get financeCourierPayable;
+
   /// Account label.
   ///
   /// In en, this message translates to:
@@ -20366,6 +20372,132 @@ abstract class AppLocalizations {
   /// **'Stock held until {date}'**
   String financeTransferExpires(String date);
 
+  /// Finance console - section title for delivery fees owed to carriers
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier payables'**
+  String get financeCarrierPayables;
+
+  /// Finance console - no carrier payables
+  ///
+  /// In en, this message translates to:
+  /// **'No carrier is owed delivery fees right now.'**
+  String get financeCarrierPayablesEmpty;
+
+  /// Finance console - carrier payables failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load carrier payables. Refresh to try again.'**
+  String get financeCarrierPayablesError;
+
+  /// Finance console - delivery fees owed to a carrier
+  ///
+  /// In en, this message translates to:
+  /// **'Fees owed'**
+  String get financeCarrierFeesOwed;
+
+  /// Finance console - cash-on-delivery money a carrier holds for the platform
+  ///
+  /// In en, this message translates to:
+  /// **'Our cash it holds'**
+  String get financeCarrierCashHeld;
+
+  /// Finance console - net position when the carrier owes the platform
+  ///
+  /// In en, this message translates to:
+  /// **'After netting, the carrier owes us {amount}'**
+  String financeCarrierOwesUs(String amount);
+
+  /// Finance console - net position when the platform owes the carrier
+  ///
+  /// In en, this message translates to:
+  /// **'After netting, we owe the carrier {amount}'**
+  String financeCarrierWeOwe(String amount);
+
+  /// Finance console - button to pay a carrier
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get financeCarrierPay;
+
+  /// Finance console - pay carrier dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name}'**
+  String financeCarrierPayTitle(String name);
+
+  /// Finance console - pay carrier amount field
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get financeCarrierPayAmount;
+
+  /// Finance console - pay carrier from platform cash
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer or cash'**
+  String get financeCarrierPayMethodCash;
+
+  /// Finance console - carrier keeps its fee out of cash it collected
+  ///
+  /// In en, this message translates to:
+  /// **'Keep from collected cash'**
+  String get financeCarrierPayMethodOffset;
+
+  /// Finance console - explains paying a carrier in cash
+  ///
+  /// In en, this message translates to:
+  /// **'The platform sends this amount to the carrier.'**
+  String get financeCarrierPayCashHint;
+
+  /// Finance console - explains offsetting a carrier fee against collected cash
+  ///
+  /// In en, this message translates to:
+  /// **'The carrier keeps this amount out of the cash-on-delivery money it holds for us. Nothing leaves the bank.'**
+  String get financeCarrierPayOffsetHint;
+
+  /// Finance console - reference for a carrier payment
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer or receipt number'**
+  String get financeCarrierPayReference;
+
+  /// Finance console - optional note on a carrier payment
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get financeCarrierPayNote;
+
+  /// Finance console - invalid carrier payment amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get financeCarrierPayInvalidAmount;
+
+  /// Finance console - carrier payment above the allowed maximum
+  ///
+  /// In en, this message translates to:
+  /// **'No more than {amount}.'**
+  String financeCarrierPayTooMuch(String amount);
+
+  /// Finance console - missing carrier payment reference
+  ///
+  /// In en, this message translates to:
+  /// **'The reference is required.'**
+  String get financeCarrierPayNeedsReference;
+
+  /// Finance console - confirm a carrier payment
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get financeCarrierPaySubmit;
+
+  /// Finance console - carrier payment succeeded
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded.'**
+  String get financeCarrierPaid;
+
   /// Title of the reverse-SMS step, where she sends the code instead of receiving one
   ///
   /// In en, this message translates to:
@@ -28266,6 +28398,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t confirm it\'s you'**
   String get appLockFailed;
+
+  /// Full-screen notice when the server no longer serves this app version
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get appUpdateRequiredTitle;
+
+  /// Explains that the app must be updated to continue
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Ohara no longer works. Update it to carry on — your account, basket and orders are waiting for you.'**
+  String get appUpdateRequiredBody;
+
+  /// Minimum app version the server accepts
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} or newer is needed.'**
+  String appUpdateRequiredVersion(String version);
+
+  /// Opens the store page to update the app
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateRequiredButton;
+
+  /// Shown when no store link is available, or it could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Update Ohara from the store you installed it from.'**
+  String get appUpdateRequiredNoStore;
+
+  /// Dismisses the update notice so the next request asks the server again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appUpdateRequiredRetry;
 
   /// No description provided for @rateApp.
   ///

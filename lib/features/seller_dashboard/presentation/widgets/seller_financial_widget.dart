@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
-import 'package:ohara/features/commissions/presentation/providers/commission_provider.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_format.dart';
+import 'package:ohara/features/seller_earnings/presentation/providers/seller_earnings_provider.dart';
 
 /// The payout card: what she can take out today, and what the platform has
 /// already paid, kept and is still holding.
@@ -37,23 +37,17 @@ class SellerFinancialWidget extends ConsumerWidget {
 
     final store = state.data?.storeInfo;
     if (store == null) return const SizedBox.shrink();
-    final earnings = ref.watch(sellerCommissionEarningsProvider);
-    final withdrawable = earnings.maybeWhen(
-      data: (data) => data.availableNet,
-      orElse: () => store.withdrawableBalance,
-    );
-    final paid = earnings.maybeWhen(
-      data: (data) => data.lifetimePaid,
-      orElse: () => state.data!.revenue.thisYear,
-    );
-    final fees = earnings.maybeWhen(
-      data: (data) {
-        final earned = data.totals['earned'];
-        return ((earned?.commission ?? 0) + (earned?.platformFees ?? 0))
-            .toDouble();
-      },
-      orElse: () => 0.0,
-    );
+    // The same ledger-backed statement the earnings screen reads. This card
+    // used to parse the old commission summary, whose shape the server no
+    // longer sends: the parse threw, and the card quietly fell back to this
+    // year's *revenue* under the label «تم صرفه», and to zero fees and zero
+    // pending. Every figure here is now the one on her statement.
+    final earnings = ref.watch(sellerEarningsSummaryProvider).value;
+    final withdrawable =
+        earnings?.availableForPayout.format() ?? store.withdrawableBalance.sypFull;
+    final paid = earnings?.lifetimePaid.formatCompact() ?? '—';
+    final fees = earnings?.lifetimeCommission.formatCompact() ?? '—';
+    final pending = earnings?.inPayoutRequests.formatCompact() ?? '—';
 
     return Padding(
           padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
@@ -129,7 +123,7 @@ class SellerFinancialWidget extends ConsumerWidget {
                             fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
-                              withdrawable.sypFull,
+                              withdrawable,
                               maxLines: 1,
                               style: context.dsText.pageTitle.bold.tint(DsColors.onMedia).copyWith(height: 1.1),
                             ),
@@ -162,22 +156,17 @@ class SellerFinancialWidget extends ConsumerWidget {
                   children: [
                     _FinStat(
                       label: l10n.sellerPaidOut,
-                      value: paid.sypCompact,
+                      value: paid,
                     ),
                     const _FDivider(),
                     _FinStat(
                       label: l10n.sellerFees,
-                      value: fees.sypCompact,
+                      value: fees,
                     ),
                     const _FDivider(),
                     _FinStat(
                       label: l10n.sellerPendingPayout,
-                      value: earnings
-                          .maybeWhen(
-                            data: (data) => data.pendingNet,
-                            orElse: () => 0.0,
-                          )
-                          .sypCompact,
+                      value: pending,
                     ),
                   ],
                 ),

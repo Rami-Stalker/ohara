@@ -31,7 +31,8 @@ interface ProductBucket {
   brandId: string | null;
   impressions: number;
   views: number;
-  viewerIds: Set<string>;
+  /** Distinct signed-in viewers, counted by the database. */
+  viewers: number;
   searchHits: number;
   searchClicks: number;
   cartAdds: number;
@@ -105,9 +106,22 @@ interface AttributeBucket {
  * repeat.
  *
  * Privacy is enforced at this boundary and nowhere else, because this is the
- * last point at which the engine can see a person at all. `viewerIds` is a Set
- * that lives for the length of one day's roll-up and is written out as a count
- * — and as a zero when that count is below `K_ANONYMITY`.
+ * last point at which the engine can see a person at all. Distinct viewers are
+ * counted by the database (`count(DISTINCT user_id)`), so no identity reaches
+ * this process, and the count is written as a zero when it is below
+ * `K_ANONYMITY`.
+ *
+ * **The day is aggregated where the data lives.** The event stream is the
+ * largest table in the system. Every pass over it used to load the whole day
+ * — every row and its JSON metadata — into this process and count it in a
+ * loop, and Prisma's `distinct` did the same while looking like SQL (it is
+ * applied in Prisma's engine, not in Postgres). Memory and time grew with
+ * traffic until the nightly job fell over. Each pass is now one grouped query
+ * that returns a row per product, per type or per search term, so what crosses
+ * the wire grows with the catalogue, not with the number of clicks. Order and
+ * return lines are still read row by row: they grow with orders, which are
+ * orders of magnitude fewer than events, and their netting rules are clearer
+ * in code.
  */
 @Injectable()
 export class SignalCollectorService {
@@ -170,7 +184,7 @@ export class SignalCollectorService {
       string,
       { categoryId: string; brandId: string | null; title: string }
     >();
-    const ensure = async (productId: string): Promise<ProductBucket | null> => {
+    const ensure = (productId: string): ProductBucket | null => {
       const existing = products.get(productId);
       if (existing) return existing;
       const meta = catalogue.get(productId);
@@ -180,20 +194,13 @@ export class SignalCollectorService {
       return bucket;
     };
 
-    // ── Gather the ids that saw activity, then load their metadata once ──
-    const touched = await this.touchedProductIds(start, end);
-    if (touched.size > 0) {
-      const rows = await this.prisma.product.findMany({
-        where: { id: { in: [...touched] } },
-        select: { id: true, categoryId: true, brandId: true, title: true },
+    // ── Every product that saw activity, with its catalogue facts, at once ──
+    for (const row of await this.touchedProducts(start, end)) {
+      catalogue.set(row.id, {
+        categoryId: row.category_id,
+        brandId: row.brand_id,
+        title: row.title,
       });
-      for (const row of rows) {
-        catalogue.set(row.id, {
-          categoryId: row.categoryId,
-          brandId: row.brandId,
-          title: row.title,
-        });
-      }
     }
 
     await this.collectAnalytics(start, end, ensure);
@@ -216,66 +223,59 @@ export class SignalCollectorService {
 
   // ── Which products moved at all today ──────────────────────────────────
 
-  private async touchedProductIds(start: Date, end: Date): Promise<Set<string>> {
-    const ids = new Set<string>();
-    const add = (rows: Array<{ productId: string | null }>): void => {
-      for (const row of rows) if (row.productId) ids.add(row.productId);
-    };
-
-    const [events, favourites, wishlist, cart, reviews, items] =
-      await Promise.all([
-        this.prisma.analyticsEvent.findMany({
-          where: { occurredAt: { gte: start, lt: end }, productId: { not: null } },
-          select: { productId: true },
-          distinct: ['productId'],
-        }),
-        this.prisma.favorite.findMany({
-          where: { createdAt: { gte: start, lt: end } },
-          select: { productId: true },
-          distinct: ['productId'],
-        }),
-        this.prisma.wishlistCollectionItem.findMany({
-          where: { createdAt: { gte: start, lt: end }, productId: { not: null } },
-          select: { productId: true },
-          distinct: ['productId'],
-        }),
-        this.prisma.cartItem.findMany({
-          where: { createdAt: { gte: start, lt: end } },
-          select: { offer: { select: { productId: true } } },
-        }),
-        this.prisma.productReview.findMany({
-          where: { createdAt: { gte: start, lt: end } },
-          select: { productId: true },
-          distinct: ['productId'],
-        }),
-        this.prisma.orderItem.findMany({
-          where: { sellerOrder: { createdAt: { gte: start, lt: end } } },
-          select: { productId: true },
-          distinct: ['productId'],
-        }),
-      ]);
-
-    add(events);
-    add(favourites);
-    add(wishlist);
-    add(reviews);
-    add(items);
-    for (const row of cart) ids.add(row.offer.productId);
-
-    // A search event names its results in `metadata.product_ids`; those
-    // products were exposed even if nobody touched them afterwards.
-    const searches = await this.prisma.analyticsEvent.findMany({
-      where: {
-        occurredAt: { gte: start, lt: end },
-        type: AnalyticsEventType.PRODUCT_SEARCH,
-      },
-      select: { metadata: true },
-    });
-    for (const row of searches) {
-      for (const id of productIdsFromMetadata(row.metadata)) ids.add(id);
-    }
-
-    return ids;
+  /**
+   * Every product any source touched in the window, joined to the catalogue.
+   *
+   * One query: the union is de-duplicated by Postgres, and only rows that are
+   * real products come back, so an id a client wrote into a search event's
+   * metadata that names nothing is dropped here rather than failing a uuid cast
+   * later. Search results count as a touch — those products were exposed even
+   * if nobody clicked them afterwards.
+   */
+  private touchedProducts(
+    start: Date,
+    end: Date,
+  ): Promise<
+    Array<{ id: string; category_id: string; brand_id: string | null; title: string }>
+  > {
+    return this.prisma.$queryRaw`
+      WITH touched AS (
+        SELECT product_id::text AS id FROM analytics_events
+         WHERE occurred_at >= ${start} AND occurred_at < ${end}
+           AND product_id IS NOT NULL
+        UNION
+        SELECT element #>> '{}' FROM analytics_events e
+         CROSS JOIN LATERAL jsonb_array_elements(
+           CASE WHEN jsonb_typeof(e.metadata -> 'product_ids') = 'array'
+                THEN e.metadata -> 'product_ids' ELSE '[]'::jsonb END
+         ) AS element
+         WHERE e.occurred_at >= ${start} AND e.occurred_at < ${end}
+           AND e.type = 'PRODUCT_SEARCH'
+           AND jsonb_typeof(element) = 'string'
+        UNION
+        SELECT product_id::text FROM favorites
+         WHERE created_at >= ${start} AND created_at < ${end}
+        UNION
+        SELECT product_id::text FROM wishlist_collection_items
+         WHERE created_at >= ${start} AND created_at < ${end}
+           AND product_id IS NOT NULL
+        UNION
+        SELECT o.product_id::text FROM cart_items c
+          JOIN seller_offers o ON o.id = c.offer_id
+         WHERE c.created_at >= ${start} AND c.created_at < ${end}
+        UNION
+        SELECT product_id::text FROM product_reviews
+         WHERE created_at >= ${start} AND created_at < ${end}
+        UNION
+        SELECT i.product_id::text FROM order_items i
+          JOIN seller_orders so ON so.id = i.seller_order_id
+         WHERE so.created_at >= ${start} AND so.created_at < ${end}
+           AND i.product_id IS NOT NULL
+      )
+      SELECT p.id::text AS id, p.category_id::text AS category_id,
+             p.brand_id::text AS brand_id, p.title
+        FROM products p
+        JOIN touched t ON t.id = p.id::text`;
   }
 
   // ── Attention, from the analytics stream ───────────────────────────────
@@ -283,65 +283,82 @@ export class SignalCollectorService {
   private async collectAnalytics(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
   ): Promise<void> {
-    const events = await this.prisma.analyticsEvent.findMany({
-      where: { occurredAt: { gte: start, lt: end } },
-      select: { type: true, productId: true, userId: true, metadata: true },
-    });
+    // One row per product and event type. `users` is only read for views: it
+    // is the distinct signed-in viewers, counted in Postgres so no identity
+    // ever reaches this process.
+    const counts = await this.prisma.$queryRaw<
+      Array<{ product_id: string; type: AnalyticsEventType; events: number; users: number }>
+    >`
+      SELECT product_id::text AS product_id, type::text AS type,
+             count(*)::int AS events, count(DISTINCT user_id)::int AS users
+        FROM analytics_events
+       WHERE occurred_at >= ${start} AND occurred_at < ${end}
+         AND product_id IS NOT NULL
+         AND type <> 'PRODUCT_SEARCH'
+       GROUP BY product_id, type`;
 
-    for (const event of events) {
-      if (event.type === AnalyticsEventType.PRODUCT_SEARCH) {
-        // One event per search, listing the products it surfaced.
-        for (const id of productIdsFromMetadata(event.metadata)) {
-          const bucket = await ensure(id);
-          if (bucket) bucket.searchHits += 1;
-        }
-        continue;
-      }
-
-      if (!event.productId) continue;
-      const bucket = await ensure(event.productId);
+    for (const row of counts) {
+      const bucket = ensure(row.product_id);
       if (!bucket) continue;
 
-      switch (event.type) {
+      switch (row.type) {
         case AnalyticsEventType.PRODUCT_VIEW:
-          bucket.views += 1;
-          // The only place an identity is read, and it never leaves this Set.
-          if (event.userId) bucket.viewerIds.add(event.userId);
+          bucket.views += row.events;
+          bucket.viewers += row.users;
           break;
         case AnalyticsEventType.PRODUCT_IMPRESSION:
-          bucket.impressions += 1;
+          bucket.impressions += row.events;
           break;
         case AnalyticsEventType.SEARCH_RESULT_CLICK:
-          bucket.searchClicks += 1;
+          bucket.searchClicks += row.events;
           break;
         case AnalyticsEventType.CART_ADD:
-          bucket.cartAdds += 1;
+          bucket.cartAdds += row.events;
           break;
         case AnalyticsEventType.CART_REMOVE:
-          bucket.cartRemovals += 1;
+          bucket.cartRemovals += row.events;
           break;
         case AnalyticsEventType.CART_ABANDONED:
-          bucket.cartAbandons += 1;
+          bucket.cartAbandons += row.events;
           break;
         case AnalyticsEventType.CHECKOUT_START:
-          bucket.checkouts += 1;
+          bucket.checkouts += row.events;
           break;
         case AnalyticsEventType.PRODUCT_SHARE:
-          bucket.shares += 1;
+          bucket.shares += row.events;
           break;
         case AnalyticsEventType.PRODUCT_FAVORITE:
-          // Counted from the `favorites` table instead — see below. Recorded
-          // here only so an un-favourite can be netted off it.
+          // Counted from the `favorites` table instead — see below.
           break;
         case AnalyticsEventType.STORY_VIEW:
         case AnalyticsEventType.POST_ENGAGEMENT:
-          bucket.contentEngagements += 1;
+          bucket.contentEngagements += row.events;
           break;
         default:
           break;
       }
+    }
+
+    // A search names the products it surfaced in `metadata.product_ids`; each
+    // listing is one hit, counted per element as the list stands.
+    const hits = await this.prisma.$queryRaw<
+      Array<{ product_id: string; hits: number }>
+    >`
+      SELECT element #>> '{}' AS product_id, count(*)::int AS hits
+        FROM analytics_events e
+       CROSS JOIN LATERAL jsonb_array_elements(
+         CASE WHEN jsonb_typeof(e.metadata -> 'product_ids') = 'array'
+              THEN e.metadata -> 'product_ids' ELSE '[]'::jsonb END
+       ) AS element
+       WHERE e.occurred_at >= ${start} AND e.occurred_at < ${end}
+         AND e.type = 'PRODUCT_SEARCH'
+         AND jsonb_typeof(element) = 'string'
+       GROUP BY 1`;
+    for (const row of hits) {
+      const bucket = ensure(row.product_id);
+      if (bucket) bucket.searchHits += row.hits;
     }
   }
 
@@ -350,7 +367,7 @@ export class SignalCollectorService {
   private async collectFavourites(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
   ): Promise<void> {
     const rows = await this.prisma.favorite.groupBy({
       by: ['productId'],
@@ -358,7 +375,7 @@ export class SignalCollectorService {
       _count: { _all: true },
     });
     for (const row of rows) {
-      const bucket = await ensure(row.productId);
+      const bucket = ensure(row.productId);
       if (bucket) bucket.favorites += row._count._all;
     }
   }
@@ -366,7 +383,7 @@ export class SignalCollectorService {
   private async collectWishlist(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
   ): Promise<void> {
     const rows = await this.prisma.wishlistCollectionItem.groupBy({
       by: ['productId'],
@@ -375,7 +392,7 @@ export class SignalCollectorService {
     });
     for (const row of rows) {
       if (!row.productId) continue;
-      const bucket = await ensure(row.productId);
+      const bucket = ensure(row.productId);
       if (bucket) bucket.wishlistAdds += row._count._all;
     }
   }
@@ -393,27 +410,26 @@ export class SignalCollectorService {
   private async collectCartFloor(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
   ): Promise<void> {
-    const rows = await this.prisma.cartItem.findMany({
-      where: { createdAt: { gte: start, lt: end } },
-      select: { offer: { select: { productId: true, sellerId: true } } },
-    });
-    const floor = new Map<string, number>();
-    for (const row of rows) {
-      const id = row.offer.productId;
-      floor.set(id, (floor.get(id) ?? 0) + 1);
-    }
-    for (const [productId, count] of floor) {
-      const bucket = await ensure(productId);
-      if (bucket) bucket.cartAdds = Math.max(bucket.cartAdds, count);
+    const floor = await this.prisma.$queryRaw<
+      Array<{ product_id: string; adds: number }>
+    >`
+      SELECT o.product_id::text AS product_id, count(*)::int AS adds
+        FROM cart_items c
+        JOIN seller_offers o ON o.id = c.offer_id
+       WHERE c.created_at >= ${start} AND c.created_at < ${end}
+       GROUP BY o.product_id`;
+    for (const row of floor) {
+      const bucket = ensure(row.product_id);
+      if (bucket) bucket.cartAdds = Math.max(bucket.cartAdds, row.adds);
     }
   }
 
   private async collectReviews(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
   ): Promise<void> {
     const rows = await this.prisma.productReview.groupBy({
       by: ['productId'],
@@ -426,7 +442,7 @@ export class SignalCollectorService {
       _sum: { rating: true },
     });
     for (const row of rows) {
-      const bucket = await ensure(row.productId);
+      const bucket = ensure(row.productId);
       if (!bucket) continue;
       bucket.reviews += row._count._all;
       bucket.ratingSum += row._sum.rating ?? 0;
@@ -447,7 +463,7 @@ export class SignalCollectorService {
   private async collectCommerce(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
     sellers: Map<string, SellerBucket>,
     catalogue: Map<string, { categoryId: string; brandId: string | null }>,
   ): Promise<void> {
@@ -479,7 +495,7 @@ export class SignalCollectorService {
     const seenOrders = new Map<string, Set<string>>();
     for (const item of items) {
       if (!item.productId) continue;
-      const bucket = await ensure(item.productId);
+      const bucket = ensure(item.productId);
       if (!bucket) continue;
 
       const status = item.sellerOrder.status;
@@ -521,7 +537,7 @@ export class SignalCollectorService {
   private async collectReturns(
     start: Date,
     end: Date,
-    ensure: (productId: string) => Promise<ProductBucket | null>,
+    ensure: (productId: string) => ProductBucket | null,
     sellers: Map<string, SellerBucket>,
     catalogue: Map<string, { categoryId: string }>,
   ): Promise<void> {
@@ -540,7 +556,7 @@ export class SignalCollectorService {
     for (const row of rows) {
       const productId = row.orderItem.productId;
       if (!productId) continue;
-      const bucket = await ensure(productId);
+      const bucket = ensure(productId);
       if (bucket) bucket.returns += row.quantity;
 
       const key = `${row.orderItem.sellerOrder.sellerId}:${productId}`;
@@ -644,8 +660,7 @@ export class SignalCollectorService {
     for (const [productId, bucket] of products) {
       // k-anonymity: a count below the floor is written as zero, because a
       // "1 viewer" beside a date on a seller's dashboard is a person.
-      const viewers =
-        bucket.viewerIds.size >= K_ANONYMITY ? bucket.viewerIds.size : 0;
+      const viewers = bucket.viewers >= K_ANONYMITY ? bucket.viewers : 0;
 
       const data = {
         categoryId: bucket.categoryId,
@@ -981,20 +996,23 @@ export class SignalCollectorService {
     start: Date,
     end: Date,
   ): Promise<number> {
-    const events = await this.prisma.analyticsEvent.findMany({
-      where: {
-        occurredAt: { gte: start, lt: end },
-        type: {
-          in: [
-            AnalyticsEventType.PRODUCT_SEARCH,
-            AnalyticsEventType.SEARCH_ZERO_RESULT,
-            AnalyticsEventType.SEARCH_RESULT_CLICK,
-          ],
-        },
-      },
-      select: { type: true, metadata: true },
-    });
-    if (!events.length) return 0;
+    // One row per distinct (type, query, result count) — what is needed to
+    // normalise each spelling once and weight it by how often it was typed,
+    // instead of every search event of the day with its metadata.
+    const groups = await this.prisma.$queryRaw<
+      Array<{ type: AnalyticsEventType; q: string; results: number | null; n: number }>
+    >`
+      SELECT type::text AS type,
+             metadata ->> 'q' AS q,
+             CASE WHEN jsonb_typeof(metadata -> 'results') = 'number'
+                  THEN (metadata ->> 'results')::float8 END AS results,
+             count(*)::int AS n
+        FROM analytics_events
+       WHERE occurred_at >= ${start} AND occurred_at < ${end}
+         AND type IN ('PRODUCT_SEARCH', 'SEARCH_ZERO_RESULT', 'SEARCH_RESULT_CLICK')
+         AND jsonb_typeof(metadata -> 'q') = 'string'
+       GROUP BY 1, 2, 3`;
+    if (!groups.length) return 0;
 
     interface TermBucket {
       display: Map<string, number>;
@@ -1005,25 +1023,26 @@ export class SignalCollectorService {
     }
     const terms = new Map<string, TermBucket>();
 
-    for (const event of events) {
-      const raw = stringFromMetadata(event.metadata, 'q');
-      if (!raw) continue;
-      const { termKey, display } = normaliseQuery(raw);
+    for (const group of groups) {
+      if (!group.q.trim()) continue;
+      const { termKey, display } = normaliseQuery(group.q);
       if (!termKey) continue;
 
       const bucket =
         terms.get(termKey) ??
         ({ display: new Map(), searches: 0, zeroResults: 0, resultsSum: 0, clicks: 0 } satisfies TermBucket);
-      bucket.display.set(display, (bucket.display.get(display) ?? 0) + 1);
+      bucket.display.set(display, (bucket.display.get(display) ?? 0) + group.n);
 
-      if (event.type === AnalyticsEventType.SEARCH_RESULT_CLICK) {
-        bucket.clicks += 1;
+      if (group.type === AnalyticsEventType.SEARCH_RESULT_CLICK) {
+        bucket.clicks += group.n;
       } else {
-        bucket.searches += 1;
-        const results = numberFromMetadata(event.metadata, 'results');
-        bucket.resultsSum += results ?? 0;
-        if (event.type === AnalyticsEventType.SEARCH_ZERO_RESULT || results === 0) {
-          bucket.zeroResults += 1;
+        bucket.searches += group.n;
+        bucket.resultsSum += (group.results ?? 0) * group.n;
+        if (
+          group.type === AnalyticsEventType.SEARCH_ZERO_RESULT ||
+          group.results === 0
+        ) {
+          bucket.zeroResults += group.n;
         }
       }
       terms.set(termKey, bucket);
@@ -1031,9 +1050,13 @@ export class SignalCollectorService {
 
     let written = 0;
     for (const [termKey, bucket] of terms) {
-      // The spelling most women used, not the first one seen.
+      // The spelling most women used, not the first one seen. A tie goes to
+      // the alphabetically first spelling, so the label does not depend on the
+      // order Postgres happened to return the groups in.
       const display =
-        [...bucket.display.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? termKey;
+        [...bucket.display.entries()].sort(
+          (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
+        )[0]?.[0] ?? termKey;
       const data = {
         display,
         searches: bucket.searches,
@@ -1101,7 +1124,7 @@ function emptyProductBucket(
     brandId,
     impressions: 0,
     views: 0,
-    viewerIds: new Set(),
+    viewers: 0,
     searchHits: 0,
     searchClicks: 0,
     cartAdds: 0,
@@ -1157,37 +1180,6 @@ export function lineage(
     current = parents.get(current) ?? null;
   }
   return chain;
-}
-
-function productIdsFromMetadata(metadata: Prisma.JsonValue | null): string[] {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
-    return [];
-  }
-  const raw = (metadata as Record<string, unknown>).product_ids;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === 'string');
-}
-
-function stringFromMetadata(
-  metadata: Prisma.JsonValue | null,
-  key: string,
-): string | null {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
-    return null;
-  }
-  const value = (metadata as Record<string, unknown>)[key];
-  return typeof value === 'string' && value.trim() ? value : null;
-}
-
-function numberFromMetadata(
-  metadata: Prisma.JsonValue | null,
-  key: string,
-): number | null {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
-    return null;
-  }
-  const value = (metadata as Record<string, unknown>)[key];
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 /** Every string value in a variant's attribute object, for colour detection. */

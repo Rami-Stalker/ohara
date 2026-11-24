@@ -126,17 +126,19 @@ export class ReconciliationService {
     }
 
     for (const row of trialBalance.rows) {
-      const check = await this.ledger.verifyAccount(row.accountId, tx);
-      if (!check.agrees) {
+      // The trial balance already summed every account's lines, so the drift
+      // check reads that rather than asking again per account — one query per
+      // wallet and payable made the console's own overview slower with every
+      // customer who ever received a refund.
+      if (!row.balance.equals(row.derived)) {
         findings.push({
           kind: 'CACHED_BALANCE_DRIFT',
           accountId: row.accountId,
           detail:
             `${row.code}${row.ownerId ? ` (${row.ownerId})` : ''}: cached ` +
-            `${check.cached.toString()} but its lines sum to ${check.derived.toString()}`,
+            `${row.balance.toString()} but its lines sum to ${row.derived.toString()}`,
         });
       }
-
       if (row.code === LedgerAccountCode.SUSPENSE && !row.balance.isZero()) {
         findings.push({
           kind: 'SUSPENSE_NOT_EMPTY',
@@ -206,12 +208,20 @@ export class ReconciliationService {
       select: { id: true, userId: true, balance: true },
     });
 
+    // Every wallet account in one read, matched by owner.
+    const accounts = await (tx ?? this.prisma).ledgerAccount.findMany({
+      where: { code: LedgerAccountCode.CUSTOMER_WALLET, currency },
+      select: { ownerId: true, balance: true },
+    });
+    const ledgerByOwner = new Map(
+      accounts.map((account) => [account.ownerId, account.balance]),
+    );
+
     const findings: ReconciliationFinding[] = [];
     for (const wallet of wallets) {
-      const ledgerBalance = await this.ledger.balanceOf(
-        { code: LedgerAccountCode.CUSTOMER_WALLET, ownerId: wallet.userId },
+      const ledgerBalance = Money.of(
+        ledgerByOwner.get(wallet.userId) ?? 0,
         currency,
-        tx,
       );
       const cached = Money.of(wallet.balance, currency);
       if (!cached.equals(ledgerBalance)) {

@@ -26,6 +26,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../decorators/current-user.decorator';
 import { utcTimestamp } from '../sql/utc-timestamp';
+import { canonicalPath } from '../versioning/api-versioning';
 
 export const IDEMPOTENCY_HEADER = 'idempotency-key';
 
@@ -95,11 +96,13 @@ export class IdempotencyInterceptor implements NestInterceptor {
    * an old build still works.
    */
   private readonly required: ReadonlySet<string>;
+  private readonly apiPrefix: string;
 
   constructor(
     private readonly prisma: PrismaService,
     config?: ConfigService,
   ) {
+    this.apiPrefix = config?.get<string>('apiPrefix') ?? process.env.API_PREFIX ?? '';
     this.required = new Set(
       config?.get<string[]>('idempotency.requiredRoutes') ?? [],
     );
@@ -115,7 +118,13 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const key = this.keyOf(request);
     if (!UNSAFE.has(request.method)) return next.handle();
 
-    const endpoint = `${request.method} ${request.route?.path ?? request.path}`;
+    // The route without prefix or version: a route that requires a key
+    // requires it on `/v1/...` too, and a retry is the same request whichever
+    // path it arrived on.
+    const endpoint = `${request.method} ${canonicalPath(
+      request.route?.path ?? request.path,
+      this.apiPrefix,
+    )}`;
 
     if (!key) {
       // Nothing to protect against, unless this route has been switched to

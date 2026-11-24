@@ -26,6 +26,8 @@ export const FinancialAction = {
   ReturnRefunded: 'return.refunded',
   /** Recording what a courier actually handed over (Q56). */
   CourierCashSettled: 'courier.cash_settled',
+  /** The platform paid a carrier the delivery fees it was owed. */
+  CarrierFeesPaid: 'courier.fees_paid',
   /** Finance matched a bank transfer or hawala and marked it paid (Q51). */
   TransferConfirmed: 'payment.transfer_confirmed',
   /** Finance could not match the reference she gave. */

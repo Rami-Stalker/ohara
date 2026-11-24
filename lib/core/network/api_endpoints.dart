@@ -720,6 +720,9 @@ abstract final class ApiEndpoints {
       '/payments/admin/transfers/$id/confirm';
   static String adminRejectTransfer(String id) =>
       '/payments/admin/transfers/$id/reject';
+  static const adminCarrierPayables = '/finance/couriers/payables';
+  static String adminPayCarrier(String courierId) =>
+      '/finance/couriers/$courierId/pay';
 
   // Invoices (Q51 — one per order, one per seller)
   static String invoicesForOrder(String orderId) => '/invoices/order/$orderId';

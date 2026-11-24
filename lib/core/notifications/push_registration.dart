@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:ohara/core/network/api_endpoints.dart';
 import 'package:ohara/core/notifications/push_notification_service.dart';
+import 'package:ohara/core/platform/app_version.dart';
 import 'package:ohara/core/storage/secure_storage_service.dart';
 
 /// Tells the server where this handset can be reached, and when to stop.
@@ -31,21 +32,24 @@ class PushRegistrar {
     required Dio dio,
     required PushNotificationService push,
     required SecureStorageService storage,
-    String appVersion = _fallbackVersion,
+    String? appVersion,
   })  : _dio = dio,
         _push = push,
         _storage = storage,
-        _appVersion = appVersion;
+        _appVersionOverride = appVersion;
 
-  /// Kept in step with `version:` in pubspec.yaml. A constant rather than
-  /// `package_info_plus`, which would be a whole plugin, a platform channel
-  /// and an iOS privacy manifest for one string.
-  static const String _fallbackVersion = '1.0.0';
+  /// For tests only; the app reports the build's real version.
+  final String? _appVersionOverride;
+
+  /// Read when the token is sent, not when this is built: the registrar is
+  /// created while dependencies are configured, before [AppVersion.load] has
+  /// run. It used to be a constant `1.0.0` "kept in step with pubspec.yaml",
+  /// and pubspec.yaml had already moved to 1.0.1.
+  String get _appVersion => _appVersionOverride ?? AppVersion.current;
 
   final Dio _dio;
   final PushNotificationService _push;
   final SecureStorageService _storage;
-  final String _appVersion;
 
   /// The token last successfully registered, so a repeat start does not send
   /// the same value again on every launch.

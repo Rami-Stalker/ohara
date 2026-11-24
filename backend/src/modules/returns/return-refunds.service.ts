@@ -45,6 +45,14 @@ export interface RefundBreakdown {
   readonly sellerShare: Money;
   /** The commission and platform fee the platform gives back. */
   readonly platformShare: Money;
+  /**
+   * The part of a platform-funded coupon that came back with the goods.
+   *
+   * The platform paid that much towards the sale as marketing (Q49 P2); once
+   * the goods are returned the promotion bought nothing, so its expense is
+   * reversed in proportion. Zero for a seller-funded coupon or none at all.
+   */
+  readonly promotionShare: Money;
   /** Q56 P1 — the cost of the return leg, and who Q67 puts it on. */
   readonly returnShippingFee: Money;
   readonly borneBy: ReturnCostBearer | null;
@@ -198,6 +206,7 @@ export class ReturnRefundsService {
           goods: breakdown.goods.toJSON(),
           seller_share: breakdown.sellerShare.toJSON(),
           platform_share: breakdown.platformShare.toJSON(),
+          promotion_share: breakdown.promotionShare.toJSON(),
           return_shipping_fee: breakdown.returnShippingFee.toJSON(),
           borne_by: breakdown.borneBy,
           is_full_parcel: breakdown.isFullParcel,
@@ -313,6 +322,7 @@ export class ReturnRefundsService {
         discountTotal: Prisma.Decimal;
         shippingCost: Prisma.Decimal;
         sellerNet: Prisma.Decimal;
+        commissionBase: Prisma.Decimal;
         items: Array<{ id: string; lineTotal: Prisma.Decimal; quantity: number }>;
       };
     },
@@ -365,6 +375,7 @@ export class ReturnRefundsService {
         goods,
         sellerShare: zero,
         platformShare: zero,
+        promotionShare: zero,
         returnShippingFee: zero,
         borneBy: request.shippingBorneBy,
         customerRefund: zero,
@@ -373,7 +384,7 @@ export class ReturnRefundsService {
       };
     }
 
-    const { sellerShare, platformShare } = this.splitGoods(
+    const { sellerShare, platformShare, promotionShare } = this.splitGoods(
       goods,
       request.sellerOrder,
       funding,
@@ -405,6 +416,7 @@ export class ReturnRefundsService {
       goods,
       sellerShare,
       platformShare,
+      promotionShare,
       returnShippingFee: recovered,
       borneBy: bearsIt,
       customerRefund,
@@ -414,45 +426,65 @@ export class ReturnRefundsService {
   }
 
   /**
-   * Splits the refunded goods between the two parties that received them.
+   * Splits the refunded goods between the parties that received them.
    *
-   * The weights are the settlement's own: the seller was credited her net and
-   * the platform the rest, so each gives back in the proportion it took. For a
-   * whole parcel with no coupon that is an exact reversal of the settle entry;
-   * for anything smaller it is the only split that leaves neither party better
-   * off than the other for having been refunded.
+   * The weights are the settlement's own. Settlement debited what the customer
+   * paid (P), plus any platform-funded discount (D) as marketing expense, and
+   * credited the seller her net (N) and the platform its commission (C), with
+   * N + C = P + D. Giving back g of what she paid unwinds the same fraction
+   * g / P of every one of those: the seller returns g·N/P, the platform's
+   * revenue g·C/P, and the promotion expense is reversed by g·D/P.
+   *
+   * The weights used to be N and «list price − N». With no coupon that is the
+   * same thing; with one it is not. A seller-funded coupon made the platform
+   * hand back more commission than it ever earned, at the seller's gain, and a
+   * platform-funded one left the rest of her net sitting in escrow after a
+   * full return while the platform's promotion cost stood unreversed. For a
+   * whole parcel this is now the exact mirror of the settle entry.
    */
   private splitGoods(
     goods: Money,
     sellerOrder: {
       currency: Currency;
       itemsSubtotal: Prisma.Decimal;
+      discountTotal: Prisma.Decimal;
       sellerNet: Prisma.Decimal;
+      commissionBase: Prisma.Decimal;
     },
     funding: RefundFunding,
-  ): { sellerShare: Money; platformShare: Money } {
+  ): { sellerShare: Money; platformShare: Money; promotionShare: Money } {
     const currency = sellerOrder.currency;
+    const zero = Money.zero(currency);
 
     // Never settled: the seller was credited nothing, so she gives back
     // nothing and the platform returns the cash it is still holding.
     if (funding.kind !== 'SETTLED') {
-      return { sellerShare: Money.zero(currency), platformShare: goods };
+      return { sellerShare: zero, platformShare: goods, promotionShare: zero };
     }
 
+    const paid = Money.of(sellerOrder.itemsSubtotal, currency).minus(
+      Money.of(sellerOrder.discountTotal, currency),
+    );
+    const base = Money.of(sellerOrder.commissionBase, currency);
     const net = Money.of(sellerOrder.sellerNet, currency);
-    const platform = Money.of(sellerOrder.itemsSubtotal, currency).minus(net);
+    const commission = base.minus(net).clampMin(zero);
 
-    if (net.plus(platform).isZero()) {
-      // A parcel worth nothing cannot be split by value, and has nothing to
-      // give back either.
-      return { sellerShare: Money.zero(currency), platformShare: goods };
+    if (paid.isZero() || paid.isNegative() || net.plus(commission).isZero()) {
+      // A parcel nobody paid for cannot be split by what was paid, and has
+      // nothing to give back either.
+      return { sellerShare: zero, platformShare: goods, promotionShare: zero };
     }
 
-    const [sellerShare, platformShare] = goods.allocate([
-      net.toPrisma(),
-      platform.toPrisma(),
-    ]);
-    return { sellerShare, platformShare };
+    // Only a platform-funded coupon leaves the base above what she paid.
+    const funded = base.minus(paid).clampMin(zero);
+    const promotionShare = funded.isZero()
+      ? zero
+      : goods.times(funded.amount).dividedBy(paid.amount).quantize().clampMax(funded);
+
+    const [sellerShare, platformShare] = goods
+      .plus(promotionShare)
+      .allocate([net.toPrisma(), commission.toPrisma()]);
+    return { sellerShare, platformShare, promotionShare };
   }
 
   /** True when every unit of every line in the parcel is on this request. */
@@ -541,6 +573,18 @@ export class ReturnRefundsService {
         direction: LedgerDirection.DEBIT,
         amount: breakdown.returnShippingFee,
         memo: 'Return shipping borne by the seller',
+      });
+    }
+
+    if (!breakdown.promotionShare.isZero()) {
+      // The platform's own coupon spend on goods that came back. Without this
+      // the two debits above outweighed what the customer is refunded, and
+      // the difference was taken from the seller instead.
+      lines.push({
+        account: { code: LedgerAccountCode.PLATFORM_PROMOTION_EXPENSE },
+        direction: LedgerDirection.CREDIT,
+        amount: breakdown.promotionShare,
+        memo: 'Platform-funded coupon on returned goods',
       });
     }
 

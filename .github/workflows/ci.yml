@@ -35,7 +35,11 @@ jobs:
           channel: stable
           cache: true
 
-      - run: flutter pub get
+      # The lockfile must be exactly what this Flutter resolves. A lock written
+      # by a newer SDK (meta 1.18 where 3.41 pins 1.17) used to be re-resolved
+      # here silently, so CI built and tested different packages from the ones
+      # committed. Now that drift fails the build instead.
+      - run: flutter pub get --enforce-lockfile
 
       # The generated localisations are committed, so a stale checkout would
       # analyze against strings the .arb files no longer describe.

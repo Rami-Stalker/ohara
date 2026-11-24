@@ -71,11 +71,12 @@ export class CommissionsController {
     return this.commissions.settleOrder(orderId);
   }
 
-  @Post('admin/orders/:orderId/reverse')
-  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
-  reverseOrder(@Param('orderId', ParseUUIDPipe) orderId: string) {
-    return this.commissions.reverseOrder(orderId, 'Manual refund adjustment');
-  }
+  // There is deliberately no hand-made "reverse" here. It used to mark a
+  // sale's commission reversed and move no money at all: the seller's net
+  // stayed in escrow, the customer was refunded nothing, and the books and
+  // the commission table disagreed from then on. A sale comes undone through
+  // a return or a cancellation, which reverse the commission *and* move the
+  // money in the same entry.
 
   // The accountant prepares the payout; releasing it stays with the general
   // manager, and the service checks that against the caller's own role.

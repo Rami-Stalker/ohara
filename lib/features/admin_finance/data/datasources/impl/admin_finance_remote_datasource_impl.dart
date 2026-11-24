@@ -1,8 +1,11 @@
 import 'package:ohara/core/network/api_endpoints.dart';
 import 'package:ohara/core/network/base_remote_datasource.dart';
+import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/admin_finance/data/datasources/admin_finance_remote_datasource.dart';
+import 'package:ohara/features/admin_finance/data/models/carrier_payable_model.dart';
 import 'package:ohara/features/admin_finance/data/models/finance_overview_model.dart';
 import 'package:ohara/features/admin_finance/data/models/pending_transfer_model.dart';
+import 'package:ohara/features/admin_finance/domain/entities/carrier_payable.dart';
 
 final class AdminFinanceRemoteDataSourceImpl extends BaseRemoteDataSource
     implements AdminFinanceRemoteDataSource {
@@ -46,6 +49,36 @@ final class AdminFinanceRemoteDataSourceImpl extends BaseRemoteDataSource
     await postJson(
       ApiEndpoints.adminRejectTransfer(paymentId),
       body: {'reason': reason},
+    );
+  }
+
+  @override
+  Future<List<CarrierPayableModel>> loadCarrierPayables() async {
+    final rows = await getList(ApiEndpoints.adminCarrierPayables);
+    return rows
+        .whereType<Map<String, dynamic>>()
+        .map(CarrierPayableModel.fromJson)
+        .toList();
+  }
+
+  @override
+  Future<void> payCarrier({
+    required String courierId,
+    required Money amount,
+    required CarrierPaymentMethod method,
+    required String reference,
+    String? note,
+  }) async {
+    await postJson(
+      ApiEndpoints.adminPayCarrier(courierId),
+      body: {
+        // A decimal string, never a double: the server parses it exactly.
+        'amount': amount.raw,
+        'currency': amount.currency.wire,
+        'method': method.wire,
+        'reference': reference,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
     );
   }
 }

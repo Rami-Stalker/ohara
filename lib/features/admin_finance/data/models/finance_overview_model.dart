@@ -75,6 +75,7 @@ class FinanceOverviewModel extends FinanceOverview {
       customerWallets: at('customer_wallets'),
       disputeHeld: at('dispute_held'),
       loyaltyLiability: at('loyalty_liability'),
+      courierPayable: at('courier_payable'),
       commissionRevenue: at('commission_revenue'),
       totalOwed: at('total_owed'),
       totalHeld: at('total_held'),

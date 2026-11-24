@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   Currency,
+  JournalEntryType,
+  LedgerAccountCode,
+  LedgerDirection,
   OfferStatus,
   PrismaClient,
   ProductStatus,
@@ -15,6 +18,7 @@ import { WalletService } from '../ledger/wallet.service';
 import {
   LoyaltyService,
   POINTS_PER_REDEMPTION,
+  SYP_PER_REDEMPTION,
 } from '../finance/loyalty.service';
 import { CouponsService } from '../rewards/coupons.service';
 import { claimStock } from './workflow/stock-claim';
@@ -365,6 +369,15 @@ dbTest('points convert to credit once, so the liability is paid once', async () 
   //
   // The entry this leaves behind is a correct one. What it costs is a handful
   // of rows in the development database, which is the right price.
+  //
+  // It is only correct, though, if the points it spends were ever owed. Real
+  // points are booked as a liability when they are earned
+  // (`LoyaltyService.accrueForSellerOrder`); points written straight onto the
+  // user row are not, so the conversion used to take LOYALTY_LIABILITY below
+  // zero — by one redemption more on every run. The next run's «a healthy
+  // book reports sound» then failed against a database this test had left
+  // unsound. The accrual is posted first, so the two committed entries net
+  // to nothing and the book stays sound however many times this runs.
   const f = new Fixtures();
   const step = POINTS_PER_REDEMPTION;
   try {
@@ -377,6 +390,25 @@ dbTest('points convert to credit once, so the liability is paid once', async () 
     const ledger = new LedgerService(db);
     const wallets = new WalletService(db, ledger);
     const loyalty = new LoyaltyService(db, ledger, wallets);
+
+    const owed = Money.of(String(SYP_PER_REDEMPTION), Currency.SYP);
+    await ledger.post({
+      type: JournalEntryType.LOYALTY_ACCRUED,
+      reference: `loyalty-accrual:oversell-spec:${customer.id}`,
+      description: 'Points granted by the concurrency spec',
+      lines: [
+        {
+          account: { code: LedgerAccountCode.PLATFORM_PROMOTION_EXPENSE },
+          direction: LedgerDirection.DEBIT,
+          amount: owed,
+        },
+        {
+          account: { code: LedgerAccountCode.LOYALTY_LIABILITY },
+          direction: LedgerDirection.CREDIT,
+          amount: owed,
+        },
+      ],
+    });
 
     const outcome = await race(5, () =>
       loyalty.convertToWallet(customer.id, step),

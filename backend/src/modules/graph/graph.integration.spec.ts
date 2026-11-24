@@ -468,6 +468,7 @@ dbTest('a shopper with no history is told nothing personal', async (world) => {
   // reveal nothing about her. What she must never see is a note that implies
   // Ohara knows her, because it does not.
   const stranger = await world.db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { orders: { none: {} }, favorites: { none: {} }, closet: { is: null } },
     select: { id: true },
   });

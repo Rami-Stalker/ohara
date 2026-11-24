@@ -120,6 +120,7 @@ function build(tx: Tx): World {
 
 async function someCustomer(db: PrismaService): Promise<string> {
   const user = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: 'CUSTOMER', disabledAt: null },
     select: { id: true },
   });
@@ -266,6 +267,7 @@ dbTest('a slot naming both an owned piece and a product is refused', async (worl
 dbTest('a look cannot be built from someone else’s wardrobe', async (world) => {
   const userId = await someCustomer(world.db);
   const other = await world.db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: 'CUSTOMER', disabledAt: null, id: { not: userId } },
     select: { id: true },
   });

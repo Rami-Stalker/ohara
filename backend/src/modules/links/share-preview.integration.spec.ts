@@ -139,6 +139,7 @@ dbTest('a live product resolves with its price and its boutique', async ({ db, p
 
 dbTest('an invite tells the friend her own half, not the inviter\'s', async ({ db, previews }) => {
   const inviter = await db.user.findFirstOrThrow({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER },
     select: { id: true, name: true },
   });
@@ -225,6 +226,7 @@ dbTest('an expired story is gone, not merely labelled', async ({ db, previews })
 
 dbTest('a closed page has no preview at all', async ({ db, previews }) => {
   const shopper = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER },
     select: { id: true },
   });
@@ -247,6 +249,7 @@ dbTest('a closed page has no preview at all', async ({ db, previews }) => {
 
 dbTest('a disabled account is not previewable', async ({ db, previews }) => {
   const shopper = await db.user.findFirst({
+    orderBy: { createdAt: 'asc' },
     where: { role: UserRole.CUSTOMER },
     select: { id: true },
   });

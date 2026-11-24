@@ -179,11 +179,13 @@ const _reportStatuses = [
   AdminChoice('OPEN', _lOpen),
 ];
 
+/// Hold a sale back, or let it go. «مدفوع» and «معكوس» are not offered: a
+/// sale is paid by releasing the payout that carries it, and reversed by the
+/// refund that hands the money back — the server refuses either one by hand,
+/// because a status flipped on its own moved no money.
 const _commissionStatuses = [
   AdminChoice('PENDING', _lPending),
   AdminChoice('EARNED', _lEarned),
-  AdminChoice('PAID', _lPaid),
-  AdminChoice('REVERSED', _lReversed),
 ];
 
 /// Staff roles an operator can grant, plus the two ordinary ones.
@@ -731,8 +733,6 @@ String _lEscalated(AppLocalizations l) => l.adminStatusEscalated;
 String _lReviewing(AppLocalizations l) => l.adminStatusReviewing;
 String _lDismissed(AppLocalizations l) => l.adminStatusDismissed;
 String _lEarned(AppLocalizations l) => l.adminStatusEarned;
-String _lPaid(AppLocalizations l) => l.adminStatusPaid;
-String _lReversed(AppLocalizations l) => l.adminStatusReversed;
 String _lNeedsDocuments(AppLocalizations l) =>
     l.verificationStatusNeedsMoreDocuments;
 String _lNeedsInfo(AppLocalizations l) => l.verificationStatusNeedsMoreInfo;

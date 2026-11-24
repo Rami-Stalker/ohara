@@ -254,6 +254,214 @@ export class CourierSettlementService {
    * Exposed so the delivery flow can call it at the moment a shipment is
    * marked delivered, which is when the money genuinely changes hands.
    */
+  /**
+   * Delivery fees the platform owes each carrier, and the cash each carrier
+   * holds of ours — the two sides of every carrier relationship, side by side.
+   *
+   * `COURIER_PAYABLE` is accrued parcel by parcel as deliveries settle (see
+   * `CommissionsService.accrueDeliveryCost`), and until `payCarrier` existed
+   * nothing ever discharged it: the liability grew for ever and the finance
+   * console had no figure to pay from.
+   */
+  async payables(currency: Currency = Currency.SYP, tx?: Tx) {
+    const db = tx ?? this.prisma;
+    const accounts = await db.ledgerAccount.findMany({
+      where: {
+        code: {
+          in: [
+            LedgerAccountCode.COURIER_PAYABLE,
+            LedgerAccountCode.COURIER_CASH_IN_TRANSIT,
+          ],
+        },
+        currency,
+        balance: { not: 0 },
+      },
+    });
+    const ids = [
+      ...new Set(accounts.map((a) => a.courierId).filter((id): id is string => !!id)),
+    ];
+    const couriers = await db.courier.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, displayName: true, phone: true },
+    });
+    const byId = new Map(couriers.map((c) => [c.id, c]));
+    const balanceOf = (courierId: string, code: LedgerAccountCode) =>
+      Money.of(
+        accounts.find((a) => a.courierId === courierId && a.code === code)
+          ?.balance ?? 0,
+        currency,
+      );
+
+    return ids
+      .map((courierId) => {
+        const owedToCarrier = balanceOf(courierId, LedgerAccountCode.COURIER_PAYABLE);
+        const cashHeld = balanceOf(
+          courierId,
+          LedgerAccountCode.COURIER_CASH_IN_TRANSIT,
+        );
+        return {
+          courier: byId.get(courierId) ?? null,
+          courier_id: courierId,
+          fees_owed: owedToCarrier.toJSON(),
+          cash_held: cashHeld.toJSON(),
+          /// Positive: the carrier owes us after netting; negative: we owe it.
+          net_position: cashHeld.minus(owedToCarrier).toJSON(),
+        };
+      })
+      .filter((row) => row.fees_owed.amount !== '0.0000')
+      // Largest debt first: that is the bill someone is waiting on.
+      .sort((a, b) =>
+        Money.of(b.fees_owed.amount, currency)
+          .minus(Money.of(a.fees_owed.amount, currency))
+          .amount.toNumber(),
+      );
+  }
+
+  /**
+   * Pays a carrier the delivery fees it is owed.
+   *
+   * Two ways it actually happens, and the books must say which:
+   *
+   * - **cash** — the platform transfers the money: the payable is discharged
+   *   against platform cash.
+   * - **offset** — the carrier keeps that much of the cash-on-delivery money
+   *   it is holding for us. Nothing leaves the bank; the two balances net
+   *   against each other, which is how most carriers settle in practice.
+   *
+   * Never more than is owed, and never an offset larger than the cash the
+   * carrier actually holds. Idempotent on the caller's [reference] — the bank
+   * or receipt reference — so a retried request cannot pay twice.
+   */
+  async payCarrier(
+    input: {
+      courierId: string;
+      amount: Money;
+      method: 'cash' | 'offset';
+      reference: string;
+      paidById: string;
+      note?: string;
+    },
+    tx?: Tx,
+  ) {
+    const db = tx ?? this.prisma;
+    const courier = await db.courier.findUnique({ where: { id: input.courierId } });
+    if (!courier) throw new NotFoundException('Courier not found');
+
+    const amount = input.amount.quantize();
+    if (amount.isZero() || amount.isNegative()) {
+      throw new BadRequestException('A carrier payment must be for a positive amount');
+    }
+    const reference = input.reference.trim();
+    if (!reference) {
+      throw new BadRequestException('A carrier payment needs its bank or receipt reference');
+    }
+
+    const run = async (inner: Tx) => {
+      // One carrier's payments in a row, so two clerks paying the same bill
+      // at once cannot both pass the "owed" check below.
+      await inner.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`carrier-pay:${input.courierId}`}))`;
+
+      const journalReference = `carrier-paid:${input.courierId}:${reference}`;
+      const replay = await inner.journalEntry.findUnique({
+        where: { reference: journalReference },
+      });
+      if (replay) return replay;
+
+      const owed = await this.ledger.balanceOf(
+        { code: LedgerAccountCode.COURIER_PAYABLE, ownerId: input.courierId },
+        amount.currency,
+        inner,
+      );
+      if (amount.greaterThan(owed)) {
+        throw new BadRequestException({
+          code: 'CARRIER_OVERPAYMENT',
+          message: `The carrier is owed ${owed.toString()}, not ${amount.toString()}`,
+        });
+      }
+      if (input.method === 'offset') {
+        const held = await this.ledger.balanceOf(
+          {
+            code: LedgerAccountCode.COURIER_CASH_IN_TRANSIT,
+            ownerId: input.courierId,
+          },
+          amount.currency,
+          inner,
+        );
+        if (amount.greaterThan(held)) {
+          throw new BadRequestException({
+            code: 'CARRIER_OFFSET_EXCEEDS_CASH',
+            message: `The carrier holds ${held.toString()} of our cash — it cannot keep ${amount.toString()}`,
+          });
+        }
+      }
+
+      return this.ledger.post(
+        {
+          type: JournalEntryType.CARRIER_FEES_PAID,
+          reference: journalReference,
+          description: `Delivery fees paid — ${courier.displayName}`,
+          createdById: input.paidById,
+          lines: [
+            {
+              account: {
+                code: LedgerAccountCode.COURIER_PAYABLE,
+                ownerId: input.courierId,
+              },
+              direction: LedgerDirection.DEBIT,
+              amount,
+              memo: input.note,
+            },
+            {
+              account:
+                input.method === 'offset'
+                  ? {
+                      code: LedgerAccountCode.COURIER_CASH_IN_TRANSIT,
+                      ownerId: input.courierId,
+                    }
+                  : { code: LedgerAccountCode.PLATFORM_CASH },
+              direction: LedgerDirection.CREDIT,
+              amount,
+              memo:
+                input.method === 'offset'
+                  ? 'Kept by the carrier out of cash it collected for us'
+                  : 'Paid to the carrier',
+            },
+          ],
+          metadata: {
+            courier_id: input.courierId,
+            method: input.method,
+            reference,
+          } as Prisma.InputJsonValue,
+        },
+        inner,
+      );
+    };
+
+    const entry = tx ? await run(tx) : await this.prisma.$transaction(run);
+
+    await this.financialAudit.record({
+      action: FinancialAction.CarrierFeesPaid,
+      actorId: input.paidById,
+      subjectId: entry.id,
+      subjectType: 'journal_entry',
+      after: amount,
+      reason: input.note ?? reference,
+      extra: {
+        courier_id: input.courierId,
+        courier_name: courier.displayName,
+        method: input.method,
+        reference,
+      },
+    });
+
+    return {
+      entry_id: entry.id,
+      reference: entry.reference,
+      amount: amount.toJSON(),
+      method: input.method,
+    };
+  }
+
   collectionLines(courierId: string, amount: Money): PostingLine[] {
     return [
       {

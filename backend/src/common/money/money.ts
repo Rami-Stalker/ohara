@@ -341,6 +341,11 @@ const ROUNDING_STEP: Record<RoundingPolicy, number | null> = {
   [RoundingPolicy.NEAREST_1000]: 1000,
 };
 
+/** The unit a rounding policy charges in, or null when it does not round. */
+export function roundingStepOf(policy: RoundingPolicy): number | null {
+  return ROUNDING_STEP[policy];
+}
+
 /**
  * How a Syrian pound figure is rounded today.
  *

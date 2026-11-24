@@ -204,43 +204,12 @@ export class CommissionsService {
     const net = Money.of(sellerOrder.sellerNet, currency);
     const platformFee = gross.minus(commission).minus(net);
 
-    const existing = await this.prisma.commissionLedger.findUnique({
-      where: { sellerOrderId },
-    });
-
     const soldLines = sellerOrder.items.map((item) => ({
       product_id: item.productId,
       offer_id: item.offerId,
       quantity: item.quantity,
       line_total: Money.of(item.lineTotal, item.currency).toJSON(),
     }));
-
-    const ledger = await this.prisma.commissionLedger.upsert({
-      where: { sellerOrderId },
-      update: {
-        currency,
-        gross: gross.toPrisma(),
-        commission: commission.toPrisma(),
-        platformFee: platformFee.toPrisma(),
-        net: net.toPrisma(),
-        status:
-          existing?.status === CommissionStatus.PAID
-            ? CommissionStatus.PAID
-            : CommissionStatus.EARNED,
-        metadata: { lines: soldLines } as Prisma.InputJsonValue,
-      },
-      create: {
-        sellerOrderId,
-        sellerId: sellerOrder.sellerId,
-        currency,
-        gross: gross.toPrisma(),
-        commission: commission.toPrisma(),
-        platformFee: platformFee.toPrisma(),
-        net: net.toPrisma(),
-        status: CommissionStatus.EARNED,
-        metadata: { lines: soldLines } as Prisma.InputJsonValue,
-      },
-    });
 
     // The book of record (Q52). Splitting the gross into what the seller is
     // owed and what the platform earned is the whole point of the settlement,
@@ -318,79 +287,89 @@ export class CommissionsService {
       );
     }
 
-    await this.ledger.post({
-      type: JournalEntryType.COMMISSION_EARNED,
-      reference: `settle:${sellerOrderId}`,
-      description: `Sub-order settled — ${sellerOrder.number}`,
-      orderId: sellerOrder.orderId,
-      sellerOrderId,
-      lines,
-    });
-
-    await this.accrueDeliveryCost(sellerOrder);
-
-    if (!existing) {
-      await this.prisma.financialLedgerEntry.createMany({
-        data: [
-          {
-            type: FinancialLedgerType.ORDER_REVENUE,
-            orderId: sellerOrder.orderId,
-            sellerId: sellerOrder.sellerId,
-            currency,
-            amount: customerPaid.plus(shipping).toPrisma(),
-            description: `Order revenue — ${sellerOrder.number}`,
-            metadata: { ledger_id: ledger.id } as Prisma.InputJsonValue,
-          },
-          {
-            type: FinancialLedgerType.COMMISSION,
-            orderId: sellerOrder.orderId,
-            sellerId: sellerOrder.sellerId,
-            currency,
-            amount: commission.plus(platformFee).toPrisma(),
-            description: `Marketplace commission — ${sellerOrder.number}`,
-            metadata: { ledger_id: ledger.id } as Prisma.InputJsonValue,
-          },
-        ],
+    // One transaction for the commission row, the journal entry, the carrier
+    // accrual and the admin feed. They used to be four separate writes, and a
+    // failure after the first left a commission row behind; the retry then saw
+    // that row, took it for a finished settlement and skipped the feed rows
+    // for ever, so the admin's revenue feed silently missed the sale.
+    const ledger = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.commissionLedger.findUnique({
+        where: { sellerOrderId },
+        select: { status: true },
       });
-    }
 
-    return this.serializeLedger(ledger);
-  }
+      const row = await tx.commissionLedger.upsert({
+        where: { sellerOrderId },
+        update: {
+          currency,
+          gross: gross.toPrisma(),
+          commission: commission.toPrisma(),
+          platformFee: platformFee.toPrisma(),
+          net: net.toPrisma(),
+          // Re-settling — the escrow sweep does it on every release, an
+          // operator may do it by hand — refreshes the figures and never the
+          // status. It used to reset everything but PAID to EARNED, which put
+          // a sale a refund had already reversed back among the claimable
+          // ones (its net gathered into the next payout), and silently undid
+          // an operator's hold on a sale she had parked as PENDING.
+          status: existing?.status ?? CommissionStatus.EARNED,
+          metadata: { lines: soldLines } as Prisma.InputJsonValue,
+        },
+        create: {
+          sellerOrderId,
+          sellerId: sellerOrder.sellerId,
+          currency,
+          gross: gross.toPrisma(),
+          commission: commission.toPrisma(),
+          platformFee: platformFee.toPrisma(),
+          net: net.toPrisma(),
+          status: CommissionStatus.EARNED,
+          metadata: { lines: soldLines } as Prisma.InputJsonValue,
+        },
+      });
 
-  /**
-   * Reverses settlement for a whole order — used on a refund. Reversal is a
-   * compensating entry, never a delete: the audit trail has to show that money
-   * was recognised and then given back.
-   */
-  async reverseOrder(orderId: string, reason = 'Order refunded') {
-    const ledgers = await this.prisma.commissionLedger.findMany({
-      where: {
-        sellerOrder: { orderId },
-        status: { not: CommissionStatus.REVERSED },
-      },
-    });
-    if (ledgers.length === 0) return { reversed: 0 };
+      await this.ledger.post(
+        {
+          type: JournalEntryType.COMMISSION_EARNED,
+          reference: `settle:${sellerOrderId}`,
+          description: `Sub-order settled — ${sellerOrder.number}`,
+          orderId: sellerOrder.orderId,
+          sellerOrderId,
+          lines,
+        },
+        tx,
+      );
 
-    await this.prisma.$transaction(async (tx) => {
-      for (const ledger of ledgers) {
-        await tx.commissionLedger.update({
-          where: { id: ledger.id },
-          data: { status: CommissionStatus.REVERSED },
-        });
-        await tx.financialLedgerEntry.create({
-          data: {
-            type: FinancialLedgerType.REFUND,
-            orderId,
-            sellerId: ledger.sellerId,
-            currency: ledger.currency,
-            amount: Money.of(ledger.net, ledger.currency).negated().toPrisma(),
-            description: reason,
-            metadata: { ledger_id: ledger.id } as Prisma.InputJsonValue,
-          },
+      await this.accrueDeliveryCost(sellerOrder, tx);
+
+      if (!existing) {
+        await tx.financialLedgerEntry.createMany({
+          data: [
+            {
+              type: FinancialLedgerType.ORDER_REVENUE,
+              orderId: sellerOrder.orderId,
+              sellerId: sellerOrder.sellerId,
+              currency,
+              amount: customerPaid.plus(shipping).toPrisma(),
+              description: `Order revenue — ${sellerOrder.number}`,
+              metadata: { ledger_id: row.id } as Prisma.InputJsonValue,
+            },
+            {
+              type: FinancialLedgerType.COMMISSION,
+              orderId: sellerOrder.orderId,
+              sellerId: sellerOrder.sellerId,
+              currency,
+              amount: commission.plus(platformFee).toPrisma(),
+              description: `Marketplace commission — ${sellerOrder.number}`,
+              metadata: { ledger_id: row.id } as Prisma.InputJsonValue,
+            },
+          ],
         });
       }
+      return row;
     });
-    return { reversed: ledgers.length };
+
+    return this.serializeLedger(ledger);
   }
 
   /** Reverses one seller's parcel — the common case now that orders split. */
@@ -583,7 +562,7 @@ export class CommissionsService {
         feeCurrency: Currency | null;
       } | null;
     } | null;
-  }): Promise<void> {
+  }, tx?: Prisma.TransactionClient): Promise<void> {
     const dispatch = sellerOrder.shipment?.dispatch;
     if (!dispatch?.feeAmount || !dispatch.feeCurrency) return;
 
@@ -630,7 +609,7 @@ export class CommissionsService {
         },
       ],
       metadata: { dispatch_id: dispatch.id } as Prisma.InputJsonValue,
-    });
+    }, tx);
   }
 
   /**

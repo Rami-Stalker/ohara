@@ -313,11 +313,34 @@ dbTest('a sale that arrives after a request waits for the next one', async (
 
   await makeSale(world.tx, seller.id, { net: '300000' });
 
-  // Settle the first the way the console does, so the queue is clear again.
+  // Settle the first the way the console does, so the queue is clear again:
+  // the payout and its sales marked paid, and the cash leaving her payable in
+  // the same breath (`CommissionsService.updatePayoutStatus`). Marking only
+  // the row would leave the books saying she is still owed the first 400,000.
   await world.tx.sellerPayout.update({
     where: { id: first.id },
     data: { status: PayoutStatus.PAID, paidAt: new Date() },
   });
+  await new LedgerService(asPrisma(world.tx)).post(
+    {
+      type: JournalEntryType.PAYOUT_PAID,
+      reference: `payout-paid:${first.id}`,
+      description: 'Fixture payout',
+      lines: [
+        {
+          account: { code: LedgerAccountCode.SELLER_PAYABLE, ownerId: seller.id },
+          direction: LedgerDirection.DEBIT,
+          amount: syp('400000'),
+        },
+        {
+          account: { code: LedgerAccountCode.PLATFORM_CASH },
+          direction: LedgerDirection.CREDIT,
+          amount: syp('400000'),
+        },
+      ],
+    },
+    world.tx,
+  );
 
   const second = await world.payouts.request(seller.id);
   assert.equal(second.net.amount, syp('300000').toJSON().amount);

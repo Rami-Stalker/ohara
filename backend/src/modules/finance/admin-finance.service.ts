@@ -130,10 +130,21 @@ export class AdminFinanceService {
       LedgerAccountCode.COURIER_CASH_IN_TRANSIT,
     );
     const commissionRevenue = totalFor(LedgerAccountCode.COMMISSION_REVENUE);
+    const courierPayable = totalFor(LedgerAccountCode.COURIER_PAYABLE);
 
     // What the platform owes everyone, against what it holds to pay them with.
+    // Carriers are owed too: leaving their accrued delivery fees out made the
+    // coverage figure look better than the platform's position by exactly the
+    // unpaid delivery bill.
     const owed = Money.sum(
-      [sellerPayable, sellerEscrow, customerWallets, disputeHeld, loyalty],
+      [
+        sellerPayable,
+        sellerEscrow,
+        customerWallets,
+        disputeHeld,
+        loyalty,
+        courierPayable,
+      ],
       currency,
     );
     const held = Money.sum(
@@ -150,6 +161,7 @@ export class AdminFinanceService {
       customer_wallets: customerWallets.toJSON(),
       dispute_held: disputeHeld.toJSON(),
       loyalty_liability: loyalty.toJSON(),
+      courier_payable: courierPayable.toJSON(),
       commission_revenue: commissionRevenue.toJSON(),
 
       total_owed: owed.toJSON(),

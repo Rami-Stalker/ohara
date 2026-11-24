@@ -119,19 +119,26 @@ export async function payableHeadroom(
 }
 
 /**
- * The amount a new payout over [ledgerNet] may carry, and the adjustment that
- * records why it is less.
+ * What a payout asked for by the seller carries, and the adjustment that
+ * explains the gap between it and the sales it claims.
  *
- * The sales are still claimed in full — they are settled either way — but
- * the cash is capped at what is owed, which is how a refund debt is worked
- * off against her next payout.
+ * The answer is the whole headroom: everything her payable account holds that
+ * no open payout has spoken for. The sales are claimed in full either way —
+ * they are settled by this payout — but the cash is what the books say she is
+ * owed, which differs from the sum of those sales in both directions:
+ *
+ * - **less**, when a refund, a dispute award or a return leg she bore has
+ *   already come out of her payable. That debt is worked off here.
+ * - **more**, when money reached her payable without a sale of its own: the
+ *   delivery fee on a parcel she carried herself (Q57), or a dispute ruled in
+ *   her favour. Capping at the sales' sum left that money in her account for
+ *   ever — visible on her statement, never withdrawable.
  */
-export function cappedPayout(
+export function payoutAmount(
   ledgerNet: Money,
   headroom: Money,
 ): { net: Money; adjustment: Money } {
-  const net = ledgerNet.greaterThan(headroom) ? headroom : ledgerNet;
-  return { net, adjustment: net.minus(ledgerNet) };
+  return { net: headroom, adjustment: headroom.minus(ledgerNet) };
 }
 
 /**
@@ -141,8 +148,10 @@ export function cappedPayout(
  * `EARNED` rows are gathered into payouts. Setting a `PAID` row back to
  * `EARNED` made a sale that had already been paid claimable again, and
  * changing a row that an open payout holds left that payout describing sales
- * it no longer matched. Paid and reversed are final, and a row inside an open
- * payout is changed by acting on the payout.
+ * it no longer matched. Paid and reversed are final — and are only ever
+ * reached through the flows that move the money behind them — and a row
+ * inside an open payout is changed by acting on the payout. What is left to a
+ * person is holding a sale back (`PENDING`) and letting it go (`EARNED`).
  */
 export async function assertCommissionLedgerChange(
   db: Tx,
@@ -151,6 +160,22 @@ export async function assertCommissionLedgerChange(
   to: CommissionStatus,
 ): Promise<void> {
   if (from === to) return;
+  // The two statuses that say money moved can only be reached by moving it.
+  // A sale becomes PAID when a payout carrying it is released — which debits
+  // her payable and credits platform cash in the same transaction — and
+  // REVERSED when a return or cancellation hands the money back. Set by hand,
+  // either one changed nothing in the books: the seller's payable still held
+  // the net, the sale dropped out of every future payout, and the commission
+  // table and the ledger disagreed from then on with nothing to say why.
+  if (to === CommissionStatus.PAID || to === CommissionStatus.REVERSED) {
+    throw new BadRequestException({
+      code: 'COMMISSION_STATUS_NEEDS_MONEY_MOVEMENT',
+      message:
+        to === CommissionStatus.PAID
+          ? 'A sale is marked paid by releasing the payout that carries it, which also moves the cash'
+          : 'A sale is reversed by the return or cancellation that refunds it, which also moves the money',
+    });
+  }
   if (from === CommissionStatus.PAID || from === CommissionStatus.REVERSED) {
     throw new BadRequestException({
       code: 'COMMISSION_STATUS_FINAL',

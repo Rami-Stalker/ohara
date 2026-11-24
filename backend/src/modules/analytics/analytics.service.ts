@@ -14,7 +14,8 @@ import {
   Money,
   REVENUE_STATUSES,
 } from '../../common/money';
-import { dayLabel, daysIn, startOfPlatformDay } from './platform-day';
+import { PLATFORM_TIMEZONE } from '../customer-intelligence/customer-facts.service';
+import { daysIn, startOfPlatformDay } from './platform-day';
 import {
   AnalyticsExportQueryDto,
   AnalyticsQueryDto,
@@ -82,8 +83,35 @@ export const CLIENT_TRACKABLE_EVENTS: ReadonlySet<AnalyticsEventType> = new Set(
   AnalyticsEventType.CUSTOM,
 ]);
 
-/** The widest window one report may span. A year of rows is read in memory. */
+/**
+ * The widest window one report may span.
+ *
+ * Every report aggregates in Postgres and returns a row per day, product,
+ * seller, status or cohort — never a row per order — so the window bounds the
+ * work the database does, not the memory this process needs.
+ */
 const MAX_RANGE_DAYS = 366;
+
+/** A platform-day label (`YYYY-MM-DD`) of a stored UTC timestamp, in SQL. */
+function sqlDay(column: Prisma.Sql): Prisma.Sql {
+  return Prisma.sql`to_char((${column} AT TIME ZONE 'UTC') AT TIME ZONE ${PLATFORM_TIMEZONE}, 'YYYY-MM-DD')`;
+}
+
+/** A status list as SQL, compared on the enum's name. */
+function sqlStatuses(statuses: readonly string[]): Prisma.Sql {
+  return Prisma.sql`(${Prisma.join(statuses.map((status) => Prisma.sql`${status}`))})`;
+}
+
+/** Money rows from SQL, one per currency, in a stable order. */
+function totalsFrom(
+  rows: readonly { currency: Currency; amount: Prisma.Decimal | null }[],
+): CurrencyTotals {
+  const totals: CurrencyTotals = new Map();
+  for (const row of [...rows].sort((a, b) => a.currency.localeCompare(b.currency))) {
+    addTo(totals, Money.of(row.amount ?? 0, row.currency));
+  }
+  return totals;
+}
 
 /** The most JSON a client event may carry. */
 const MAX_METADATA_BYTES = 2_048;
@@ -242,68 +270,81 @@ export class AnalyticsService {
    */
   async sales(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
-    const subOrders = await this.prisma.sellerOrder.findMany({
-      where: this.subOrderWhere(query, user, range),
-      select: {
-        orderId: true,
-        status: true,
-        currency: true,
-        itemsSubtotal: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: 'asc' },
-    });
+    const window = this.subOrderSql(query, user, range);
+    const revenueOnly = Prisma.sql`so.status::text IN ${sqlStatuses(revenueStatuses)}`;
 
-    const byDay = new Map<string, { orders: Set<string>; revenue: CurrencyTotals }>(
-      daysIn(range).map((day) => [day, { orders: new Set(), revenue: new Map() }]),
+    const [perDay, revenuePerDay, byStatus, counts, paidPerCurrency] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ day: string; orders: number }>>`
+        SELECT ${sqlDay(Prisma.sql`so.created_at`)} AS day,
+               count(DISTINCT so.order_id)::int AS orders
+          FROM seller_orders so
+         WHERE ${window}
+         GROUP BY 1`,
+      this.prisma.$queryRaw<
+        Array<{ day: string; currency: Currency; amount: Prisma.Decimal }>
+      >`
+        SELECT ${sqlDay(Prisma.sql`so.created_at`)} AS day,
+               so.currency::text AS currency, sum(so.items_subtotal) AS amount
+          FROM seller_orders so
+         WHERE ${window} AND ${revenueOnly}
+         GROUP BY 1, 2`,
+      // In the order each status first appeared, as the list always read.
+      this.prisma.$queryRaw<Array<{ status: string; count: number }>>`
+        SELECT so.status::text AS status, count(*)::int AS count
+          FROM seller_orders so
+         WHERE ${window}
+         GROUP BY so.status
+         ORDER BY min(so.created_at), so.status`,
+      this.prisma.$queryRaw<Array<{ orders: number; paid: number }>>`
+        SELECT count(DISTINCT so.order_id)::int AS orders,
+               count(DISTINCT so.order_id) FILTER (WHERE ${revenueOnly})::int AS paid
+          FROM seller_orders so
+         WHERE ${window}`,
+      this.prisma.$queryRaw<
+        Array<{ currency: Currency; orders: number; amount: Prisma.Decimal }>
+      >`
+        SELECT so.currency::text AS currency,
+               count(DISTINCT so.order_id)::int AS orders,
+               sum(so.items_subtotal) AS amount
+          FROM seller_orders so
+         WHERE ${window} AND ${revenueOnly}
+         GROUP BY so.currency
+         ORDER BY so.currency`,
+    ]);
+
+    const byDay = new Map<string, { orders: number; revenue: CurrencyTotals }>(
+      daysIn(range).map((day) => [day, { orders: 0, revenue: new Map() }]),
     );
-    const byStatus = new Map<string, number>();
-    const orders = new Set<string>();
-    const paidOrders = new Map<Currency, Set<string>>();
-    const revenue: CurrencyTotals = new Map();
-
-    for (const sub of subOrders) {
-      orders.add(sub.orderId);
-      byStatus.set(sub.status, (byStatus.get(sub.status) ?? 0) + 1);
-      const label = dayLabel(sub.createdAt);
-      const day = byDay.get(label) ?? {
-        orders: new Set<string>(),
-        revenue: new Map<Currency, Money>(),
-      };
-      day.orders.add(sub.orderId);
-      if (revenueStatuses.includes(sub.status)) {
-        const amount = Money.of(sub.itemsSubtotal, sub.currency);
-        addTo(day.revenue, amount);
-        addTo(revenue, amount);
-        const set = paidOrders.get(sub.currency) ?? new Set<string>();
-        set.add(sub.orderId);
-        paidOrders.set(sub.currency, set);
-      }
-      byDay.set(label, day);
+    for (const row of perDay) {
+      const day = byDay.get(row.day) ?? { orders: 0, revenue: new Map() };
+      day.orders = row.orders;
+      byDay.set(row.day, day);
+    }
+    for (const row of [...revenuePerDay].sort((a, b) => a.currency.localeCompare(b.currency))) {
+      const day = byDay.get(row.day) ?? { orders: 0, revenue: new Map() };
+      addTo(day.revenue, Money.of(row.amount, row.currency));
+      byDay.set(row.day, day);
     }
 
-    const paid = new Set<string>();
-    for (const set of paidOrders.values()) set.forEach((id) => paid.add(id));
-
     return {
-      total_orders: orders.size,
-      paid_orders: paid.size,
+      total_orders: counts[0]?.orders ?? 0,
+      paid_orders: counts[0]?.paid ?? 0,
       // Per currency, over the orders that actually earned in it.
-      average_order_value: [...revenue.entries()].map(([currency, total]) =>
-        total
-          .dividedBy(Math.max(paidOrders.get(currency)?.size ?? 0, 1))
+      average_order_value: paidPerCurrency.map((row) =>
+        Money.of(row.amount, row.currency)
+          .dividedBy(Math.max(row.orders, 1))
           .roundForCurrency()
           .toJSON(),
       ),
-      by_status: [...byStatus.entries()].map(([status, count]) => ({
-        status: status.toLowerCase(),
-        count,
+      by_status: byStatus.map((row) => ({
+        status: row.status.toLowerCase(),
+        count: row.count,
       })),
       series: [...byDay.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([date, value]) => ({
           date,
-          orders: value.orders.size,
+          orders: value.orders,
           revenue: serializeTotals(value.revenue),
         })),
     };
@@ -381,101 +422,135 @@ export class AnalyticsService {
   async productPerformance(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
     const sellerId = this.sellerScope(query, user);
-    const items = await this.prisma.orderItem.findMany({
-      where: {
-        ...(query.product_id ? { productId: query.product_id } : {}),
-        // Realised sales only. A cancelled basket is not a best seller.
-        sellerOrder: {
-          createdAt: { gte: range.start, lte: range.end },
-          status: { in: revenueStatuses },
-          ...(sellerId ? { sellerId } : {}),
-        },
-      },
-      select: {
-        productId: true,
-        titleSnapshot: true,
-        quantity: true,
-        lineTotal: true,
-        currency: true,
-      },
-    });
+    // The top twenty by units are chosen in Postgres, and only their revenue
+    // per currency comes back. A deleted catalogue entry still has its
+    // snapshot, so its lines group under the snapshot title instead of being
+    // dropped; a product's label is the title it was last sold under.
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        key: string;
+        product_id: string | null;
+        title: string;
+        units: number;
+        currency: Currency;
+        amount: Prisma.Decimal;
+      }>
+    >`
+      WITH lines AS (
+        SELECT COALESCE(i.product_id::text, 'snapshot:' || i.title_snapshot) AS key,
+               i.product_id, i.title_snapshot, i.quantity, i.line_total, i.currency,
+               so.created_at, i.id
+          FROM order_items i
+          JOIN seller_orders so ON so.id = i.seller_order_id
+         WHERE so.created_at >= ${range.start} AND so.created_at <= ${range.end}
+           -- Realised sales only. A cancelled basket is not a best seller.
+           AND so.status::text IN ${sqlStatuses(revenueStatuses)}
+           ${sellerId ? Prisma.sql`AND so.seller_id = ${sellerId}::uuid` : Prisma.empty}
+           ${query.product_id ? Prisma.sql`AND i.product_id = ${query.product_id}::uuid` : Prisma.empty}
+      ),
+      top AS (
+        SELECT key,
+               max(product_id::text) AS product_id,
+               (array_agg(title_snapshot ORDER BY created_at DESC, id DESC))[1] AS title,
+               sum(quantity)::int AS units
+          FROM lines
+         GROUP BY key
+         ORDER BY units DESC, key
+         LIMIT 20
+      )
+      SELECT t.key, t.product_id, t.title, t.units,
+             l.currency::text AS currency, sum(l.line_total) AS amount
+        FROM top t
+        JOIN lines l ON l.key = t.key
+       GROUP BY t.key, t.product_id, t.title, t.units, l.currency
+       ORDER BY t.units DESC, t.key, l.currency`;
 
-    const rows = new Map<
+    const products = new Map<
       string,
       { product_id: string; title: string; units: number; revenue: CurrencyTotals }
     >();
-    for (const item of items) {
-      // Deleted catalog entries still have their snapshot, so the line is
-      // still reportable — it just groups under its own id.
-      const key = item.productId ?? `snapshot:${item.titleSnapshot}`;
-      const row =
-        rows.get(key) ??
-        {
-          product_id: item.productId ?? '',
-          title: item.titleSnapshot,
-          units: 0,
-          revenue: new Map(),
-        };
-      row.units += item.quantity;
-      addTo(row.revenue, Money.of(item.lineTotal, item.currency));
-      rows.set(key, row);
+    for (const row of rows) {
+      const product = products.get(row.key) ?? {
+        product_id: row.product_id ?? '',
+        title: row.title,
+        units: row.units,
+        revenue: new Map(),
+      };
+      addTo(product.revenue, Money.of(row.amount, row.currency));
+      products.set(row.key, product);
     }
-
-    return [...rows.values()]
-      .sort((a, b) => b.units - a.units)
-      .slice(0, 20)
-      .map((row) => ({ ...row, revenue: serializeTotals(row.revenue) }));
+    return [...products.values()].map((row) => ({
+      ...row,
+      revenue: serializeTotals(row.revenue),
+    }));
   }
 
   async sellerPerformance(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
     const sellerId = this.sellerScope(query, user);
 
-    // Seller attribution is a column on the sub-order now — no join through
-    // the catalog, which is what made this wrong once products became shared.
-    const subOrders = await this.prisma.sellerOrder.findMany({
-      where: {
-        createdAt: { gte: range.start, lte: range.end },
-        status: { in: revenueStatuses },
-        ...(sellerId ? { sellerId } : {}),
-      },
-      select: {
-        sellerId: true,
-        currency: true,
-        itemsSubtotal: true,
-        seller: { select: { name: true } },
-        items: { select: { quantity: true } },
-      },
-    });
+    // Seller attribution is a column on the sub-order — no join through the
+    // catalog, which is what made this wrong once products became shared.
+    // Units are summed per sub-order first, so joining lines cannot multiply
+    // a parcel's subtotal by how many lines it had.
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        seller_id: string;
+        seller: string;
+        units: number;
+        currency: Currency;
+        amount: Prisma.Decimal;
+      }>
+    >`
+      WITH subs AS (
+        SELECT so.id, so.seller_id, so.currency, so.items_subtotal,
+               COALESCE((SELECT sum(i.quantity) FROM order_items i
+                          WHERE i.seller_order_id = so.id), 0) AS units
+          FROM seller_orders so
+         WHERE so.created_at >= ${range.start} AND so.created_at <= ${range.end}
+           AND so.status::text IN ${sqlStatuses(revenueStatuses)}
+           ${sellerId ? Prisma.sql`AND so.seller_id = ${sellerId}::uuid` : Prisma.empty}
+      ),
+      top AS (
+        SELECT seller_id, sum(units)::int AS units
+          FROM subs
+         GROUP BY seller_id
+         ORDER BY units DESC, seller_id
+         LIMIT 20
+      )
+      SELECT t.seller_id::text AS seller_id, u.name AS seller, t.units,
+             s.currency::text AS currency, sum(s.items_subtotal) AS amount
+        FROM top t
+        JOIN subs s ON s.seller_id = t.seller_id
+        JOIN users u ON u.id = t.seller_id
+       GROUP BY t.seller_id, u.name, t.units, s.currency
+       ORDER BY t.units DESC, t.seller_id, s.currency`;
 
-    const rows = new Map<
+    const sellers = new Map<
       string,
       { seller_id: string; seller: string; units: number; revenue: CurrencyTotals }
     >();
-    for (const sub of subOrders) {
-      const row =
-        rows.get(sub.sellerId) ??
-        {
-          seller_id: sub.sellerId,
-          seller: sub.seller.name,
-          units: 0,
-          revenue: new Map(),
-        };
-      row.units += sub.items.reduce((total, item) => total + item.quantity, 0);
-      addTo(row.revenue, Money.of(sub.itemsSubtotal, sub.currency));
-      rows.set(sub.sellerId, row);
+    for (const row of rows) {
+      const seller = sellers.get(row.seller_id) ?? {
+        seller_id: row.seller_id,
+        seller: row.seller,
+        units: row.units,
+        revenue: new Map(),
+      };
+      addTo(seller.revenue, Money.of(row.amount, row.currency));
+      sellers.set(row.seller_id, seller);
     }
-
-    return [...rows.values()]
-      .sort((a, b) => b.units - a.units)
-      .slice(0, 20)
-      .map((row) => ({ ...row, revenue: serializeTotals(row.revenue) }));
+    return [...sellers.values()].map((row) => ({
+      ...row,
+      revenue: serializeTotals(row.revenue),
+    }));
   }
 
   async customerAnalytics(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
     const sellerId = this.sellerScope(query, user);
-    const [newCustomers, subOrders] = await Promise.all([
+    const window = this.subOrderSql(query, user, range);
+    const [newCustomers, counts] = await Promise.all([
       // For a seller, "new" means new to *her*: a first order from her inside
       // the window. The platform's sign-up count was a number about every
       // other boutique's marketing.
@@ -500,48 +575,40 @@ export class AnalyticsService {
               createdAt: { gte: range.start, lte: range.end },
             },
           }),
-      this.prisma.sellerOrder.findMany({
-        where: this.subOrderWhere(query, user, range),
-        select: {
-          orderId: true,
-          status: true,
-          itemsSubtotal: true,
-          currency: true,
-          order: { select: { userId: true } },
-        },
-      }),
+      // One row of counts per report, and one row of spend per currency —
+      // guest checkouts have no user id and are left out of per-customer
+      // metrics rather than bucketed under a fake key.
+      this.prisma.$queryRaw<Array<{ active: number; repeat: number }>>`
+        WITH per_customer AS (
+          SELECT o.user_id, count(DISTINCT so.order_id) AS orders
+            FROM seller_orders so
+            JOIN orders o ON o.id = so.order_id
+           WHERE ${window} AND o.user_id IS NOT NULL
+           GROUP BY o.user_id
+        )
+        SELECT count(*)::int AS active,
+               count(*) FILTER (WHERE orders > 1)::int AS repeat
+          FROM per_customer`,
     ]);
-    const byCustomer = new Map<string, { orders: Set<string>; spend: CurrencyTotals }>();
-    for (const sub of subOrders) {
-      // Guest checkouts have no user id and are excluded from per-customer
-      // metrics rather than being bucketed under a fake key.
-      const userId = sub.order.userId;
-      if (!userId) continue;
-      const row = byCustomer.get(userId) ?? {
-        orders: new Set<string>(),
-        spend: new Map<Currency, Money>(),
-      };
-      row.orders.add(sub.orderId);
-      if (revenueStatuses.includes(sub.status)) {
-        addTo(row.spend, Money.of(sub.itemsSubtotal, sub.currency));
-      }
-      byCustomer.set(userId, row);
-    }
-    const repeat = [...byCustomer.values()].filter((row) => row.orders.size > 1);
-    const totals: CurrencyTotals = new Map();
-    for (const row of byCustomer.values()) {
-      for (const amount of row.spend.values()) addTo(totals, amount);
-    }
+    const spend = await this.prisma.$queryRaw<
+      Array<{ currency: Currency; amount: Prisma.Decimal }>
+    >`
+      SELECT so.currency::text AS currency, sum(so.items_subtotal) AS amount
+        FROM seller_orders so
+        JOIN orders o ON o.id = so.order_id
+       WHERE ${window} AND o.user_id IS NOT NULL
+         AND so.status::text IN ${sqlStatuses(revenueStatuses)}
+       GROUP BY so.currency`;
+
+    const active = counts[0]?.active ?? 0;
+    const repeat = counts[0]?.repeat ?? 0;
     return {
-      active_customers: byCustomer.size,
+      active_customers: active,
       new_customers: newCustomers,
-      repeat_customers: repeat.length,
-      repeat_rate:
-        byCustomer.size === 0
-          ? 0
-          : this.round((repeat.length / byCustomer.size) * 100),
-      average_customer_value: [...totals.values()].map((total) =>
-        total.dividedBy(Math.max(byCustomer.size, 1)).roundForCurrency().toJSON(),
+      repeat_customers: repeat,
+      repeat_rate: active === 0 ? 0 : this.round((repeat / active) * 100),
+      average_customer_value: [...totalsFrom(spend).values()].map((total) =>
+        total.dividedBy(Math.max(active, 1)).roundForCurrency().toJSON(),
       ),
     };
   }
@@ -578,78 +645,76 @@ export class AnalyticsService {
 
   async retention(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
-    const where = this.orderWhere(query, user, range);
-    const orders = await this.prisma.order.findMany({
-      where,
-      select: { userId: true, createdAt: true },
-      orderBy: { createdAt: 'asc' },
-    });
-    const byUser = new Map<string, Date[]>();
-    for (const order of orders) {
-      if (!order.userId) continue;
-      const dates = byUser.get(order.userId) ?? [];
-      dates.push(order.createdAt);
-      byUser.set(order.userId, dates);
-    }
-    const retained7 = [...byUser.values()].filter((dates) =>
-      dates.some((date) => date.getTime() - dates[0].getTime() >= 7 * 86400_000),
-    ).length;
-    const retained30 = [...byUser.values()].filter((dates) =>
-      dates.some((date) => date.getTime() - dates[0].getTime() >= 30 * 86400_000),
-    ).length;
+    // A customer is retained at N days when any of her orders in the window
+    // came N days or more after her first one there — which is her last order
+    // less her first.
+    const [row] = await this.prisma.$queryRaw<
+      Array<{ customers: number; retained_7: number; retained_30: number }>
+    >`
+      WITH spans AS (
+        SELECT o.user_id, max(o.created_at) - min(o.created_at) AS span
+          FROM orders o
+         WHERE ${this.orderSql(query, user, range)} AND o.user_id IS NOT NULL
+         GROUP BY o.user_id
+      )
+      SELECT count(*)::int AS customers,
+             count(*) FILTER (WHERE span >= interval '7 days')::int AS retained_7,
+             count(*) FILTER (WHERE span >= interval '30 days')::int AS retained_30
+        FROM spans`;
+    const customers = row?.customers ?? 0;
+    const retained7 = row?.retained_7 ?? 0;
+    const retained30 = row?.retained_30 ?? 0;
     return {
-      customers: byUser.size,
+      customers,
       retained_7d: retained7,
       retained_30d: retained30,
-      retention_7d_rate: this.rate(retained7, byUser.size),
-      retention_30d_rate: this.rate(retained30, byUser.size),
+      retention_7d_rate: this.rate(retained7, customers),
+      retention_30d_rate: this.rate(retained30, customers),
     };
   }
 
   async cohorts(query: AnalyticsQueryDto, user: AnalyticsUser) {
     const range = this.range(query);
-    const where = this.orderWhere(query, user, range);
     const sellerId = this.sellerScope(query, user);
-    const [users, orders] = await Promise.all([
-      this.prisma.user.findMany({
-        where: {
-          role: UserRole.CUSTOMER,
-          createdAt: { gte: range.start, lte: range.end },
-          // A seller's cohorts are her own customers, not every sign-up.
-          ...(sellerId
-            ? { orders: { some: { sellerOrders: { some: { sellerId } } } } }
-            : {}),
-        },
-        select: { id: true, createdAt: true },
-      }),
-      this.prisma.order.findMany({
-        where,
-        select: { userId: true, createdAt: true },
-      }),
-    ]);
-    const userCohort = new Map(
-      users.map((user) => [user.id, dayLabel(user.createdAt).slice(0, 7)]),
-    );
-    const cohorts = new Map<string, { users: number; orders: number }>();
-    for (const cohort of userCohort.values()) {
-      const row = cohorts.get(cohort) ?? { users: 0, orders: 0 };
-      row.users += 1;
-      cohorts.set(cohort, row);
-    }
-    for (const order of orders) {
-      const cohort = order.userId ? userCohort.get(order.userId) : undefined;
-      if (!cohort) continue;
-      const row = cohorts.get(cohort) ?? { users: 0, orders: 0 };
-      row.orders += 1;
-      cohorts.set(cohort, row);
-    }
-    return [...cohorts.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([cohort, value]) => ({
-      cohort,
-      customers: value.users,
-      orders: value.orders,
-      orders_per_customer: this.round(value.orders / Math.max(value.users, 1)),
+    // A cohort is the platform month a customer joined in. Her orders in the
+    // window are counted against it; a seller's cohorts are her own customers,
+    // not every sign-up.
+    const rows = await this.prisma.$queryRaw<
+      Array<{ cohort: string; customers: number; orders: number }>
+    >`
+      WITH members AS (
+        SELECT u.id,
+               to_char((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE ${PLATFORM_TIMEZONE}, 'YYYY-MM') AS cohort
+          FROM users u
+         WHERE u.role = 'CUSTOMER'
+           AND u.created_at >= ${range.start} AND u.created_at <= ${range.end}
+           ${
+             sellerId
+               ? Prisma.sql`AND EXISTS (SELECT 1 FROM orders mo
+                                          JOIN seller_orders ms ON ms.order_id = mo.id
+                                         WHERE mo.user_id = u.id AND ms.seller_id = ${sellerId}::uuid)`
+               : Prisma.empty
+           }
+      ),
+      sizes AS (
+        SELECT cohort, count(*)::int AS customers FROM members GROUP BY cohort
+      ),
+      placed AS (
+        SELECT m.cohort, count(*)::int AS orders
+          FROM orders o
+          JOIN members m ON m.id = o.user_id
+         WHERE ${this.orderSql(query, user, range)}
+         GROUP BY m.cohort
+      )
+      SELECT s.cohort, s.customers, COALESCE(p.orders, 0)::int AS orders
+        FROM sizes s
+        LEFT JOIN placed p ON p.cohort = s.cohort
+       ORDER BY s.cohort`;
+    return rows.map((row) => ({
+      cohort: row.cohort,
+      customers: row.customers,
+      orders: row.orders,
+      orders_per_customer: this.round(row.orders / Math.max(row.customers, 1)),
     }));
   }
 
@@ -743,26 +808,6 @@ export class AnalyticsService {
     };
   }
 
-  private orderWhere(
-    query: AnalyticsQueryDto,
-    user: AnalyticsUser,
-    range: DateRange,
-  ): Prisma.OrderWhereInput {
-    const sellerId = this.sellerScope(query, user);
-    const subOrderFilter: Prisma.SellerOrderWhereInput = {
-      ...(sellerId ? { sellerId } : {}),
-      ...(query.product_id
-        ? { items: { some: { productId: query.product_id } } }
-        : {}),
-    };
-    return {
-      createdAt: { gte: range.start, lte: range.end },
-      ...(Object.keys(subOrderFilter).length > 0
-        ? { sellerOrders: { some: subOrderFilter } }
-        : {}),
-    };
-  }
-
   /** The sub-orders a report reads: the window, her parcels, the product. */
   private subOrderWhere(
     query: AnalyticsQueryDto,
@@ -777,6 +822,51 @@ export class AnalyticsService {
         ? { items: { some: { productId: query.product_id } } }
         : {}),
     };
+  }
+
+  /** `subOrderWhere` as SQL, over `seller_orders so`. */
+  private subOrderSql(
+    query: AnalyticsQueryDto,
+    user: AnalyticsUser,
+    range: DateRange,
+  ): Prisma.Sql {
+    const sellerId = this.sellerScope(query, user);
+    return Prisma.sql`so.created_at >= ${range.start} AND so.created_at <= ${range.end}
+      ${sellerId ? Prisma.sql`AND so.seller_id = ${sellerId}::uuid` : Prisma.empty}
+      ${
+        query.product_id
+          ? Prisma.sql`AND EXISTS (SELECT 1 FROM order_items pi
+                                    WHERE pi.seller_order_id = so.id
+                                      AND pi.product_id = ${query.product_id}::uuid)`
+          : Prisma.empty
+      }`;
+  }
+
+  /** The orders a report reads, over `orders o`: the window, and at least one
+   *  parcel that is hers and holds the product, when either is asked for. */
+  private orderSql(
+    query: AnalyticsQueryDto,
+    user: AnalyticsUser,
+    range: DateRange,
+  ): Prisma.Sql {
+    const sellerId = this.sellerScope(query, user);
+    const scoped = Boolean(sellerId || query.product_id);
+    return Prisma.sql`o.created_at >= ${range.start} AND o.created_at <= ${range.end}
+      ${
+        scoped
+          ? Prisma.sql`AND EXISTS (
+              SELECT 1 FROM seller_orders os
+               WHERE os.order_id = o.id
+                 ${sellerId ? Prisma.sql`AND os.seller_id = ${sellerId}::uuid` : Prisma.empty}
+                 ${
+                   query.product_id
+                     ? Prisma.sql`AND EXISTS (SELECT 1 FROM order_items oi
+                                               WHERE oi.seller_order_id = os.id
+                                                 AND oi.product_id = ${query.product_id}::uuid)`
+                     : Prisma.empty
+                 })`
+          : Prisma.empty
+      }`;
   }
 
   private sellerScope(query: AnalyticsQueryDto, user: AnalyticsUser) {
@@ -833,10 +923,6 @@ export class AnalyticsService {
 
   private rate(numerator: number, denominator: number) {
     return denominator === 0 ? 0 : this.round((numerator / denominator) * 100);
-  }
-
-  private sum(values: number[]) {
-    return values.reduce((total, value) => total + value, 0);
   }
 
   private round(value: number) {

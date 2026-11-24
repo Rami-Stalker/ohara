@@ -2318,6 +2318,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeDiscrepancy => 'الفارق';
 
   @override
+  String get financeCourierPayable => 'مستحق لشركات التوصيل';
+
+  @override
   String get financeDisputeHeld => 'مجمّد لنزاعات';
 
   @override
@@ -12022,6 +12025,80 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get financeCarrierPayables => 'مستحقات شركات التوصيل';
+
+  @override
+  String get financeCarrierPayablesEmpty =>
+      'ما في رسوم توصيل مستحقة لأي شركة هلق.';
+
+  @override
+  String get financeCarrierPayablesError =>
+      'ما قدرنا نحمّل مستحقات شركات التوصيل. حدّثي الصفحة لتجرّبي مرة تانية.';
+
+  @override
+  String get financeCarrierFeesOwed => 'رسوم مستحقة';
+
+  @override
+  String get financeCarrierCashHeld => 'نقد إلنا معها';
+
+  @override
+  String financeCarrierOwesUs(String amount) {
+    return 'بعد المقاصة، الشركة مديونة إلنا بـ $amount';
+  }
+
+  @override
+  String financeCarrierWeOwe(String amount) {
+    return 'بعد المقاصة، نحنا مديونين للشركة بـ $amount';
+  }
+
+  @override
+  String get financeCarrierPay => 'ادفعي';
+
+  @override
+  String financeCarrierPayTitle(String name) {
+    return 'دفع مستحقات $name';
+  }
+
+  @override
+  String get financeCarrierPayAmount => 'المبلغ';
+
+  @override
+  String get financeCarrierPayMethodCash => 'تحويل أو كاش';
+
+  @override
+  String get financeCarrierPayMethodOffset => 'خصم من نقد التحصيل';
+
+  @override
+  String get financeCarrierPayCashHint => 'المنصة بتحوّل هالمبلغ للشركة.';
+
+  @override
+  String get financeCarrierPayOffsetHint =>
+      'الشركة بتحتفظ بهالمبلغ من نقد الدفع عند الاستلام يلي معها إلنا. ما في شي بيطلع من البنك.';
+
+  @override
+  String get financeCarrierPayReference => 'رقم الحوالة أو الإيصال';
+
+  @override
+  String get financeCarrierPayNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get financeCarrierPayInvalidAmount => 'اكتبي مبلغ أكبر من صفر.';
+
+  @override
+  String financeCarrierPayTooMuch(String amount) {
+    return 'المبلغ ما لازم يتجاوز $amount.';
+  }
+
+  @override
+  String get financeCarrierPayNeedsReference => 'رقم الحوالة أو الإيصال مطلوب.';
+
+  @override
+  String get financeCarrierPaySubmit => 'سجّلي الدفعة';
+
+  @override
+  String get financeCarrierPaid => 'انسجلت الدفعة.';
+
+  @override
   String get reverseSmsTitle => 'تحقّقي برسالة وحدة';
 
   @override
@@ -16701,6 +16778,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLockFailed => 'ما قدرنا نتأكد إنّو إنتِ';
+
+  @override
+  String get appUpdateRequiredTitle => 'وقت التحديث';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'هالنسخة من أوهارا ما عاد تشتغل. حدّثيها لتكملي — حسابكِ وسلّتكِ وطلباتكِ ناطرينكِ.';
+
+  @override
+  String appUpdateRequiredVersion(String version) {
+    return 'لازم النسخة $version أو أحدث.';
+  }
+
+  @override
+  String get appUpdateRequiredButton => 'حدّثي التطبيق';
+
+  @override
+  String get appUpdateRequiredNoStore =>
+      'حدّثي أوهارا من المتجر يلي نزّلتيه منه.';
+
+  @override
+  String get appUpdateRequiredRetry => 'جرّبي مرة تانية';
 
   @override
   String get rateApp => 'قيّمي التطبيق';

@@ -12,6 +12,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { LocalDiskDriver } from './modules/media/storage/local-disk.driver';
 import { RequestContextMiddleware } from './common/observability/request-context.middleware';
 import { StructuredLogger } from './common/observability/structured-logger';
+import { enableApiVersioning } from './common/versioning/api-versioning';
 
 async function bootstrap() {
   // `rawBody` is required by the WhatsApp webhook: Meta signs the exact bytes
@@ -97,6 +98,10 @@ async function bootstrap() {
   // Optional global prefix (empty by default to match the Flutter client).
   const prefix = config.get<string>('apiPrefix');
   if (prefix) app.setGlobalPrefix(prefix);
+
+  // `/v1/...` beside the bare paths every installed build already calls —
+  // see `common/versioning/api-versioning.ts`.
+  enableApiVersioning(app);
 
   /**
    * Public uploads, served off disk.

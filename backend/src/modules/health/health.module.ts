@@ -6,7 +6,14 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { UserRole } from '@prisma/client';
 import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import {
+  CURRENT_API_VERSION,
+  SUPPORTED_API_VERSIONS,
+  apiVersionTraffic,
+} from '../../common/versioning/api-versioning';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /**
@@ -85,6 +92,29 @@ class HealthController {
       environment: this.config.get<string>('nodeEnv') ?? null,
       node: process.version,
       started_at: new Date(this.startedAt).toISOString(),
+      // What a client may call: `/v1/...`, and the bare paths kept for builds
+      // shipped before versioning.
+      api: {
+        current: CURRENT_API_VERSION,
+        supported: SUPPORTED_API_VERSIONS,
+        // The oldest app build still served, or null when none is enforced.
+        min_app_version: this.config.get<string>('appVersion.minimum') || null,
+      },
+    };
+  }
+
+  /**
+   * Requests per API version since this process started — what decides
+   * whether the bare, unversioned paths still have callers. Staff only:
+   * request volume is not something to publish.
+   */
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
+  @Get('api-versions')
+  apiVersions() {
+    return {
+      current: CURRENT_API_VERSION,
+      supported: SUPPORTED_API_VERSIONS,
+      ...apiVersionTraffic(),
     };
   }
 

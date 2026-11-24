@@ -81,6 +81,9 @@ export class StructuredLogger extends ConsoleLogger {
         line.requestId = request.requestId;
         line.method = request.method;
         line.route = request.route;
+        if (request.apiVersion !== undefined) {
+          line.apiVersion = request.apiVersion ?? 'unversioned';
+        }
         // The account, not the person: an id joins to the user table for
         // somebody who is entitled to look, and says nothing to anyone else.
         if (request.userId) line.userId = request.userId;

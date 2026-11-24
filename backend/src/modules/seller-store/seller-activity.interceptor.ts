@@ -10,6 +10,7 @@ import { Observable, catchError, tap, throwError } from 'rxjs';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import { DelegatedRequest } from './store-delegation.guard';
+import { canonicalPath } from '../../common/versioning/api-versioning';
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -60,13 +61,17 @@ export class SellerActivityInterceptor implements NestInterceptor {
   private shouldRecord(request: DelegatedRequest): boolean {
     if (!MUTATING.has(request.method)) return false;
     if (request.user?.role !== UserRole.SELLER) return false;
-    const path = request.path;
+    // Versioned or not: a team member's action on `/v1/seller/...` is the same
+    // action, and the shop's log must not lose it.
+    const path = canonicalPath(request.path);
     return SHOP_ROUTES.some((prefix) => path.startsWith(prefix));
   }
 
   private async record(request: DelegatedRequest, outcome: string) {
     try {
-      const route = (request.route as { path?: string } | undefined)?.path ?? request.path;
+      const route = canonicalPath(
+        (request.route as { path?: string } | undefined)?.path ?? request.path,
+      );
       const params = (request.params ?? {}) as Record<string, string>;
       const names = Object.keys(params);
       const last = names[names.length - 1];
