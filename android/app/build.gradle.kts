@@ -129,6 +129,11 @@ android {
             // every dependency — tens of megabytes a woman on a Syrian mobile
             // plan pays for. `proguard-rules.pro` holds the keeps for the
             // plugins that reach their own code reflectively.
+            // Native debug symbols inside the bundle, so Play Console can
+            // symbolicate native crashes and stops warning that the bundle
+            // "contains native code" with no symbols uploaded.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
+
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

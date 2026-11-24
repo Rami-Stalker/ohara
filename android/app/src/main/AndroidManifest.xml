@@ -43,6 +43,24 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove"/>
 
     <!--
+      Four storage permissions `open_filex` merges in, removed.
+
+      READ_MEDIA_IMAGES / READ_MEDIA_VIDEO fall under Google Play's Photo and
+      Video Permissions policy: an app may hold them only if broad gallery
+      access is its core purpose, and must justify it in a declaration form,
+      or the release is rejected. Ohara needs neither. `MediaFileOpener` only
+      ever opens files it downloaded into its own cache directory, and
+      open_filex asks for no permission for a path inside the app's own data
+      directory (`pathRequiresPermission`) — it shares it through its
+      FileProvider. Photos she uploads come through the system photo picker
+      (image_picker / file_picker), which needs no permission either.
+    -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+
+    <!--
       A camera is used for product photographs and stories, and is not
       required: `required="false"` keeps the app installable on a device
       without one, where she picks from the gallery instead.
