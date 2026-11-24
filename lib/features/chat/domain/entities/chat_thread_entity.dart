@@ -20,6 +20,7 @@ class ChatThreadEntity extends Equatable {
     this.sellerOrderId,
     this.lastSeenAt,
     this.isOnline = false,
+    this.markedUnread = false,
   });
 
   final String id;
@@ -44,7 +45,12 @@ class ChatThreadEntity extends Equatable {
   final DateTime? lastSeenAt;
   final bool isOnline;
 
-  bool get hasUnread => unreadCount > 0;
+  /// «تعليم كغير مقروءة» — she set it aside to come back to. Counts as unread
+  /// (lit row, under the «غير المقروءة» filter) until she opens it again,
+  /// even with no new message in it.
+  final bool markedUnread;
+
+  bool get hasUnread => unreadCount > 0 || markedUnread;
 
   ChatThreadEntity copyWith({
     String? lastMessage,
@@ -52,6 +58,7 @@ class ChatThreadEntity extends Equatable {
     DateTime? updatedAt,
     DateTime? lastSeenAt,
     bool? isOnline,
+    bool? markedUnread,
   }) {
     return ChatThreadEntity(
       id: id,
@@ -67,23 +74,25 @@ class ChatThreadEntity extends Equatable {
       sellerOrderId: sellerOrderId,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
       isOnline: isOnline ?? this.isOnline,
+      markedUnread: markedUnread ?? this.markedUnread,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        avatarUrl,
-        lastMessage,
-        unreadCount,
-        updatedAt,
-        context,
-        peerId,
-        peerName,
-        productId,
-        sellerOrderId,
-        lastSeenAt,
-        isOnline,
-      ];
+    id,
+    title,
+    avatarUrl,
+    lastMessage,
+    unreadCount,
+    updatedAt,
+    context,
+    peerId,
+    peerName,
+    productId,
+    sellerOrderId,
+    lastSeenAt,
+    isOnline,
+    markedUnread,
+  ];
 }

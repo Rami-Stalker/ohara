@@ -19,11 +19,15 @@ class ChatTile extends StatelessWidget {
     super.key,
     required this.thread,
     required this.onTap,
+    this.onLongPress,
     this.isTyping = false,
   });
 
   final ChatThreadEntity thread;
   final VoidCallback onTap;
+
+  /// «تعليم كغير مقروءة» / «تعليم كمقروءة», as on Messenger.
+  final VoidCallback? onLongPress;
 
   /// Live from the socket, not from the thread payload — it is true for a few
   /// seconds at a time and never survives a reload.
@@ -48,6 +52,7 @@ class ChatTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: DsRadius.borderXxl,
         child: Ink(
           decoration: BoxDecoration(
@@ -141,7 +146,10 @@ class ChatTile extends StatelessWidget {
                                     ),
                                     if (unread) ...[
                                       DsGaps.hSm,
-                                      UnreadBadge(count: thread.unreadCount),
+                                      UnreadBadge(
+                                        count: thread.unreadCount,
+                                        marked: thread.markedUnread,
+                                      ),
                                     ],
                                   ],
                                 ),

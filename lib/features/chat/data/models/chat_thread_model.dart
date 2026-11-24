@@ -15,13 +15,15 @@ class ChatThreadModel extends ChatThreadEntity {
     super.sellerOrderId,
     super.lastSeenAt,
     super.isOnline,
+    super.markedUnread,
   });
 
   factory ChatThreadModel.fromJson(Map<String, dynamic> json) {
     return ChatThreadModel(
       id: json['id'] as String,
       title: json['title'] as String? ?? json['name'] as String? ?? '',
-      avatarUrl: json['avatar_url'] as String? ?? json['image'] as String? ?? '',
+      avatarUrl:
+          json['avatar_url'] as String? ?? json['image'] as String? ?? '',
       lastMessage: json['last_message'] as String? ?? '',
       unreadCount: (json['unread_count'] as num?)?.toInt() ?? 0,
       updatedAt: _date(json['updated_at']) ?? DateTime.now(),
@@ -32,6 +34,7 @@ class ChatThreadModel extends ChatThreadEntity {
       sellerOrderId: json['seller_order_id'] as String?,
       lastSeenAt: _date(json['last_seen_at']),
       isOnline: json['online'] as bool? ?? json['is_online'] as bool? ?? false,
+      markedUnread: json['marked_unread'] as bool? ?? false,
     );
   }
 
@@ -65,6 +68,7 @@ class ChatThreadModel extends ChatThreadEntity {
       'updated_at': updatedAt.toIso8601String(),
       'last_seen_at': lastSeenAt?.toIso8601String(),
       'online': isOnline,
+      'marked_unread': markedUnread,
     };
   }
 }

@@ -1,6 +1,10 @@
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
 
+/// The inbox's two views, as on Messenger: every conversation, or only the
+/// ones waiting on her — new messages, or set aside with «تعليم كغير مقروءة».
+enum ChatInboxFilter { all, unread }
+
 class ChatState {
   const ChatState({
     this.threads = const [],
@@ -9,9 +13,15 @@ class ChatState {
     this.query = '',
     this.error,
     this.typingChatIds = const {},
+    this.filter = ChatInboxFilter.all,
   });
 
   final List<ChatThreadEntity> threads;
+
+  /// Which view of [threads] is on screen. Applied here rather than on the
+  /// server: the inbox is one unpaged list already in hand, so switching is
+  /// instant and works offline.
+  final ChatInboxFilter filter;
   final bool isLoading;
 
   /// Separates "still loading the first page" from "loaded, and there is
@@ -30,6 +40,18 @@ class ChatState {
   bool get isSearching => query.trim().isNotEmpty;
   bool get isEmpty => threads.isEmpty;
 
+  /// The rows the current [filter] lets through, in the server's order.
+  List<ChatThreadEntity> get visibleThreads => filter == ChatInboxFilter.unread
+      ? [
+          for (final thread in threads)
+            if (thread.hasUnread) thread,
+        ]
+      : threads;
+
+  /// Conversations waiting on her — the number on the «غير المقروءة» chip.
+  int get unreadThreadCount =>
+      threads.where((thread) => thread.hasUnread).length;
+
   /// Unread across every conversation — what a badge on the inbox shows.
   int get totalUnread =>
       threads.fold(0, (sum, thread) => sum + thread.unreadCount);
@@ -42,6 +64,7 @@ class ChatState {
     String? error,
     bool clearError = false,
     Set<String>? typingChatIds,
+    ChatInboxFilter? filter,
   }) {
     return ChatState(
       threads: threads ?? this.threads,
@@ -50,6 +73,7 @@ class ChatState {
       query: query ?? this.query,
       error: clearError ? null : (error ?? this.error),
       typingChatIds: typingChatIds ?? this.typingChatIds,
+      filter: filter ?? this.filter,
     );
   }
 }

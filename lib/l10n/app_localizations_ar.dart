@@ -17419,4 +17419,125 @@ class AppLocalizationsAr extends AppLocalizations {
   String a11yIncrease(String label) {
     return 'زيدي $label';
   }
+
+  @override
+  String get chatsFilterAll => 'الكل';
+
+  @override
+  String get chatsFilterUnread => 'غير المقروءة';
+
+  @override
+  String get chatsUnreadEmptyTitle => 'قرأتِ كل شيء';
+
+  @override
+  String get chatsUnreadEmptyMessage =>
+      'هنا تظهر المحادثات التي فيها رسائل جديدة، أو التي تعلّمينها كغير مقروءة.';
+
+  @override
+  String get chatsMarkUnread => 'تعليم كغير مقروءة';
+
+  @override
+  String get chatsMarkRead => 'تعليم كمقروءة';
+
+  @override
+  String get chatsOpenConversation => 'فتح المحادثة';
+
+  @override
+  String get chatsActionFailed => 'لم تنجح العملية، حاولي مجددًا.';
+
+  @override
+  String get chatScheduleTitle => 'جدولة الرسالة';
+
+  @override
+  String get chatScheduleHint =>
+      'تُرسل في الوقت الذي تختارينه، حتى لو كان هاتفكِ مطفأً.';
+
+  @override
+  String get chatScheduleInHour => 'بعد ساعة';
+
+  @override
+  String get chatScheduleTonight => 'الليلة الساعة 8:00 مساءً';
+
+  @override
+  String get chatScheduleTomorrowMorning => 'غدًا الساعة 9:00 صباحًا';
+
+  @override
+  String get chatScheduleCustom => 'اختاري التاريخ والوقت';
+
+  @override
+  String get chatScheduleTooSoon => 'اختاري وقتًا بعد دقيقة على الأقل.';
+
+  @override
+  String get chatScheduleHoldHint => 'اضغطي مطوّلًا لجدولة الرسالة';
+
+  @override
+  String chatScheduledToast(String time) {
+    return 'ستُرسل $time';
+  }
+
+  @override
+  String chatScheduleAtToday(String time) {
+    return 'اليوم الساعة $time';
+  }
+
+  @override
+  String chatScheduleAtTomorrow(String time) {
+    return 'غدًا الساعة $time';
+  }
+
+  @override
+  String chatScheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة مجدولة',
+      many: '$count رسالة مجدولة',
+      few: '$count رسائل مجدولة',
+      two: 'رسالتان مجدولتان',
+      one: 'رسالة مجدولة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatScheduledNext(String time) {
+    return 'التالية $time';
+  }
+
+  @override
+  String get chatScheduledSheetTitle => 'الرسائل المجدولة';
+
+  @override
+  String get chatScheduledSheetHint => 'لا يراها أحد غيركِ حتى تُرسل.';
+
+  @override
+  String get chatScheduledSendNow => 'أرسليها الآن';
+
+  @override
+  String get chatScheduledCancel => 'إلغاء الجدولة';
+
+  @override
+  String get chatScheduledCancelled => 'أُلغيت الرسالة المجدولة';
+
+  @override
+  String get chatRecentPhotoTitle => 'ترسلين الصورة التي التقطتِها للتو؟';
+
+  @override
+  String get chatRecentScreenshotTitle => 'ترسلين لقطة الشاشة؟';
+
+  @override
+  String get chatRecentPhotoSend => 'إرسال';
+
+  @override
+  String get chatRecentPhotoDismiss => 'ليس الآن';
+
+  @override
+  String get chatRecentPhotoInviteTitle => 'اقتراح الصور ولقطات الشاشة الجديدة';
+
+  @override
+  String get chatRecentPhotoInviteBody =>
+      'عندما تلتقطين صورة أو لقطة شاشة، نقترح عليكِ إرسالها هنا. يحتاج ذلك إذن الوصول إلى صوركِ.';
+
+  @override
+  String get chatRecentPhotoInviteEnable => 'تفعيل';
 }
