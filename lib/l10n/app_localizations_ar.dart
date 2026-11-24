@@ -17540,4 +17540,86 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRecentPhotoInviteEnable => 'تفعيل';
+
+  @override
+  String get chatsPin => 'تثبيت المحادثة';
+
+  @override
+  String get chatsUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get chatsPinLimit => 'فيكِ تثبّتي 3 محادثات بس.';
+
+  @override
+  String get chatsSectionPinned => 'مثبّتة';
+
+  @override
+  String get chatDraftLabel => 'مسودة:';
+
+  @override
+  String get chatSmartRepliesLabel => 'ردود مقترحة';
+
+  @override
+  String get chatLinkOpenFailed => 'ما قدرنا نفتحه.';
+
+  @override
+  String get chatSmartReplySellerGreeting => 'أهلاً وسهلاً 🌸 كيف فيني ساعدكِ؟';
+
+  @override
+  String get chatSmartReplySellerAvailableYes => 'إي، متوفرة 🌸';
+
+  @override
+  String get chatSmartReplySellerAvailableCheck => 'لحظة بتأكد وبرجعلكِ';
+
+  @override
+  String get chatSmartReplySellerAvailableNo => 'للأسف خلصت حالياً';
+
+  @override
+  String get chatSmartReplySellerSizeAsk => 'أي مقاس بدكِ؟';
+
+  @override
+  String get chatSmartReplySellerSizeChart => 'ببعتلكِ جدول المقاسات';
+
+  @override
+  String get chatSmartReplySellerDeliveryWhere => 'بأي محافظة إنتِ؟';
+
+  @override
+  String get chatSmartReplySellerDeliveryDetails =>
+      'هلأ ببعتلكِ تفاصيل التوصيل';
+
+  @override
+  String get chatSmartReplySellerPriceOnPage => 'السعر موجود على صفحة القطعة';
+
+  @override
+  String get chatSmartReplySellerPriceOffer => 'خليني شوف إذا في عرض إلكِ';
+
+  @override
+  String get chatSmartReplySellerOrderCheck => 'بتأكد من طلبكِ وبرجعلكِ';
+
+  @override
+  String get chatSmartReplySellerWelcome => 'تكرمي 🌷';
+
+  @override
+  String get chatSmartReplySellerOnIt => 'لحظة وبرد عليكِ';
+
+  @override
+  String get chatSmartReplyBuyerYes => 'إي';
+
+  @override
+  String get chatSmartReplyBuyerNo => 'لا، شكراً';
+
+  @override
+  String get chatSmartReplyBuyerThanks => 'شكراً كتير 🌷';
+
+  @override
+  String get chatSmartReplyBuyerOk => 'تمام 👍';
+
+  @override
+  String get chatSmartReplyBuyerWantIt => 'بدي اطلبها';
+
+  @override
+  String get chatSmartReplyBuyerHowMuch => 'قديش سعرها؟';
+
+  @override
+  String get chatSmartReplyBuyerGreeting => 'أهلين 🌸';
 }

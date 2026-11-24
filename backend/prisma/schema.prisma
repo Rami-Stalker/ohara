@@ -5268,6 +5268,9 @@ model ChatParticipant {
   /// conversation clears it. Nothing about the messages themselves changes,
   /// so the other side's ticks still say "read".
   markedUnreadAt    DateTime?            @map("marked_unread_at")
+  /// «تثبيت المحادثة» — held at the top of her inbox, newest pin first. At
+  /// most three, as on WhatsApp: a list where everything is pinned has no top.
+  pinnedAt          DateTime?            @map("pinned_at")
   joinedAt          DateTime             @default(now()) @map("joined_at")
 
   @@unique([chatId, userId])

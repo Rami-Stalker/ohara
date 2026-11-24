@@ -71,6 +71,9 @@ const chatInclude = {
  */
 const MAX_INBOX_THREADS = 300;
 
+/** Conversations one person may hold pinned at the top of her inbox. */
+export const MAX_PINNED = 3;
+
 /** How long a message can still be taken back from both sides. */
 export const DELETE_FOR_EVERYONE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -133,7 +136,11 @@ export class ChatsService {
           : {}),
       },
       include: { chat: { include: chatInclude } },
-      orderBy: { chat: { updatedAt: 'desc' } },
+      // Her pins first (newest pin on top), then everything by activity.
+      orderBy: [
+        { pinnedAt: { sort: 'desc', nulls: 'last' } },
+        { chat: { updatedAt: 'desc' } },
+      ],
       take: MAX_INBOX_THREADS,
     });
 
@@ -627,6 +634,37 @@ export class ChatsService {
       data: { markedUnreadAt: new Date() },
     });
     return { id: chatId, marked_unread: true };
+  }
+
+  /**
+   * «تثبيت المحادثة». At most [MAX_PINNED] at once: pinning a fourth is
+   * refused rather than silently unpinning one she chose.
+   */
+  async setPinned(chatId: string, userId: string, pinned: boolean) {
+    await this.assertMember(chatId, userId);
+    if (pinned) {
+      const already = await this.prisma.chatParticipant.findUnique({
+        where: { chatId_userId: { chatId, userId } },
+        select: { pinnedAt: true },
+      });
+      if (already?.pinnedAt) {
+        return { id: chatId, pinned_at: already.pinnedAt.toISOString() };
+      }
+      const count = await this.prisma.chatParticipant.count({
+        where: { userId, pinnedAt: { not: null }, archivedAt: null },
+      });
+      if (count >= MAX_PINNED) {
+        throw new BadRequestException(
+          `يمكنكِ تثبيت ${MAX_PINNED} محادثات فقط`,
+        );
+      }
+    }
+    const row = await this.prisma.chatParticipant.update({
+      where: { chatId_userId: { chatId, userId } },
+      data: { pinnedAt: pinned ? new Date() : null },
+      select: { pinnedAt: true },
+    });
+    return { id: chatId, pinned_at: row.pinnedAt?.toISOString() ?? null };
   }
 
   /**

@@ -17327,4 +17327,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRecentPhotoInviteEnable => 'Turn on';
+
+  @override
+  String get chatsPin => 'Pin conversation';
+
+  @override
+  String get chatsUnpin => 'Unpin';
+
+  @override
+  String get chatsPinLimit => 'You can pin up to 3 conversations.';
+
+  @override
+  String get chatsSectionPinned => 'Pinned';
+
+  @override
+  String get chatDraftLabel => 'Draft:';
+
+  @override
+  String get chatSmartRepliesLabel => 'Suggested replies';
+
+  @override
+  String get chatLinkOpenFailed => 'Couldn\'t open that.';
+
+  @override
+  String get chatSmartReplySellerGreeting =>
+      'Hello and welcome 🌸 How can I help?';
+
+  @override
+  String get chatSmartReplySellerAvailableYes => 'Yes, it\'s available 🌸';
+
+  @override
+  String get chatSmartReplySellerAvailableCheck =>
+      'Let me check and get back to you';
+
+  @override
+  String get chatSmartReplySellerAvailableNo => 'Sorry, it\'s sold out for now';
+
+  @override
+  String get chatSmartReplySellerSizeAsk => 'Which size do you need?';
+
+  @override
+  String get chatSmartReplySellerSizeChart => 'I\'ll send you the size chart';
+
+  @override
+  String get chatSmartReplySellerDeliveryWhere =>
+      'Which governorate are you in?';
+
+  @override
+  String get chatSmartReplySellerDeliveryDetails =>
+      'I\'ll send you the delivery details now';
+
+  @override
+  String get chatSmartReplySellerPriceOnPage =>
+      'The price is on the piece\'s page';
+
+  @override
+  String get chatSmartReplySellerPriceOffer =>
+      'Let me see if there\'s an offer for you';
+
+  @override
+  String get chatSmartReplySellerOrderCheck =>
+      'I\'ll check your order and get back to you';
+
+  @override
+  String get chatSmartReplySellerWelcome => 'You\'re welcome 🌷';
+
+  @override
+  String get chatSmartReplySellerOnIt => 'One moment, I\'ll reply shortly';
+
+  @override
+  String get chatSmartReplyBuyerYes => 'Yes';
+
+  @override
+  String get chatSmartReplyBuyerNo => 'No, thank you';
+
+  @override
+  String get chatSmartReplyBuyerThanks => 'Thank you 🌷';
+
+  @override
+  String get chatSmartReplyBuyerOk => 'Okay 👍';
+
+  @override
+  String get chatSmartReplyBuyerWantIt => 'I\'d like to order it';
+
+  @override
+  String get chatSmartReplyBuyerHowMuch => 'How much is it?';
+
+  @override
+  String get chatSmartReplyBuyerGreeting => 'Hello 🌸';
 }

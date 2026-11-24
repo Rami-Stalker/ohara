@@ -16,6 +16,9 @@ class ChatInput extends StatefulWidget {
     this.onOrder,
     this.onQuickReply,
     this.onSchedule,
+    this.initialText,
+    this.onChanged,
+    this.suggestions = const [],
     this.isSending = false,
   });
 
@@ -36,6 +39,17 @@ class ChatInput extends StatefulWidget {
   /// whether it was scheduled; only then is the field cleared. Null leaves the
   /// long press doing nothing.
   final Future<bool> Function(String text)? onSchedule;
+
+  /// «مسودة» — what she left unsent here last time. Put in the field when it
+  /// arrives, unless she has already started typing something else.
+  final String? initialText;
+
+  /// Every change to the field, for keeping the draft.
+  final ValueChanged<String>? onChanged;
+
+  /// «ردود مقترحة» — offered above the field while it is empty. A tap puts
+  /// the words in the field; it never sends them.
+  final List<String> suggestions;
   final bool isSending;
 
   @override
@@ -61,10 +75,50 @@ class _ChatInputState extends State<ChatInput>
       vsync: this,
       duration: const Duration(milliseconds: 450),
     );
+    _restore(widget.initialText);
     textController.addListener(() {
       final hasText = textController.text.trim().isNotEmpty;
       if (hasText != _hasText) setState(() => _hasText = hasText);
+      if (textController.text != _lastReported) {
+        _lastReported = textController.text;
+        widget.onChanged?.call(textController.text);
+      }
     });
+  }
+
+  /// What [widget.onChanged] was last told, so restoring a draft or a
+  /// cursor move is not reported as an edit.
+  String _lastReported = '';
+
+  @override
+  void didUpdateWidget(ChatInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Drafts load from disk; one that arrives after the field was built is
+    // still restored — as long as she has not typed anything meanwhile.
+    if (oldWidget.initialText != widget.initialText &&
+        textController.text.isEmpty) {
+      _restore(widget.initialText);
+    }
+  }
+
+  void _restore(String? text) {
+    if (text == null || text.isEmpty) return;
+    _lastReported = text;
+    textController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _hasText = text.trim().isNotEmpty;
+  }
+
+  /// A suggestion tapped: into the field, ready to edit or send.
+  void _useSuggestion(String text) {
+    AppHaptics.selection();
+    textController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    handleTyping(text);
   }
 
   @override
@@ -191,177 +245,187 @@ class _ChatInputState extends State<ChatInput>
         DsSpacing.md,
         DsSpacing.sm + MediaQuery.paddingOf(context).bottom,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(DsSpacing.xs),
-        decoration: BoxDecoration(
-          // A floating capsule, solid enough to read on: no blur behind it,
-          // which over a moving ground would be a full repaint every frame.
-          color: (isDark ? colors.surfaceElevated : colors.surface).withValues(
-            alpha: 0.95,
-          ),
-          borderRadius: DsRadius.borderXxxl,
-          border: Border.all(color: colors.border.withValues(alpha: 0.7)),
-          boxShadow: context.shadowSoft,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizeTransition(
-              sizeFactor: CurvedAnimation(
-                parent: controller,
-                curve: DsMotion.gentle,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DsSpacing.xs,
-                  DsSpacing.sm,
-                  DsSpacing.xs,
-                  DsSpacing.md,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    // Each closes the tray before it opens its own sheet.
-                    _action(
-                      context,
-                      Icons.photo_rounded,
-                      context.l10n.mediaImage,
-                      _closing(widget.onImage),
-                    ),
-                    _action(
-                      context,
-                      Icons.mic_rounded,
-                      context.l10n.chatVoice,
-                      _closing(widget.onVoice),
-                    ),
-                    _action(
-                      context,
-                      Icons.shopping_bag_rounded,
-                      context.l10n.chatProduct,
-                      _closing(widget.onProduct),
-                    ),
-                    _action(
-                      context,
-                      Icons.receipt_long_rounded,
-                      context.l10n.chatOrder,
-                      _closing(widget.onOrder),
-                    ),
-                    if (widget.onQuickReply != null)
-                      _action(
-                        context,
-                        Icons.bolt_rounded,
-                        context.l10n.quickRepliesTitle,
-                        _quickReply,
-                      ),
-                  ],
-                ),
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!_hasText && !expanded && widget.suggestions.isNotEmpty)
+            _SmartReplies(
+              suggestions: widget.suggestions,
+              onPick: _useSuggestion,
             ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+          Container(
+            padding: const EdgeInsets.all(DsSpacing.xs),
+            decoration: BoxDecoration(
+              // A floating capsule, solid enough to read on: no blur behind it,
+              // which over a moving ground would be a full repaint every frame.
+              color: (isDark ? colors.surfaceElevated : colors.surface)
+                  .withValues(alpha: 0.95),
+              borderRadius: DsRadius.borderXxxl,
+              border: Border.all(color: colors.border.withValues(alpha: 0.7)),
+              boxShadow: context.shadowSoft,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Tooltip(
-                  message: context.l10n.chatAttachments,
-                  child: GestureDetector(
-                    onTap: toggle,
-                    child: AnimatedContainer(
-                      duration: DsMotion.moderate,
-                      width: DsSizes.controlLg,
-                      height: DsSizes.controlLg,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: expanded
-                            ? colors.primaryContainer
-                            : colors.surfaceVariant,
-                      ),
-                      child: AnimatedRotation(
-                        turns: expanded ? .125 : 0,
-                        duration: DsMotion.normal,
-                        child: Icon(
-                          Icons.add_rounded,
-                          color: colors.primary,
-                          size: DsSizes.iconMd,
-                        ),
-                      ),
-                    ),
+                SizeTransition(
+                  sizeFactor: CurvedAnimation(
+                    parent: controller,
+                    curve: DsMotion.gentle,
                   ),
-                ),
-                DsGaps.hXs,
-                Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DsSpacing.xs,
+                    padding: const EdgeInsets.fromLTRB(
+                      DsSpacing.xs,
+                      DsSpacing.sm,
+                      DsSpacing.xs,
+                      DsSpacing.md,
                     ),
-                    child: DsComposerField(
-                      controller: textController,
-                      hint: context.l10n.chatWriteMessage,
-                      // The capsule around it is the field's chrome.
-                      shape: DsComposerShape.bare,
-                      maxLength: 5000,
-                      onChanged: handleTyping,
-                      onSubmitted: (_) => send(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        // Each closes the tray before it opens its own sheet.
+                        _action(
+                          context,
+                          Icons.photo_rounded,
+                          context.l10n.mediaImage,
+                          _closing(widget.onImage),
+                        ),
+                        _action(
+                          context,
+                          Icons.mic_rounded,
+                          context.l10n.chatVoice,
+                          _closing(widget.onVoice),
+                        ),
+                        _action(
+                          context,
+                          Icons.shopping_bag_rounded,
+                          context.l10n.chatProduct,
+                          _closing(widget.onProduct),
+                        ),
+                        _action(
+                          context,
+                          Icons.receipt_long_rounded,
+                          context.l10n.chatOrder,
+                          _closing(widget.onOrder),
+                        ),
+                        if (widget.onQuickReply != null)
+                          _action(
+                            context,
+                            Icons.bolt_rounded,
+                            context.l10n.quickRepliesTitle,
+                            _quickReply,
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                DsGaps.hXs,
-                Tooltip(
-                  message: voiceMode
-                      ? context.l10n.chatVoice
-                      : context.l10n.send,
-                  // The long press belongs to scheduling, not to the tooltip.
-                  triggerMode: !voiceMode && widget.onSchedule != null
-                      ? TooltipTriggerMode.manual
-                      : null,
-                  child: Semantics(
-                    onLongPressHint: voiceMode || widget.onSchedule == null
-                        ? null
-                        : context.l10n.chatScheduleHoldHint,
-                    child: GestureDetector(
-                      onTap: voiceMode ? widget.onVoice : send,
-                      onLongPress: voiceMode || widget.onSchedule == null
-                          ? null
-                          : () => unawaited(schedule()),
-                      child: Container(
-                        width: DsSizes.controlLg,
-                        height: DsSizes.controlLg,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: context.primaryGradient,
-                          boxShadow: context.glowShadow(
-                            colors.primary,
-                            blur: 12,
-                            alpha: 0.3,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Tooltip(
+                      message: context.l10n.chatAttachments,
+                      child: GestureDetector(
+                        onTap: toggle,
+                        child: AnimatedContainer(
+                          duration: DsMotion.moderate,
+                          width: DsSizes.controlLg,
+                          height: DsSizes.controlLg,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: expanded
+                                ? colors.primaryContainer
+                                : colors.surfaceVariant,
+                          ),
+                          child: AnimatedRotation(
+                            turns: expanded ? .125 : 0,
+                            duration: DsMotion.normal,
+                            child: Icon(
+                              Icons.add_rounded,
+                              color: colors.primary,
+                              size: DsSizes.iconMd,
+                            ),
                           ),
                         ),
-                        child: widget.isSending
-                            ? const Center(
-                                child: DsLoadingIndicator.inline(
-                                  color: DsColors.onMedia,
-                                ),
-                              )
-                            : AnimatedSwitcher(
-                                duration: DsMotion.normal,
-                                transitionBuilder: (child, animation) =>
-                                    ScaleTransition(
-                                      scale: animation,
-                                      child: child,
-                                    ),
-                                child: Icon(
-                                  voiceMode
-                                      ? Icons.mic_rounded
-                                      : Icons.send_rounded,
-                                  key: ValueKey(voiceMode),
-                                  color: DsColors.onMedia,
-                                ),
-                              ),
                       ),
                     ),
-                  ),
+                    DsGaps.hXs,
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DsSpacing.xs,
+                        ),
+                        child: DsComposerField(
+                          controller: textController,
+                          hint: context.l10n.chatWriteMessage,
+                          // The capsule around it is the field's chrome.
+                          shape: DsComposerShape.bare,
+                          maxLength: 5000,
+                          onChanged: handleTyping,
+                          onSubmitted: (_) => send(),
+                        ),
+                      ),
+                    ),
+                    DsGaps.hXs,
+                    Tooltip(
+                      message: voiceMode
+                          ? context.l10n.chatVoice
+                          : context.l10n.send,
+                      // The long press belongs to scheduling, not to the tooltip.
+                      triggerMode: !voiceMode && widget.onSchedule != null
+                          ? TooltipTriggerMode.manual
+                          : null,
+                      child: Semantics(
+                        onLongPressHint: voiceMode || widget.onSchedule == null
+                            ? null
+                            : context.l10n.chatScheduleHoldHint,
+                        child: GestureDetector(
+                          onTap: voiceMode ? widget.onVoice : send,
+                          onLongPress: voiceMode || widget.onSchedule == null
+                              ? null
+                              : () => unawaited(schedule()),
+                          child: Container(
+                            width: DsSizes.controlLg,
+                            height: DsSizes.controlLg,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: context.primaryGradient,
+                              boxShadow: context.glowShadow(
+                                colors.primary,
+                                blur: 12,
+                                alpha: 0.3,
+                              ),
+                            ),
+                            child: widget.isSending
+                                ? const Center(
+                                    child: DsLoadingIndicator.inline(
+                                      color: DsColors.onMedia,
+                                    ),
+                                  )
+                                : AnimatedSwitcher(
+                                    duration: DsMotion.normal,
+                                    transitionBuilder: (child, animation) =>
+                                        ScaleTransition(
+                                          scale: animation,
+                                          child: child,
+                                        ),
+                                    child: Icon(
+                                      voiceMode
+                                          ? Icons.mic_rounded
+                                          : Icons.send_rounded,
+                                      key: ValueKey(voiceMode),
+                                      color: DsColors.onMedia,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -405,6 +469,41 @@ class _ChatInputState extends State<ChatInput>
               ),
               DsGaps.vXs,
               Text(title, style: context.dsText.labelStrong),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «ردود مقترحة» — a row of chips above the composer.
+class _SmartReplies extends StatelessWidget {
+  const _SmartReplies({required this.suggestions, required this.onPick});
+
+  final List<String> suggestions;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: context.l10n.chatSmartRepliesLabel,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: DsSpacing.xs),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final text in suggestions)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: DsSpacing.xs),
+                  child: DsChip(
+                    label: text,
+                    icon: Icons.auto_awesome_rounded,
+                    onTap: () => onPick(text),
+                  ),
+                ),
             ],
           ),
         ),

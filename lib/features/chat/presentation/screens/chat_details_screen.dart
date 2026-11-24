@@ -21,6 +21,7 @@ import 'package:ohara/features/chat/data/services/recent_photo_service.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
 import 'package:ohara/features/chat/domain/entities/scheduled_message_entity.dart';
+import 'package:ohara/features/chat/domain/services/smart_reply_engine.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
@@ -37,6 +38,7 @@ import 'package:ohara/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_delivery_status.dart';
 import 'package:ohara/features/chat/presentation/widgets/recent_photo_suggestion.dart';
 import 'package:ohara/features/chat/presentation/widgets/schedule_message_sheet.dart';
+import 'package:ohara/features/chat/presentation/widgets/smart_reply_labels.dart';
 import 'package:ohara/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_recorder_bar.dart';
@@ -103,6 +105,12 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
   /// The one-time invitation to turn that suggestion on.
   bool _inviteRecentPhoto = false;
 
+  /// «مسودة» — what she left unsent here last time, read once on opening.
+  /// Not watched: the draft changes with every keystroke, and redrawing the
+  /// whole conversation for each one would be the cost of reading it back.
+  String? _draftAtOpen;
+  ProviderSubscription<Map<String, String>>? _draftLoad;
+
   ChatMessagesNotifier get _messages =>
       ref.read(chatMessagesNotifierProvider(widget.chatId).notifier);
 
@@ -114,6 +122,22 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
       duration: const Duration(milliseconds: 900),
     )..forward();
     _scroll.addListener(_maybeLoadOlder);
+
+    if (widget.chatId.isNotEmpty) {
+      _draftAtOpen = ref.read(chatDraftsProvider)[widget.chatId];
+      // Drafts are read from disk once per session; if that has not finished
+      // yet, take this conversation's draft when it does — once.
+      if (_draftAtOpen == null) {
+        _draftLoad = ref.listenManual(chatDraftsProvider, (_, drafts) {
+          final draft = drafts[widget.chatId];
+          if (draft != null && mounted) {
+            setState(() => _draftAtOpen = draft);
+          }
+          _draftLoad?.close();
+          _draftLoad = null;
+        });
+      }
+    }
 
     if (widget.chatId.isNotEmpty) {
       // Back in the app — perhaps from the camera or from taking a
@@ -432,8 +456,28 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     }
   }
 
+  /// «ردود مقترحة» for the other side's latest message — nothing when the
+  /// last word was hers, or was deleted, or carried no words.
+  List<String> _smartReplies(
+    ChatMessagesState state, {
+    required bool asSeller,
+  }) {
+    if (state.messages.isEmpty) return const [];
+    final last = state.messages.last;
+    if (last.isMine || last.isDeleted || last.kind != 'text') return const [];
+    final l10n = context.l10n;
+    return [
+      for (final reply in SmartReplyEngine.suggest(
+        last.content,
+        asSeller: asSeller,
+      ))
+        reply.label(l10n),
+    ];
+  }
+
   @override
   void dispose() {
+    _draftLoad?.close();
     realtimeSub?.cancel();
     _lifecycle?.dispose();
     _scroll.dispose();
@@ -565,6 +609,16 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                       : null,
                   onSend: (text) => unawaited(_sendText(text)),
                   onSchedule: widget.chatId.isEmpty ? null : _schedule,
+                  initialText: _draftAtOpen,
+                  onChanged: widget.chatId.isEmpty
+                      ? null
+                      : (text) => ref
+                            .read(chatDraftsProvider.notifier)
+                            .set(widget.chatId, text),
+                  suggestions: _smartReplies(
+                    messagesState,
+                    asSeller: isSeller || StoreActingContext.storeId != null,
+                  ),
                 ),
               ],
             ],

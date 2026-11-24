@@ -21,6 +21,7 @@ class ChatThreadEntity extends Equatable {
     this.lastSeenAt,
     this.isOnline = false,
     this.markedUnread = false,
+    this.pinnedAt,
   });
 
   final String id;
@@ -50,7 +51,11 @@ class ChatThreadEntity extends Equatable {
   /// even with no new message in it.
   final bool markedUnread;
 
+  /// «تثبيت المحادثة» — when she pinned it; null when it is not pinned.
+  final DateTime? pinnedAt;
+
   bool get hasUnread => unreadCount > 0 || markedUnread;
+  bool get isPinned => pinnedAt != null;
 
   ChatThreadEntity copyWith({
     String? lastMessage,
@@ -59,6 +64,8 @@ class ChatThreadEntity extends Equatable {
     DateTime? lastSeenAt,
     bool? isOnline,
     bool? markedUnread,
+    DateTime? pinnedAt,
+    bool unpin = false,
   }) {
     return ChatThreadEntity(
       id: id,
@@ -75,6 +82,7 @@ class ChatThreadEntity extends Equatable {
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
       isOnline: isOnline ?? this.isOnline,
       markedUnread: markedUnread ?? this.markedUnread,
+      pinnedAt: unpin ? null : (pinnedAt ?? this.pinnedAt),
     );
   }
 
@@ -94,5 +102,6 @@ class ChatThreadEntity extends Equatable {
     lastSeenAt,
     isOnline,
     markedUnread,
+    pinnedAt,
   ];
 }

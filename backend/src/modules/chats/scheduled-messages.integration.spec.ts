@@ -135,6 +135,52 @@ dbTest('a stranger cannot mark a conversation unread', async (world) => {
   await assert.rejects(world.chats.markUnread(chat.id, stranger.id));
 });
 
+// -- Pinned conversations ------------------------------------------------
+
+dbTest('a pinned conversation leads her inbox, and only hers', async (world) => {
+  const seller = await makeUser(world.tx, 'p1s', UserRole.SELLER);
+  const older = await makeUser(world.tx, 'p1a', UserRole.CUSTOMER);
+  const newer = await makeUser(world.tx, 'p1b', UserRole.CUSTOMER);
+  const first = await world.chats.startConversation(older.id, {
+    participant_id: seller.id,
+    message: 'first',
+  });
+  await world.chats.startConversation(newer.id, {
+    participant_id: seller.id,
+    message: 'second',
+  });
+  // By activity the newer conversation leads.
+  assert.equal((await world.chats.threads(seller.id))[0].peer_id, newer.id);
+
+  await world.chats.setPinned(first.id, seller.id, true);
+  const inbox = await world.chats.threads(seller.id);
+  assert.equal(inbox[0].id, first.id);
+  assert.ok(inbox[0].pinned_at);
+  // The customer's own inbox is untouched.
+  assert.equal((await world.chats.thread(first.id, older.id)).pinned_at, null);
+
+  await world.chats.setPinned(first.id, seller.id, false);
+  assert.equal((await world.chats.threads(seller.id))[0].peer_id, newer.id);
+});
+
+dbTest('a fourth pin is refused; pinning twice is not a second pin', async (world) => {
+  const seller = await makeUser(world.tx, 'p2s', UserRole.SELLER);
+  const chats: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const buyer = await makeUser(world.tx, `p2b${i}`, UserRole.CUSTOMER);
+    const chat = await world.chats.startConversation(buyer.id, {
+      participant_id: seller.id,
+      message: 'hi',
+    });
+    chats.push(chat.id);
+  }
+  await world.chats.setPinned(chats[0], seller.id, true);
+  await world.chats.setPinned(chats[0], seller.id, true);
+  await world.chats.setPinned(chats[1], seller.id, true);
+  await world.chats.setPinned(chats[2], seller.id, true);
+  await assert.rejects(world.chats.setPinned(chats[3], seller.id, true));
+});
+
 // -- Scheduled messages --------------------------------------------------
 
 dbTest('a scheduled message is hers alone until it is due', async (world) => {

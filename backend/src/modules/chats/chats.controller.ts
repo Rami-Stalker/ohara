@@ -20,6 +20,7 @@ import {
   DeleteMessageDto,
   MarkReadDto,
   MessageQueryDto,
+  PinChatDto,
   ReportUserDto,
   SendMessageDto,
   StartConversationDto,
@@ -144,6 +145,17 @@ export class ChatsController {
     @CurrentUser('id') userId: string,
   ) {
     return this.chats.markUnread(id, userId);
+  }
+
+  /** «تثبيت المحادثة» — `{ pinned: true | false }`. */
+  @Patch(':id/pin')
+  @HttpCode(HttpStatus.OK)
+  setPinned(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: PinChatDto,
+  ) {
+    return this.chats.setPinned(id, userId, dto.pinned);
   }
 
   @Post(':id/reports')

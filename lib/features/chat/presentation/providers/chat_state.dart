@@ -40,13 +40,34 @@ class ChatState {
   bool get isSearching => query.trim().isNotEmpty;
   bool get isEmpty => threads.isEmpty;
 
-  /// The rows the current [filter] lets through, in the server's order.
-  List<ChatThreadEntity> get visibleThreads => filter == ChatInboxFilter.unread
-      ? [
-          for (final thread in threads)
-            if (thread.hasUnread) thread,
-        ]
-      : threads;
+  /// The rows the current [filter] lets through: her pins first (newest pin
+  /// on top), then the rest in the server's order. Sorted here rather than
+  /// trusted from the server because a new message moves its row to the top
+  /// locally — and must not lift it above a pin.
+  List<ChatThreadEntity> get visibleThreads {
+    final rows = filter == ChatInboxFilter.unread
+        ? [
+            for (final thread in threads)
+              if (thread.hasUnread) thread,
+          ]
+        : threads;
+    final pinned = [
+      for (final thread in rows)
+        if (thread.isPinned) thread,
+    ]..sort((a, b) => b.pinnedAt!.compareTo(a.pinnedAt!));
+    if (pinned.isEmpty) return rows;
+    return [
+      ...pinned,
+      for (final thread in rows)
+        if (!thread.isPinned) thread,
+    ];
+  }
+
+  /// How many she has pinned — the ceiling is [maxPinned].
+  int get pinnedCount => threads.where((thread) => thread.isPinned).length;
+
+  /// The server's ceiling, checked here first so the refusal is instant.
+  static const maxPinned = 3;
 
   /// Conversations waiting on her — the number on the «غير المقروءة» chip.
   int get unreadThreadCount =>

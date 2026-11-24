@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsIn,
   IsInt,
@@ -226,4 +227,10 @@ export class ScheduleMessageDto {
   /** An instant, with its offset — at least a minute from now. */
   @IsISO8601({ strict: true })
   send_at!: string;
+}
+
+/** «تثبيت المحادثة». */
+export class PinChatDto {
+  @IsBoolean()
+  pinned!: boolean;
 }

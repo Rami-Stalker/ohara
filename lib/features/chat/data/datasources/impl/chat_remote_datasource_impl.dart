@@ -116,6 +116,16 @@ final class ChatRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<DateTime?> setPinned(String chatId, {required bool pinned}) async {
+    final json = await patchJson(
+      ApiEndpoints.chatPin(chatId),
+      body: {'pinned': pinned},
+    );
+    final at = json['pinned_at'];
+    return at is String ? DateTime.tryParse(at)?.toLocal() : null;
+  }
+
+  @override
   Future<List<ScheduledMessageModel>> getScheduled(String chatId) async {
     final list = await getList(ApiEndpoints.chatScheduled(chatId));
     return list

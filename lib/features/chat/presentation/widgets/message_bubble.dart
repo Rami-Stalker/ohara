@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/features/chat/presentation/widgets/linkified_text.dart';
 
 /// One message in a conversation.
 ///
@@ -68,11 +69,14 @@ class MessageBubble extends StatelessWidget {
               top: DsSpacing.sm,
               bottom: DsSpacing.sm,
             ),
-            child: Text(
-              message,
+            child: LinkifiedText(
+              text: message,
               style: context.dsText.body
                   .tint(isMe ? DsColors.onMedia : colors.onSurface)
                   .copyWith(height: 1.6),
+              // On her rose bubble the link keeps the bubble's white; on the
+              // other side's pearl it takes the brand colour.
+              linkColor: isMe ? DsColors.onMedia : colors.primary,
             ),
           ),
         ),
