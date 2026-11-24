@@ -1140,6 +1140,7 @@ model User {
   wishlistShares            WishlistShare[]
   addresses                 Address[]
   sentMessages              Message[]                        @relation("SentMessages")
+  scheduledMessages         ScheduledMessage[]               @relation("ScheduledMessages")
   chatParticipants          ChatParticipant[]
   buyerChats                Chat[]                           @relation("BuyerChats")
   sellerChats               Chat[]                           @relation("SellerChats")
@@ -5228,6 +5229,7 @@ model Chat {
   participants ChatParticipant[]
   messages     Message[]
   reports      ChatReport[]
+  scheduled    ScheduledMessage[]
 
   /// One conversation per pair of people — the rule the inbox is built on.
   ///
@@ -5261,6 +5263,11 @@ model ChatParticipant {
   lastReadAt        DateTime?            @map("last_read_at")
   mutedUntil        DateTime?            @map("muted_until")
   archivedAt        DateTime?            @map("archived_at")
+  /// «تعليم كغير مقروءة» — she set the conversation aside to come back to.
+  /// The inbox counts it as unread until she opens it again; reading the
+  /// conversation clears it. Nothing about the messages themselves changes,
+  /// so the other side's ticks still say "read".
+  markedUnreadAt    DateTime?            @map("marked_unread_at")
   joinedAt          DateTime             @default(now()) @map("joined_at")
 
   @@unique([chatId, userId])
@@ -5350,6 +5357,35 @@ model MessageReadReceipt {
   @@unique([messageId, userId])
   @@index([userId, readAt])
   @@map("message_read_receipts")
+}
+
+/// «جدولة الرسالة» — a text message written now and sent later.
+///
+/// Held apart from `messages` until it is due: the other side must not see
+/// it, the inbox preview must not show it, and nothing about it may count as
+/// unread. At `sendAt` the scheduler sends it through the ordinary send path
+/// (block checks, notification, socket) with `client_id = scheduled:<id>`, so a
+/// crash between the send and the stamp below cannot deliver it twice.
+model ScheduledMessage {
+  id            String    @id @default(uuid()) @db.Uuid
+  chatId        String    @map("chat_id") @db.Uuid
+  chat          Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  senderId      String    @map("sender_id") @db.Uuid
+  sender        User      @relation("ScheduledMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content       String
+  sendAt        DateTime  @map("send_at")
+  /// Set once the message exists in the conversation.
+  sentAt        DateTime? @map("sent_at")
+  messageId     String?   @map("message_id") @db.Uuid
+  /// Set when the send was refused (blocked, chat closed) — never retried.
+  failedAt      DateTime? @map("failed_at")
+  failureReason String?   @map("failure_reason")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  /// The sweep: what is still waiting and already due.
+  @@index([sendAt], map: "scheduled_messages_pending_idx")
+  @@index([chatId, senderId])
+  @@map("scheduled_messages")
 }
 
 model ChatBlock {

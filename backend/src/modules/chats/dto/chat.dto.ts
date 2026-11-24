@@ -215,3 +215,15 @@ export class ReportUserDto {
   @MaxLength(2000)
   description?: string;
 }
+
+/** «جدولة الرسالة» — text only, sent by the server at [send_at]. */
+export class ScheduleMessageDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(5000)
+  content!: string;
+
+  /** An instant, with its offset — at least a minute from now. */
+  @IsISO8601({ strict: true })
+  send_at!: string;
+}

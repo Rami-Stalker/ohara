@@ -17208,4 +17208,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yIncrease(String label) {
     return 'Increase $label';
   }
+
+  @override
+  String get chatsFilterAll => 'All';
+
+  @override
+  String get chatsFilterUnread => 'Unread';
+
+  @override
+  String get chatsUnreadEmptyTitle => 'You\'re all caught up';
+
+  @override
+  String get chatsUnreadEmptyMessage =>
+      'Conversations with new messages, or ones you mark as unread, show up here.';
+
+  @override
+  String get chatsMarkUnread => 'Mark as unread';
+
+  @override
+  String get chatsMarkRead => 'Mark as read';
+
+  @override
+  String get chatsOpenConversation => 'Open conversation';
+
+  @override
+  String get chatsActionFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get chatScheduleTitle => 'Schedule message';
+
+  @override
+  String get chatScheduleHint =>
+      'It goes out at the time you pick, even if your phone is off.';
+
+  @override
+  String get chatScheduleInHour => 'In an hour';
+
+  @override
+  String get chatScheduleTonight => 'Tonight at 8:00 PM';
+
+  @override
+  String get chatScheduleTomorrowMorning => 'Tomorrow at 9:00 AM';
+
+  @override
+  String get chatScheduleCustom => 'Pick a date and time';
+
+  @override
+  String get chatScheduleTooSoon => 'Pick a time at least a minute from now.';
+
+  @override
+  String get chatScheduleHoldHint => 'Hold to schedule';
+
+  @override
+  String chatScheduledToast(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String chatScheduleAtToday(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String chatScheduleAtTomorrow(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String chatScheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scheduled messages',
+      one: '1 scheduled message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatScheduledNext(String time) {
+    return 'Next $time';
+  }
+
+  @override
+  String get chatScheduledSheetTitle => 'Scheduled messages';
+
+  @override
+  String get chatScheduledSheetHint =>
+      'Only you can see these until they\'re sent.';
+
+  @override
+  String get chatScheduledSendNow => 'Send now';
+
+  @override
+  String get chatScheduledCancel => 'Cancel';
+
+  @override
+  String get chatScheduledCancelled => 'Scheduled message cancelled';
+
+  @override
+  String get chatRecentPhotoTitle => 'Send the photo you just took?';
+
+  @override
+  String get chatRecentScreenshotTitle => 'Send your screenshot?';
+
+  @override
+  String get chatRecentPhotoSend => 'Send';
+
+  @override
+  String get chatRecentPhotoDismiss => 'Not now';
+
+  @override
+  String get chatRecentPhotoInviteTitle => 'Suggest new photos and screenshots';
+
+  @override
+  String get chatRecentPhotoInviteBody =>
+      'When you take a photo or a screenshot, we\'ll offer to send it here. This needs access to your photos.';
+
+  @override
+  String get chatRecentPhotoInviteEnable => 'Turn on';
 }

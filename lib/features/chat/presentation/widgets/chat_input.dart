@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/platform/app_haptics.dart';
 
 class ChatInput extends StatefulWidget {
   const ChatInput({
@@ -14,6 +15,7 @@ class ChatInput extends StatefulWidget {
     this.onProduct,
     this.onOrder,
     this.onQuickReply,
+    this.onSchedule,
     this.isSending = false,
   });
 
@@ -29,6 +31,11 @@ class ChatInput extends StatefulWidget {
   /// The shop side's ready replies: resolves to the text to put in the field,
   /// or null when she backed out. Null hides the action — a customer has none.
   final Future<String?> Function()? onQuickReply;
+
+  /// «جدولة الرسالة» — a long press on send, as on WhatsApp. Resolves to
+  /// whether it was scheduled; only then is the field cleared. Null leaves the
+  /// long press doing nothing.
+  final Future<bool> Function(String text)? onSchedule;
   final bool isSending;
 
   @override
@@ -102,7 +109,9 @@ class _ChatInputState extends State<ChatInput>
       next = value.text.replaceRange(selection.start, selection.end, insert);
       caret = selection.start + insert.length;
     } else {
-      final lead = value.text.trim().isEmpty ? '' : '${value.text.trimRight()} ';
+      final lead = value.text.trim().isEmpty
+          ? ''
+          : '${value.text.trimRight()} ';
       next = '$lead$text';
       caret = next.length;
     }
@@ -119,6 +128,22 @@ class _ChatInputState extends State<ChatInput>
     textController.clear();
     setTyping(false);
     widget.onSend(text);
+  }
+
+  /// Long press on send: hand the words to the scheduler instead.
+  Future<void> schedule() async {
+    final onSchedule = widget.onSchedule;
+    final text = textController.text.trim();
+    if (onSchedule == null || text.isEmpty || widget.isSending) return;
+    AppHaptics.longPress();
+    // Not "typing" while she picks a time in a sheet.
+    typingTimer?.cancel();
+    setTyping(false);
+    final scheduled = await onSchedule(text);
+    // Cleared only if what is in the field is still what was scheduled.
+    if (scheduled && mounted && textController.text.trim() == text) {
+      textController.clear();
+    }
   }
 
   /// When "typing" was last said to the other side.
@@ -283,41 +308,53 @@ class _ChatInputState extends State<ChatInput>
                   message: voiceMode
                       ? context.l10n.chatVoice
                       : context.l10n.send,
-                  child: GestureDetector(
-                    onTap: voiceMode ? widget.onVoice : send,
-                    child: Container(
-                      width: DsSizes.controlLg,
-                      height: DsSizes.controlLg,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: context.primaryGradient,
-                        boxShadow: context.glowShadow(
-                          colors.primary,
-                          blur: 12,
-                          alpha: 0.3,
+                  // The long press belongs to scheduling, not to the tooltip.
+                  triggerMode: !voiceMode && widget.onSchedule != null
+                      ? TooltipTriggerMode.manual
+                      : null,
+                  child: Semantics(
+                    onLongPressHint: voiceMode || widget.onSchedule == null
+                        ? null
+                        : context.l10n.chatScheduleHoldHint,
+                    child: GestureDetector(
+                      onTap: voiceMode ? widget.onVoice : send,
+                      onLongPress: voiceMode || widget.onSchedule == null
+                          ? null
+                          : () => unawaited(schedule()),
+                      child: Container(
+                        width: DsSizes.controlLg,
+                        height: DsSizes.controlLg,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: context.primaryGradient,
+                          boxShadow: context.glowShadow(
+                            colors.primary,
+                            blur: 12,
+                            alpha: 0.3,
+                          ),
                         ),
+                        child: widget.isSending
+                            ? const Center(
+                                child: DsLoadingIndicator.inline(
+                                  color: DsColors.onMedia,
+                                ),
+                              )
+                            : AnimatedSwitcher(
+                                duration: DsMotion.normal,
+                                transitionBuilder: (child, animation) =>
+                                    ScaleTransition(
+                                      scale: animation,
+                                      child: child,
+                                    ),
+                                child: Icon(
+                                  voiceMode
+                                      ? Icons.mic_rounded
+                                      : Icons.send_rounded,
+                                  key: ValueKey(voiceMode),
+                                  color: DsColors.onMedia,
+                                ),
+                              ),
                       ),
-                      child: widget.isSending
-                          ? const Center(
-                              child: DsLoadingIndicator.inline(
-                                color: DsColors.onMedia,
-                              ),
-                            )
-                          : AnimatedSwitcher(
-                              duration: DsMotion.normal,
-                              transitionBuilder: (child, animation) =>
-                                  ScaleTransition(
-                                    scale: animation,
-                                    child: child,
-                                  ),
-                              child: Icon(
-                                voiceMode
-                                    ? Icons.mic_rounded
-                                    : Icons.send_rounded,
-                                key: ValueKey(voiceMode),
-                                color: DsColors.onMedia,
-                              ),
-                            ),
                     ),
                   ),
                 ),

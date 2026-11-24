@@ -136,6 +136,16 @@ export class ChatsController {
     return this.chats.markRead(id, userId, dto);
   }
 
+  /** «تعليم كغير مقروءة». Opening the conversation clears it. */
+  @Patch(':id/unread')
+  @HttpCode(HttpStatus.OK)
+  markUnread(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.chats.markUnread(id, userId);
+  }
+
   @Post(':id/reports')
   @HttpCode(HttpStatus.CREATED)
   report(

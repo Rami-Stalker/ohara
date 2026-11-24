@@ -61,6 +61,8 @@ final _threads = <ChatThreadEntity>[
     context: ChatContext.product,
     productId: 'p-1',
     lastSeenAt: _now.subtract(const Duration(hours: 2)),
+    // Set aside with «تعليم كغير مقروءة»: unread with nothing new in it.
+    markedUnread: true,
   ),
   ChatThreadEntity(
     id: 't3',
@@ -202,12 +204,59 @@ void main() {
       expect(find.text('بخصوص طلب'), findsOneWidget);
       expect(find.text('بخصوص منتج'), findsOneWidget);
 
-      // An empty conversation says it is empty rather than rendering nothing.
-      expect(find.text('ما في رسايل لسّا'), findsOneWidget);
-
       await _capture(tester, 'chat_inbox_${mode.name}');
+
+      // An empty conversation says it is empty rather than rendering nothing.
+      // It is the last row, below the fold since the «الكل / غير المقروءة»
+      // chips took a line under the search bar.
+      await tester.scrollUntilVisible(
+        find.text('ما في رسايل لسّا'),
+        200,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
+      expect(find.text('ما في رسايل لسّا'), findsOneWidget);
     });
   }
+
+  testWidgets('the unread filter keeps only conversations waiting on her', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1125, 2436);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _Preview(themeMode: ThemeMode.light, repository: _FakeChats(_threads)),
+    );
+    await _settle(tester);
+
+    // Two of the three are waiting on her: one with new messages, one she
+    // marked unread herself.
+    await tester.tap(find.text('غير المقروءة'));
+    await _settle(tester);
+
+    expect(find.text('طلبكِ جاهز للشحن غداً صباحاً'), findsOneWidget);
+    expect(find.text('بوتيك الوردة'), findsOneWidget);
+    expect(find.text('دار نور'), findsNothing);
+
+    // And back.
+    await tester.tap(find.text('الكل'));
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('دار نور'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    expect(find.text('دار نور'), findsOneWidget);
+  });
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('renders a conversation in ${mode.name}', (tester) async {

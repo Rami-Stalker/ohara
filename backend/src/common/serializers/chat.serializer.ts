@@ -28,6 +28,7 @@ export function serializeChatThread(
   unreadCount = 0,
 ) {
   const other = chat.participants.find((p) => p.userId !== currentUserId);
+  const self = chat.participants.find((p) => p.userId === currentUserId);
   const otherUser = other?.user;
   const lastMessage = chat.messages[0];
   const title =
@@ -53,6 +54,9 @@ export function serializeChatThread(
     seller_order_id: chat.sellerOrderId,
     last_message: lastMessage ? messagePreview(lastMessage) : '',
     unread_count: unreadCount,
+    // «تعليم كغير مقروءة»: she set it aside. The inbox draws it as unread and
+    // keeps it under the «غير المقروءة» filter until she opens it again.
+    marked_unread: Boolean(self?.markedUnreadAt),
     updated_at: (lastMessage?.createdAt ?? chat.updatedAt).toISOString(),
     online: otherUser?.presence?.status === 'ONLINE',
     last_seen_at: otherUser?.presence?.lastSeenAt?.toISOString() ?? null,

@@ -3,6 +3,7 @@ import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
+import 'package:ohara/features/chat/domain/entities/scheduled_message_entity.dart';
 
 abstract interface class ChatRepository {
   Future<Result<List<ChatThreadEntity>>> getThreads({String? query});
@@ -32,6 +33,22 @@ abstract interface class ChatRepository {
   });
 
   Future<Result<void>> markRead(String chatId, {String? messageId});
+
+  /// «تعليم كغير مقروءة» — her side only; opening the conversation clears it.
+  Future<Result<void>> markUnread(String chatId);
+
+  /// «جدولة الرسالة»: her waiting messages in [chatId], soonest first.
+  Future<Result<List<ScheduledMessageEntity>>> getScheduled(String chatId);
+
+  Future<Result<ScheduledMessageEntity>> scheduleMessage({
+    required String chatId,
+    required String content,
+    required DateTime sendAt,
+  });
+
+  Future<Result<void>> cancelScheduled(String chatId, String scheduledId);
+
+  Future<Result<void>> sendScheduledNow(String chatId, String scheduledId);
 
   /// The orders between the two people in this conversation, newest first.
   Future<Result<List<ChatOrderRef>>> orders(String chatId);

@@ -29304,6 +29304,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Increase {label}'**
   String a11yIncrease(String label);
+
+  /// Inbox filter: every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get chatsFilterAll;
+
+  /// Inbox filter: conversations with unread messages or marked unread
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get chatsFilterUnread;
+
+  /// Inbox unread filter: nothing unread
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get chatsUnreadEmptyTitle;
+
+  /// Inbox unread filter: empty body
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations with new messages, or ones you mark as unread, show up here.'**
+  String get chatsUnreadEmptyMessage;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get chatsMarkUnread;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get chatsMarkRead;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get chatsOpenConversation;
+
+  /// Inbox: mark read/unread failed
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get chatsActionFailed;
+
+  /// Schedule sheet title (long press on send)
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule message'**
+  String get chatScheduleTitle;
+
+  /// Schedule sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'It goes out at the time you pick, even if your phone is off.'**
+  String get chatScheduleHint;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'In an hour'**
+  String get chatScheduleInHour;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight at 8:00 PM'**
+  String get chatScheduleTonight;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at 9:00 AM'**
+  String get chatScheduleTomorrowMorning;
+
+  /// Schedule preset: custom
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get chatScheduleCustom;
+
+  /// Schedule: chosen time is in the past
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time at least a minute from now.'**
+  String get chatScheduleTooSoon;
+
+  /// Accessibility hint on the send button
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to schedule'**
+  String get chatScheduleHoldHint;
+
+  /// Snackbar after scheduling
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
+  String chatScheduledToast(String time);
+
+  /// Scheduled time today
+  ///
+  /// In en, this message translates to:
+  /// **'today at {time}'**
+  String chatScheduleAtToday(String time);
+
+  /// Scheduled time tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String chatScheduleAtTomorrow(String time);
+
+  /// Strip above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scheduled message} other{{count} scheduled messages}}'**
+  String chatScheduledCount(int count);
+
+  /// Strip above the composer: when the next one goes
+  ///
+  /// In en, this message translates to:
+  /// **'Next {time}'**
+  String chatScheduledNext(String time);
+
+  /// Scheduled messages sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled messages'**
+  String get chatScheduledSheetTitle;
+
+  /// Scheduled messages sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see these until they\'re sent.'**
+  String get chatScheduledSheetHint;
+
+  /// Scheduled message action
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get chatScheduledSendNow;
+
+  /// Scheduled message action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatScheduledCancel;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled message cancelled'**
+  String get chatScheduledCancelled;
+
+  /// Recent photo suggestion above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'Send the photo you just took?'**
+  String get chatRecentPhotoTitle;
+
+  /// Recent screenshot suggestion above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'Send your screenshot?'**
+  String get chatRecentScreenshotTitle;
+
+  /// Recent photo suggestion: send
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatRecentPhotoSend;
+
+  /// Recent photo suggestion: dismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get chatRecentPhotoDismiss;
+
+  /// One-time invitation to enable recent photo suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest new photos and screenshots'**
+  String get chatRecentPhotoInviteTitle;
+
+  /// One-time invitation body
+  ///
+  /// In en, this message translates to:
+  /// **'When you take a photo or a screenshot, we\'ll offer to send it here. This needs access to your photos.'**
+  String get chatRecentPhotoInviteBody;
+
+  /// One-time invitation: enable
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get chatRecentPhotoInviteEnable;
 }
 
 class _AppLocalizationsDelegate

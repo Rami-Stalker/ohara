@@ -22,9 +22,7 @@ String formatRelativeTime(AppLocalizations l10n, DateTime moment) {
   // Older than a week: a date is more use than a count of days. Same-year
   // dates drop the year, which is how a date is spoken aloud.
   final pattern = moment.year == now.year ? 'd MMM' : 'd MMM yyyy';
-  return toWesternDigits(
-    DateFormat(pattern, l10n.localeName).format(moment),
-  );
+  return toWesternDigits(DateFormat(pattern, l10n.localeName).format(moment));
 }
 
 /// The timestamp on a conversation row: a clock time for today, a weekday for
@@ -42,9 +40,7 @@ String formatThreadStamp(AppLocalizations l10n, DateTime moment) {
     _ when moment.year == now.year => 'd MMM',
     _ => 'd/M/yy',
   };
-  return toWesternDigits(
-    DateFormat(pattern, l10n.localeName).format(moment),
-  );
+  return toWesternDigits(DateFormat(pattern, l10n.localeName).format(moment));
 }
 
 /// A calendar date — «5 أكتوبر», "5 October" — in the reader's language,
@@ -92,3 +88,21 @@ String formatChatDay(AppLocalizations l10n, DateTime moment) {
 /// The clock time under a message.
 String formatMessageTime(AppLocalizations l10n, DateTime moment) =>
     toWesternDigits(DateFormat('h:mm a', l10n.localeName).format(moment));
+
+/// When a scheduled message will go: «اليوم الساعة 8:00 م», «غدًا الساعة …»,
+/// or a short date and time beyond that.
+String formatScheduleTime(AppLocalizations l10n, DateTime moment) {
+  final local = moment.toLocal();
+  final now = DateTime.now();
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final day = DateTime.utc(local.year, local.month, local.day);
+  final daysAhead = day.difference(today).inDays;
+  final time = formatMessageTime(l10n, local);
+  if (daysAhead <= 0) return l10n.chatScheduleAtToday(time);
+  if (daysAhead == 1) return l10n.chatScheduleAtTomorrow(time);
+  final pattern = local.year == now.year ? 'EEE d MMM' : 'd MMM yyyy';
+  final date = toWesternDigits(
+    DateFormat(pattern, l10n.localeName).format(local),
+  );
+  return '$date · $time';
+}

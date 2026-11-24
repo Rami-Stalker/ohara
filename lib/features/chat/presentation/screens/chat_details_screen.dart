@@ -17,8 +17,10 @@ import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/chat/data/services/chat_realtime_service.dart';
+import 'package:ohara/features/chat/data/services/recent_photo_service.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
+import 'package:ohara/features/chat/domain/entities/scheduled_message_entity.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
@@ -33,6 +35,8 @@ import 'package:ohara/features/chat/presentation/widgets/image_message_bubble.da
 import 'package:ohara/features/chat/presentation/widgets/message_actions_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_delivery_status.dart';
+import 'package:ohara/features/chat/presentation/widgets/recent_photo_suggestion.dart';
+import 'package:ohara/features/chat/presentation/widgets/schedule_message_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_recorder_bar.dart';
@@ -92,6 +96,13 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
   /// The order her next text message is about.
   late ChatOrderRef? _aboutOrder = widget.aboutOrder;
 
+  /// The photograph or screenshot she took a moment ago, offered above the
+  /// composer — WhatsApp's «أرسلي لقطة الشاشة؟».
+  RecentPhoto? _recentPhoto;
+
+  /// The one-time invitation to turn that suggestion on.
+  bool _inviteRecentPhoto = false;
+
   ChatMessagesNotifier get _messages =>
       ref.read(chatMessagesNotifierProvider(widget.chatId).notifier);
 
@@ -105,7 +116,14 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     _scroll.addListener(_maybeLoadOlder);
 
     if (widget.chatId.isNotEmpty) {
-      _lifecycle = AppLifecycleListener(onResume: _markReadIfVisible);
+      // Back in the app — perhaps from the camera or from taking a
+      // screenshot elsewhere: mark read, and look for a picture to offer.
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          _markReadIfVisible();
+          unawaited(_checkRecentPhoto());
+        },
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_bootstrap());
       });
@@ -126,13 +144,109 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     await _messages.load();
     if (!mounted) return;
     _markReadIfVisible();
+    unawaited(_checkRecentPhoto());
+  }
+
+  /// Offers the picture she has just taken, if suggestions are on; otherwise
+  /// considers showing the one-time invitation to turn them on.
+  Future<void> _checkRecentPhoto() async {
+    final service = ref.read(recentPhotoServiceProvider);
+    try {
+      final photo = await service.latest();
+      if (!mounted) return;
+      if (photo != null) {
+        if (photo.id != _recentPhoto?.id) setState(() => _recentPhoto = photo);
+        return;
+      }
+      if (_recentPhoto == null && !_inviteRecentPhoto) {
+        final invite = await service.shouldInvite();
+        if (invite && mounted) setState(() => _inviteRecentPhoto = true);
+      }
+    } catch (_) {
+      // A gallery that cannot be read is no reason to disturb the chat.
+    }
+  }
+
+  Future<void> _enableRecentPhotos() async {
+    setState(() => _inviteRecentPhoto = false);
+    final enabled = await ref.read(recentPhotoServiceProvider).enable();
+    if (!enabled && mounted) _warn(context.l10n.mediaPickFailed);
+  }
+
+  void _dismissRecentPhotoInvite() {
+    setState(() => _inviteRecentPhoto = false);
+    unawaited(ref.read(recentPhotoServiceProvider).dismissInvite());
+  }
+
+  void _dismissRecentPhoto() {
+    final photo = _recentPhoto;
+    if (photo == null) return;
+    setState(() => _recentPhoto = null);
+    unawaited(ref.read(recentPhotoServiceProvider).markHandled(photo.id));
+  }
+
+  /// One tap on the suggestion: the picture goes out as a photo message.
+  Future<void> _sendRecentPhoto() async {
+    final photo = _recentPhoto;
+    if (photo == null || _attaching) return;
+    setState(() {
+      _recentPhoto = null;
+      _attaching = true;
+    });
+    unawaited(ref.read(recentPhotoServiceProvider).markHandled(photo.id));
+    Uint8List? bytes;
+    try {
+      bytes = await photo.loadJpeg();
+    } catch (_) {
+      bytes = null;
+    }
+    if (!mounted) return;
+    if (bytes == null) {
+      setState(() => _attaching = false);
+      _warn(context.l10n.chatAttachmentFailed);
+      return;
+    }
+    await _uploadAndSend(
+      XFile.fromData(bytes, name: 'photo.jpg', mimeType: 'image/jpeg'),
+      bytes,
+    );
+  }
+
+  /// «جدولة الرسالة» — long press on send. Resolves to whether it was
+  /// scheduled, so the composer knows to clear itself.
+  Future<bool> _schedule(String text) async {
+    final when = await ScheduleMessageSheet.show(context);
+    if (when == null || !mounted) return false;
+    final error = await ref
+        .read(scheduledMessagesNotifierProvider(widget.chatId).notifier)
+        .schedule(text, when);
+    if (!mounted) return false;
+    if (error != null) {
+      _warn(error.isEmpty ? context.l10n.chatSendFailed : error);
+      return false;
+    }
+    AppHaptics.confirm();
+    DsSnackbar.show(
+      context,
+      message: context.l10n.chatScheduledToast(
+        formatScheduleTime(context.l10n, when),
+      ),
+      type: DsSnackbarType.success,
+    );
+    return true;
   }
 
   void _onRealtime(Map<String, dynamic> event) {
     if (!mounted) return;
     switch (event['event']) {
       case 'connection.restored':
-        // Anything sent while the socket was down never reached it.
+        // Anything sent while the socket was down never reached it — nor
+        // the news that a scheduled message went out.
+        unawaited(
+          ref
+              .read(scheduledMessagesNotifierProvider(widget.chatId).notifier)
+              .load(),
+        );
         unawaited(
           _messages.resync().then((_) {
             if (mounted) _markReadIfVisible();
@@ -144,6 +258,9 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
             .applyPresence(event);
       default:
         _messages.applyRealtime(event);
+        ref
+            .read(scheduledMessagesNotifierProvider(widget.chatId).notifier)
+            .applyRealtime(event);
         if (event['event'] == 'message.created' &&
             event['chat_id'] == widget.chatId) {
           _markReadIfVisible();
@@ -344,6 +461,9 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     final thread = widget.chatId.isEmpty
         ? null
         : ref.watch(chatThreadNotifierProvider(widget.chatId)).thread;
+    final scheduled = widget.chatId.isEmpty
+        ? const <ScheduledMessageEntity>[]
+        : ref.watch(scheduledMessagesNotifierProvider(widget.chatId)).messages;
 
     // Sellers are written to; the suggested first questions are a shopper's.
     final isSeller = ref.watch(
@@ -387,6 +507,27 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                   onCancelled: () => setState(() => _recording = false),
                 )
               else ...[
+                if (_recentPhoto case final photo?)
+                  RecentPhotoSuggestion(
+                    photo: photo,
+                    onSend: () => unawaited(_sendRecentPhoto()),
+                    onDismiss: _dismissRecentPhoto,
+                  )
+                else if (_inviteRecentPhoto)
+                  RecentPhotoInvite(
+                    onEnable: () => unawaited(_enableRecentPhotos()),
+                    onDismiss: _dismissRecentPhotoInvite,
+                  ),
+                if (scheduled.isNotEmpty)
+                  ScheduledMessagesStrip(
+                    messages: scheduled,
+                    onTap: () => unawaited(
+                      ScheduledMessagesSheet.show(
+                        context,
+                        chatId: widget.chatId,
+                      ),
+                    ),
+                  ),
                 if (_aboutOrder case final order?)
                   ChatAboutOrderBar(
                     order: order,
@@ -416,14 +557,14 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                       : () => unawaited(_sendOrder()),
                   // The shop side — the owner, or a team member working in
                   // the shop — answers from its ready replies.
-                  onQuickReply:
-                      isSeller || StoreActingContext.storeId != null
+                  onQuickReply: isSeller || StoreActingContext.storeId != null
                       ? () => QuickRepliesSheet.show(
                           context,
                           customerName: thread?.peerName,
                         )
                       : null,
                   onSend: (text) => unawaited(_sendText(text)),
+                  onSchedule: widget.chatId.isEmpty ? null : _schedule,
                 ),
               ],
             ],
@@ -602,6 +743,13 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     }
 
     setState(() => _attaching = true);
+    await _uploadAndSend(file, bytes);
+  }
+
+  /// Upload [file], then send it as a photo or document message. Expects
+  /// [_attaching] already set; clears it when done.
+  Future<void> _uploadAndSend(XFile file, Uint8List bytes) async {
+    final service = ref.read(mediaUploadServiceProvider);
     try {
       final asset = await service.upload(
         file,

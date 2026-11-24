@@ -521,6 +521,12 @@ export class ChatsService {
    */
   async markRead(chatId: string, userId: string, dto: MarkReadDto = {}) {
     await this.assertMember(chatId, userId);
+    // Opening the conversation answers «تعليم كغير مقروءة», whether or not
+    // there is anything new in it to read.
+    await this.prisma.chatParticipant.updateMany({
+      where: { chatId, userId, markedUnreadAt: { not: null } },
+      data: { markedUnreadAt: null },
+    });
     const target = dto.message_id
       ? await this.prisma.message.findFirst({
           where: { id: dto.message_id, chatId },
@@ -606,6 +612,21 @@ export class ChatsService {
       upTo: upTo.toISOString(),
     });
     return { read: ids.length, message_id: cutoffId };
+  }
+
+  /**
+   * «تعليم كغير مقروءة» — Messenger's "mark as unread". A flag on her side of
+   * the conversation only: the messages keep their read receipts, so the
+   * other side is not told anything changed. Cleared by `markRead`, i.e. the
+   * next time she opens the conversation.
+   */
+  async markUnread(chatId: string, userId: string) {
+    await this.assertMember(chatId, userId);
+    await this.prisma.chatParticipant.update({
+      where: { chatId_userId: { chatId, userId } },
+      data: { markedUnreadAt: new Date() },
+    });
+    return { id: chatId, marked_unread: true };
   }
 
   /**
