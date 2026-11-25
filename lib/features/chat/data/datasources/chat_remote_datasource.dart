@@ -42,6 +42,23 @@ abstract interface class ChatRemoteDataSource {
   /// «تعليم كغير مقروءة». Cleared by the next [markRead].
   Future<void> markUnread(String chatId);
 
+  /// «عرض خاص» — the boutique sends this customer a discount on one piece.
+  Future<ChatMessageModel> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  });
+
+  /// «الرد التلقائي» — the shop's away message: (enabled, text).
+  Future<({bool enabled, String message})> getAutoReply();
+
+  Future<({bool enabled, String message})> setAutoReply({
+    required bool enabled,
+    required String message,
+  });
+
   /// «تثبيت المحادثة». Returns when it was pinned, or null once unpinned.
   Future<DateTime?> setPinned(String chatId, {required bool pinned});
 

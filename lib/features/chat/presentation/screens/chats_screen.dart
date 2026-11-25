@@ -13,6 +13,7 @@ import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
+import 'package:ohara/features/chat/presentation/widgets/auto_reply_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_tile.dart';
 import 'package:ohara/features/chat/presentation/widgets/encrypted_chat_banner.dart';
 import 'package:ohara/features/chat/presentation/widgets/glass_search_bar.dart';
@@ -198,6 +199,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                   height: 1.5,
                 ),
               ),
+              // The shop's away message, one tap from where she reads her
+              // customers.
+              if (isSeller) ...[DsGaps.vSm, const _AutoReplyLine()],
               const SizedBox(height: DsSpacing.lg),
               GlassSearchBar(
                 hintText: l10n.chatsSearchHint,
@@ -400,6 +404,40 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       // Room under the last letter for the floating tab bar.
       const SliverToBoxAdapter(child: SizedBox(height: DsSizes.bottomSafeGap)),
     ];
+  }
+}
+
+/// «الرد التلقائي: مفعّل» — the boutique's away message at a glance; a tap
+/// opens it.
+class _AutoReplyLine extends ConsumerWidget {
+  const _AutoReplyLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = context.dsColors;
+    final config = ref.watch(chatAutoReplyProvider).value;
+    // Nothing to say until the server has answered.
+    if (config == null) return const SizedBox.shrink();
+    final on = config.enabled;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () =>
+            unawaited(AutoReplySheet.show(context, current: config)),
+        icon: Icon(
+          on ? Icons.smart_toy_rounded : Icons.smart_toy_outlined,
+          size: DsSizes.iconSm,
+          color: on ? colors.success : colors.onSurfaceVariant,
+        ),
+        label: Text(
+          on ? l10n.chatAutoReplyOn : l10n.chatAutoReplyOff,
+          style: context.dsText.labelStrong.tint(
+            on ? colors.success : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
   }
 }
 

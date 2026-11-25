@@ -17622,4 +17622,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatSmartReplyBuyerGreeting => 'أهلين 🌸';
+
+  @override
+  String get chatOfferTitle => 'عرض خاص إلكِ';
+
+  @override
+  String get chatOfferSentTitle => 'عرض خاص أرسلتِه';
+
+  @override
+  String chatOfferDiscount(int percent) {
+    return 'خصم $percent%';
+  }
+
+  @override
+  String chatOfferEnds(String time) {
+    return 'ينتهي $time';
+  }
+
+  @override
+  String get chatOfferExpired => 'انتهى هذا العرض';
+
+  @override
+  String get chatOfferBuy => 'اطلبيها بالعرض';
+
+  @override
+  String chatOfferCode(String code) {
+    return 'الكود $code';
+  }
+
+  @override
+  String get chatOfferCodeReady => 'نسخنا الكود، وبينحط تلقائياً عند الدفع.';
+
+  @override
+  String get chatOfferAction => 'عرض خاص';
+
+  @override
+  String get chatOfferSheetTitle => 'عرض خاص للزبونة';
+
+  @override
+  String get chatOfferSheetHint =>
+      'خصم على هالقطعة إلها وحدها، لمرة وحدة. الخصم على حساب متجركِ.';
+
+  @override
+  String get chatOfferDiscountLabel => 'نسبة الخصم';
+
+  @override
+  String get chatOfferValidityLabel => 'صالح لمدة';
+
+  @override
+  String get chatOfferValidityDay => '24 ساعة';
+
+  @override
+  String get chatOfferValidity3Days => '3 أيام';
+
+  @override
+  String get chatOfferValidityWeek => 'أسبوع';
+
+  @override
+  String get chatOfferSend => 'إرسال العرض';
+
+  @override
+  String get chatOfferSent => 'انبعت العرض';
+
+  @override
+  String get chatAutoReplyLabel => 'رد تلقائي';
+
+  @override
+  String get chatAutoReplyTitle => 'الرد التلقائي';
+
+  @override
+  String get chatAutoReplyHint =>
+      'بينبعت مرة وحدة بكل محادثة لما تكتبلك زبونة وإنتِ مش موجودة بالتطبيق.';
+
+  @override
+  String get chatAutoReplyEnable => 'تفعيل الرد التلقائي';
+
+  @override
+  String get chatAutoReplyFieldHint =>
+      'مثلاً: شكراً لرسالتكِ! برد عليكِ أول ما أرجع 🌸';
+
+  @override
+  String get chatAutoReplySave => 'حفظ';
+
+  @override
+  String get chatAutoReplySaved => 'انحفظ الرد التلقائي';
+
+  @override
+  String get chatAutoReplyOn => 'الرد التلقائي: مفعّل';
+
+  @override
+  String get chatAutoReplyOff => 'الرد التلقائي: متوقف';
+
+  @override
+  String get chatRepliesWithinMinutes => 'تردّ عادةً خلال دقائق';
+
+  @override
+  String chatRepliesWithinHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تردّ عادةً خلال $count ساعة',
+      many: 'تردّ عادةً خلال $count ساعة',
+      few: 'تردّ عادةً خلال $count ساعات',
+      two: 'تردّ عادةً خلال ساعتين',
+      one: 'تردّ عادةً خلال ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
 }

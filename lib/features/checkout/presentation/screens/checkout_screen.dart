@@ -97,7 +97,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   void _seedAppliedCoupon() {
     if (_seededFromAppliedCoupon) return;
     final applied = ref.read(appliedCouponProvider);
-    if (applied == null) return;
+    if (applied == null) {
+      // A private offer from a conversation, when nothing else is applied
+      // and she has not typed a code of her own.
+      final offer = ref.read(pendingOfferCodeProvider);
+      if (offer != null && _coupon.text.trim().isEmpty) {
+        _seededFromAppliedCoupon = true;
+        _coupon.text = offer;
+      }
+      return;
+    }
 
     _seededFromAppliedCoupon = true;
     _coupon.text = applied.code;
@@ -339,6 +348,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     if (!mounted) return;
     if (placed != null) {
+      // A private offer is single-use; once an order has carried it, it is
+      // spent and must not be offered to the next basket.
+      ref.read(pendingOfferCodeProvider.notifier).state = null;
       await ref.read(cartNotifierProvider.notifier).refresh();
       if (!mounted) return;
 

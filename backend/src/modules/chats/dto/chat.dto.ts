@@ -234,3 +234,32 @@ export class PinChatDto {
   @IsBoolean()
   pinned!: boolean;
 }
+
+/** «عرض خاص» — a percentage off one of her pieces, for this customer. */
+export class SendOfferDto {
+  @IsUUID()
+  product_id!: string;
+
+  @Type(() => Number)
+  @IsInt({ message: 'نسبة الخصم لازم تكون رقم صحيح' })
+  @Min(5, { message: 'أقل خصم ٥٪' })
+  @Max(70, { message: 'أعلى خصم ٧٠٪' })
+  discount_percent!: number;
+
+  /** How long the offer stands: an hour to a week. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(168)
+  valid_hours!: number;
+}
+
+/** «الرد التلقائي». */
+export class AutoReplyDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsString()
+  @MaxLength(500)
+  message!: string;
+}

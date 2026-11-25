@@ -1141,6 +1141,7 @@ model User {
   addresses                 Address[]
   sentMessages              Message[]                        @relation("SentMessages")
   scheduledMessages         ScheduledMessage[]               @relation("ScheduledMessages")
+  chatAutoReply             SellerAutoReply?                 @relation("SellerAutoReply")
   chatParticipants          ChatParticipant[]
   buyerChats                Chat[]                           @relation("BuyerChats")
   sellerChats               Chat[]                           @relation("SellerChats")
@@ -5360,6 +5361,22 @@ model MessageReadReceipt {
   @@unique([messageId, userId])
   @@index([userId, readAt])
   @@map("message_read_receipts")
+}
+
+/// «الرد التلقائي» — what a boutique answers by itself while she is away.
+///
+/// Sent at most once per conversation in [AUTO_REPLY_COOLDOWN], only to a
+/// customer's message, only while she is not connected. Marked
+/// `metadata.auto_reply = true` on the message, so the customer sees it is
+/// automatic and the responsiveness median does not count it as her reply.
+model SellerAutoReply {
+  sellerId  String   @id @map("seller_id") @db.Uuid
+  seller    User     @relation("SellerAutoReply", fields: [sellerId], references: [id], onDelete: Cascade)
+  enabled   Boolean  @default(false)
+  message   String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("seller_auto_replies")
 }
 
 /// «جدولة الرسالة» — a text message written now and sent later.

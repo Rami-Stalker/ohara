@@ -17,6 +17,7 @@ class ChatThreadModel extends ChatThreadEntity {
     super.isOnline,
     super.markedUnread,
     super.pinnedAt,
+    super.peerResponseHours,
   });
 
   factory ChatThreadModel.fromJson(Map<String, dynamic> json) {
@@ -37,6 +38,7 @@ class ChatThreadModel extends ChatThreadEntity {
       isOnline: json['online'] as bool? ?? json['is_online'] as bool? ?? false,
       markedUnread: json['marked_unread'] as bool? ?? false,
       pinnedAt: _date(json['pinned_at']),
+      peerResponseHours: (json['peer_response_hours'] as num?)?.toDouble(),
     );
   }
 

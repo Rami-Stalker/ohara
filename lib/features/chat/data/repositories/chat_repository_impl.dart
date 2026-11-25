@@ -76,6 +76,33 @@ class ChatRepositoryImpl with RepositoryHandler implements ChatRepository {
       guard(() => remote.markUnread(chatId));
 
   @override
+  Future<Result<ChatMessageEntity>> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  }) => guard(
+    () => remote.sendOffer(
+      chatId: chatId,
+      productId: productId,
+      discountPercent: discountPercent,
+      validHours: validHours,
+      currentUserId: currentUserId,
+    ),
+  );
+
+  @override
+  Future<Result<({bool enabled, String message})>> getAutoReply() =>
+      guard(remote.getAutoReply);
+
+  @override
+  Future<Result<({bool enabled, String message})>> setAutoReply({
+    required bool enabled,
+    required String message,
+  }) => guard(() => remote.setAutoReply(enabled: enabled, message: message));
+
+  @override
   Future<Result<DateTime?>> setPinned(String chatId, {required bool pinned}) =>
       guard(() => remote.setPinned(chatId, pinned: pinned));
 

@@ -131,10 +131,12 @@ HTML rather than JSON, and unauthenticated. Full account in
 |--------|------|-------|
 | GET | `/chats` | Conversation threads (`?q=` searches names and messages) |
 | POST | `/chats` | Open or reopen a thread: `{ product_id, seller_id? }`, `{ order_id }` or `{ participant_id }` |
-| GET | `/chats/:id` | One thread's header, with its unread count |
+| GET | `/chats/:id` | One thread's header, with its unread count, and for the buyer `peer_response_hours` — the seller's median first reply over 60 days (null under 3 answered threads) |
 | GET | `/chats/:id/messages` | Newest page, oldest first. `?before=<sent_at>&limit=` pages back |
 | POST | `/chats/:id/messages` | `{ content, kind?, client_id?, attachments? }` — a repeated `client_id` returns the stored message instead of a duplicate |
 | PATCH | `/chats/:id/read` | `{ message_id? }` — read up to that message (or the end); never moves backwards. Also clears «تعليم كغير مقروءة» |
+| POST | `/chats/:id/offers` | «عرض خاص» (the thread's seller only): `{ product_id, discount_percent (5–70), valid_hours (1–168) }` — creates a single-use coupon for this buyer on this product, funded by the seller, and sends it as a message (`metadata.offer`) |
+| GET/PUT | `/seller/chat-auto-reply` | «الرد التلقائي» (sellers): `{ enabled, message }` — sent once per thread per 12 h to a customer's message while the seller is offline; marked `metadata.auto_reply` and excluded from response-time figures |
 | PATCH | `/chats/:id/pin` | «تثبيت المحادثة»: `{ pinned }` — her side only, at most 3; pinned threads lead `GET /chats` (`pinned_at` on the thread) |
 | PATCH | `/chats/:id/unread` | «تعليم كغير مقروءة» — her side only (`marked_unread: true` on the thread); the other side's receipts are untouched |
 | GET | `/chats/:id/scheduled` | Her messages in this thread still waiting to be sent, soonest first |

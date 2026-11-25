@@ -29,6 +29,7 @@ import 'package:ohara/features/chat/presentation/widgets/attachment_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_app_bar.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_date_divider.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_input.dart';
+import 'package:ohara/features/chat/presentation/widgets/chat_offer_card.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_product_card.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_send_sheets.dart';
 import 'package:ohara/features/chat/presentation/widgets/file_message_bubble.dart';
@@ -39,6 +40,7 @@ import 'package:ohara/features/chat/presentation/widgets/message_delivery_status
 import 'package:ohara/features/chat/presentation/widgets/recent_photo_suggestion.dart';
 import 'package:ohara/features/chat/presentation/widgets/schedule_message_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/smart_reply_labels.dart';
+import 'package:ohara/features/chat/presentation/widgets/special_offer_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_message_bubble.dart';
 import 'package:ohara/features/chat/presentation/widgets/voice_recorder_bar.dart';
@@ -356,6 +358,39 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
     if (!sent && mounted) _warn(context.l10n.chatSendFailed);
   }
 
+  /// «عرض خاص» — a piece from her shelf, a discount, a deadline; the server
+  /// makes it a single-use coupon for this customer and sends it as a card.
+  Future<void> _sendOffer(String sellerId) async {
+    final product = await ChatProductPicker.show(context, sellerId: sellerId);
+    if (product == null || !mounted) return;
+    final choice = await SpecialOfferSheet.show(context);
+    if (choice == null || !mounted) return;
+    _jumpToNewest();
+    final result = await ref
+        .read(sendChatOfferUseCaseProvider)
+        .call(
+          chatId: widget.chatId,
+          productId: product.id,
+          discountPercent: choice.percent,
+          validHours: choice.hours,
+          currentUserId: ref.read(chatCurrentUserIdProvider),
+        );
+    if (!mounted) return;
+    switch (result) {
+      case Success():
+        // The socket brings the card too; this covers a socket that is down.
+        unawaited(_messages.resync());
+        AppHaptics.confirm();
+        DsSnackbar.show(
+          context,
+          message: context.l10n.chatOfferSent,
+          type: DsSnackbarType.success,
+        );
+      case Error(:final failure):
+        _warn(failure.message);
+    }
+  }
+
   /// The pinned order sent on its own, without waiting for her words.
   Future<void> _forwardOrder(ChatOrderRef order) async {
     setState(() => _aboutOrder = null);
@@ -599,6 +634,13 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                   onOrder: thread == null
                       ? null
                       : () => unawaited(_sendOrder()),
+                  // Only the boutique herself offers a discount: it is her
+                  // money, so a team member acting for the shop does not.
+                  onOffer: isSeller && thread != null && thread.peerId != null
+                      ? () => unawaited(
+                          _sendOffer(ref.read(authNotifierProvider).user!.id),
+                        )
+                      : null,
                   // The shop side — the owner, or a team member working in
                   // the shop — answers from its ready replies.
                   onQuickReply: isSeller || StoreActingContext.storeId != null
@@ -945,6 +987,7 @@ class _MessageRow extends StatelessWidget {
     };
     final product = message.isDeleted ? null : message.product;
     final order = message.isDeleted ? null : message.order;
+    final offer = message.isDeleted ? null : message.offer;
 
     final l10n = context.l10n;
     final colors = context.dsColors;
@@ -985,6 +1028,14 @@ class _MessageRow extends StatelessWidget {
           ChatProductCard(product: product, isMe: message.isMine),
           DsGaps.vXxs,
         ],
+        if (offer != null) ...[
+          ChatOfferCard(
+            offer: offer,
+            isMe: message.isMine,
+            productId: product?.id,
+          ),
+          DsGaps.vXxs,
+        ],
         if (order != null) ...[
           ChatOrderCard(
             order: order,
@@ -998,7 +1049,29 @@ class _MessageRow extends StatelessWidget {
           DsGaps.vXxs,
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xs),
-            child: meta,
+            child: message.isAutoReply
+                // Said by the shop's away message, not by her: the customer
+                // should know a person has not answered yet.
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.smart_toy_outlined,
+                        size: DsSizes.iconXxs,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      DsGaps.hXxs,
+                      Text(
+                        l10n.chatAutoReplyLabel,
+                        style: context.dsText.caption.tint(
+                          colors.onSurfaceVariant,
+                        ),
+                      ),
+                      DsGaps.hXs,
+                      meta,
+                    ],
+                  )
+                : meta,
           ),
         ],
       ],
