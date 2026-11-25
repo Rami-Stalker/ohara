@@ -22,6 +22,7 @@ class ChatThreadEntity extends Equatable {
     this.isOnline = false,
     this.markedUnread = false,
     this.pinnedAt,
+    this.peerResponseHours,
   });
 
   final String id;
@@ -57,6 +58,10 @@ class ChatThreadEntity extends Equatable {
   bool get hasUnread => unreadCount > 0 || markedUnread;
   bool get isPinned => pinnedAt != null;
 
+  /// «تردّ عادةً خلال…» — the boutique's median first-reply time, in hours.
+  /// Only on a customer's header, and only with enough history to say.
+  final double? peerResponseHours;
+
   ChatThreadEntity copyWith({
     String? lastMessage,
     int? unreadCount,
@@ -83,6 +88,7 @@ class ChatThreadEntity extends Equatable {
       isOnline: isOnline ?? this.isOnline,
       markedUnread: markedUnread ?? this.markedUnread,
       pinnedAt: unpin ? null : (pinnedAt ?? this.pinnedAt),
+      peerResponseHours: peerResponseHours,
     );
   }
 
@@ -103,5 +109,6 @@ class ChatThreadEntity extends Equatable {
     isOnline,
     markedUnread,
     pinnedAt,
+    peerResponseHours,
   ];
 }

@@ -60,6 +60,8 @@ class ChatMessageModel extends ChatMessageEntity {
     super.product,
     super.order,
     super.deletedAt,
+    super.offer,
+    super.isAutoReply,
   });
 
   /// [currentUserId], when known, decides [isMine] by comparing it with the
@@ -100,6 +102,10 @@ class ChatMessageModel extends ChatMessageEntity {
         json['metadata'] is Map ? (json['metadata'] as Map)['order'] : null,
       ),
       deletedAt: _date(json['deleted_at']),
+      offer: _offerRef(json['metadata']),
+      isAutoReply:
+          json['metadata'] is Map &&
+          (json['metadata'] as Map)['auto_reply'] == true,
     );
   }
 
@@ -131,6 +137,25 @@ class ChatMessageModel extends ChatMessageEntity {
         },
     };
   }
+}
+
+/// `metadata.offer` — «عرض خاص». Anything incomplete is no offer at all:
+/// a card that cannot be honoured is worse than none.
+ChatOfferRef? _offerRef(dynamic metadata) {
+  if (metadata is! Map) return null;
+  final offer = metadata['offer'];
+  if (offer is! Map) return null;
+  final code = offer['code'];
+  final percent = offer['discount_percent'];
+  final expires = offer['expires_at'];
+  if (code is! String || percent is! num || expires is! String) return null;
+  final at = DateTime.tryParse(expires);
+  if (at == null) return null;
+  return ChatOfferRef(
+    code: code,
+    discountPercent: percent.toInt(),
+    expiresAt: at.toLocal(),
+  );
 }
 
 /// `metadata.product`, when the message was sent about a piece.

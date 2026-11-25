@@ -15,6 +15,7 @@ class ChatInput extends StatefulWidget {
     this.onProduct,
     this.onOrder,
     this.onQuickReply,
+    this.onOffer,
     this.onSchedule,
     this.initialText,
     this.onChanged,
@@ -34,6 +35,9 @@ class ChatInput extends StatefulWidget {
   /// The shop side's ready replies: resolves to the text to put in the field,
   /// or null when she backed out. Null hides the action — a customer has none.
   final Future<String?> Function()? onQuickReply;
+
+  /// «عرض خاص» — the shop side sends a private discount. Null hides it.
+  final VoidCallback? onOffer;
 
   /// «جدولة الرسالة» — a long press on send, as on WhatsApp. Resolves to
   /// whether it was scheduled; only then is the field cleared. Null leaves the
@@ -308,6 +312,13 @@ class _ChatInputState extends State<ChatInput>
                           context.l10n.chatOrder,
                           _closing(widget.onOrder),
                         ),
+                        if (widget.onOffer != null)
+                          _action(
+                            context,
+                            Icons.local_offer_rounded,
+                            context.l10n.chatOfferAction,
+                            _closing(widget.onOffer),
+                          ),
                         if (widget.onQuickReply != null)
                           _action(
                             context,

@@ -11,6 +11,7 @@ import 'package:ohara/features/chat/data/services/chat_draft_store.dart';
 import 'package:ohara/features/chat/data/services/chat_realtime_service.dart';
 import 'package:ohara/features/chat/data/services/recent_photo_service.dart';
 import 'package:ohara/features/chat/domain/repositories/chat_repository.dart';
+import 'package:ohara/features/chat/domain/usecases/chat_commerce_usecases.dart';
 import 'package:ohara/features/chat/domain/usecases/delete_message_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_messages_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_thread_usecase.dart';
@@ -151,3 +152,11 @@ final chatDraftsProvider =
         userId: ref.watch(chatCurrentUserIdProvider),
       ),
     );
+
+final sendChatOfferUseCaseProvider = Provider(
+  (ref) => SendChatOfferUseCase(ref.watch(chatRepositoryProvider)),
+);
+
+final chatAutoReplyUseCasesProvider = Provider(
+  (ref) => ChatAutoReplyUseCases(ref.watch(chatRepositoryProvider)),
+);

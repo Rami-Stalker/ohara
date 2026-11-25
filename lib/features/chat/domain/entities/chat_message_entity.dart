@@ -119,6 +119,26 @@ abstract final class ChatMessageStatus {
   static const read = 'read';
 }
 
+/// «عرض خاص» — a boutique's private discount, carried by a message. It is a
+/// real single-use coupon: [code] is for this customer only, on the piece the
+/// message is about, until [expiresAt].
+class ChatOfferRef extends Equatable {
+  const ChatOfferRef({
+    required this.code,
+    required this.discountPercent,
+    required this.expiresAt,
+  });
+
+  final String code;
+  final int discountPercent;
+  final DateTime expiresAt;
+
+  bool isExpiredAt(DateTime now) => !expiresAt.isAfter(now);
+
+  @override
+  List<Object?> get props => [code, discountPercent, expiresAt];
+}
+
 class ChatMessageEntity extends Equatable {
   const ChatMessageEntity({
     required this.id,
@@ -136,6 +156,8 @@ class ChatMessageEntity extends Equatable {
     this.product,
     this.order,
     this.deletedAt,
+    this.offer,
+    this.isAutoReply = false,
   });
 
   final String id;
@@ -164,6 +186,12 @@ class ChatMessageEntity extends Equatable {
   /// Taken back by its sender for everyone. The row stays, drawn as «تم حذف
   /// هذه الرسالة», so the conversation keeps its shape.
   final DateTime? deletedAt;
+
+  /// «عرض خاص» the boutique sent with this message.
+  final ChatOfferRef? offer;
+
+  /// «رد تلقائي» — the boutique's away message, sent by the server.
+  final bool isAutoReply;
 
   bool get isDeleted => deletedAt != null;
 
@@ -206,6 +234,8 @@ class ChatMessageEntity extends Equatable {
       product: product,
       order: order,
       deletedAt: deletedAt,
+      offer: offer,
+      isAutoReply: isAutoReply,
     );
   }
 
@@ -242,5 +272,7 @@ class ChatMessageEntity extends Equatable {
     product,
     order,
     deletedAt,
+    offer,
+    isAutoReply,
   ];
 }

@@ -54,3 +54,11 @@ final appliedCouponProvider =
     StateNotifierProvider<AppliedCouponNotifier, AppliedCoupon?>(
       (ref) => AppliedCouponNotifier(),
     );
+
+/// The code of a «عرض خاص» she chose to buy with from a conversation.
+///
+/// Checkout puts it in the coupon field when she arrives there with nothing
+/// else applied. Nothing is validated on the phone: the server checks the
+/// code with the order — her own, on that piece, once, before it expires —
+/// exactly as it would a code she typed.
+final pendingOfferCodeProvider = StateProvider<String?>((ref) => null);

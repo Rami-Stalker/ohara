@@ -116,6 +116,51 @@ final class ChatRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<ChatMessageModel> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  }) async {
+    final json = await postJson(
+      ApiEndpoints.chatOffers(chatId),
+      body: {
+        'product_id': productId,
+        'discount_percent': discountPercent,
+        'valid_hours': validHours,
+      },
+    );
+    return ChatMessageModel.fromJson(
+      json,
+      chatId: chatId,
+      currentUserId: currentUserId,
+    );
+  }
+
+  @override
+  Future<({bool enabled, String message})> getAutoReply() async =>
+      _autoReply(await getJson(ApiEndpoints.sellerChatAutoReply));
+
+  @override
+  Future<({bool enabled, String message})> setAutoReply({
+    required bool enabled,
+    required String message,
+  }) async => _autoReply(
+    await putJson(
+      ApiEndpoints.sellerChatAutoReply,
+      body: {'enabled': enabled, 'message': message},
+    ),
+  );
+
+  static ({bool enabled, String message}) _autoReply(
+    Map<String, dynamic> json,
+  ) => (
+    enabled: json['enabled'] as bool? ?? false,
+    message: json['message'] as String? ?? '',
+  );
+
+  @override
   Future<DateTime?> setPinned(String chatId, {required bool pinned}) async {
     final json = await patchJson(
       ApiEndpoints.chatPin(chatId),

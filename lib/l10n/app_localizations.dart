@@ -29664,6 +29664,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hello 🌸'**
   String get chatSmartReplyBuyerGreeting;
+
+  /// Offer card title, customer side
+  ///
+  /// In en, this message translates to:
+  /// **'A special offer for you'**
+  String get chatOfferTitle;
+
+  /// Offer card title, boutique side
+  ///
+  /// In en, this message translates to:
+  /// **'Special offer you sent'**
+  String get chatOfferSentTitle;
+
+  /// Offer card discount
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String chatOfferDiscount(int percent);
+
+  /// Offer card expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {time}'**
+  String chatOfferEnds(String time);
+
+  /// Offer card, expired
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has ended'**
+  String get chatOfferExpired;
+
+  /// Offer card action
+  ///
+  /// In en, this message translates to:
+  /// **'Order with this offer'**
+  String get chatOfferBuy;
+
+  /// Offer card code
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String chatOfferCode(String code);
+
+  /// After tapping the offer action
+  ///
+  /// In en, this message translates to:
+  /// **'The code is copied and will be filled in at checkout.'**
+  String get chatOfferCodeReady;
+
+  /// Composer tray action (shop side)
+  ///
+  /// In en, this message translates to:
+  /// **'Special offer'**
+  String get chatOfferAction;
+
+  /// Offer sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'A special offer for her'**
+  String get chatOfferSheetTitle;
+
+  /// Offer sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A discount on this piece for her alone, usable once. Your shop covers it.'**
+  String get chatOfferSheetHint;
+
+  /// Offer sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get chatOfferDiscountLabel;
+
+  /// Offer sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for'**
+  String get chatOfferValidityLabel;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get chatOfferValidityDay;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get chatOfferValidity3Days;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'A week'**
+  String get chatOfferValidityWeek;
+
+  /// Offer sheet button
+  ///
+  /// In en, this message translates to:
+  /// **'Send offer'**
+  String get chatOfferSend;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Offer sent'**
+  String get chatOfferSent;
+
+  /// Caption under an automatic message
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic reply'**
+  String get chatAutoReplyLabel;
+
+  /// Auto-reply sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Away message'**
+  String get chatAutoReplyTitle;
+
+  /// Auto-reply sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sent once per conversation when a customer writes while you\'re not in the app.'**
+  String get chatAutoReplyHint;
+
+  /// Auto-reply switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on away message'**
+  String get chatAutoReplyEnable;
+
+  /// Auto-reply text field hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Thanks for your message! I\'ll reply as soon as I\'m back 🌸'**
+  String get chatAutoReplyFieldHint;
+
+  /// Auto-reply save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get chatAutoReplySave;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Away message saved'**
+  String get chatAutoReplySaved;
+
+  /// Inbox tile for the shop
+  ///
+  /// In en, this message translates to:
+  /// **'Away message: on'**
+  String get chatAutoReplyOn;
+
+  /// Inbox tile for the shop
+  ///
+  /// In en, this message translates to:
+  /// **'Away message: off'**
+  String get chatAutoReplyOff;
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'Usually replies within minutes'**
+  String get chatRepliesWithinMinutes;
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Usually replies within an hour} other{Usually replies within {count} hours}}'**
+  String chatRepliesWithinHours(int count);
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'Usually replies within a day'**
+  String get chatRepliesWithinDay;
 }
 
 class _AppLocalizationsDelegate

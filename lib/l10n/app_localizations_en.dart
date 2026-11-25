@@ -17415,4 +17415,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSmartReplyBuyerGreeting => 'Hello 🌸';
+
+  @override
+  String get chatOfferTitle => 'A special offer for you';
+
+  @override
+  String get chatOfferSentTitle => 'Special offer you sent';
+
+  @override
+  String chatOfferDiscount(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String chatOfferEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String get chatOfferExpired => 'This offer has ended';
+
+  @override
+  String get chatOfferBuy => 'Order with this offer';
+
+  @override
+  String chatOfferCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get chatOfferCodeReady =>
+      'The code is copied and will be filled in at checkout.';
+
+  @override
+  String get chatOfferAction => 'Special offer';
+
+  @override
+  String get chatOfferSheetTitle => 'A special offer for her';
+
+  @override
+  String get chatOfferSheetHint =>
+      'A discount on this piece for her alone, usable once. Your shop covers it.';
+
+  @override
+  String get chatOfferDiscountLabel => 'Discount';
+
+  @override
+  String get chatOfferValidityLabel => 'Valid for';
+
+  @override
+  String get chatOfferValidityDay => '24 hours';
+
+  @override
+  String get chatOfferValidity3Days => '3 days';
+
+  @override
+  String get chatOfferValidityWeek => 'A week';
+
+  @override
+  String get chatOfferSend => 'Send offer';
+
+  @override
+  String get chatOfferSent => 'Offer sent';
+
+  @override
+  String get chatAutoReplyLabel => 'Automatic reply';
+
+  @override
+  String get chatAutoReplyTitle => 'Away message';
+
+  @override
+  String get chatAutoReplyHint =>
+      'Sent once per conversation when a customer writes while you\'re not in the app.';
+
+  @override
+  String get chatAutoReplyEnable => 'Turn on away message';
+
+  @override
+  String get chatAutoReplyFieldHint =>
+      'e.g. Thanks for your message! I\'ll reply as soon as I\'m back 🌸';
+
+  @override
+  String get chatAutoReplySave => 'Save';
+
+  @override
+  String get chatAutoReplySaved => 'Away message saved';
+
+  @override
+  String get chatAutoReplyOn => 'Away message: on';
+
+  @override
+  String get chatAutoReplyOff => 'Away message: off';
+
+  @override
+  String get chatRepliesWithinMinutes => 'Usually replies within minutes';
+
+  @override
+  String chatRepliesWithinHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usually replies within $count hours',
+      one: 'Usually replies within an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatRepliesWithinDay => 'Usually replies within a day';
 }

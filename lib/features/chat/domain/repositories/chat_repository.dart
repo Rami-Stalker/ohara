@@ -37,6 +37,23 @@ abstract interface class ChatRepository {
   /// «تعليم كغير مقروءة» — her side only; opening the conversation clears it.
   Future<Result<void>> markUnread(String chatId);
 
+  /// «عرض خاص» — a private discount on one of her pieces, sent as a card.
+  Future<Result<ChatMessageEntity>> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  });
+
+  /// «الرد التلقائي» — the shop's away message.
+  Future<Result<({bool enabled, String message})>> getAutoReply();
+
+  Future<Result<({bool enabled, String message})>> setAutoReply({
+    required bool enabled,
+    required String message,
+  });
+
   /// «تثبيت المحادثة» — at most three; the server refuses a fourth.
   Future<Result<DateTime?>> setPinned(String chatId, {required bool pinned});
 
