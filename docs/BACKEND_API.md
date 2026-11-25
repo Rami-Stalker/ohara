@@ -135,6 +135,7 @@ HTML rather than JSON, and unauthenticated. Full account in
 | GET | `/chats/:id/messages` | Newest page, oldest first. `?before=<sent_at>&limit=` pages back |
 | POST | `/chats/:id/messages` | `{ content, kind?, client_id?, attachments? }` — a repeated `client_id` returns the stored message instead of a duplicate |
 | PATCH | `/chats/:id/read` | `{ message_id? }` — read up to that message (or the end); never moves backwards. Also clears «تعليم كغير مقروءة» |
+| PATCH | `/chats/:id/pin` | «تثبيت المحادثة»: `{ pinned }` — her side only, at most 3; pinned threads lead `GET /chats` (`pinned_at` on the thread) |
 | PATCH | `/chats/:id/unread` | «تعليم كغير مقروءة» — her side only (`marked_unread: true` on the thread); the other side's receipts are untouched |
 | GET | `/chats/:id/scheduled` | Her messages in this thread still waiting to be sent, soonest first |
 | POST | `/chats/:id/scheduled` | «جدولة الرسالة»: `{ content, send_at }` — text only, 1 minute to 1 year ahead, at most 20 waiting per thread |

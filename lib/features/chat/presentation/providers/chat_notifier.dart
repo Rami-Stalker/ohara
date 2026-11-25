@@ -14,6 +14,7 @@ import 'package:ohara/features/chat/domain/usecases/get_thread_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_threads_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/mark_chat_read_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/mark_chat_unread_usecase.dart';
+import 'package:ohara/features/chat/domain/usecases/pin_chat_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/send_message_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/start_conversation_usecase.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
@@ -29,17 +30,20 @@ class ChatNotifier extends StateNotifier<ChatState> {
     required StartConversationUseCase startConversationUseCase,
     MarkChatReadUseCase? markChatReadUseCase,
     MarkChatUnreadUseCase? markChatUnreadUseCase,
+    PinChatUseCase? pinChatUseCase,
     this.currentUserId,
   }) : _getThreads = getThreadsUseCase,
        _startConversation = startConversationUseCase,
        _markRead = markChatReadUseCase,
        _markUnread = markChatUnreadUseCase,
+       _pin = pinChatUseCase,
        super(const ChatState());
 
   final GetThreadsUseCase _getThreads;
   final StartConversationUseCase _startConversation;
   final MarkChatReadUseCase? _markRead;
   final MarkChatUnreadUseCase? _markUnread;
+  final PinChatUseCase? _pin;
 
   /// Whose inbox this is — to tell her own messages and reads from the other
   /// side's.
@@ -144,6 +148,45 @@ class ChatNotifier extends StateNotifier<ChatState> {
       return false;
     }
     return true;
+  }
+
+  /// «تثبيت المحادثة» / «إلغاء التثبيت». Drawn at once, put back if the
+  /// server refuses. Returns null on success, or the reason it was refused —
+  /// an empty string when there is no reason worth showing.
+  Future<String?> setPinned(String chatId, {required bool pinned}) async {
+    final pin = _pin;
+    final before = _thread(chatId);
+    if (pin == null || before == null) return '';
+    if (pinned == before.isPinned) return null;
+    if (pinned && state.pinnedCount >= ChatState.maxPinned) return '';
+    _replace(
+      pinned
+          ? before.copyWith(pinnedAt: DateTime.now())
+          : before.copyWith(unpin: true),
+    );
+    final result = await pin(chatId, pinned: pinned);
+    if (!mounted) return null;
+    final current = _thread(chatId);
+    switch (result) {
+      case Success(:final data):
+        if (current != null) {
+          _replace(
+            data == null
+                ? current.copyWith(unpin: true)
+                : current.copyWith(pinnedAt: data),
+          );
+        }
+        return null;
+      case Error(:final failure):
+        if (current != null) {
+          _replace(
+            before.isPinned
+                ? current.copyWith(pinnedAt: before.pinnedAt)
+                : current.copyWith(unpin: true),
+          );
+        }
+        return failure.message;
+    }
   }
 
   ChatThreadEntity? _thread(String chatId) {

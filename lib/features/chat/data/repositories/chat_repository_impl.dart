@@ -76,6 +76,10 @@ class ChatRepositoryImpl with RepositoryHandler implements ChatRepository {
       guard(() => remote.markUnread(chatId));
 
   @override
+  Future<Result<DateTime?>> setPinned(String chatId, {required bool pinned}) =>
+      guard(() => remote.setPinned(chatId, pinned: pinned));
+
+  @override
   Future<Result<List<ScheduledMessageEntity>>> getScheduled(String chatId) =>
       guard(() => remote.getScheduled(chatId));
 

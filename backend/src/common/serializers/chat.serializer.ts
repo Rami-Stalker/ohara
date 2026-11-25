@@ -57,6 +57,7 @@ export function serializeChatThread(
     // «تعليم كغير مقروءة»: she set it aside. The inbox draws it as unread and
     // keeps it under the «غير المقروءة» filter until she opens it again.
     marked_unread: Boolean(self?.markedUnreadAt),
+    pinned_at: self?.pinnedAt?.toISOString() ?? null,
     updated_at: (lastMessage?.createdAt ?? chat.updatedAt).toISOString(),
     online: otherUser?.presence?.status === 'ONLINE',
     last_seen_at: otherUser?.presence?.lastSeenAt?.toISOString() ?? null,

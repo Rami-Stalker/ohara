@@ -42,6 +42,9 @@ abstract interface class ChatRemoteDataSource {
   /// «تعليم كغير مقروءة». Cleared by the next [markRead].
   Future<void> markUnread(String chatId);
 
+  /// «تثبيت المحادثة». Returns when it was pinned, or null once unpinned.
+  Future<DateTime?> setPinned(String chatId, {required bool pinned});
+
   /// Her messages in [chatId] still waiting for their time, soonest first.
   Future<List<ScheduledMessageModel>> getScheduled(String chatId);
 

@@ -104,6 +104,18 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
           label: l10n.chatsOpenConversation,
           icon: Icons.forum_outlined,
         ),
+        if (thread.isPinned)
+          DsSheetChoice(
+            value: _RowAction.unpin,
+            label: l10n.chatsUnpin,
+            icon: Icons.push_pin_outlined,
+          )
+        else
+          DsSheetChoice(
+            value: _RowAction.pin,
+            label: l10n.chatsPin,
+            icon: Icons.push_pin_rounded,
+          ),
         if (thread.hasUnread)
           DsSheetChoice(
             value: _RowAction.markRead,
@@ -120,6 +132,23 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     );
     if (action == null || !mounted) return;
     final notifier = ref.read(chatNotifierProvider.notifier);
+    if (action == _RowAction.pin || action == _RowAction.unpin) {
+      final pinning = action == _RowAction.pin;
+      final full =
+          pinning &&
+          ref.read(chatNotifierProvider).pinnedCount >= ChatState.maxPinned;
+      final refusal = full
+          ? l10n.chatsPinLimit
+          : await notifier.setPinned(thread.id, pinned: pinning);
+      if (refusal != null && mounted) {
+        DsSnackbar.show(
+          context,
+          message: refusal.isEmpty ? l10n.chatsActionFailed : refusal,
+          type: DsSnackbarType.warning,
+        );
+      }
+      return;
+    }
     final ok = switch (action) {
       _RowAction.open => () {
         _open(thread.id);
@@ -127,6 +156,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       }(),
       _RowAction.markUnread => await notifier.markUnread(thread.id),
       _RowAction.markRead => await notifier.markRead(thread.id),
+      _RowAction.pin || _RowAction.unpin => true,
     };
     if (!ok && mounted) {
       DsSnackbar.show(
@@ -283,15 +313,21 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       ];
     }
 
-    // Unread letters first, then the rest, each in the server's order.
+    // Her pins on top, then unread letters, then the rest, each in the
+    // server's order.
+    final pinned = [
+      for (final t in state.visibleThreads)
+        if (t.isPinned) t,
+    ];
     final fresh = [
       for (final t in state.visibleThreads)
-        if (t.hasUnread) t,
+        if (!t.isPinned && t.hasUnread) t,
     ];
     final earlier = [
       for (final t in state.visibleThreads)
-        if (!t.hasUnread) t,
+        if (!t.isPinned && !t.hasUnread) t,
     ];
+    final drafts = ref.watch(chatDraftsProvider);
     final online = [
       for (final t in state.threads)
         if (t.isOnline) t,
@@ -302,6 +338,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       isTyping: state.typingChatIds.contains(thread.id),
       onTap: () => _open(thread.id),
       onLongPress: () => unawaited(_onLongPress(thread)),
+      // Typing in the inbox row wins over a draft; a draft over the preview.
+      draft: drafts[thread.id],
     );
 
     List<Widget> section(String title, List<ChatThreadEntity> threads) => [
@@ -346,13 +384,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         ),
       // Under «غير المقروءة» every row is new; a heading would only repeat
       // the chip.
+      if (pinned.isNotEmpty) ...section(l10n.chatsSectionPinned, pinned),
       if (fresh.isNotEmpty)
-        ...section(onlyUnread ? '' : l10n.chatsSectionNew, fresh),
+        ...section(
+          onlyUnread && pinned.isEmpty ? '' : l10n.chatsSectionNew,
+          fresh,
+        ),
       if (earlier.isNotEmpty)
         ...section(
           // A single list needs no heading; "earlier" only means something
-          // under a "new".
-          fresh.isEmpty ? '' : l10n.chatsSectionEarlier,
+          // under another one.
+          fresh.isEmpty && pinned.isEmpty ? '' : l10n.chatsSectionEarlier,
           earlier,
         ),
       // Room under the last letter for the floating tab bar.
@@ -361,7 +403,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   }
 }
 
-enum _RowAction { open, markUnread, markRead }
+enum _RowAction { open, pin, unpin, markUnread, markRead }
 
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.title);

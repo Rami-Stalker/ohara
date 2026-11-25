@@ -21,6 +21,7 @@ class ChatTile extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.isTyping = false,
+    this.draft,
   });
 
   final ChatThreadEntity thread;
@@ -28,6 +29,10 @@ class ChatTile extends StatelessWidget {
 
   /// «تعليم كغير مقروءة» / «تعليم كمقروءة», as on Messenger.
   final VoidCallback? onLongPress;
+
+  /// «مسودة» — what she left unsent in this conversation, shown in place of
+  /// the last message (WhatsApp does the same) so it is not forgotten.
+  final String? draft;
 
   /// Live from the socket, not from the thread payload — it is true for a few
   /// seconds at a time and never survives a reload.
@@ -120,6 +125,17 @@ class ChatTile extends StatelessWidget {
                                             ),
                                       ),
                                     ),
+                                    if (thread.isPinned) ...[
+                                      DsGaps.hXs,
+                                      Semantics(
+                                        label: l10n.chatsSectionPinned,
+                                        child: Icon(
+                                          Icons.push_pin_rounded,
+                                          size: DsSizes.iconXs,
+                                          color: c.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                     DsGaps.hSm,
                                     Text(
                                       formatThreadStamp(l10n, thread.updatedAt),
@@ -142,6 +158,7 @@ class ChatTile extends StatelessWidget {
                                         thread: thread,
                                         isTyping: isTyping,
                                         unread: unread,
+                                        draft: draft,
                                       ),
                                     ),
                                     if (unread) ...[
@@ -198,11 +215,13 @@ class _Preview extends StatelessWidget {
     required this.thread,
     required this.isTyping,
     required this.unread,
+    this.draft,
   });
 
   final ChatThreadEntity thread;
   final bool isTyping;
   final bool unread;
+  final String? draft;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +242,32 @@ class _Preview extends StatelessWidget {
             ),
           ),
         ],
+      );
+    }
+
+    final draftText = draft?.trim().replaceAll('\n', ' ') ?? '';
+    if (draftText.isNotEmpty) {
+      return Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '${context.l10n.chatDraftLabel} ',
+              style: context.dsText.cardSubtitle.copyWith(
+                color: c.error,
+                fontWeight: DsTypography.semiBold,
+              ),
+            ),
+            TextSpan(
+              text: draftText,
+              style: context.dsText.cardSubtitle.copyWith(
+                color: c.onSurfaceVariant,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       );
     }
 

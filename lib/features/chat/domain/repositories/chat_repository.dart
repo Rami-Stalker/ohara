@@ -37,6 +37,9 @@ abstract interface class ChatRepository {
   /// «تعليم كغير مقروءة» — her side only; opening the conversation clears it.
   Future<Result<void>> markUnread(String chatId);
 
+  /// «تثبيت المحادثة» — at most three; the server refuses a fourth.
+  Future<Result<DateTime?>> setPinned(String chatId, {required bool pinned});
+
   /// «جدولة الرسالة»: her waiting messages in [chatId], soonest first.
   Future<Result<List<ScheduledMessageEntity>>> getScheduled(String chatId);
 

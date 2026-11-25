@@ -29502,6 +29502,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on'**
   String get chatRecentPhotoInviteEnable;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Pin conversation'**
+  String get chatsPin;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get chatsUnpin;
+
+  /// Pinning a fourth conversation
+  ///
+  /// In en, this message translates to:
+  /// **'You can pin up to 3 conversations.'**
+  String get chatsPinLimit;
+
+  /// Inbox section: pinned conversations
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get chatsSectionPinned;
+
+  /// Inbox row: unsent text she left in the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Draft:'**
+  String get chatDraftLabel;
+
+  /// Semantics label for the smart reply chips
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested replies'**
+  String get chatSmartRepliesLabel;
+
+  /// A link or number in a message could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that.'**
+  String get chatLinkOpenFailed;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Hello and welcome 🌸 How can I help?'**
+  String get chatSmartReplySellerGreeting;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s available 🌸'**
+  String get chatSmartReplySellerAvailableYes;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Let me check and get back to you'**
+  String get chatSmartReplySellerAvailableCheck;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, it\'s sold out for now'**
+  String get chatSmartReplySellerAvailableNo;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Which size do you need?'**
+  String get chatSmartReplySellerSizeAsk;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll send you the size chart'**
+  String get chatSmartReplySellerSizeChart;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Which governorate are you in?'**
+  String get chatSmartReplySellerDeliveryWhere;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll send you the delivery details now'**
+  String get chatSmartReplySellerDeliveryDetails;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'The price is on the piece\'s page'**
+  String get chatSmartReplySellerPriceOnPage;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Let me see if there\'s an offer for you'**
+  String get chatSmartReplySellerPriceOffer;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll check your order and get back to you'**
+  String get chatSmartReplySellerOrderCheck;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re welcome 🌷'**
+  String get chatSmartReplySellerWelcome;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'One moment, I\'ll reply shortly'**
+  String get chatSmartReplySellerOnIt;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get chatSmartReplyBuyerYes;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'No, thank you'**
+  String get chatSmartReplyBuyerNo;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you 🌷'**
+  String get chatSmartReplyBuyerThanks;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Okay 👍'**
+  String get chatSmartReplyBuyerOk;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'d like to order it'**
+  String get chatSmartReplyBuyerWantIt;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'How much is it?'**
+  String get chatSmartReplyBuyerHowMuch;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Hello 🌸'**
+  String get chatSmartReplyBuyerGreeting;
 }
 
 class _AppLocalizationsDelegate

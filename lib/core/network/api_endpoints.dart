@@ -644,6 +644,7 @@ abstract final class ApiEndpoints {
       '/chats/$chatId/messages/$messageId';
   static String chatRead(String chatId) => '/chats/$chatId/read';
   static String chatUnread(String chatId) => '/chats/$chatId/unread';
+  static String chatPin(String chatId) => '/chats/$chatId/pin';
   static String chatScheduled(String chatId) => '/chats/$chatId/scheduled';
   static String chatScheduledMessage(String chatId, String scheduledId) =>
       '/chats/$chatId/scheduled/$scheduledId';

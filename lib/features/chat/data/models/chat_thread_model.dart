@@ -16,6 +16,7 @@ class ChatThreadModel extends ChatThreadEntity {
     super.lastSeenAt,
     super.isOnline,
     super.markedUnread,
+    super.pinnedAt,
   });
 
   factory ChatThreadModel.fromJson(Map<String, dynamic> json) {
@@ -35,6 +36,7 @@ class ChatThreadModel extends ChatThreadEntity {
       lastSeenAt: _date(json['last_seen_at']),
       isOnline: json['online'] as bool? ?? json['is_online'] as bool? ?? false,
       markedUnread: json['marked_unread'] as bool? ?? false,
+      pinnedAt: _date(json['pinned_at']),
     );
   }
 
@@ -69,6 +71,7 @@ class ChatThreadModel extends ChatThreadEntity {
       'last_seen_at': lastSeenAt?.toIso8601String(),
       'online': isOnline,
       'marked_unread': markedUnread,
+      'pinned_at': pinnedAt?.toUtc().toIso8601String(),
     };
   }
 }

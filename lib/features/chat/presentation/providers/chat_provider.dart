@@ -7,6 +7,7 @@ import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/chat/data/datasources/chat_remote_datasource.dart';
 import 'package:ohara/features/chat/data/datasources/impl/chat_remote_datasource_impl.dart';
 import 'package:ohara/features/chat/data/repositories/chat_repository_impl.dart';
+import 'package:ohara/features/chat/data/services/chat_draft_store.dart';
 import 'package:ohara/features/chat/data/services/chat_realtime_service.dart';
 import 'package:ohara/features/chat/data/services/recent_photo_service.dart';
 import 'package:ohara/features/chat/domain/repositories/chat_repository.dart';
@@ -16,9 +17,11 @@ import 'package:ohara/features/chat/domain/usecases/get_thread_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_threads_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/mark_chat_read_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/mark_chat_unread_usecase.dart';
+import 'package:ohara/features/chat/domain/usecases/pin_chat_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/scheduled_message_usecases.dart';
 import 'package:ohara/features/chat/domain/usecases/send_message_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/start_conversation_usecase.dart';
+import 'package:ohara/features/chat/presentation/providers/chat_drafts_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
 import 'package:ohara/features/chat/presentation/providers/scheduled_messages_notifier.dart';
@@ -75,6 +78,10 @@ final markChatUnreadUseCaseProvider = Provider(
   (ref) => MarkChatUnreadUseCase(ref.watch(chatRepositoryProvider)),
 );
 
+final pinChatUseCaseProvider = Provider(
+  (ref) => PinChatUseCase(ref.watch(chatRepositoryProvider)),
+);
+
 final scheduledMessageUseCasesProvider = Provider(
   (ref) => ScheduledMessageUseCases(ref.watch(chatRepositoryProvider)),
 );
@@ -92,6 +99,7 @@ final chatNotifierProvider = StateNotifierProvider<ChatNotifier, ChatState>((
     startConversationUseCase: ref.watch(startConversationUseCaseProvider),
     markChatReadUseCase: ref.watch(markChatReadUseCaseProvider),
     markChatUnreadUseCase: ref.watch(markChatUnreadUseCaseProvider),
+    pinChatUseCase: ref.watch(pinChatUseCaseProvider),
     currentUserId: ref.watch(chatCurrentUserIdProvider),
   );
 });
@@ -134,3 +142,12 @@ final scheduledMessagesNotifierProvider = StateNotifierProvider.autoDispose
 final recentPhotoServiceProvider = Provider<RecentPhotoService>(
   (ref) => RecentPhotoService(),
 );
+
+/// «مسودة» — her unsent words per conversation, for the signed-in account.
+final chatDraftsProvider =
+    StateNotifierProvider<ChatDraftsNotifier, Map<String, String>>(
+      (ref) => ChatDraftsNotifier(
+        store: const ChatDraftStore(),
+        userId: ref.watch(chatCurrentUserIdProvider),
+      ),
+    );
