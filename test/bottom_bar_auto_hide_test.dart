@@ -1,5 +1,5 @@
 // The buyer's bottom bar folds away while she scrolls Home or her profile,
-// leaving one button in the middle that brings it back.
+// shrinking into one glass circle in the middle that brings it back.
 //
 //   flutter test test/bottom_bar_auto_hide_test.dart
 import 'package:flutter/material.dart';
@@ -75,15 +75,15 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Whether the bar is folded: the restore button has risen to full size.
+/// Whether the bar is folded: its glass has drawn in to the circle, and the
+/// circle — not the tabs — is what a tap in the middle reaches.
 bool _folded(WidgetTester tester) {
-  final scale = tester.widget<AnimatedScale>(
-    find.ancestor(
-      of: find.byTooltip(_l10n.navShowBar),
-      matching: find.byType(AnimatedScale),
-    ),
+  final circle = find.byTooltip(_l10n.navShowBar);
+  if (circle.hitTestable().evaluate().isEmpty) return false;
+  final size = tester.getSize(
+    find.ancestor(of: circle, matching: find.byType(ClipRRect)).first,
   );
-  return scale.scale == 1;
+  return size.width == size.height;
 }
 
 void main() {

@@ -131,19 +131,33 @@ class _CustomerProductShell extends StatefulWidget {
   State<_CustomerProductShell> createState() => _CustomerProductShellState();
 }
 
-class _CustomerProductShellState extends State<_CustomerProductShell> {
-  /// The rail's real height, measured. Starts at the token so the first frame
-  /// is already roughly right, and settles on the truth one frame later —
-  /// which matters because the bar grows with the system text size.
-  final _barHeight = ValueNotifier<double>(
-    DsSizes.bottomBarHeight + DsSpacing.sm,
-  );
+class _CustomerProductShellState extends State<_CustomerProductShell>
+    with SingleTickerProviderStateMixin {
+  /// The rail's content height, measured. Starts at the floor so the first
+  /// frame is already roughly right, and settles on the truth one frame later
+  /// — which matters because the bar grows with the system text size.
+  final _railHeight = ValueNotifier<double>(_MorphingBar.railFloor);
 
-  /// The bar folded away, leaving only [_RestoreBarButton].
+  /// The bar folded into its glass circle.
   final _collapsed = ValueNotifier<bool>(false);
+
+  /// 0 is the full rail, 1 is the circle. One controller drives every part of
+  /// the morph — width, height, corners, glass, contents — so they can never
+  /// drift out of step, and reversing half way through is seamless.
+  late final AnimationController _morph = AnimationController(
+    vsync: this,
+    duration: _MorphingBar.foldDuration,
+    reverseDuration: _MorphingBar.unfoldDuration,
+  );
 
   /// Which way she is dragging the page, from the last user scroll.
   ScrollDirection _direction = ScrollDirection.idle;
+
+  @override
+  void initState() {
+    super.initState();
+    _collapsed.addListener(_syncMorph);
+  }
 
   @override
   void didUpdateWidget(covariant _CustomerProductShell oldWidget) {
@@ -156,14 +170,26 @@ class _CustomerProductShellState extends State<_CustomerProductShell> {
 
   @override
   void dispose() {
-    _barHeight.dispose();
+    _collapsed.removeListener(_syncMorph);
+    _morph.dispose();
+    _railHeight.dispose();
     _collapsed.dispose();
     super.dispose();
   }
 
+  void _syncMorph() {
+    // Reduced motion: the bar still folds, it just does not travel.
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_collapsed.value) {
+      still ? _morph.value = 1 : _morph.forward();
+    } else {
+      still ? _morph.value = 0 : _morph.reverse();
+    }
+  }
+
   /// Folds the bar when she scrolls down into the page, and brings it back
   /// when she is at the top again. Scrolling up alone does not bring it back:
-  /// that is the gesture of someone still reading, and the button is there.
+  /// that is the gesture of someone still reading, and the circle is there.
   bool _onScroll(ScrollNotification notification) {
     if (!widget.autoHide) return false;
     final metrics = notification.metrics;
@@ -192,6 +218,12 @@ class _CustomerProductShellState extends State<_CustomerProductShell> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final selected = widget.destinations.isEmpty
+        ? null
+        : widget.destinations[widget.selectedIndex.clamp(
+            0,
+            widget.destinations.length - 1,
+          )];
     return Scaffold(
       extendBody: true,
       backgroundColor: context.dsColors.background,
@@ -200,13 +232,16 @@ class _CustomerProductShellState extends State<_CustomerProductShell> {
           const CustomerBackdrop(),
           // The page is drawn under the glass rail on purpose; this is what
           // stops its *content* ending up under it. See [BottomBarInset].
-          // Folded, only the small button needs the room.
+          // Folded, only the small circle needs the room.
           ListenableBuilder(
-            listenable: Listenable.merge([_barHeight, _collapsed]),
+            listenable: Listenable.merge([_railHeight, _collapsed]),
             builder: (context, child) => BottomBarInset(
-              height: _collapsed.value
-                  ? _RestoreBarButton.extent + DsSpacing.sm + bottomInset
-                  : _barHeight.value,
+              height:
+                  (_collapsed.value
+                      ? _MorphingBar.circleExtent
+                      : _railHeight.value) +
+                  DsSpacing.sm +
+                  bottomInset,
               child: child!,
             ),
             child: NotificationListener<ScrollNotification>(
@@ -219,112 +254,231 @@ class _CustomerProductShellState extends State<_CustomerProductShell> {
       // No docked action: the buyer's only quick action is Search, which is
       // already a tab. A floating button duplicating a tab and half-covering
       // the bar was the single ugliest thing on the screen.
-      bottomNavigationBar: ValueListenableBuilder<bool>(
-        valueListenable: _collapsed,
-        builder: (context, collapsed, _) => Stack(
-          alignment: Alignment.bottomCenter,
-          children: [
-            // The rail sinks and fades as one piece...
-            IgnorePointer(
-              ignoring: collapsed,
-              child: AnimatedSlide(
-                offset: collapsed ? const Offset(0, 1.15) : Offset.zero,
-                duration: DsMotion.moderate,
-                curve: collapsed ? DsMotion.emphasized : DsMotion.softSpring,
-                child: AnimatedOpacity(
-                  opacity: collapsed ? 0 : 1,
-                  duration: DsMotion.normal,
-                  curve: DsMotion.standard,
-                  child: MeasuredHeight(
-                    onHeight: (height) => _barHeight.value = height,
-                    child: _CustomerNavigationBar(
-                      destinations: widget.destinations,
-                      selectedIndex: widget.selectedIndex,
-                      onSelected: widget.onSelected,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // ...and the one button rises where its middle was.
-            Positioned(
-              bottom: DsSpacing.sm + bottomInset,
-              child: IgnorePointer(
-                ignoring: !collapsed,
-                child: AnimatedScale(
-                  scale: collapsed ? 1 : 0.4,
-                  duration: DsMotion.moderate,
-                  curve: collapsed ? DsMotion.softSpring : DsMotion.emphasized,
-                  child: AnimatedOpacity(
-                    opacity: collapsed ? 1 : 0,
-                    duration: DsMotion.normal,
-                    child: _RestoreBarButton(onTap: _restore),
-                  ),
-                ),
-              ),
-            ),
-          ],
+      bottomNavigationBar: _MorphingBar(
+        morph: _morph,
+        collapsed: _collapsed,
+        railHeight: _railHeight,
+        collapsedIcon: selected?.selectedIcon ?? Icons.menu_rounded,
+        onRestore: _restore,
+        rail: _CustomerNavigationBar(
+          destinations: widget.destinations,
+          selectedIndex: widget.selectedIndex,
+          onSelected: widget.onSelected,
         ),
       ),
     );
   }
 }
 
-/// What is left of the bar while it is folded: one glass button in the
-/// middle. A tap brings the whole bar back.
-class _RestoreBarButton extends StatelessWidget {
-  const _RestoreBarButton({required this.onTap});
+/// The buyer's bar as one piece of glass that shrinks into a circle.
+///
+/// It used to sink off the bottom of the screen while a separate button rose
+/// in its place — two things swapping, never one thing changing. Now the rail
+/// itself draws in from both ends and down to a 52dp circle in the middle,
+/// its glass thinning as it goes until it is barely there over the page; the
+/// tabs fade out early in the fold and the current tab's icon fades in late.
+/// A tap on the circle pulls it back out the same way.
+///
+/// The slot keeps the rail's full height throughout, so the page's insets do
+/// not change on every frame of the animation — only the drawing does.
+class _MorphingBar extends StatelessWidget {
+  const _MorphingBar({
+    required this.morph,
+    required this.collapsed,
+    required this.railHeight,
+    required this.collapsedIcon,
+    required this.onRestore,
+    required this.rail,
+  });
 
-  final VoidCallback onTap;
+  final Animation<double> morph;
+  final ValueNotifier<bool> collapsed;
+  final ValueNotifier<double> railHeight;
+  final IconData collapsedIcon;
+  final VoidCallback onRestore;
+  final Widget rail;
 
-  static const double extent = 52;
+  static const double circleExtent = 52;
+  static const double railFloor = 68;
+  static const Duration foldDuration = Duration(milliseconds: 420);
+  static const Duration unfoldDuration = DsMotion.moderate;
+
+  /// How opaque the glass is, full rail and folded circle. Folded, it is
+  /// little more than a tint and a hairline over the page.
+  static const double _railGlass = 0.86;
+  static const double _circleGlass = 0.30;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final label = context.l10n.navShowBar;
-    return Semantics(
-      button: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: Tooltip(
-          message: label,
-          child: GestureDetector(
-            onTap: onTap,
-            child: ClipOval(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: DsBlur.heavy,
-                  sigmaY: DsBlur.heavy,
-                ),
-                child: Container(
-                  width: extent,
-                  height: extent,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: c.surfaceElevated.withValues(alpha: 0.86),
-                    border: Border.all(color: c.border.withValues(alpha: 0.7)),
-                  ),
-                  padding: const EdgeInsets.all(DsSpacing.xs),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: context.primaryGradient,
-                      boxShadow: context.glowShadow(
-                        c.primary,
-                        blur: 14,
-                        alpha: 0.34,
+
+    // The rail is built once and only re-laid-out, never rebuilt, while the
+    // frame around it animates.
+    final measuredRail = MeasuredHeight(
+      onHeight: (height) => railHeight.value = height,
+      child: rail,
+    );
+
+    return ValueListenableBuilder<double>(
+      valueListenable: railHeight,
+      builder: (context, fullHeight, _) => SizedBox(
+        height: fullHeight + DsSpacing.sm + bottomInset,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            DsSpacing.md,
+            0,
+            DsSpacing.md,
+            DsSpacing.sm + bottomInset,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final fullWidth = constraints.maxWidth;
+              return AnimatedBuilder(
+                animation: morph,
+                builder: (context, _) {
+                  final folding = morph.status == AnimationStatus.forward;
+                  // Folding moves like something being tucked away — quick
+                  // to start, settling softly. Unfolding overshoots a touch,
+                  // the same spring the rest of the shell uses.
+                  final t =
+                      (folding || morph.status == AnimationStatus.completed
+                              ? DsMotion.emphasized
+                              : DsMotion.gentle)
+                          .transform(morph.value);
+                  final railFade = 1 - const Interval(0, 0.45).transform(t);
+                  final iconFade = const Interval(
+                    0.55,
+                    1,
+                    curve: Curves.easeOut,
+                  ).transform(t);
+                  final width = lerpDouble(fullWidth, circleExtent, t)!;
+                  final height = lerpDouble(fullHeight, circleExtent, t)!;
+                  final radius = lerpDouble(
+                    DsRadius.xxxl,
+                    circleExtent / 2,
+                    t,
+                  )!;
+                  final borderRadius = BorderRadius.circular(radius);
+                  final glass = lerpDouble(_railGlass, _circleGlass, t)!;
+                  final shadow = 1 - t;
+
+                  return Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: width,
+                      height: height,
+                      decoration: BoxDecoration(
+                        borderRadius: borderRadius,
+                        boxShadow: shadow <= 0
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: c.primary.withValues(
+                                    alpha: 0.10 * shadow,
+                                  ),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 12),
+                                ),
+                                BoxShadow(
+                                  color: c.shadow.withValues(
+                                    alpha: c.shadow.a * shadow,
+                                  ),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: borderRadius,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: DsBlur.heavy,
+                            sigmaY: DsBlur.heavy,
+                          ),
+                          child: DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              borderRadius: borderRadius,
+                              border: Border.all(
+                                color: c.border.withValues(
+                                  alpha: lerpDouble(0.7, 0.45, t)!,
+                                ),
+                              ),
+                            ),
+                            child: ColoredBox(
+                              color: c.surfaceElevated.withValues(alpha: glass),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  // The tabs keep their full-width layout and
+                                  // are clipped by the shrinking glass, so
+                                  // nothing inside them squeezes or overflows
+                                  // on the way down.
+                                  // Opacity 0 skips painting, but the rail
+                                  // stays laid out — so a text-size change
+                                  // while folded is measured before she
+                                  // unfolds it.
+                                  IgnorePointer(
+                                    ignoring: collapsed.value,
+                                    child: OverflowBox(
+                                      minWidth: fullWidth,
+                                      maxWidth: fullWidth,
+                                      minHeight: 0,
+                                      maxHeight: double.infinity,
+                                      child: Opacity(
+                                        opacity: railFade,
+                                        child: Transform.scale(
+                                          scale: lerpDouble(1, 0.9, t)!,
+                                          child: measuredRail,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  IgnorePointer(
+                                    ignoring: !collapsed.value,
+                                    child: Semantics(
+                                      button: true,
+                                      label: label,
+                                      excludeSemantics: true,
+                                      child: Tooltip(
+                                        message: label,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: onRestore,
+                                          child: Opacity(
+                                            opacity: iconFade,
+                                            child: Center(
+                                              child: Transform.scale(
+                                                scale: lerpDouble(
+                                                  0.6,
+                                                  1,
+                                                  iconFade,
+                                                )!,
+                                                child: Icon(
+                                                  collapsedIcon,
+                                                  color: c.primary,
+                                                  size: DsSizes.iconSm + 2,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    child: Icon(
-                      Icons.grid_view_rounded,
-                      color: c.onPrimary,
-                      size: DsSizes.iconSm,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+                  );
+                },
+              );
+            },
           ),
         ),
       ),
@@ -332,12 +486,13 @@ class _RestoreBarButton extends StatelessWidget {
   }
 }
 
-/// The buyer's bottom bar: a floating glass rail.
+/// The buyer's tabs: the contents of the floating glass rail.
 ///
 /// Rebuilt to read from the theme rather than a fixed white — it used to stay
 /// milk-white in dark mode, floating over aubergine like a leftover from
 /// another app. The selected tab now lights a rose gradient tile behind its
-/// icon with a soft glow, and the cart carries a live count.
+/// icon with a soft glow, and the cart carries a live count. The glass itself
+/// is drawn by [_MorphingBar], which is what lets it fold into a circle.
 class _CustomerNavigationBar extends ConsumerWidget {
   const _CustomerNavigationBar({
     required this.destinations,
@@ -351,7 +506,6 @@ class _CustomerNavigationBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.dsColors;
     // The badge belongs to whichever tab *is* the cart, and since Rooms took
     // that slot no buyer tab is. Watching regardless would rebuild the whole
     // bar on every basket change to render nothing.
@@ -360,69 +514,37 @@ class _CustomerNavigationBar extends ConsumerWidget {
     );
     final cartCount = showsCart ? ref.watch(cartCountProvider) : 0;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        DsSpacing.md,
-        0,
-        DsSpacing.md,
-        DsSpacing.sm + MediaQuery.paddingOf(context).bottom,
+    return Container(
+      // A floor, not a height. The rail used to be pinned at 68 while the
+      // label inside it grew with the system text setting, so at anything
+      // past ~130% the caption was clipped and then the whole column
+      // overflowed. Letting the bar grow costs a few pixels of page and keeps
+      // every tab readable.
+      constraints: const BoxConstraints(minHeight: _MorphingBar.railFloor),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsSpacing.xs,
+        vertical: DsSpacing.xs,
       ),
-      child: ClipRRect(
-        borderRadius: DsRadius.borderXxxl,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: DsBlur.heavy, sigmaY: DsBlur.heavy),
-          child: Container(
-            // A floor, not a height. The rail used to be pinned at 68 while
-            // the label inside it grew with the system text setting, so at
-            // anything past ~130% the caption was clipped and then the whole
-            // column overflowed. Letting the bar grow costs a few pixels of
-            // page and keeps every tab readable.
-            constraints: const BoxConstraints(minHeight: 68),
-            padding: const EdgeInsets.symmetric(
-              horizontal: DsSpacing.xs,
-              vertical: DsSpacing.xs,
+      child: Row(
+        children: [
+          for (final entry in destinations.asMap().entries) ...[
+            // Publishing sits in the middle of the bar, between the halves of
+            // the tabs. It used to be an icon in the home header — the one
+            // action that makes this a social app, reachable from one screen
+            // and noticed on none.
+            if (entry.key == destinations.length ~/ 2) const _CreateButton(),
+            Expanded(
+              child: _CustomerNavItem(
+                item: entry.value,
+                selected: entry.key == selectedIndex,
+                badgeCount: entry.value.surface == ExperienceSurface.cart
+                    ? cartCount
+                    : 0,
+                onTap: () => onSelected(entry.key),
+              ),
             ),
-            decoration: BoxDecoration(
-              color: c.surfaceElevated.withValues(alpha: 0.86),
-              borderRadius: DsRadius.borderXxxl,
-              border: Border.all(color: c.border.withValues(alpha: 0.7)),
-              boxShadow: [
-                BoxShadow(
-                  color: c.primary.withValues(alpha: 0.10),
-                  blurRadius: 28,
-                  offset: const Offset(0, 12),
-                ),
-                BoxShadow(
-                  color: c.shadow,
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                for (final entry in destinations.asMap().entries) ...[
-                  // Publishing sits in the middle of the bar, between the
-                  // halves of the tabs. It used to be an icon in the home
-                  // header — the one action that makes this a social app,
-                  // reachable from one screen and noticed on none.
-                  if (entry.key == destinations.length ~/ 2)
-                    const _CreateButton(),
-                  Expanded(
-                    child: _CustomerNavItem(
-                      item: entry.value,
-                      selected: entry.key == selectedIndex,
-                      badgeCount: entry.value.surface == ExperienceSurface.cart
-                          ? cartCount
-                          : 0,
-                      onTap: () => onSelected(entry.key),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }
