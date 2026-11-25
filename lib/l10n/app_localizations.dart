@@ -29305,6 +29305,546 @@ abstract class AppLocalizations {
   /// **'Increase {label}'**
   String a11yIncrease(String label);
 
+  /// Inbox filter: every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get chatsFilterAll;
+
+  /// Inbox filter: conversations with unread messages or marked unread
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get chatsFilterUnread;
+
+  /// Inbox unread filter: nothing unread
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get chatsUnreadEmptyTitle;
+
+  /// Inbox unread filter: empty body
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations with new messages, or ones you mark as unread, show up here.'**
+  String get chatsUnreadEmptyMessage;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get chatsMarkUnread;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get chatsMarkRead;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get chatsOpenConversation;
+
+  /// Inbox: mark read/unread failed
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get chatsActionFailed;
+
+  /// Schedule sheet title (long press on send)
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule message'**
+  String get chatScheduleTitle;
+
+  /// Schedule sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'It goes out at the time you pick, even if your phone is off.'**
+  String get chatScheduleHint;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'In an hour'**
+  String get chatScheduleInHour;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight at 8:00 PM'**
+  String get chatScheduleTonight;
+
+  /// Schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at 9:00 AM'**
+  String get chatScheduleTomorrowMorning;
+
+  /// Schedule preset: custom
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get chatScheduleCustom;
+
+  /// Schedule: chosen time is in the past
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time at least a minute from now.'**
+  String get chatScheduleTooSoon;
+
+  /// Accessibility hint on the send button
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to schedule'**
+  String get chatScheduleHoldHint;
+
+  /// Snackbar after scheduling
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
+  String chatScheduledToast(String time);
+
+  /// Scheduled time today
+  ///
+  /// In en, this message translates to:
+  /// **'today at {time}'**
+  String chatScheduleAtToday(String time);
+
+  /// Scheduled time tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String chatScheduleAtTomorrow(String time);
+
+  /// Strip above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scheduled message} other{{count} scheduled messages}}'**
+  String chatScheduledCount(int count);
+
+  /// Strip above the composer: when the next one goes
+  ///
+  /// In en, this message translates to:
+  /// **'Next {time}'**
+  String chatScheduledNext(String time);
+
+  /// Scheduled messages sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled messages'**
+  String get chatScheduledSheetTitle;
+
+  /// Scheduled messages sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see these until they\'re sent.'**
+  String get chatScheduledSheetHint;
+
+  /// Scheduled message action
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get chatScheduledSendNow;
+
+  /// Scheduled message action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatScheduledCancel;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled message cancelled'**
+  String get chatScheduledCancelled;
+
+  /// Recent photo suggestion above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'Send the photo you just took?'**
+  String get chatRecentPhotoTitle;
+
+  /// Recent screenshot suggestion above the composer
+  ///
+  /// In en, this message translates to:
+  /// **'Send your screenshot?'**
+  String get chatRecentScreenshotTitle;
+
+  /// Recent photo suggestion: send
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatRecentPhotoSend;
+
+  /// Recent photo suggestion: dismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get chatRecentPhotoDismiss;
+
+  /// One-time invitation to enable recent photo suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest new photos and screenshots'**
+  String get chatRecentPhotoInviteTitle;
+
+  /// One-time invitation body
+  ///
+  /// In en, this message translates to:
+  /// **'When you take a photo or a screenshot, we\'ll offer to send it here. This needs access to your photos.'**
+  String get chatRecentPhotoInviteBody;
+
+  /// One-time invitation: enable
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get chatRecentPhotoInviteEnable;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Pin conversation'**
+  String get chatsPin;
+
+  /// Inbox long-press action
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get chatsUnpin;
+
+  /// Pinning a fourth conversation
+  ///
+  /// In en, this message translates to:
+  /// **'You can pin up to 3 conversations.'**
+  String get chatsPinLimit;
+
+  /// Inbox section: pinned conversations
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get chatsSectionPinned;
+
+  /// Inbox row: unsent text she left in the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Draft:'**
+  String get chatDraftLabel;
+
+  /// Semantics label for the smart reply chips
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested replies'**
+  String get chatSmartRepliesLabel;
+
+  /// A link or number in a message could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that.'**
+  String get chatLinkOpenFailed;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Hello and welcome 🌸 How can I help?'**
+  String get chatSmartReplySellerGreeting;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s available 🌸'**
+  String get chatSmartReplySellerAvailableYes;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Let me check and get back to you'**
+  String get chatSmartReplySellerAvailableCheck;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, it\'s sold out for now'**
+  String get chatSmartReplySellerAvailableNo;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Which size do you need?'**
+  String get chatSmartReplySellerSizeAsk;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll send you the size chart'**
+  String get chatSmartReplySellerSizeChart;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Which governorate are you in?'**
+  String get chatSmartReplySellerDeliveryWhere;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll send you the delivery details now'**
+  String get chatSmartReplySellerDeliveryDetails;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'The price is on the piece\'s page'**
+  String get chatSmartReplySellerPriceOnPage;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Let me see if there\'s an offer for you'**
+  String get chatSmartReplySellerPriceOffer;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll check your order and get back to you'**
+  String get chatSmartReplySellerOrderCheck;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re welcome 🌷'**
+  String get chatSmartReplySellerWelcome;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'One moment, I\'ll reply shortly'**
+  String get chatSmartReplySellerOnIt;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get chatSmartReplyBuyerYes;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'No, thank you'**
+  String get chatSmartReplyBuyerNo;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you 🌷'**
+  String get chatSmartReplyBuyerThanks;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Okay 👍'**
+  String get chatSmartReplyBuyerOk;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'I\'d like to order it'**
+  String get chatSmartReplyBuyerWantIt;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'How much is it?'**
+  String get chatSmartReplyBuyerHowMuch;
+
+  /// Smart reply suggestion chip
+  ///
+  /// In en, this message translates to:
+  /// **'Hello 🌸'**
+  String get chatSmartReplyBuyerGreeting;
+
+  /// Offer card title, customer side
+  ///
+  /// In en, this message translates to:
+  /// **'A special offer for you'**
+  String get chatOfferTitle;
+
+  /// Offer card title, boutique side
+  ///
+  /// In en, this message translates to:
+  /// **'Special offer you sent'**
+  String get chatOfferSentTitle;
+
+  /// Offer card discount
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String chatOfferDiscount(int percent);
+
+  /// Offer card expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {time}'**
+  String chatOfferEnds(String time);
+
+  /// Offer card, expired
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has ended'**
+  String get chatOfferExpired;
+
+  /// Offer card action
+  ///
+  /// In en, this message translates to:
+  /// **'Order with this offer'**
+  String get chatOfferBuy;
+
+  /// Offer card code
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String chatOfferCode(String code);
+
+  /// After tapping the offer action
+  ///
+  /// In en, this message translates to:
+  /// **'The code is copied and will be filled in at checkout.'**
+  String get chatOfferCodeReady;
+
+  /// Composer tray action (shop side)
+  ///
+  /// In en, this message translates to:
+  /// **'Special offer'**
+  String get chatOfferAction;
+
+  /// Offer sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'A special offer for her'**
+  String get chatOfferSheetTitle;
+
+  /// Offer sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A discount on this piece for her alone, usable once. Your shop covers it.'**
+  String get chatOfferSheetHint;
+
+  /// Offer sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get chatOfferDiscountLabel;
+
+  /// Offer sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for'**
+  String get chatOfferValidityLabel;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get chatOfferValidityDay;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get chatOfferValidity3Days;
+
+  /// Offer validity
+  ///
+  /// In en, this message translates to:
+  /// **'A week'**
+  String get chatOfferValidityWeek;
+
+  /// Offer sheet button
+  ///
+  /// In en, this message translates to:
+  /// **'Send offer'**
+  String get chatOfferSend;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Offer sent'**
+  String get chatOfferSent;
+
+  /// Caption under an automatic message
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic reply'**
+  String get chatAutoReplyLabel;
+
+  /// Auto-reply sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Away message'**
+  String get chatAutoReplyTitle;
+
+  /// Auto-reply sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sent once per conversation when a customer writes while you\'re not in the app.'**
+  String get chatAutoReplyHint;
+
+  /// Auto-reply switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on away message'**
+  String get chatAutoReplyEnable;
+
+  /// Auto-reply text field hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Thanks for your message! I\'ll reply as soon as I\'m back 🌸'**
+  String get chatAutoReplyFieldHint;
+
+  /// Auto-reply save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get chatAutoReplySave;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Away message saved'**
+  String get chatAutoReplySaved;
+
+  /// Inbox tile for the shop
+  ///
+  /// In en, this message translates to:
+  /// **'Away message: on'**
+  String get chatAutoReplyOn;
+
+  /// Inbox tile for the shop
+  ///
+  /// In en, this message translates to:
+  /// **'Away message: off'**
+  String get chatAutoReplyOff;
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'Usually replies within minutes'**
+  String get chatRepliesWithinMinutes;
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Usually replies within an hour} other{Usually replies within {count} hours}}'**
+  String chatRepliesWithinHours(int count);
+
+  /// Chat header: response time
+  ///
+  /// In en, this message translates to:
+  /// **'Usually replies within a day'**
+  String get chatRepliesWithinDay;
+
   /// Salons and rentals
   ///
   /// In en, this message translates to:

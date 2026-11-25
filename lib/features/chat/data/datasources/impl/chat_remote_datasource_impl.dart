@@ -3,6 +3,7 @@ import 'package:ohara/core/network/base_remote_datasource.dart';
 import 'package:ohara/features/chat/data/datasources/chat_remote_datasource.dart';
 import 'package:ohara/features/chat/data/models/chat_message_model.dart';
 import 'package:ohara/features/chat/data/models/chat_thread_model.dart';
+import 'package:ohara/features/chat/data/models/scheduled_message_model.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 
@@ -107,6 +108,100 @@ final class ChatRemoteDataSourceImpl extends BaseRemoteDataSource
       ApiEndpoints.chatRead(chatId),
       body: {'message_id': ?messageId},
     );
+  }
+
+  @override
+  Future<void> markUnread(String chatId) async {
+    await patchJson(ApiEndpoints.chatUnread(chatId));
+  }
+
+  @override
+  Future<ChatMessageModel> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  }) async {
+    final json = await postJson(
+      ApiEndpoints.chatOffers(chatId),
+      body: {
+        'product_id': productId,
+        'discount_percent': discountPercent,
+        'valid_hours': validHours,
+      },
+    );
+    return ChatMessageModel.fromJson(
+      json,
+      chatId: chatId,
+      currentUserId: currentUserId,
+    );
+  }
+
+  @override
+  Future<({bool enabled, String message})> getAutoReply() async =>
+      _autoReply(await getJson(ApiEndpoints.sellerChatAutoReply));
+
+  @override
+  Future<({bool enabled, String message})> setAutoReply({
+    required bool enabled,
+    required String message,
+  }) async => _autoReply(
+    await putJson(
+      ApiEndpoints.sellerChatAutoReply,
+      body: {'enabled': enabled, 'message': message},
+    ),
+  );
+
+  static ({bool enabled, String message}) _autoReply(
+    Map<String, dynamic> json,
+  ) => (
+    enabled: json['enabled'] as bool? ?? false,
+    message: json['message'] as String? ?? '',
+  );
+
+  @override
+  Future<DateTime?> setPinned(String chatId, {required bool pinned}) async {
+    final json = await patchJson(
+      ApiEndpoints.chatPin(chatId),
+      body: {'pinned': pinned},
+    );
+    final at = json['pinned_at'];
+    return at is String ? DateTime.tryParse(at)?.toLocal() : null;
+  }
+
+  @override
+  Future<List<ScheduledMessageModel>> getScheduled(String chatId) async {
+    final list = await getList(ApiEndpoints.chatScheduled(chatId));
+    return list
+        .whereType<Map>()
+        .map(
+          (e) => ScheduledMessageModel.fromJson(Map<String, dynamic>.from(e)),
+        )
+        .toList();
+  }
+
+  @override
+  Future<ScheduledMessageModel> scheduleMessage({
+    required String chatId,
+    required String content,
+    required DateTime sendAt,
+  }) async {
+    return ScheduledMessageModel.fromJson(
+      await postJson(
+        ApiEndpoints.chatScheduled(chatId),
+        body: {'content': content, 'send_at': sendAt.toUtc().toIso8601String()},
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancelScheduled(String chatId, String scheduledId) =>
+      deleteRequest(ApiEndpoints.chatScheduledMessage(chatId, scheduledId));
+
+  @override
+  Future<void> sendScheduledNow(String chatId, String scheduledId) async {
+    await postJson(ApiEndpoints.chatScheduledSend(chatId, scheduledId));
   }
 
   @override

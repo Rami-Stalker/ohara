@@ -74,6 +74,23 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
 
+    <!--
+      «ترسلين لقطة الشاشة؟» — the conversation offers the photo or screenshot
+      she took a moment ago (photo_manager). Asked for only when she turns that
+      suggestion on from the one-time card in a conversation; until then the
+      gallery is never read. Images only — no video, no audio.
+
+      READ_MEDIA_VISUAL_USER_SELECTED lets Android 14+ grant partial access
+      («اختيار الصور»), which is enough: the suggestion just sees fewer photos.
+      Below Android 13 the plugin's own manifest declares
+      READ_EXTERNAL_STORAGE (maxSdkVersion 32).
+
+      Play Console: READ_MEDIA_IMAGES must be declared in the Photo and Video
+      Permissions form, with this feature as the justification.
+    -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

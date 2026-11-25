@@ -67,8 +67,13 @@
 	<string>لتحديد موقعكِ على الخريطة وتعبئة عنوان التوصيل بضغطة.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>لتسجيل ملاحظة صوتية وإرسالها في المحادثة.</string>
+	<!-- With limited photo access, iOS would otherwise re-offer its "select more
+	     photos" alert by itself each launch; the chat's recent-photo suggestion
+	     reads the gallery quietly and must not cause it. -->
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>لاختيار صور من معرضكِ وإضافتها إلى منتجاتكِ وقصصكِ.</string>
+	<string>لاختيار صور من معرضكِ وإضافتها إلى منتجاتكِ وقصصكِ، ولاقتراح إرسال الصورة أو لقطة الشاشة التي التقطتِها للتو في المحادثة.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

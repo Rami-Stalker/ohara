@@ -20,6 +20,8 @@ import {
   DeleteMessageDto,
   MarkReadDto,
   MessageQueryDto,
+  PinChatDto,
+  SendOfferDto,
   ReportUserDto,
   SendMessageDto,
   StartConversationDto,
@@ -134,6 +136,41 @@ export class ChatsController {
     @Body() dto: MarkReadDto,
   ) {
     return this.chats.markRead(id, userId, dto);
+  }
+
+  /** «تعليم كغير مقروءة». Opening the conversation clears it. */
+  @Patch(':id/unread')
+  @HttpCode(HttpStatus.OK)
+  markUnread(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.chats.markUnread(id, userId);
+  }
+
+  /**
+   * «عرض خاص» — the boutique offers this customer a discount on one piece.
+   * Creates a single-use coupon for her and sends it as a card.
+   */
+  @Post(':id/offers')
+  @HttpCode(HttpStatus.CREATED)
+  sendOffer(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: SendOfferDto,
+  ) {
+    return this.chats.sendOffer(id, userId, dto);
+  }
+
+  /** «تثبيت المحادثة» — `{ pinned: true | false }`. */
+  @Patch(':id/pin')
+  @HttpCode(HttpStatus.OK)
+  setPinned(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: PinChatDto,
+  ) {
+    return this.chats.setPinned(id, userId, dto.pinned);
   }
 
   @Post(':id/reports')

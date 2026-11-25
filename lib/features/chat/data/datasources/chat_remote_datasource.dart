@@ -1,5 +1,6 @@
 import 'package:ohara/features/chat/data/models/chat_message_model.dart';
 import 'package:ohara/features/chat/data/models/chat_thread_model.dart';
+import 'package:ohara/features/chat/data/models/scheduled_message_model.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 
@@ -37,6 +38,43 @@ abstract interface class ChatRemoteDataSource {
   });
 
   Future<void> markRead(String chatId, {String? messageId});
+
+  /// «تعليم كغير مقروءة». Cleared by the next [markRead].
+  Future<void> markUnread(String chatId);
+
+  /// «عرض خاص» — the boutique sends this customer a discount on one piece.
+  Future<ChatMessageModel> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  });
+
+  /// «الرد التلقائي» — the shop's away message: (enabled, text).
+  Future<({bool enabled, String message})> getAutoReply();
+
+  Future<({bool enabled, String message})> setAutoReply({
+    required bool enabled,
+    required String message,
+  });
+
+  /// «تثبيت المحادثة». Returns when it was pinned, or null once unpinned.
+  Future<DateTime?> setPinned(String chatId, {required bool pinned});
+
+  /// Her messages in [chatId] still waiting for their time, soonest first.
+  Future<List<ScheduledMessageModel>> getScheduled(String chatId);
+
+  Future<ScheduledMessageModel> scheduleMessage({
+    required String chatId,
+    required String content,
+    required DateTime sendAt,
+  });
+
+  Future<void> cancelScheduled(String chatId, String scheduledId);
+
+  /// «أرسليها الآن».
+  Future<void> sendScheduledNow(String chatId, String scheduledId);
 
   Future<List<ChatOrderRef>> orders(String chatId);
 

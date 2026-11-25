@@ -196,6 +196,13 @@ dependencies:
   # graph through other plugins; listed directly because the app now uses it.
   package_info_plus: ^10.2.2
 
+  # «أرسلي الصورة التي التقطتِها للتو؟» — the chat offers the photo or
+  # screenshot she took a moment ago, as WhatsApp does. Needs read access to
+  # the photo library (READ_MEDIA_IMAGES on Android 13+, limited access is
+  # enough), which is asked for only when she turns the suggestion on — never
+  # on its own. Nothing is read until then.
+  photo_manager: ^3.12.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

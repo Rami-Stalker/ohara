@@ -56,6 +56,7 @@ abstract final class ApiEndpoints {
       '/auth/recovery/cases/$id/status';
   static String authRecoveryCaseCancel(String id) =>
       '/auth/recovery/cases/$id/cancel';
+
   /// Registers this install's public key. Public: a visitor's device exists
   /// before her account does, and holding a key proves nothing by itself.
   static const authDeviceKeys = '/auth/device-keys';
@@ -317,7 +318,8 @@ abstract final class ApiEndpoints {
   static String sellerOrderById(String id) => '/seller/orders/$id';
   static String sellerOrderConfirm(String id) => '/seller/orders/$id/confirm';
   static String sellerOrderReady(String id) => '/seller/orders/$id/ready';
-  static String sellerOrderHandOver(String id) => '/seller/orders/$id/hand-over';
+  static String sellerOrderHandOver(String id) =>
+      '/seller/orders/$id/hand-over';
   static String sellerOrderDeliver(String id) => '/seller/orders/$id/deliver';
   static String sellerOrderOutForDelivery(String id) =>
       '/seller/orders/$id/out-for-delivery';
@@ -394,7 +396,8 @@ abstract final class ApiEndpoints {
   static String orderById(String id) => '/orders/$id';
   static String orderTimeline(String id) => '/orders/$id/timeline';
   static String orderCancel(String id) => '/orders/$id/cancel';
-  static String orderCodConfirmation(String id) => '/orders/$id/cod-confirmation';
+  static String orderCodConfirmation(String id) =>
+      '/orders/$id/cod-confirmation';
   static String orderCodConfirmationResend(String id) =>
       '/orders/$id/cod-confirmation/resend';
   static String orderReorder(String id) => '/orders/$id/reorder';
@@ -425,6 +428,7 @@ abstract final class ApiEndpoints {
   // Reputation
   static String productReviews(String productId) =>
       '/reputation/products/$productId/reviews';
+
   /// Whether she may review this piece, and why not — asked before she writes.
   static String productReviewEligibility(String productId) =>
       '/reputation/products/$productId/review-eligibility';
@@ -639,6 +643,15 @@ abstract final class ApiEndpoints {
   static String chatMessage(String chatId, String messageId) =>
       '/chats/$chatId/messages/$messageId';
   static String chatRead(String chatId) => '/chats/$chatId/read';
+  static String chatUnread(String chatId) => '/chats/$chatId/unread';
+  static String chatPin(String chatId) => '/chats/$chatId/pin';
+  static String chatOffers(String chatId) => '/chats/$chatId/offers';
+  static const sellerChatAutoReply = '/seller/chat-auto-reply';
+  static String chatScheduled(String chatId) => '/chats/$chatId/scheduled';
+  static String chatScheduledMessage(String chatId, String scheduledId) =>
+      '/chats/$chatId/scheduled/$scheduledId';
+  static String chatScheduledSend(String chatId, String scheduledId) =>
+      '/chats/$chatId/scheduled/$scheduledId/send';
   static String chatOrders(String chatId) => '/chats/$chatId/orders';
   static String chatReports(String chatId) => '/chats/$chatId/reports';
   static String chatBlock(String userId) => '/chats/blocks/$userId';
@@ -816,6 +829,7 @@ abstract final class ApiEndpoints {
   /// today, each row carrying its evidence and an action.
   static const adminBriefing = '/admin/intelligence/briefing';
   static const adminFinancials = '/admin/financials';
+
   /// The console's commission screen reads `/admin/commissions` — rules,
   /// ledger entries and the pending total in one payload — rather than
   /// `/commissions/admin/reports`, because that is the shape the rule and
@@ -835,8 +849,7 @@ abstract final class ApiEndpoints {
   static const adminApprovals = '/admin/approvals';
   static String adminApprovalApprove(String id) =>
       '/admin/approvals/$id/approve';
-  static String adminApprovalReject(String id) =>
-      '/admin/approvals/$id/reject';
+  static String adminApprovalReject(String id) => '/admin/approvals/$id/reject';
   static const adminSystemSettings = '/admin/system-settings';
   static String adminSystemSettingHistory(String key) =>
       '/admin/system-settings/${Uri.encodeComponent(key)}/history';
@@ -867,8 +880,7 @@ abstract final class ApiEndpoints {
   static String trendsSellerProduct(String id) => '/trends/seller/products/$id';
   static const trendsSellerForecast = '/trends/seller/forecast';
   static const trendsSellerInsights = '/trends/seller/insights';
-  static String trendsSellerInsight(String id) =>
-      '/trends/seller/insights/$id';
+  static String trendsSellerInsight(String id) => '/trends/seller/insights/$id';
 
   /// Ohara Intelligence (phase three). Optional auth: a signed-out visitor
   /// gets catalogue facts, a signed-in shopper gets what applies to her.
@@ -985,7 +997,8 @@ abstract final class ApiEndpoints {
   static const adminPolicies = '/admin/policies';
   static const adminPolicyConsentSummary = '/admin/policies/consent-summary';
   static String adminPolicyDocument(String id) => '/admin/policies/$id';
-  static String adminPolicyVersions(String id) => '/admin/policies/$id/versions';
+  static String adminPolicyVersions(String id) =>
+      '/admin/policies/$id/versions';
   static String adminPolicyVersion(String versionId) =>
       '/admin/policies/versions/$versionId';
   static String adminPolicyVersionPublish(String versionId) =>

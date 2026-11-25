@@ -13,6 +13,8 @@ import 'package:ohara/features/chat/domain/usecases/get_messages_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_thread_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/get_threads_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/mark_chat_read_usecase.dart';
+import 'package:ohara/features/chat/domain/usecases/mark_chat_unread_usecase.dart';
+import 'package:ohara/features/chat/domain/usecases/pin_chat_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/send_message_usecase.dart';
 import 'package:ohara/features/chat/domain/usecases/start_conversation_usecase.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
@@ -26,13 +28,22 @@ class ChatNotifier extends StateNotifier<ChatState> {
   ChatNotifier({
     required GetThreadsUseCase getThreadsUseCase,
     required StartConversationUseCase startConversationUseCase,
+    MarkChatReadUseCase? markChatReadUseCase,
+    MarkChatUnreadUseCase? markChatUnreadUseCase,
+    PinChatUseCase? pinChatUseCase,
     this.currentUserId,
   }) : _getThreads = getThreadsUseCase,
        _startConversation = startConversationUseCase,
+       _markRead = markChatReadUseCase,
+       _markUnread = markChatUnreadUseCase,
+       _pin = pinChatUseCase,
        super(const ChatState());
 
   final GetThreadsUseCase _getThreads;
   final StartConversationUseCase _startConversation;
+  final MarkChatReadUseCase? _markRead;
+  final MarkChatUnreadUseCase? _markUnread;
+  final PinChatUseCase? _pin;
 
   /// Whose inbox this is — to tell her own messages and reads from the other
   /// side's.
@@ -97,6 +108,110 @@ class ChatNotifier extends StateNotifier<ChatState> {
         error: failure.message,
       ),
     };
+  }
+
+  /// «الكل» / «غير المقروءة».
+  void setFilter(ChatInboxFilter filter) {
+    if (filter == state.filter) return;
+    state = state.copyWith(filter: filter);
+  }
+
+  /// «تعليم كغير مقروءة» from the inbox. Drawn at once; put back if the
+  /// server refuses. Returns whether it held.
+  Future<bool> markUnread(String chatId) async {
+    final markUnread = _markUnread;
+    if (markUnread == null) return false;
+    final before = _thread(chatId);
+    if (before == null) return false;
+    _replace(before.copyWith(markedUnread: true));
+    final result = await markUnread(chatId);
+    if (!mounted) return false;
+    if (result is Error) {
+      _restore(before);
+      return false;
+    }
+    return true;
+  }
+
+  /// «تعليم كمقروءة» from the inbox, without opening the conversation —
+  /// clears both her new-message count and a mark she set herself.
+  Future<bool> markRead(String chatId) async {
+    final markRead = _markRead;
+    if (markRead == null) return false;
+    final before = _thread(chatId);
+    if (before == null) return false;
+    _replace(before.copyWith(unreadCount: 0, markedUnread: false));
+    final result = await markRead(chatId);
+    if (!mounted) return false;
+    if (result is Error) {
+      _restore(before);
+      return false;
+    }
+    return true;
+  }
+
+  /// «تثبيت المحادثة» / «إلغاء التثبيت». Drawn at once, put back if the
+  /// server refuses. Returns null on success, or the reason it was refused —
+  /// an empty string when there is no reason worth showing.
+  Future<String?> setPinned(String chatId, {required bool pinned}) async {
+    final pin = _pin;
+    final before = _thread(chatId);
+    if (pin == null || before == null) return '';
+    if (pinned == before.isPinned) return null;
+    if (pinned && state.pinnedCount >= ChatState.maxPinned) return '';
+    _replace(
+      pinned
+          ? before.copyWith(pinnedAt: DateTime.now())
+          : before.copyWith(unpin: true),
+    );
+    final result = await pin(chatId, pinned: pinned);
+    if (!mounted) return null;
+    final current = _thread(chatId);
+    switch (result) {
+      case Success(:final data):
+        if (current != null) {
+          _replace(
+            data == null
+                ? current.copyWith(unpin: true)
+                : current.copyWith(pinnedAt: data),
+          );
+        }
+        return null;
+      case Error(:final failure):
+        if (current != null) {
+          _replace(
+            before.isPinned
+                ? current.copyWith(pinnedAt: before.pinnedAt)
+                : current.copyWith(unpin: true),
+          );
+        }
+        return failure.message;
+    }
+  }
+
+  ChatThreadEntity? _thread(String chatId) {
+    for (final thread in state.threads) {
+      if (thread.id == chatId) return thread;
+    }
+    return null;
+  }
+
+  /// Swaps a row in place — unlike [_upsert], it does not move to the top.
+  void _replace(ChatThreadEntity thread) {
+    state = state.copyWith(
+      threads: [
+        for (final existing in state.threads)
+          existing.id == thread.id ? thread : existing,
+      ],
+    );
+  }
+
+  /// Puts a row back as it was, unless something newer (a message arriving
+  /// meanwhile) has already replaced it.
+  void _restore(ChatThreadEntity before) {
+    final current = _thread(before.id);
+    if (current == null || current.updatedAt != before.updatedAt) return;
+    _replace(before);
   }
 
   /// Opens the conversation [request] describes and returns it, or null with
@@ -166,7 +281,9 @@ class ChatNotifier extends StateNotifier<ChatState> {
         state = state.copyWith(
           threads: [
             for (final thread in state.threads)
-              thread.id == chatId ? thread.copyWith(unreadCount: 0) : thread,
+              thread.id == chatId
+                  ? thread.copyWith(unreadCount: 0, markedUnread: false)
+                  : thread,
           ],
         );
         return false;

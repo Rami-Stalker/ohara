@@ -17210,6 +17210,321 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatsFilterAll => 'All';
+
+  @override
+  String get chatsFilterUnread => 'Unread';
+
+  @override
+  String get chatsUnreadEmptyTitle => 'You\'re all caught up';
+
+  @override
+  String get chatsUnreadEmptyMessage =>
+      'Conversations with new messages, or ones you mark as unread, show up here.';
+
+  @override
+  String get chatsMarkUnread => 'Mark as unread';
+
+  @override
+  String get chatsMarkRead => 'Mark as read';
+
+  @override
+  String get chatsOpenConversation => 'Open conversation';
+
+  @override
+  String get chatsActionFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get chatScheduleTitle => 'Schedule message';
+
+  @override
+  String get chatScheduleHint =>
+      'It goes out at the time you pick, even if your phone is off.';
+
+  @override
+  String get chatScheduleInHour => 'In an hour';
+
+  @override
+  String get chatScheduleTonight => 'Tonight at 8:00 PM';
+
+  @override
+  String get chatScheduleTomorrowMorning => 'Tomorrow at 9:00 AM';
+
+  @override
+  String get chatScheduleCustom => 'Pick a date and time';
+
+  @override
+  String get chatScheduleTooSoon => 'Pick a time at least a minute from now.';
+
+  @override
+  String get chatScheduleHoldHint => 'Hold to schedule';
+
+  @override
+  String chatScheduledToast(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String chatScheduleAtToday(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String chatScheduleAtTomorrow(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String chatScheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scheduled messages',
+      one: '1 scheduled message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatScheduledNext(String time) {
+    return 'Next $time';
+  }
+
+  @override
+  String get chatScheduledSheetTitle => 'Scheduled messages';
+
+  @override
+  String get chatScheduledSheetHint =>
+      'Only you can see these until they\'re sent.';
+
+  @override
+  String get chatScheduledSendNow => 'Send now';
+
+  @override
+  String get chatScheduledCancel => 'Cancel';
+
+  @override
+  String get chatScheduledCancelled => 'Scheduled message cancelled';
+
+  @override
+  String get chatRecentPhotoTitle => 'Send the photo you just took?';
+
+  @override
+  String get chatRecentScreenshotTitle => 'Send your screenshot?';
+
+  @override
+  String get chatRecentPhotoSend => 'Send';
+
+  @override
+  String get chatRecentPhotoDismiss => 'Not now';
+
+  @override
+  String get chatRecentPhotoInviteTitle => 'Suggest new photos and screenshots';
+
+  @override
+  String get chatRecentPhotoInviteBody =>
+      'When you take a photo or a screenshot, we\'ll offer to send it here. This needs access to your photos.';
+
+  @override
+  String get chatRecentPhotoInviteEnable => 'Turn on';
+
+  @override
+  String get chatsPin => 'Pin conversation';
+
+  @override
+  String get chatsUnpin => 'Unpin';
+
+  @override
+  String get chatsPinLimit => 'You can pin up to 3 conversations.';
+
+  @override
+  String get chatsSectionPinned => 'Pinned';
+
+  @override
+  String get chatDraftLabel => 'Draft:';
+
+  @override
+  String get chatSmartRepliesLabel => 'Suggested replies';
+
+  @override
+  String get chatLinkOpenFailed => 'Couldn\'t open that.';
+
+  @override
+  String get chatSmartReplySellerGreeting =>
+      'Hello and welcome 🌸 How can I help?';
+
+  @override
+  String get chatSmartReplySellerAvailableYes => 'Yes, it\'s available 🌸';
+
+  @override
+  String get chatSmartReplySellerAvailableCheck =>
+      'Let me check and get back to you';
+
+  @override
+  String get chatSmartReplySellerAvailableNo => 'Sorry, it\'s sold out for now';
+
+  @override
+  String get chatSmartReplySellerSizeAsk => 'Which size do you need?';
+
+  @override
+  String get chatSmartReplySellerSizeChart => 'I\'ll send you the size chart';
+
+  @override
+  String get chatSmartReplySellerDeliveryWhere =>
+      'Which governorate are you in?';
+
+  @override
+  String get chatSmartReplySellerDeliveryDetails =>
+      'I\'ll send you the delivery details now';
+
+  @override
+  String get chatSmartReplySellerPriceOnPage =>
+      'The price is on the piece\'s page';
+
+  @override
+  String get chatSmartReplySellerPriceOffer =>
+      'Let me see if there\'s an offer for you';
+
+  @override
+  String get chatSmartReplySellerOrderCheck =>
+      'I\'ll check your order and get back to you';
+
+  @override
+  String get chatSmartReplySellerWelcome => 'You\'re welcome 🌷';
+
+  @override
+  String get chatSmartReplySellerOnIt => 'One moment, I\'ll reply shortly';
+
+  @override
+  String get chatSmartReplyBuyerYes => 'Yes';
+
+  @override
+  String get chatSmartReplyBuyerNo => 'No, thank you';
+
+  @override
+  String get chatSmartReplyBuyerThanks => 'Thank you 🌷';
+
+  @override
+  String get chatSmartReplyBuyerOk => 'Okay 👍';
+
+  @override
+  String get chatSmartReplyBuyerWantIt => 'I\'d like to order it';
+
+  @override
+  String get chatSmartReplyBuyerHowMuch => 'How much is it?';
+
+  @override
+  String get chatSmartReplyBuyerGreeting => 'Hello 🌸';
+
+  @override
+  String get chatOfferTitle => 'A special offer for you';
+
+  @override
+  String get chatOfferSentTitle => 'Special offer you sent';
+
+  @override
+  String chatOfferDiscount(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String chatOfferEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String get chatOfferExpired => 'This offer has ended';
+
+  @override
+  String get chatOfferBuy => 'Order with this offer';
+
+  @override
+  String chatOfferCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get chatOfferCodeReady =>
+      'The code is copied and will be filled in at checkout.';
+
+  @override
+  String get chatOfferAction => 'Special offer';
+
+  @override
+  String get chatOfferSheetTitle => 'A special offer for her';
+
+  @override
+  String get chatOfferSheetHint =>
+      'A discount on this piece for her alone, usable once. Your shop covers it.';
+
+  @override
+  String get chatOfferDiscountLabel => 'Discount';
+
+  @override
+  String get chatOfferValidityLabel => 'Valid for';
+
+  @override
+  String get chatOfferValidityDay => '24 hours';
+
+  @override
+  String get chatOfferValidity3Days => '3 days';
+
+  @override
+  String get chatOfferValidityWeek => 'A week';
+
+  @override
+  String get chatOfferSend => 'Send offer';
+
+  @override
+  String get chatOfferSent => 'Offer sent';
+
+  @override
+  String get chatAutoReplyLabel => 'Automatic reply';
+
+  @override
+  String get chatAutoReplyTitle => 'Away message';
+
+  @override
+  String get chatAutoReplyHint =>
+      'Sent once per conversation when a customer writes while you\'re not in the app.';
+
+  @override
+  String get chatAutoReplyEnable => 'Turn on away message';
+
+  @override
+  String get chatAutoReplyFieldHint =>
+      'e.g. Thanks for your message! I\'ll reply as soon as I\'m back 🌸';
+
+  @override
+  String get chatAutoReplySave => 'Save';
+
+  @override
+  String get chatAutoReplySaved => 'Away message saved';
+
+  @override
+  String get chatAutoReplyOn => 'Away message: on';
+
+  @override
+  String get chatAutoReplyOff => 'Away message: off';
+
+  @override
+  String get chatRepliesWithinMinutes => 'Usually replies within minutes';
+
+  @override
+  String chatRepliesWithinHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usually replies within $count hours',
+      one: 'Usually replies within an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatRepliesWithinDay => 'Usually replies within a day';
+
+  @override
   String get actionRentals => 'Dress rental';
 
   @override

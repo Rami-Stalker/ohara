@@ -7,7 +7,7 @@ import {
   SellerOrderStatus,
 } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { utcTimestamp } from '../../../common/sql/utc-timestamp';
+import { firstReplyMedianSql } from '../../chats/response-time';
 import {
   HEALTH_BAND_AR,
   HEALTH_WINDOW_DAYS,
@@ -319,38 +319,11 @@ export class SellerHealthService {
     sellerId: string,
     since: Date,
   ): Promise<{ hours: number | null; sample: number }> {
+    // The same measurement the chat header shows («تردّ عادةً خلال…»), so
+    // the two never disagree — and neither counts an automatic answer.
     const rows = await this.prisma.$queryRaw<
       Array<{ hours: number | null; sample: bigint }>
-    >`
-      WITH first_reply AS (
-        SELECT
-          c.id AS chat_id,
-          min(buyer.created_at) AS asked_at,
-          min(seller.created_at) FILTER (
-            WHERE seller.created_at > (
-              SELECT min(b2.created_at)
-              FROM messages b2
-              WHERE b2.chat_id = c.id AND b2.sender_id = c.buyer_id
-            )
-          ) AS answered_at
-        FROM chats c
-        JOIN messages buyer
-          ON buyer.chat_id = c.id AND buyer.sender_id = c.buyer_id
-        LEFT JOIN messages seller
-          ON seller.chat_id = c.id AND seller.sender_id = c.seller_id
-        WHERE c.seller_id = ${sellerId}::uuid
-          AND c.buyer_id IS NOT NULL
-          AND buyer.created_at >= ${utcTimestamp(since)}
-        GROUP BY c.id
-      )
-      SELECT
-        percentile_cont(0.5) WITHIN GROUP (
-          ORDER BY EXTRACT(EPOCH FROM (answered_at - asked_at)) / 3600.0
-        ) AS hours,
-        count(*) AS sample
-      FROM first_reply
-      WHERE answered_at IS NOT NULL
-    `;
+    >(firstReplyMedianSql(sellerId, since));
 
     const row = rows[0];
     return { hours: numeric(row?.hours), sample: Number(row?.sample ?? 0) };

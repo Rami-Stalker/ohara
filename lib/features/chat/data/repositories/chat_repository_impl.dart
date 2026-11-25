@@ -4,6 +4,7 @@ import 'package:ohara/features/chat/data/datasources/chat_remote_datasource.dart
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
+import 'package:ohara/features/chat/domain/entities/scheduled_message_entity.dart';
 import 'package:ohara/features/chat/domain/repositories/chat_repository.dart';
 
 class ChatRepositoryImpl with RepositoryHandler implements ChatRepository {
@@ -69,6 +70,66 @@ class ChatRepositoryImpl with RepositoryHandler implements ChatRepository {
   @override
   Future<Result<void>> markRead(String chatId, {String? messageId}) =>
       guard(() => remote.markRead(chatId, messageId: messageId));
+
+  @override
+  Future<Result<void>> markUnread(String chatId) =>
+      guard(() => remote.markUnread(chatId));
+
+  @override
+  Future<Result<ChatMessageEntity>> sendOffer({
+    required String chatId,
+    required String productId,
+    required int discountPercent,
+    required int validHours,
+    String? currentUserId,
+  }) => guard(
+    () => remote.sendOffer(
+      chatId: chatId,
+      productId: productId,
+      discountPercent: discountPercent,
+      validHours: validHours,
+      currentUserId: currentUserId,
+    ),
+  );
+
+  @override
+  Future<Result<({bool enabled, String message})>> getAutoReply() =>
+      guard(remote.getAutoReply);
+
+  @override
+  Future<Result<({bool enabled, String message})>> setAutoReply({
+    required bool enabled,
+    required String message,
+  }) => guard(() => remote.setAutoReply(enabled: enabled, message: message));
+
+  @override
+  Future<Result<DateTime?>> setPinned(String chatId, {required bool pinned}) =>
+      guard(() => remote.setPinned(chatId, pinned: pinned));
+
+  @override
+  Future<Result<List<ScheduledMessageEntity>>> getScheduled(String chatId) =>
+      guard(() => remote.getScheduled(chatId));
+
+  @override
+  Future<Result<ScheduledMessageEntity>> scheduleMessage({
+    required String chatId,
+    required String content,
+    required DateTime sendAt,
+  }) => guard(
+    () => remote.scheduleMessage(
+      chatId: chatId,
+      content: content,
+      sendAt: sendAt,
+    ),
+  );
+
+  @override
+  Future<Result<void>> cancelScheduled(String chatId, String scheduledId) =>
+      guard(() => remote.cancelScheduled(chatId, scheduledId));
+
+  @override
+  Future<Result<void>> sendScheduledNow(String chatId, String scheduledId) =>
+      guard(() => remote.sendScheduledNow(chatId, scheduledId));
 
   @override
   Future<Result<void>> deleteMessage(

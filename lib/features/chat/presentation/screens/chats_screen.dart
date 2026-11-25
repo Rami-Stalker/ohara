@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/platform/app_haptics.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ohara/features/chat/presentation/providers/chat_state.dart';
+import 'package:ohara/features/chat/presentation/widgets/auto_reply_sheet.dart';
 import 'package:ohara/features/chat/presentation/widgets/chat_tile.dart';
 import 'package:ohara/features/chat/presentation/widgets/encrypted_chat_banner.dart';
 import 'package:ohara/features/chat/presentation/widgets/glass_search_bar.dart';
@@ -87,6 +89,85 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     });
   }
 
+  /// Long press on a row — Messenger's quick actions: set a conversation
+  /// aside as unread to come back to, or clear it without opening it.
+  Future<void> _onLongPress(ChatThreadEntity thread) async {
+    AppHaptics.selection();
+    final l10n = context.l10n;
+    final action = await DsBottomSheet.choose<_RowAction>(
+      context,
+      title: thread.peerName?.trim().isNotEmpty == true
+          ? thread.peerName
+          : thread.title,
+      choices: [
+        DsSheetChoice(
+          value: _RowAction.open,
+          label: l10n.chatsOpenConversation,
+          icon: Icons.forum_outlined,
+        ),
+        if (thread.isPinned)
+          DsSheetChoice(
+            value: _RowAction.unpin,
+            label: l10n.chatsUnpin,
+            icon: Icons.push_pin_outlined,
+          )
+        else
+          DsSheetChoice(
+            value: _RowAction.pin,
+            label: l10n.chatsPin,
+            icon: Icons.push_pin_rounded,
+          ),
+        if (thread.hasUnread)
+          DsSheetChoice(
+            value: _RowAction.markRead,
+            label: l10n.chatsMarkRead,
+            icon: Icons.mark_chat_read_outlined,
+          )
+        else
+          DsSheetChoice(
+            value: _RowAction.markUnread,
+            label: l10n.chatsMarkUnread,
+            icon: Icons.mark_chat_unread_outlined,
+          ),
+      ],
+    );
+    if (action == null || !mounted) return;
+    final notifier = ref.read(chatNotifierProvider.notifier);
+    if (action == _RowAction.pin || action == _RowAction.unpin) {
+      final pinning = action == _RowAction.pin;
+      final full =
+          pinning &&
+          ref.read(chatNotifierProvider).pinnedCount >= ChatState.maxPinned;
+      final refusal = full
+          ? l10n.chatsPinLimit
+          : await notifier.setPinned(thread.id, pinned: pinning);
+      if (refusal != null && mounted) {
+        DsSnackbar.show(
+          context,
+          message: refusal.isEmpty ? l10n.chatsActionFailed : refusal,
+          type: DsSnackbarType.warning,
+        );
+      }
+      return;
+    }
+    final ok = switch (action) {
+      _RowAction.open => () {
+        _open(thread.id);
+        return true;
+      }(),
+      _RowAction.markUnread => await notifier.markUnread(thread.id),
+      _RowAction.markRead => await notifier.markRead(thread.id),
+      _RowAction.pin || _RowAction.unpin => true,
+    };
+    if (!ok && mounted) {
+      DsSnackbar.show(
+        context,
+        message: l10n.chatsActionFailed,
+        type: DsSnackbarType.warning,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -118,10 +199,34 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                   height: 1.5,
                 ),
               ),
+              // The shop's away message, one tap from where she reads her
+              // customers.
+              if (isSeller) ...[DsGaps.vSm, const _AutoReplyLine()],
               const SizedBox(height: DsSpacing.lg),
               GlassSearchBar(
                 hintText: l10n.chatsSearchHint,
                 onChanged: notifier.search,
+              ),
+              const SizedBox(height: DsSpacing.md),
+              // «الكل» / «غير المقروءة» — Messenger's inbox filter.
+              Wrap(
+                spacing: DsSpacing.sm,
+                children: [
+                  DsChip(
+                    label: l10n.chatsFilterAll,
+                    selected: state.filter == ChatInboxFilter.all,
+                    onTap: () => notifier.setFilter(ChatInboxFilter.all),
+                  ),
+                  DsChip(
+                    label: l10n.chatsFilterUnread,
+                    icon: Icons.mark_chat_unread_outlined,
+                    count: state.unreadThreadCount > 0
+                        ? state.unreadThreadCount
+                        : null,
+                    selected: state.filter == ChatInboxFilter.unread,
+                    onTap: () => notifier.setFilter(ChatInboxFilter.unread),
+                  ),
+                ],
               ),
               const SizedBox(height: DsSpacing.md),
               const EncryptedChatBanner(),
@@ -194,15 +299,39 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       ];
     }
 
-    // Unread letters first, then the rest, each in the server's order.
+    final onlyUnread = state.filter == ChatInboxFilter.unread;
+
+    // Nothing is waiting on her, though there are conversations.
+    if (onlyUnread && state.visibleThreads.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: DsEmptyState(
+            icon: Icons.mark_chat_read_outlined,
+            title: l10n.chatsUnreadEmptyTitle,
+            message: l10n.chatsUnreadEmptyMessage,
+            actionLabel: l10n.chatsFilterAll,
+            onAction: () => notifier.setFilter(ChatInboxFilter.all),
+          ),
+        ),
+      ];
+    }
+
+    // Her pins on top, then unread letters, then the rest, each in the
+    // server's order.
+    final pinned = [
+      for (final t in state.visibleThreads)
+        if (t.isPinned) t,
+    ];
     final fresh = [
-      for (final t in state.threads)
-        if (t.hasUnread) t,
+      for (final t in state.visibleThreads)
+        if (!t.isPinned && t.hasUnread) t,
     ];
     final earlier = [
-      for (final t in state.threads)
-        if (!t.hasUnread) t,
+      for (final t in state.visibleThreads)
+        if (!t.isPinned && !t.hasUnread) t,
     ];
+    final drafts = ref.watch(chatDraftsProvider);
     final online = [
       for (final t in state.threads)
         if (t.isOnline) t,
@@ -212,6 +341,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       thread: thread,
       isTyping: state.typingChatIds.contains(thread.id),
       onTap: () => _open(thread.id),
+      onLongPress: () => unawaited(_onLongPress(thread)),
+      // Typing in the inbox row wins over a draft; a draft over the preview.
+      draft: drafts[thread.id],
     );
 
     List<Widget> section(String title, List<ChatThreadEntity> threads) => [
@@ -250,16 +382,23 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         ),
       // Who is here right now: the quickest way back into a conversation
       // while the other side can still answer it.
-      if (online.isNotEmpty && !state.isSearching)
+      if (online.isNotEmpty && !state.isSearching && !onlyUnread)
         SliverToBoxAdapter(
           child: _OnlineRail(threads: online, onOpen: _open),
         ),
-      if (fresh.isNotEmpty) ...section(l10n.chatsSectionNew, fresh),
+      // Under «غير المقروءة» every row is new; a heading would only repeat
+      // the chip.
+      if (pinned.isNotEmpty) ...section(l10n.chatsSectionPinned, pinned),
+      if (fresh.isNotEmpty)
+        ...section(
+          onlyUnread && pinned.isEmpty ? '' : l10n.chatsSectionNew,
+          fresh,
+        ),
       if (earlier.isNotEmpty)
         ...section(
           // A single list needs no heading; "earlier" only means something
-          // under a "new".
-          fresh.isEmpty ? '' : l10n.chatsSectionEarlier,
+          // under another one.
+          fresh.isEmpty && pinned.isEmpty ? '' : l10n.chatsSectionEarlier,
           earlier,
         ),
       // Room under the last letter for the floating tab bar.
@@ -267,6 +406,42 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     ];
   }
 }
+
+/// «الرد التلقائي: مفعّل» — the boutique's away message at a glance; a tap
+/// opens it.
+class _AutoReplyLine extends ConsumerWidget {
+  const _AutoReplyLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = context.dsColors;
+    final config = ref.watch(chatAutoReplyProvider).value;
+    // Nothing to say until the server has answered.
+    if (config == null) return const SizedBox.shrink();
+    final on = config.enabled;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () =>
+            unawaited(AutoReplySheet.show(context, current: config)),
+        icon: Icon(
+          on ? Icons.smart_toy_rounded : Icons.smart_toy_outlined,
+          size: DsSizes.iconSm,
+          color: on ? colors.success : colors.onSurfaceVariant,
+        ),
+        label: Text(
+          on ? l10n.chatAutoReplyOn : l10n.chatAutoReplyOff,
+          style: context.dsText.labelStrong.tint(
+            on ? colors.success : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _RowAction { open, pin, unpin, markUnread, markRead }
 
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.title);

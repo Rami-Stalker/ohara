@@ -18758,720 +18758,1796 @@
       }
     }
   },
+  "chatsFilterAll": "All",
+  "@chatsFilterAll": {"description": "Inbox filter: every conversation"},
+  "chatsFilterUnread": "Unread",
+  "@chatsFilterUnread": {"description": "Inbox filter: conversations with unread messages or marked unread"},
+  "chatsUnreadEmptyTitle": "You're all caught up",
+  "@chatsUnreadEmptyTitle": {"description": "Inbox unread filter: nothing unread"},
+  "chatsUnreadEmptyMessage": "Conversations with new messages, or ones you mark as unread, show up here.",
+  "@chatsUnreadEmptyMessage": {"description": "Inbox unread filter: empty body"},
+  "chatsMarkUnread": "Mark as unread",
+  "@chatsMarkUnread": {"description": "Inbox long-press action"},
+  "chatsMarkRead": "Mark as read",
+  "@chatsMarkRead": {"description": "Inbox long-press action"},
+  "chatsOpenConversation": "Open conversation",
+  "@chatsOpenConversation": {"description": "Inbox long-press action"},
+  "chatsActionFailed": "That didn't go through. Try again.",
+  "@chatsActionFailed": {"description": "Inbox: mark read/unread failed"},
+  "chatScheduleTitle": "Schedule message",
+  "@chatScheduleTitle": {"description": "Schedule sheet title (long press on send)"},
+  "chatScheduleHint": "It goes out at the time you pick, even if your phone is off.",
+  "@chatScheduleHint": {"description": "Schedule sheet subtitle"},
+  "chatScheduleInHour": "In an hour",
+  "@chatScheduleInHour": {"description": "Schedule preset"},
+  "chatScheduleTonight": "Tonight at 8:00 PM",
+  "@chatScheduleTonight": {"description": "Schedule preset"},
+  "chatScheduleTomorrowMorning": "Tomorrow at 9:00 AM",
+  "@chatScheduleTomorrowMorning": {"description": "Schedule preset"},
+  "chatScheduleCustom": "Pick a date and time",
+  "@chatScheduleCustom": {"description": "Schedule preset: custom"},
+  "chatScheduleTooSoon": "Pick a time at least a minute from now.",
+  "@chatScheduleTooSoon": {"description": "Schedule: chosen time is in the past"},
+  "chatScheduleHoldHint": "Hold to schedule",
+  "@chatScheduleHoldHint": {"description": "Accessibility hint on the send button"},
+  "chatScheduledToast": "Scheduled for {time}",
+  "@chatScheduledToast": {"description": "Snackbar after scheduling", "placeholders": {"time": {"type": "String"}}},
+  "chatScheduleAtToday": "today at {time}",
+  "@chatScheduleAtToday": {"description": "Scheduled time today", "placeholders": {"time": {"type": "String"}}},
+  "chatScheduleAtTomorrow": "tomorrow at {time}",
+  "@chatScheduleAtTomorrow": {"description": "Scheduled time tomorrow", "placeholders": {"time": {"type": "String"}}},
+  "chatScheduledCount": "{count, plural, =1{1 scheduled message} other{{count} scheduled messages}}",
+  "@chatScheduledCount": {"description": "Strip above the composer", "placeholders": {"count": {"type": "int"}}},
+  "chatScheduledNext": "Next {time}",
+  "@chatScheduledNext": {"description": "Strip above the composer: when the next one goes", "placeholders": {"time": {"type": "String"}}},
+  "chatScheduledSheetTitle": "Scheduled messages",
+  "@chatScheduledSheetTitle": {"description": "Scheduled messages sheet title"},
+  "chatScheduledSheetHint": "Only you can see these until they're sent.",
+  "@chatScheduledSheetHint": {"description": "Scheduled messages sheet subtitle"},
+  "chatScheduledSendNow": "Send now",
+  "@chatScheduledSendNow": {"description": "Scheduled message action"},
+  "chatScheduledCancel": "Cancel",
+  "@chatScheduledCancel": {"description": "Scheduled message action"},
+  "chatScheduledCancelled": "Scheduled message cancelled",
+  "@chatScheduledCancelled": {"description": "Snackbar"},
+  "chatRecentPhotoTitle": "Send the photo you just took?",
+  "@chatRecentPhotoTitle": {"description": "Recent photo suggestion above the composer"},
+  "chatRecentScreenshotTitle": "Send your screenshot?",
+  "@chatRecentScreenshotTitle": {"description": "Recent screenshot suggestion above the composer"},
+  "chatRecentPhotoSend": "Send",
+  "@chatRecentPhotoSend": {"description": "Recent photo suggestion: send"},
+  "chatRecentPhotoDismiss": "Not now",
+  "@chatRecentPhotoDismiss": {"description": "Recent photo suggestion: dismiss"},
+  "chatRecentPhotoInviteTitle": "Suggest new photos and screenshots",
+  "@chatRecentPhotoInviteTitle": {"description": "One-time invitation to enable recent photo suggestions"},
+  "chatRecentPhotoInviteBody": "When you take a photo or a screenshot, we'll offer to send it here. This needs access to your photos.",
+  "@chatRecentPhotoInviteBody": {"description": "One-time invitation body"},
+  "chatRecentPhotoInviteEnable": "Turn on",
+  "@chatRecentPhotoInviteEnable": {"description": "One-time invitation: enable"},
+  "chatsPin": "Pin conversation",
+  "@chatsPin": {"description": "Inbox long-press action"},
+  "chatsUnpin": "Unpin",
+  "@chatsUnpin": {"description": "Inbox long-press action"},
+  "chatsPinLimit": "You can pin up to 3 conversations.",
+  "@chatsPinLimit": {"description": "Pinning a fourth conversation"},
+  "chatsSectionPinned": "Pinned",
+  "@chatsSectionPinned": {"description": "Inbox section: pinned conversations"},
+  "chatDraftLabel": "Draft:",
+  "@chatDraftLabel": {"description": "Inbox row: unsent text she left in the conversation"},
+  "chatSmartRepliesLabel": "Suggested replies",
+  "@chatSmartRepliesLabel": {"description": "Semantics label for the smart reply chips"},
+  "chatLinkOpenFailed": "Couldn't open that.",
+  "@chatLinkOpenFailed": {"description": "A link or number in a message could not be opened"},
+  "chatSmartReplySellerGreeting": "Hello and welcome 🌸 How can I help?",
+  "@chatSmartReplySellerGreeting": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerAvailableYes": "Yes, it's available 🌸",
+  "@chatSmartReplySellerAvailableYes": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerAvailableCheck": "Let me check and get back to you",
+  "@chatSmartReplySellerAvailableCheck": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerAvailableNo": "Sorry, it's sold out for now",
+  "@chatSmartReplySellerAvailableNo": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerSizeAsk": "Which size do you need?",
+  "@chatSmartReplySellerSizeAsk": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerSizeChart": "I'll send you the size chart",
+  "@chatSmartReplySellerSizeChart": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerDeliveryWhere": "Which governorate are you in?",
+  "@chatSmartReplySellerDeliveryWhere": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerDeliveryDetails": "I'll send you the delivery details now",
+  "@chatSmartReplySellerDeliveryDetails": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerPriceOnPage": "The price is on the piece's page",
+  "@chatSmartReplySellerPriceOnPage": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerPriceOffer": "Let me see if there's an offer for you",
+  "@chatSmartReplySellerPriceOffer": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerOrderCheck": "I'll check your order and get back to you",
+  "@chatSmartReplySellerOrderCheck": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerWelcome": "You're welcome 🌷",
+  "@chatSmartReplySellerWelcome": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplySellerOnIt": "One moment, I'll reply shortly",
+  "@chatSmartReplySellerOnIt": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerYes": "Yes",
+  "@chatSmartReplyBuyerYes": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerNo": "No, thank you",
+  "@chatSmartReplyBuyerNo": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerThanks": "Thank you 🌷",
+  "@chatSmartReplyBuyerThanks": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerOk": "Okay 👍",
+  "@chatSmartReplyBuyerOk": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerWantIt": "I'd like to order it",
+  "@chatSmartReplyBuyerWantIt": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerHowMuch": "How much is it?",
+  "@chatSmartReplyBuyerHowMuch": {"description": "Smart reply suggestion chip"},
+  "chatSmartReplyBuyerGreeting": "Hello 🌸",
+  "@chatSmartReplyBuyerGreeting": {"description": "Smart reply suggestion chip"},
+  "chatOfferTitle": "A special offer for you",
+  "@chatOfferTitle": {"description": "Offer card title, customer side"},
+  "chatOfferSentTitle": "Special offer you sent",
+  "@chatOfferSentTitle": {"description": "Offer card title, boutique side"},
+  "chatOfferDiscount": "{percent}% off",
+  "@chatOfferDiscount": {"description": "Offer card discount", "placeholders": {"percent": {"type": "int"}}},
+  "chatOfferEnds": "Ends {time}",
+  "@chatOfferEnds": {"description": "Offer card expiry", "placeholders": {"time": {"type": "String"}}},
+  "chatOfferExpired": "This offer has ended",
+  "@chatOfferExpired": {"description": "Offer card, expired"},
+  "chatOfferBuy": "Order with this offer",
+  "@chatOfferBuy": {"description": "Offer card action"},
+  "chatOfferCode": "Code {code}",
+  "@chatOfferCode": {"description": "Offer card code", "placeholders": {"code": {"type": "String"}}},
+  "chatOfferCodeReady": "The code is copied and will be filled in at checkout.",
+  "@chatOfferCodeReady": {"description": "After tapping the offer action"},
+  "chatOfferAction": "Special offer",
+  "@chatOfferAction": {"description": "Composer tray action (shop side)"},
+  "chatOfferSheetTitle": "A special offer for her",
+  "@chatOfferSheetTitle": {"description": "Offer sheet title"},
+  "chatOfferSheetHint": "A discount on this piece for her alone, usable once. Your shop covers it.",
+  "@chatOfferSheetHint": {"description": "Offer sheet subtitle"},
+  "chatOfferDiscountLabel": "Discount",
+  "@chatOfferDiscountLabel": {"description": "Offer sheet section"},
+  "chatOfferValidityLabel": "Valid for",
+  "@chatOfferValidityLabel": {"description": "Offer sheet section"},
+  "chatOfferValidityDay": "24 hours",
+  "@chatOfferValidityDay": {"description": "Offer validity"},
+  "chatOfferValidity3Days": "3 days",
+  "@chatOfferValidity3Days": {"description": "Offer validity"},
+  "chatOfferValidityWeek": "A week",
+  "@chatOfferValidityWeek": {"description": "Offer validity"},
+  "chatOfferSend": "Send offer",
+  "@chatOfferSend": {"description": "Offer sheet button"},
+  "chatOfferSent": "Offer sent",
+  "@chatOfferSent": {"description": "Snackbar"},
+  "chatAutoReplyLabel": "Automatic reply",
+  "@chatAutoReplyLabel": {"description": "Caption under an automatic message"},
+  "chatAutoReplyTitle": "Away message",
+  "@chatAutoReplyTitle": {"description": "Auto-reply sheet title"},
+  "chatAutoReplyHint": "Sent once per conversation when a customer writes while you're not in the app.",
+  "@chatAutoReplyHint": {"description": "Auto-reply sheet subtitle"},
+  "chatAutoReplyEnable": "Turn on away message",
+  "@chatAutoReplyEnable": {"description": "Auto-reply switch"},
+  "chatAutoReplyFieldHint": "e.g. Thanks for your message! I'll reply as soon as I'm back 🌸",
+  "@chatAutoReplyFieldHint": {"description": "Auto-reply text field hint"},
+  "chatAutoReplySave": "Save",
+  "@chatAutoReplySave": {"description": "Auto-reply save button"},
+  "chatAutoReplySaved": "Away message saved",
+  "@chatAutoReplySaved": {"description": "Snackbar"},
+  "chatAutoReplyOn": "Away message: on",
+  "@chatAutoReplyOn": {"description": "Inbox tile for the shop"},
+  "chatAutoReplyOff": "Away message: off",
+  "@chatAutoReplyOff": {"description": "Inbox tile for the shop"},
+  "chatRepliesWithinMinutes": "Usually replies within minutes",
+  "@chatRepliesWithinMinutes": {"description": "Chat header: response time"},
+  "chatRepliesWithinHours": "{count, plural, =1{Usually replies within an hour} other{Usually replies within {count} hours}}",
+  "@chatRepliesWithinHours": {"description": "Chat header: response time", "placeholders": {"count": {"type": "int"}}},
+  "chatRepliesWithinDay": "Usually replies within a day",
+  "@chatRepliesWithinDay": {"description": "Chat header: response time"},
   "actionRentals": "Dress rental",
-  "@actionRentals": {"description": "Salons and rentals"},
+  "@actionRentals": {
+    "description": "Salons and rentals"
+  },
   "actionRentalBookings": "My rentals",
-  "@actionRentalBookings": {"description": "Salons and rentals"},
+  "@actionRentalBookings": {
+    "description": "Salons and rentals"
+  },
   "actionRentalWorkspace": "My rental shop",
-  "@actionRentalWorkspace": {"description": "Salons and rentals"},
+  "@actionRentalWorkspace": {
+    "description": "Salons and rentals"
+  },
   "navBusinessToday": "Today",
-  "@navBusinessToday": {"description": "Salons and rentals"},
+  "@navBusinessToday": {
+    "description": "Salons and rentals"
+  },
   "navBusinessBookings": "Bookings",
-  "@navBusinessBookings": {"description": "Salons and rentals"},
+  "@navBusinessBookings": {
+    "description": "Salons and rentals"
+  },
   "navSalonMenu": "Menu",
-  "@navSalonMenu": {"description": "Salons and rentals"},
+  "@navSalonMenu": {
+    "description": "Salons and rentals"
+  },
   "navRentalWardrobe": "Wardrobe",
-  "@navRentalWardrobe": {"description": "Salons and rentals"},
+  "@navRentalWardrobe": {
+    "description": "Salons and rentals"
+  },
   "navBusinessReviews": "Reviews",
-  "@navBusinessReviews": {"description": "Salons and rentals"},
+  "@navBusinessReviews": {
+    "description": "Salons and rentals"
+  },
   "navBusinessAccount": "Account",
-  "@navBusinessAccount": {"description": "Salons and rentals"},
+  "@navBusinessAccount": {
+    "description": "Salons and rentals"
+  },
   "experienceTaglineSalon": "Your calendar, your menu and your clients in one place.",
-  "@experienceTaglineSalon": {"description": "Salons and rentals"},
+  "@experienceTaglineSalon": {
+    "description": "Salons and rentals"
+  },
   "experienceTaglineRental": "Your wardrobe, its calendar, and every pickup and return.",
-  "@experienceTaglineRental": {"description": "Salons and rentals"},
+  "@experienceTaglineRental": {
+    "description": "Salons and rentals"
+  },
   "salonAppName": "Salon app",
-  "@salonAppName": {"description": "Salons and rentals"},
+  "@salonAppName": {
+    "description": "Salons and rentals"
+  },
   "rentalAppName": "Rental shop app",
-  "@rentalAppName": {"description": "Salons and rentals"},
+  "@rentalAppName": {
+    "description": "Salons and rentals"
+  },
   "businessAccount": "Account",
-  "@businessAccount": {"description": "Salons and rentals"},
+  "@businessAccount": {
+    "description": "Salons and rentals"
+  },
   "businessApplication": "My business application",
-  "@businessApplication": {"description": "Salons and rentals"},
+  "@businessApplication": {
+    "description": "Salons and rentals"
+  },
   "businessApproved": "Approved",
-  "@businessApproved": {"description": "Salons and rentals"},
+  "@businessApproved": {
+    "description": "Salons and rentals"
+  },
   "businessPendingApproval": "Under review",
-  "@businessPendingApproval": {"description": "Salons and rentals"},
+  "@businessPendingApproval": {
+    "description": "Salons and rentals"
+  },
   "businessPendingBody": "You can set everything up now. You can publish once your application is approved.",
-  "@businessPendingBody": {"description": "Salons and rentals"},
+  "@businessPendingBody": {
+    "description": "Salons and rentals"
+  },
   "businessEditSalon": "Salon details and photos",
-  "@businessEditSalon": {"description": "Salons and rentals"},
+  "@businessEditSalon": {
+    "description": "Salons and rentals"
+  },
   "businessEditShop": "Shop details, rules and photos",
-  "@businessEditShop": {"description": "Salons and rentals"},
+  "@businessEditShop": {
+    "description": "Salons and rentals"
+  },
   "businessPreview": "See it as a customer",
-  "@businessPreview": {"description": "Salons and rentals"},
+  "@businessPreview": {
+    "description": "Salons and rentals"
+  },
   "businessShareLink": "Share your link",
-  "@businessShareLink": {"description": "Salons and rentals"},
+  "@businessShareLink": {
+    "description": "Salons and rentals"
+  },
   "businessShareLinkHelp": "Opens your page in WhatsApp with a preview, or in the app.",
-  "@businessShareLinkHelp": {"description": "Salons and rentals"},
+  "@businessShareLinkHelp": {
+    "description": "Salons and rentals"
+  },
   "businessMessages": "Messages",
-  "@businessMessages": {"description": "Salons and rentals"},
+  "@businessMessages": {
+    "description": "Salons and rentals"
+  },
   "businessNotifications": "Notifications",
-  "@businessNotifications": {"description": "Salons and rentals"},
+  "@businessNotifications": {
+    "description": "Salons and rentals"
+  },
   "businessSettings": "Settings",
-  "@businessSettings": {"description": "Salons and rentals"},
+  "@businessSettings": {
+    "description": "Salons and rentals"
+  },
   "businessSignOut": "Sign out",
-  "@businessSignOut": {"description": "Salons and rentals"},
+  "@businessSignOut": {
+    "description": "Salons and rentals"
+  },
   "businessKindQuestion": "What do you run?",
-  "@businessKindQuestion": {"description": "Salons and rentals"},
+  "@businessKindQuestion": {
+    "description": "Salons and rentals"
+  },
   "businessKindStore": "Boutique",
-  "@businessKindStore": {"description": "Salons and rentals"},
+  "@businessKindStore": {
+    "description": "Salons and rentals"
+  },
   "businessKindSalon": "Salon",
-  "@businessKindSalon": {"description": "Salons and rentals"},
+  "@businessKindSalon": {
+    "description": "Salons and rentals"
+  },
   "businessKindRental": "Rental shop",
-  "@businessKindRental": {"description": "Salons and rentals"},
+  "@businessKindRental": {
+    "description": "Salons and rentals"
+  },
   "businessKindStoreHelp": "You sell pieces that are shipped to customers: catalogue, orders and payouts.",
-  "@businessKindStoreHelp": {"description": "Salons and rentals"},
+  "@businessKindStoreHelp": {
+    "description": "Salons and rentals"
+  },
   "businessKindSalonHelp": "Clients book appointments and pay at the salon. No shipping or bank details needed.",
-  "@businessKindSalonHelp": {"description": "Salons and rentals"},
+  "@businessKindSalonHelp": {
+    "description": "Salons and rentals"
+  },
   "businessKindRentalHelp": "Customers rent pieces by the day, collect and return them. Paid at your counter.",
-  "@businessKindRentalHelp": {"description": "Salons and rentals"},
+  "@businessKindRentalHelp": {
+    "description": "Salons and rentals"
+  },
   "salonPhotos": "Photos",
-  "@salonPhotos": {"description": "Salons and rentals"},
+  "@salonPhotos": {
+    "description": "Salons and rentals"
+  },
   "salonGalleryHelp": "Up to 12 photos of the salon and your work.",
-  "@salonGalleryHelp": {"description": "Salons and rentals"},
+  "@salonGalleryHelp": {
+    "description": "Salons and rentals"
+  },
   "salonWaitForUploads": "Wait for the photos to finish uploading.",
-  "@salonWaitForUploads": {"description": "Salons and rentals"},
+  "@salonWaitForUploads": {
+    "description": "Salons and rentals"
+  },
   "salonReviewsTitle": "Reviews",
-  "@salonReviewsTitle": {"description": "Salons and rentals"},
+  "@salonReviewsTitle": {
+    "description": "Salons and rentals"
+  },
   "salonKpiPending": "Requests waiting",
-  "@salonKpiPending": {"description": "Salons and rentals"},
+  "@salonKpiPending": {
+    "description": "Salons and rentals"
+  },
   "salonKpiToday": "Visits today",
-  "@salonKpiToday": {"description": "Salons and rentals"},
+  "@salonKpiToday": {
+    "description": "Salons and rentals"
+  },
   "salonKpiWeek": "This week",
-  "@salonKpiWeek": {"description": "Salons and rentals"},
+  "@salonKpiWeek": {
+    "description": "Salons and rentals"
+  },
   "salonNextUp": "Next up",
-  "@salonNextUp": {"description": "Salons and rentals"},
+  "@salonNextUp": {
+    "description": "Salons and rentals"
+  },
   "salonMonthLine": "{completed} served · {noShows} no-shows ({rate}%)",
-  "@salonMonthLine": {"description": "Salons and rentals", "placeholders": {"completed": {"type": "int"}, "noShows": {"type": "int"}, "rate": {"type": "int"}}},
+  "@salonMonthLine": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "noShows": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
   "salonBookedValue": "Booked value this month: {amount}",
-  "@salonBookedValue": {"description": "Salons and rentals", "placeholders": {"amount": {"type": "String"}}},
+  "@salonBookedValue": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "salonUnansweredReviews": "{count} reviews waiting for your answer",
-  "@salonUnansweredReviews": {"description": "Salons and rentals", "placeholders": {"count": {"type": "int"}}},
+  "@salonUnansweredReviews": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "salonChangeTime": "Change the time",
-  "@salonChangeTime": {"description": "Salons and rentals"},
+  "@salonChangeTime": {
+    "description": "Salons and rentals"
+  },
   "salonChangeTimeBody": "Pick a new day and time. The current time is kept until the new one is confirmed.",
-  "@salonChangeTimeBody": {"description": "Salons and rentals"},
+  "@salonChangeTimeBody": {
+    "description": "Salons and rentals"
+  },
   "salonMoveHere": "Move it here",
-  "@salonMoveHere": {"description": "Salons and rentals"},
+  "@salonMoveHere": {
+    "description": "Salons and rentals"
+  },
   "salonNoFreeTimes": "No free times in the next days.",
-  "@salonNoFreeTimes": {"description": "Salons and rentals"},
+  "@salonNoFreeTimes": {
+    "description": "Salons and rentals"
+  },
   "salonMoveRequested": "New time sent to the salon",
-  "@salonMoveRequested": {"description": "Salons and rentals"},
+  "@salonMoveRequested": {
+    "description": "Salons and rentals"
+  },
   "salonMovedBySalon": "Appointment moved and the client told",
-  "@salonMovedBySalon": {"description": "Salons and rentals"},
+  "@salonMovedBySalon": {
+    "description": "Salons and rentals"
+  },
   "rentalsTitle": "Dress rental",
-  "@rentalsTitle": {"description": "Salons and rentals"},
+  "@rentalsTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalsSearchHint": "Dress, designer, colour or shop",
-  "@rentalsSearchHint": {"description": "Salons and rentals"},
+  "@rentalsSearchHint": {
+    "description": "Salons and rentals"
+  },
   "rentalsLoadError": "We couldn't load the rentals.",
-  "@rentalsLoadError": {"description": "Salons and rentals"},
+  "@rentalsLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalsNoneYet": "No rental shops yet",
-  "@rentalsNoneYet": {"description": "Salons and rentals"},
+  "@rentalsNoneYet": {
+    "description": "Salons and rentals"
+  },
   "rentalsComingSoon": "Rental shops are joining Ohara — check back soon.",
-  "@rentalsComingSoon": {"description": "Salons and rentals"},
+  "@rentalsComingSoon": {
+    "description": "Salons and rentals"
+  },
   "rentalsNoMatch": "Nothing matches",
-  "@rentalsNoMatch": {"description": "Salons and rentals"},
+  "@rentalsNoMatch": {
+    "description": "Salons and rentals"
+  },
   "rentalsWidenFilters": "Try other dates, another size or fewer filters.",
-  "@rentalsWidenFilters": {"description": "Salons and rentals"},
+  "@rentalsWidenFilters": {
+    "description": "Salons and rentals"
+  },
   "rentalPieces": "Pieces",
-  "@rentalPieces": {"description": "Salons and rentals"},
+  "@rentalPieces": {
+    "description": "Salons and rentals"
+  },
   "rentalShops": "Shops",
-  "@rentalShops": {"description": "Salons and rentals"},
+  "@rentalShops": {
+    "description": "Salons and rentals"
+  },
   "rentalAll": "All",
-  "@rentalAll": {"description": "Salons and rentals"},
+  "@rentalAll": {
+    "description": "Salons and rentals"
+  },
   "rentalFilterDates": "Dates",
-  "@rentalFilterDates": {"description": "Salons and rentals"},
+  "@rentalFilterDates": {
+    "description": "Salons and rentals"
+  },
   "rentalFilterDatesHelp": "Pickup and return",
-  "@rentalFilterDatesHelp": {"description": "Salons and rentals"},
+  "@rentalFilterDatesHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalFilterSize": "Size",
-  "@rentalFilterSize": {"description": "Salons and rentals"},
+  "@rentalFilterSize": {
+    "description": "Salons and rentals"
+  },
   "rentalSizeOther": "Another size",
-  "@rentalSizeOther": {"description": "Salons and rentals"},
+  "@rentalSizeOther": {
+    "description": "Salons and rentals"
+  },
   "rentalSort": "Sort",
-  "@rentalSort": {"description": "Salons and rentals"},
+  "@rentalSort": {
+    "description": "Salons and rentals"
+  },
   "rentalSortPopular": "Most rented",
-  "@rentalSortPopular": {"description": "Salons and rentals"},
+  "@rentalSortPopular": {
+    "description": "Salons and rentals"
+  },
   "rentalSortCheapest": "Lowest price",
-  "@rentalSortCheapest": {"description": "Salons and rentals"},
+  "@rentalSortCheapest": {
+    "description": "Salons and rentals"
+  },
   "rentalSortPriciest": "Highest price",
-  "@rentalSortPriciest": {"description": "Salons and rentals"},
+  "@rentalSortPriciest": {
+    "description": "Salons and rentals"
+  },
   "rentalSortRating": "Best rated",
-  "@rentalSortRating": {"description": "Salons and rentals"},
+  "@rentalSortRating": {
+    "description": "Salons and rentals"
+  },
   "rentalSortNewest": "Newest",
-  "@rentalSortNewest": {"description": "Salons and rentals"},
+  "@rentalSortNewest": {
+    "description": "Salons and rentals"
+  },
   "rentalMyRentals": "My rentals",
-  "@rentalMyRentals": {"description": "Salons and rentals"},
+  "@rentalMyRentals": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryWeddingDress": "Wedding dresses",
-  "@rentalCategoryWeddingDress": {"description": "Salons and rentals"},
+  "@rentalCategoryWeddingDress": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryEveningDress": "Evening dresses",
-  "@rentalCategoryEveningDress": {"description": "Salons and rentals"},
+  "@rentalCategoryEveningDress": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryEngagementDress": "Engagement dresses",
-  "@rentalCategoryEngagementDress": {"description": "Salons and rentals"},
+  "@rentalCategoryEngagementDress": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryTraditional": "Traditional",
-  "@rentalCategoryTraditional": {"description": "Salons and rentals"},
+  "@rentalCategoryTraditional": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryAbaya": "Abayas",
-  "@rentalCategoryAbaya": {"description": "Salons and rentals"},
+  "@rentalCategoryAbaya": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryKids": "Kids",
-  "@rentalCategoryKids": {"description": "Salons and rentals"},
+  "@rentalCategoryKids": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryAccessories": "Accessories",
-  "@rentalCategoryAccessories": {"description": "Salons and rentals"},
+  "@rentalCategoryAccessories": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryJewelry": "Jewellery",
-  "@rentalCategoryJewelry": {"description": "Salons and rentals"},
+  "@rentalCategoryJewelry": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryBags": "Bags",
-  "@rentalCategoryBags": {"description": "Salons and rentals"},
+  "@rentalCategoryBags": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryShoes": "Shoes",
-  "@rentalCategoryShoes": {"description": "Salons and rentals"},
+  "@rentalCategoryShoes": {
+    "description": "Salons and rentals"
+  },
   "rentalCategoryOther": "Other",
-  "@rentalCategoryOther": {"description": "Salons and rentals"},
+  "@rentalCategoryOther": {
+    "description": "Salons and rentals"
+  },
   "rentalPriceForDays": "{price} for {days} days",
-  "@rentalPriceForDays": {"description": "Salons and rentals", "placeholders": {"price": {"type": "String"}, "days": {"type": "int"}}},
+  "@rentalPriceForDays": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rentalPiecesCount": "{count} pieces",
-  "@rentalPiecesCount": {"description": "Salons and rentals", "placeholders": {"count": {"type": "int"}}},
+  "@rentalPiecesCount": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rentalSizeLabel": "Size {size}",
-  "@rentalSizeLabel": {"description": "Salons and rentals", "placeholders": {"size": {"type": "String"}}},
+  "@rentalSizeLabel": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "rentalDaysCount": "{count} days",
-  "@rentalDaysCount": {"description": "Salons and rentals", "placeholders": {"count": {"type": "int"}}},
+  "@rentalDaysCount": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rentalNew": "New",
-  "@rentalNew": {"description": "Salons and rentals"},
+  "@rentalNew": {
+    "description": "Salons and rentals"
+  },
   "rentalHidden": "Hidden",
-  "@rentalHidden": {"description": "Salons and rentals"},
+  "@rentalHidden": {
+    "description": "Salons and rentals"
+  },
   "rentalBooked": "booked",
-  "@rentalBooked": {"description": "Salons and rentals"},
+  "@rentalBooked": {
+    "description": "Salons and rentals"
+  },
   "rentalDelivers": "Delivers",
-  "@rentalDelivers": {"description": "Salons and rentals"},
+  "@rentalDelivers": {
+    "description": "Salons and rentals"
+  },
   "rentalAlterations": "Alterations to fit",
-  "@rentalAlterations": {"description": "Salons and rentals"},
+  "@rentalAlterations": {
+    "description": "Salons and rentals"
+  },
   "rentalInstant": "Instant confirmation",
-  "@rentalInstant": {"description": "Salons and rentals"},
+  "@rentalInstant": {
+    "description": "Salons and rentals"
+  },
   "rentalShopLoadError": "We couldn't open this shop.",
-  "@rentalShopLoadError": {"description": "Salons and rentals"},
+  "@rentalShopLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalShopDraftPreview": "Only you can see this — it is not published yet",
-  "@rentalShopDraftPreview": {"description": "Salons and rentals"},
+  "@rentalShopDraftPreview": {
+    "description": "Salons and rentals"
+  },
   "rentalMessageShop": "Message the shop",
-  "@rentalMessageShop": {"description": "Salons and rentals"},
+  "@rentalMessageShop": {
+    "description": "Salons and rentals"
+  },
   "rentalMessageCustomer": "Message her",
-  "@rentalMessageCustomer": {"description": "Salons and rentals"},
+  "@rentalMessageCustomer": {
+    "description": "Salons and rentals"
+  },
   "rentalCall": "Call",
-  "@rentalCall": {"description": "Salons and rentals"},
+  "@rentalCall": {
+    "description": "Salons and rentals"
+  },
   "rentalShare": "Share",
-  "@rentalShare": {"description": "Salons and rentals"},
+  "@rentalShare": {
+    "description": "Salons and rentals"
+  },
   "rentalOpenMap": "Open in maps",
-  "@rentalOpenMap": {"description": "Salons and rentals"},
+  "@rentalOpenMap": {
+    "description": "Salons and rentals"
+  },
   "rentalHowItWorks": "How renting here works",
-  "@rentalHowItWorks": {"description": "Salons and rentals"},
+  "@rentalHowItWorks": {
+    "description": "Salons and rentals"
+  },
   "rentalRuleLength": "Rentals from {min} to {max} days",
-  "@rentalRuleLength": {"description": "Salons and rentals", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "@rentalRuleLength": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "rentalRuleLead": "Book at least {days} day(s) before pickup",
-  "@rentalRuleLead": {"description": "Salons and rentals", "placeholders": {"days": {"type": "int"}}},
+  "@rentalRuleLead": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rentalRuleCleaning": "{days} day(s) of cleaning after each return",
-  "@rentalRuleCleaning": {"description": "Salons and rentals", "placeholders": {"days": {"type": "int"}}},
+  "@rentalRuleCleaning": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rentalRuleCancellation": "Free cancellation up to {hours} hours before pickup",
-  "@rentalRuleCancellation": {"description": "Salons and rentals", "placeholders": {"hours": {"type": "int"}}},
+  "@rentalRuleCancellation": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rentalRuleHours": "Counter open {opens}–{closes}",
-  "@rentalRuleHours": {"description": "Salons and rentals", "placeholders": {"opens": {"type": "String"}, "closes": {"type": "String"}}},
+  "@rentalRuleHours": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "opens": {
+        "type": "String"
+      },
+      "closes": {
+        "type": "String"
+      }
+    }
+  },
   "rentalRuleClosed": "Closed on {days}",
-  "@rentalRuleClosed": {"description": "Salons and rentals", "placeholders": {"days": {"type": "String"}}},
+  "@rentalRuleClosed": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "rentalRuleDelivery": "Delivery for {fee}",
-  "@rentalRuleDelivery": {"description": "Salons and rentals", "placeholders": {"fee": {"type": "String"}}},
+  "@rentalRuleDelivery": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
   "rentalTerms": "The shop's terms",
-  "@rentalTerms": {"description": "Salons and rentals"},
+  "@rentalTerms": {
+    "description": "Salons and rentals"
+  },
   "rentalWardrobe": "The wardrobe",
-  "@rentalWardrobe": {"description": "Salons and rentals"},
+  "@rentalWardrobe": {
+    "description": "Salons and rentals"
+  },
   "rentalShopNoPieces": "No pieces yet",
-  "@rentalShopNoPieces": {"description": "Salons and rentals"},
+  "@rentalShopNoPieces": {
+    "description": "Salons and rentals"
+  },
   "rentalShopNoPiecesBody": "This shop is still adding its wardrobe.",
-  "@rentalShopNoPiecesBody": {"description": "Salons and rentals"},
+  "@rentalShopNoPiecesBody": {
+    "description": "Salons and rentals"
+  },
   "rentalReviews": "Reviews",
-  "@rentalReviews": {"description": "Salons and rentals"},
+  "@rentalReviews": {
+    "description": "Salons and rentals"
+  },
   "rentalVerifiedRental": "Rented here",
-  "@rentalVerifiedRental": {"description": "Salons and rentals"},
+  "@rentalVerifiedRental": {
+    "description": "Salons and rentals"
+  },
   "rentalFitWas": "Fit: {fit}",
-  "@rentalFitWas": {"description": "Salons and rentals", "placeholders": {"fit": {"type": "String"}}},
+  "@rentalFitWas": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "fit": {
+        "type": "String"
+      }
+    }
+  },
   "rentalFitSmall": "runs small",
-  "@rentalFitSmall": {"description": "Salons and rentals"},
+  "@rentalFitSmall": {
+    "description": "Salons and rentals"
+  },
   "rentalFitTrue": "true to size",
-  "@rentalFitTrue": {"description": "Salons and rentals"},
+  "@rentalFitTrue": {
+    "description": "Salons and rentals"
+  },
   "rentalFitLarge": "runs large",
-  "@rentalFitLarge": {"description": "Salons and rentals"},
+  "@rentalFitLarge": {
+    "description": "Salons and rentals"
+  },
   "rentalShopReplied": "The shop: {reply}",
-  "@rentalShopReplied": {"description": "Salons and rentals", "placeholders": {"reply": {"type": "String"}}},
+  "@rentalShopReplied": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
   "rentalReply": "Reply",
-  "@rentalReply": {"description": "Salons and rentals"},
+  "@rentalReply": {
+    "description": "Salons and rentals"
+  },
   "rentalEditReply": "Edit reply",
-  "@rentalEditReply": {"description": "Salons and rentals"},
+  "@rentalEditReply": {
+    "description": "Salons and rentals"
+  },
   "rentalReplyHint": "Thank her, or explain — she and other renters will read it.",
-  "@rentalReplyHint": {"description": "Salons and rentals"},
+  "@rentalReplyHint": {
+    "description": "Salons and rentals"
+  },
   "rentalItemLoadError": "We couldn't open this piece.",
-  "@rentalItemLoadError": {"description": "Salons and rentals"},
+  "@rentalItemLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalChooseDates": "Choose size and dates",
-  "@rentalChooseDates": {"description": "Salons and rentals"},
+  "@rentalChooseDates": {
+    "description": "Salons and rentals"
+  },
   "rentalNotAvailable": "Not available to rent",
-  "@rentalNotAvailable": {"description": "Salons and rentals"},
+  "@rentalNotAvailable": {
+    "description": "Salons and rentals"
+  },
   "rentalSizes": "Sizes",
-  "@rentalSizes": {"description": "Salons and rentals"},
+  "@rentalSizes": {
+    "description": "Salons and rentals"
+  },
   "rentalDeposit": "Deposit",
-  "@rentalDeposit": {"description": "Salons and rentals"},
+  "@rentalDeposit": {
+    "description": "Salons and rentals"
+  },
   "rentalNoDeposit": "None",
-  "@rentalNoDeposit": {"description": "Salons and rentals"},
+  "@rentalNoDeposit": {
+    "description": "Salons and rentals"
+  },
   "rentalExtraDay": "Each extra day",
-  "@rentalExtraDay": {"description": "Salons and rentals"},
+  "@rentalExtraDay": {
+    "description": "Salons and rentals"
+  },
   "rentalNoExtraDays": "Up to {days} days",
-  "@rentalNoExtraDays": {"description": "Salons and rentals", "placeholders": {"days": {"type": "int"}}},
+  "@rentalNoExtraDays": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rentalLateFee": "Late fee per day",
-  "@rentalLateFee": {"description": "Salons and rentals"},
+  "@rentalLateFee": {
+    "description": "Salons and rentals"
+  },
   "rentalRetailValue": "Retail value",
-  "@rentalRetailValue": {"description": "Salons and rentals"},
+  "@rentalRetailValue": {
+    "description": "Salons and rentals"
+  },
   "rentalBust": "Bust {cm} cm",
-  "@rentalBust": {"description": "Salons and rentals", "placeholders": {"cm": {"type": "int"}}},
+  "@rentalBust": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
   "rentalWaist": "Waist {cm} cm",
-  "@rentalWaist": {"description": "Salons and rentals", "placeholders": {"cm": {"type": "int"}}},
+  "@rentalWaist": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
   "rentalHips": "Hips {cm} cm",
-  "@rentalHips": {"description": "Salons and rentals", "placeholders": {"cm": {"type": "int"}}},
+  "@rentalHips": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
   "rentalLength": "Length {cm} cm",
-  "@rentalLength": {"description": "Salons and rentals", "placeholders": {"cm": {"type": "int"}}},
+  "@rentalLength": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
   "rentalHowItFits": "How it fitted ({count} renters)",
-  "@rentalHowItFits": {"description": "Salons and rentals", "placeholders": {"count": {"type": "int"}}},
+  "@rentalHowItFits": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rentalIncludes": "Comes with",
-  "@rentalIncludes": {"description": "Salons and rentals"},
+  "@rentalIncludes": {
+    "description": "Salons and rentals"
+  },
   "rentalMaterial": "Material",
-  "@rentalMaterial": {"description": "Salons and rentals"},
+  "@rentalMaterial": {
+    "description": "Salons and rentals"
+  },
   "rentalCare": "Care",
-  "@rentalCare": {"description": "Salons and rentals"},
+  "@rentalCare": {
+    "description": "Salons and rentals"
+  },
   "rentalBookTitle": "Rent this piece",
-  "@rentalBookTitle": {"description": "Salons and rentals"},
+  "@rentalBookTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalStepSize": "Size",
-  "@rentalStepSize": {"description": "Salons and rentals"},
+  "@rentalStepSize": {
+    "description": "Salons and rentals"
+  },
   "rentalStepDates": "Pickup and return",
-  "@rentalStepDates": {"description": "Salons and rentals"},
+  "@rentalStepDates": {
+    "description": "Salons and rentals"
+  },
   "rentalStepFulfilment": "Pickup or delivery",
-  "@rentalStepFulfilment": {"description": "Salons and rentals"},
+  "@rentalStepFulfilment": {
+    "description": "Salons and rentals"
+  },
   "rentalPickSizeFirst": "Choose a size to see its free days.",
-  "@rentalPickSizeFirst": {"description": "Salons and rentals"},
+  "@rentalPickSizeFirst": {
+    "description": "Salons and rentals"
+  },
   "rentalPickPickupDay": "Tap the day you will collect it.",
-  "@rentalPickPickupDay": {"description": "Salons and rentals"},
+  "@rentalPickPickupDay": {
+    "description": "Salons and rentals"
+  },
   "rentalPickReturnDay": "Now tap the day you will bring it back.",
-  "@rentalPickReturnDay": {"description": "Salons and rentals"},
+  "@rentalPickReturnDay": {
+    "description": "Salons and rentals"
+  },
   "rentalCalendarLoadError": "We couldn't load the calendar.",
-  "@rentalCalendarLoadError": {"description": "Salons and rentals"},
+  "@rentalCalendarLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalPickup": "Pick up",
-  "@rentalPickup": {"description": "Salons and rentals"},
+  "@rentalPickup": {
+    "description": "Salons and rentals"
+  },
   "rentalDelivery": "Delivery",
-  "@rentalDelivery": {"description": "Salons and rentals"},
+  "@rentalDelivery": {
+    "description": "Salons and rentals"
+  },
   "rentalAddAddress": "Add an address",
-  "@rentalAddAddress": {"description": "Salons and rentals"},
+  "@rentalAddAddress": {
+    "description": "Salons and rentals"
+  },
   "rentalPickAddress": "Choose a delivery address.",
-  "@rentalPickAddress": {"description": "Salons and rentals"},
+  "@rentalPickAddress": {
+    "description": "Salons and rentals"
+  },
   "rentalNoteLabel": "Note to the shop",
-  "@rentalNoteLabel": {"description": "Salons and rentals"},
+  "@rentalNoteLabel": {
+    "description": "Salons and rentals"
+  },
   "rentalNoteHint": "Occasion, fitting, anything they should know",
-  "@rentalNoteHint": {"description": "Salons and rentals"},
+  "@rentalNoteHint": {
+    "description": "Salons and rentals"
+  },
   "rentalQuoteFailed": "We couldn't price these dates.",
-  "@rentalQuoteFailed": {"description": "Salons and rentals"},
+  "@rentalQuoteFailed": {
+    "description": "Salons and rentals"
+  },
   "rentalUnavailable": "Not available for these dates.",
-  "@rentalUnavailable": {"description": "Salons and rentals"},
+  "@rentalUnavailable": {
+    "description": "Salons and rentals"
+  },
   "rentalDeliveryFee": "Delivery",
-  "@rentalDeliveryFee": {"description": "Salons and rentals"},
+  "@rentalDeliveryFee": {
+    "description": "Salons and rentals"
+  },
   "rentalTotalAtCounter": "To pay at the shop",
-  "@rentalTotalAtCounter": {"description": "Salons and rentals"},
+  "@rentalTotalAtCounter": {
+    "description": "Salons and rentals"
+  },
   "rentalDepositHeld": "Deposit (returned)",
-  "@rentalDepositHeld": {"description": "Salons and rentals"},
+  "@rentalDepositHeld": {
+    "description": "Salons and rentals"
+  },
   "rentalReturnBy": "Bring it back by {date}",
-  "@rentalReturnBy": {"description": "Salons and rentals", "placeholders": {"date": {"type": "String"}}},
+  "@rentalReturnBy": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "rentalPickDatesButton": "Choose your dates",
-  "@rentalPickDatesButton": {"description": "Salons and rentals"},
+  "@rentalPickDatesButton": {
+    "description": "Salons and rentals"
+  },
   "rentalConfirmRental": "Confirm rental",
-  "@rentalConfirmRental": {"description": "Salons and rentals"},
+  "@rentalConfirmRental": {
+    "description": "Salons and rentals"
+  },
   "rentalSendRequest": "Send request to the shop",
-  "@rentalSendRequest": {"description": "Salons and rentals"},
+  "@rentalSendRequest": {
+    "description": "Salons and rentals"
+  },
   "rentalPayAtCounter": "Paid at the shop, not in the app. Free cancellation up to {hours} hours before pickup.",
-  "@rentalPayAtCounter": {"description": "Salons and rentals", "placeholders": {"hours": {"type": "int"}}},
+  "@rentalPayAtCounter": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rentalBookedConfirmed": "Booked — it's yours for those days.",
-  "@rentalBookedConfirmed": {"description": "Salons and rentals"},
+  "@rentalBookedConfirmed": {
+    "description": "Salons and rentals"
+  },
   "rentalBookedRequested": "Request sent — the shop will answer soon.",
-  "@rentalBookedRequested": {"description": "Salons and rentals"},
+  "@rentalBookedRequested": {
+    "description": "Salons and rentals"
+  },
   "rentalBookFailed": "We couldn't book it. Try again.",
-  "@rentalBookFailed": {"description": "Salons and rentals"},
+  "@rentalBookFailed": {
+    "description": "Salons and rentals"
+  },
   "rentalTabUpcoming": "Coming up",
-  "@rentalTabUpcoming": {"description": "Salons and rentals"},
+  "@rentalTabUpcoming": {
+    "description": "Salons and rentals"
+  },
   "rentalTabWithMe": "With me",
-  "@rentalTabWithMe": {"description": "Salons and rentals"},
+  "@rentalTabWithMe": {
+    "description": "Salons and rentals"
+  },
   "rentalTabPast": "Past",
-  "@rentalTabPast": {"description": "Salons and rentals"},
+  "@rentalTabPast": {
+    "description": "Salons and rentals"
+  },
   "rentalBookingsLoadError": "We couldn't load the rentals.",
-  "@rentalBookingsLoadError": {"description": "Salons and rentals"},
+  "@rentalBookingsLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalNoBookings": "No rentals here",
-  "@rentalNoBookings": {"description": "Salons and rentals"},
+  "@rentalNoBookings": {
+    "description": "Salons and rentals"
+  },
   "rentalNoBookingsBody": "A dress for one night, without buying it.",
-  "@rentalNoBookingsBody": {"description": "Salons and rentals"},
+  "@rentalNoBookingsBody": {
+    "description": "Salons and rentals"
+  },
   "rentalBrowse": "Browse pieces",
-  "@rentalBrowse": {"description": "Salons and rentals"},
+  "@rentalBrowse": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusRequested": "Requested",
-  "@rentalStatusRequested": {"description": "Salons and rentals"},
+  "@rentalStatusRequested": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusConfirmed": "Confirmed",
-  "@rentalStatusConfirmed": {"description": "Salons and rentals"},
+  "@rentalStatusConfirmed": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusPickedUp": "Collected",
-  "@rentalStatusPickedUp": {"description": "Salons and rentals"},
+  "@rentalStatusPickedUp": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusReturned": "Returned",
-  "@rentalStatusReturned": {"description": "Salons and rentals"},
+  "@rentalStatusReturned": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusCompleted": "Closed",
-  "@rentalStatusCompleted": {"description": "Salons and rentals"},
+  "@rentalStatusCompleted": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusCancelled": "Cancelled",
-  "@rentalStatusCancelled": {"description": "Salons and rentals"},
+  "@rentalStatusCancelled": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusDeclined": "Declined",
-  "@rentalStatusDeclined": {"description": "Salons and rentals"},
+  "@rentalStatusDeclined": {
+    "description": "Salons and rentals"
+  },
   "rentalStatusNoShow": "Not collected",
-  "@rentalStatusNoShow": {"description": "Salons and rentals"},
+  "@rentalStatusNoShow": {
+    "description": "Salons and rentals"
+  },
   "rentalOverdue": "Overdue",
-  "@rentalOverdue": {"description": "Salons and rentals"},
+  "@rentalOverdue": {
+    "description": "Salons and rentals"
+  },
   "rentalHintRequested": "The shop has your request and will confirm it soon.",
-  "@rentalHintRequested": {"description": "Salons and rentals"},
+  "@rentalHintRequested": {
+    "description": "Salons and rentals"
+  },
   "rentalHintConfirmed": "Confirmed. Collect it on your pickup day.",
-  "@rentalHintConfirmed": {"description": "Salons and rentals"},
+  "@rentalHintConfirmed": {
+    "description": "Salons and rentals"
+  },
   "rentalHintPickedUp": "Enjoy it! Please bring it back by {date}.",
-  "@rentalHintPickedUp": {"description": "Salons and rentals", "placeholders": {"date": {"type": "String"}}},
+  "@rentalHintPickedUp": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "rentalHintReturned": "Returned. The shop is checking it and will settle your deposit.",
-  "@rentalHintReturned": {"description": "Salons and rentals"},
+  "@rentalHintReturned": {
+    "description": "Salons and rentals"
+  },
   "rentalHintCompleted": "All settled. How was it?",
-  "@rentalHintCompleted": {"description": "Salons and rentals"},
+  "@rentalHintCompleted": {
+    "description": "Salons and rentals"
+  },
   "rentalHintCancelled": "This rental was cancelled.",
-  "@rentalHintCancelled": {"description": "Salons and rentals"},
+  "@rentalHintCancelled": {
+    "description": "Salons and rentals"
+  },
   "rentalHintExpired": "The shop didn't answer in time, so the request was withdrawn.",
-  "@rentalHintExpired": {"description": "Salons and rentals"},
+  "@rentalHintExpired": {
+    "description": "Salons and rentals"
+  },
   "rentalHintDeclined": "The shop couldn't take this rental.",
-  "@rentalHintDeclined": {"description": "Salons and rentals"},
+  "@rentalHintDeclined": {
+    "description": "Salons and rentals"
+  },
   "rentalHintNoShow": "This rental was not collected.",
-  "@rentalHintNoShow": {"description": "Salons and rentals"},
+  "@rentalHintNoShow": {
+    "description": "Salons and rentals"
+  },
   "rentalHintOverdue": "This piece is overdue. Please return it as soon as you can.",
-  "@rentalHintOverdue": {"description": "Salons and rentals"},
+  "@rentalHintOverdue": {
+    "description": "Salons and rentals"
+  },
   "rentalShopHintRequested": "New request. Confirm it, or decline with a reason.",
-  "@rentalShopHintRequested": {"description": "Salons and rentals"},
+  "@rentalShopHintRequested": {
+    "description": "Salons and rentals"
+  },
   "rentalShopHintConfirmed": "Confirmed. Mark it collected when she picks it up.",
-  "@rentalShopHintConfirmed": {"description": "Salons and rentals"},
+  "@rentalShopHintConfirmed": {
+    "description": "Salons and rentals"
+  },
   "rentalShopHintPickedUp": "With her. Mark it returned when it comes back.",
-  "@rentalShopHintPickedUp": {"description": "Salons and rentals"},
+  "@rentalShopHintPickedUp": {
+    "description": "Salons and rentals"
+  },
   "rentalShopHintReturned": "Back with you. Check it and settle the deposit.",
-  "@rentalShopHintReturned": {"description": "Salons and rentals"},
+  "@rentalShopHintReturned": {
+    "description": "Salons and rentals"
+  },
   "rentalShopHintOverdue": "Late. She has been reminded; any late fee is recorded on return.",
-  "@rentalShopHintOverdue": {"description": "Salons and rentals"},
+  "@rentalShopHintOverdue": {
+    "description": "Salons and rentals"
+  },
   "rentalBookingTitle": "Rental",
-  "@rentalBookingTitle": {"description": "Salons and rentals"},
+  "@rentalBookingTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalBookingLoadError": "We couldn't open this rental.",
-  "@rentalBookingLoadError": {"description": "Salons and rentals"},
+  "@rentalBookingLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalDeliverTo": "Deliver to: {address}",
-  "@rentalDeliverTo": {"description": "Salons and rentals", "placeholders": {"address": {"type": "String"}}},
+  "@rentalDeliverTo": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "rentalHerNote": "Her note: {note}",
-  "@rentalHerNote": {"description": "Salons and rentals", "placeholders": {"note": {"type": "String"}}},
+  "@rentalHerNote": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "rentalShopNote": "Shop note: {note}",
-  "@rentalShopNote": {"description": "Salons and rentals", "placeholders": {"note": {"type": "String"}}},
+  "@rentalShopNote": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "rentalCancelledLate": "Cancelled inside the shop's notice window.",
-  "@rentalCancelledLate": {"description": "Salons and rentals"},
+  "@rentalCancelledLate": {
+    "description": "Salons and rentals"
+  },
   "rentalYourReview": "Your review",
-  "@rentalYourReview": {"description": "Salons and rentals"},
+  "@rentalYourReview": {
+    "description": "Salons and rentals"
+  },
   "rentalLateDays": "{days} days late",
-  "@rentalLateDays": {"description": "Salons and rentals", "placeholders": {"days": {"type": "int"}}},
+  "@rentalLateDays": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rentalDeduction": "Kept from the deposit",
-  "@rentalDeduction": {"description": "Salons and rentals"},
+  "@rentalDeduction": {
+    "description": "Salons and rentals"
+  },
   "rentalDepositReturned": "Deposit returned",
-  "@rentalDepositReturned": {"description": "Salons and rentals"},
+  "@rentalDepositReturned": {
+    "description": "Salons and rentals"
+  },
   "rentalPaidAtCounterNote": "All amounts are paid and settled at the shop; Ohara records them.",
-  "@rentalPaidAtCounterNote": {"description": "Salons and rentals"},
+  "@rentalPaidAtCounterNote": {
+    "description": "Salons and rentals"
+  },
   "rentalRateIt": "Rate this rental",
-  "@rentalRateIt": {"description": "Salons and rentals"},
+  "@rentalRateIt": {
+    "description": "Salons and rentals"
+  },
   "rentalChangeDates": "Change dates",
-  "@rentalChangeDates": {"description": "Salons and rentals"},
+  "@rentalChangeDates": {
+    "description": "Salons and rentals"
+  },
   "rentalChangeDatesBody": "Your current days stay held until the new ones are saved.",
-  "@rentalChangeDatesBody": {"description": "Salons and rentals"},
+  "@rentalChangeDatesBody": {
+    "description": "Salons and rentals"
+  },
   "rentalSaveDates": "Save new dates",
-  "@rentalSaveDates": {"description": "Salons and rentals"},
+  "@rentalSaveDates": {
+    "description": "Salons and rentals"
+  },
   "rentalCancel": "Cancel rental",
-  "@rentalCancel": {"description": "Salons and rentals"},
+  "@rentalCancel": {
+    "description": "Salons and rentals"
+  },
   "rentalCancelTitle": "Cancel this rental?",
-  "@rentalCancelTitle": {"description": "Salons and rentals"},
+  "@rentalCancelTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalCancelNotice": "Cancelling within {hours} hours of pickup is recorded as late.",
-  "@rentalCancelNotice": {"description": "Salons and rentals", "placeholders": {"hours": {"type": "int"}}},
+  "@rentalCancelNotice": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rentalCancelReasonHint": "Reason (optional)",
-  "@rentalCancelReasonHint": {"description": "Salons and rentals"},
+  "@rentalCancelReasonHint": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewThanks": "Thank you — your review helps the next renter.",
-  "@rentalReviewThanks": {"description": "Salons and rentals"},
+  "@rentalReviewThanks": {
+    "description": "Salons and rentals"
+  },
   "rentalConfirm": "Confirm",
-  "@rentalConfirm": {"description": "Salons and rentals"},
+  "@rentalConfirm": {
+    "description": "Salons and rentals"
+  },
   "rentalDecline": "Decline",
-  "@rentalDecline": {"description": "Salons and rentals"},
+  "@rentalDecline": {
+    "description": "Salons and rentals"
+  },
   "rentalDeclineTitle": "Decline this request?",
-  "@rentalDeclineTitle": {"description": "Salons and rentals"},
+  "@rentalDeclineTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalDeclineHint": "Tell her why — e.g. the size is being altered",
-  "@rentalDeclineHint": {"description": "Salons and rentals"},
+  "@rentalDeclineHint": {
+    "description": "Salons and rentals"
+  },
   "rentalMarkPickedUp": "Mark collected",
-  "@rentalMarkPickedUp": {"description": "Salons and rentals"},
+  "@rentalMarkPickedUp": {
+    "description": "Salons and rentals"
+  },
   "rentalMarkReturned": "Mark returned",
-  "@rentalMarkReturned": {"description": "Salons and rentals"},
+  "@rentalMarkReturned": {
+    "description": "Salons and rentals"
+  },
   "rentalMarkNoShow": "Not collected",
-  "@rentalMarkNoShow": {"description": "Salons and rentals"},
+  "@rentalMarkNoShow": {
+    "description": "Salons and rentals"
+  },
   "rentalCloseAndSettle": "Check and settle",
-  "@rentalCloseAndSettle": {"description": "Salons and rentals"},
+  "@rentalCloseAndSettle": {
+    "description": "Salons and rentals"
+  },
   "rentalSettleBody": "Deposit held: {deposit}. Keep part of it only for real damage, with a reason she will see.",
-  "@rentalSettleBody": {"description": "Salons and rentals", "placeholders": {"deposit": {"type": "String"}}},
+  "@rentalSettleBody": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "deposit": {
+        "type": "String"
+      }
+    }
+  },
   "rentalDeductionLabel": "Keep from deposit",
-  "@rentalDeductionLabel": {"description": "Salons and rentals"},
+  "@rentalDeductionLabel": {
+    "description": "Salons and rentals"
+  },
   "rentalDeductionReason": "Reason",
-  "@rentalDeductionReason": {"description": "Salons and rentals"},
+  "@rentalDeductionReason": {
+    "description": "Salons and rentals"
+  },
   "rentalDeductionTooHigh": "That is more than the deposit.",
-  "@rentalDeductionTooHigh": {"description": "Salons and rentals"},
+  "@rentalDeductionTooHigh": {
+    "description": "Salons and rentals"
+  },
   "rentalDeductionNeedsReason": "Say why part of the deposit is kept.",
-  "@rentalDeductionNeedsReason": {"description": "Salons and rentals"},
+  "@rentalDeductionNeedsReason": {
+    "description": "Salons and rentals"
+  },
   "rentalWaiveLateFee": "Waive the late fee ({fee})",
-  "@rentalWaiveLateFee": {"description": "Salons and rentals", "placeholders": {"fee": {"type": "String"}}},
+  "@rentalWaiveLateFee": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
   "rentalHowDidItFit": "How did the size fit?",
-  "@rentalHowDidItFit": {"description": "Salons and rentals"},
+  "@rentalHowDidItFit": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewHint": "The piece, the shop, the fit — anything that helps",
-  "@rentalReviewHint": {"description": "Salons and rentals"},
+  "@rentalReviewHint": {
+    "description": "Salons and rentals"
+  },
   "rentalSendReview": "Send review",
-  "@rentalSendReview": {"description": "Salons and rentals"},
+  "@rentalSendReview": {
+    "description": "Salons and rentals"
+  },
   "rentalSaved": "Saved",
-  "@rentalSaved": {"description": "Salons and rentals"},
+  "@rentalSaved": {
+    "description": "Salons and rentals"
+  },
   "rentalActionFailed": "That didn't go through. Try again.",
-  "@rentalActionFailed": {"description": "Salons and rentals"},
+  "@rentalActionFailed": {
+    "description": "Salons and rentals"
+  },
   "rentalAppToday": "Today",
-  "@rentalAppToday": {"description": "Salons and rentals"},
+  "@rentalAppToday": {
+    "description": "Salons and rentals"
+  },
   "rentalAppBookings": "Bookings",
-  "@rentalAppBookings": {"description": "Salons and rentals"},
+  "@rentalAppBookings": {
+    "description": "Salons and rentals"
+  },
   "rentalAppWardrobe": "Wardrobe",
-  "@rentalAppWardrobe": {"description": "Salons and rentals"},
+  "@rentalAppWardrobe": {
+    "description": "Salons and rentals"
+  },
   "rentalWorkspaceLoadError": "We couldn't load your shop.",
-  "@rentalWorkspaceLoadError": {"description": "Salons and rentals"},
+  "@rentalWorkspaceLoadError": {
+    "description": "Salons and rentals"
+  },
   "rentalOpenOnOhara": "Open your rental shop on Ohara",
-  "@rentalOpenOnOhara": {"description": "Salons and rentals"},
+  "@rentalOpenOnOhara": {
+    "description": "Salons and rentals"
+  },
   "rentalOpenOnOharaBody": "Add your pieces with their sizes and prices; women book days, collect, and return.",
-  "@rentalOpenOnOharaBody": {"description": "Salons and rentals"},
+  "@rentalOpenOnOharaBody": {
+    "description": "Salons and rentals"
+  },
   "rentalStart": "Set up my shop",
-  "@rentalStart": {"description": "Salons and rentals"},
+  "@rentalStart": {
+    "description": "Salons and rentals"
+  },
   "rentalAddPiece": "Add a piece",
-  "@rentalAddPiece": {"description": "Salons and rentals"},
+  "@rentalAddPiece": {
+    "description": "Salons and rentals"
+  },
   "rentalLive": "Published",
-  "@rentalLive": {"description": "Salons and rentals"},
+  "@rentalLive": {
+    "description": "Salons and rentals"
+  },
   "rentalDraft": "Draft",
-  "@rentalDraft": {"description": "Salons and rentals"},
+  "@rentalDraft": {
+    "description": "Salons and rentals"
+  },
   "rentalSuspended": "Suspended",
-  "@rentalSuspended": {"description": "Salons and rentals"},
+  "@rentalSuspended": {
+    "description": "Salons and rentals"
+  },
   "rentalSuspendedBody": "Your shop has been taken off the directory. Existing rentals stand — contact support.",
-  "@rentalSuspendedBody": {"description": "Salons and rentals"},
+  "@rentalSuspendedBody": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiRequests": "Requests",
-  "@rentalKpiRequests": {"description": "Salons and rentals"},
+  "@rentalKpiRequests": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiPickupsToday": "Pickups today",
-  "@rentalKpiPickupsToday": {"description": "Salons and rentals"},
+  "@rentalKpiPickupsToday": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiReturnsToday": "Returns today",
-  "@rentalKpiReturnsToday": {"description": "Salons and rentals"},
+  "@rentalKpiReturnsToday": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiOverdue": "Overdue",
-  "@rentalKpiOverdue": {"description": "Salons and rentals"},
+  "@rentalKpiOverdue": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiOutNow": "Out now",
-  "@rentalKpiOutNow": {"description": "Salons and rentals"},
+  "@rentalKpiOutNow": {
+    "description": "Salons and rentals"
+  },
   "rentalKpiAwaitingCheck": "To check",
-  "@rentalKpiAwaitingCheck": {"description": "Salons and rentals"},
+  "@rentalKpiAwaitingCheck": {
+    "description": "Salons and rentals"
+  },
   "rentalThisMonth": "This month",
-  "@rentalThisMonth": {"description": "Salons and rentals"},
+  "@rentalThisMonth": {
+    "description": "Salons and rentals"
+  },
   "rentalCompletedRentals": "Completed rentals",
-  "@rentalCompletedRentals": {"description": "Salons and rentals"},
+  "@rentalCompletedRentals": {
+    "description": "Salons and rentals"
+  },
   "rentalEarnedRecorded": "Earned (recorded)",
-  "@rentalEarnedRecorded": {"description": "Salons and rentals"},
+  "@rentalEarnedRecorded": {
+    "description": "Salons and rentals"
+  },
   "rentalDepositsHeld": "Deposits you hold",
-  "@rentalDepositsHeld": {"description": "Salons and rentals"},
+  "@rentalDepositsHeld": {
+    "description": "Salons and rentals"
+  },
   "rentalPickupsThisWeek": "Pickups this week",
-  "@rentalPickupsThisWeek": {"description": "Salons and rentals"},
+  "@rentalPickupsThisWeek": {
+    "description": "Salons and rentals"
+  },
   "rentalRating": "Rating",
-  "@rentalRating": {"description": "Salons and rentals"},
+  "@rentalRating": {
+    "description": "Salons and rentals"
+  },
   "rentalRecordedNote": "Paid at your counter; recorded here for your books.",
-  "@rentalRecordedNote": {"description": "Salons and rentals"},
+  "@rentalRecordedNote": {
+    "description": "Salons and rentals"
+  },
   "rentalUnansweredReviews": "{count} reviews waiting for your answer",
-  "@rentalUnansweredReviews": {"description": "Salons and rentals", "placeholders": {"count": {"type": "int"}}},
+  "@rentalUnansweredReviews": {
+    "description": "Salons and rentals",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rentalAnswer": "Answer",
-  "@rentalAnswer": {"description": "Salons and rentals"},
+  "@rentalAnswer": {
+    "description": "Salons and rentals"
+  },
   "rentalChecklistItems": "Add your first piece so women can rent from you.",
-  "@rentalChecklistItems": {"description": "Salons and rentals"},
+  "@rentalChecklistItems": {
+    "description": "Salons and rentals"
+  },
   "rentalChecklistPhoto": "Add a logo or cover photo — a shop without a face gets few bookings.",
-  "@rentalChecklistPhoto": {"description": "Salons and rentals"},
+  "@rentalChecklistPhoto": {
+    "description": "Salons and rentals"
+  },
   "rentalChecklistPublish": "Ready. Publish your shop to appear in the directory.",
-  "@rentalChecklistPublish": {"description": "Salons and rentals"},
+  "@rentalChecklistPublish": {
+    "description": "Salons and rentals"
+  },
   "rentalPublish": "Publish",
-  "@rentalPublish": {"description": "Salons and rentals"},
+  "@rentalPublish": {
+    "description": "Salons and rentals"
+  },
   "rentalPublished": "Your shop is live.",
-  "@rentalPublished": {"description": "Salons and rentals"},
+  "@rentalPublished": {
+    "description": "Salons and rentals"
+  },
   "rentalPublishFailed": "We couldn't publish it.",
-  "@rentalPublishFailed": {"description": "Salons and rentals"},
+  "@rentalPublishFailed": {
+    "description": "Salons and rentals"
+  },
   "rentalEditShop": "Shop details",
-  "@rentalEditShop": {"description": "Salons and rentals"},
+  "@rentalEditShop": {
+    "description": "Salons and rentals"
+  },
   "rentalTabAttention": "Needs you",
-  "@rentalTabAttention": {"description": "Salons and rentals"},
+  "@rentalTabAttention": {
+    "description": "Salons and rentals"
+  },
   "rentalTabOut": "Out",
-  "@rentalTabOut": {"description": "Salons and rentals"},
+  "@rentalTabOut": {
+    "description": "Salons and rentals"
+  },
   "rentalQueueAllClear": "All clear",
-  "@rentalQueueAllClear": {"description": "Salons and rentals"},
+  "@rentalQueueAllClear": {
+    "description": "Salons and rentals"
+  },
   "rentalQueueAllClearBody": "Nothing needs you right now.",
-  "@rentalQueueAllClearBody": {"description": "Salons and rentals"},
+  "@rentalQueueAllClearBody": {
+    "description": "Salons and rentals"
+  },
   "rentalQueueEmpty": "Nothing here",
-  "@rentalQueueEmpty": {"description": "Salons and rentals"},
+  "@rentalQueueEmpty": {
+    "description": "Salons and rentals"
+  },
   "rentalWardrobeEmpty": "Your wardrobe is empty",
-  "@rentalWardrobeEmpty": {"description": "Salons and rentals"},
+  "@rentalWardrobeEmpty": {
+    "description": "Salons and rentals"
+  },
   "rentalWardrobeEmptyBody": "Add a piece with its sizes, photos and price.",
-  "@rentalWardrobeEmptyBody": {"description": "Salons and rentals"},
+  "@rentalWardrobeEmptyBody": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewsUnanswered": "Unanswered",
-  "@rentalReviewsUnanswered": {"description": "Salons and rentals"},
+  "@rentalReviewsUnanswered": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewsAll": "All",
-  "@rentalReviewsAll": {"description": "Salons and rentals"},
+  "@rentalReviewsAll": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewsAllAnswered": "Every review has an answer",
-  "@rentalReviewsAllAnswered": {"description": "Salons and rentals"},
+  "@rentalReviewsAllAnswered": {
+    "description": "Salons and rentals"
+  },
   "rentalReviewsNone": "No reviews yet",
-  "@rentalReviewsNone": {"description": "Salons and rentals"},
+  "@rentalReviewsNone": {
+    "description": "Salons and rentals"
+  },
   "rentalEditPiece": "Edit piece",
-  "@rentalEditPiece": {"description": "Salons and rentals"},
+  "@rentalEditPiece": {
+    "description": "Salons and rentals"
+  },
   "rentalPreview": "Preview",
-  "@rentalPreview": {"description": "Salons and rentals"},
+  "@rentalPreview": {
+    "description": "Salons and rentals"
+  },
   "rentalSavePiece": "Save piece",
-  "@rentalSavePiece": {"description": "Salons and rentals"},
+  "@rentalSavePiece": {
+    "description": "Salons and rentals"
+  },
   "rentalAddOneSize": "Add at least one size.",
-  "@rentalAddOneSize": {"description": "Salons and rentals"},
+  "@rentalAddOneSize": {
+    "description": "Salons and rentals"
+  },
   "rentalHidePiece": "Hide this piece",
-  "@rentalHidePiece": {"description": "Salons and rentals"},
+  "@rentalHidePiece": {
+    "description": "Salons and rentals"
+  },
   "rentalHidePieceTitle": "Hide this piece?",
-  "@rentalHidePieceTitle": {"description": "Salons and rentals"},
+  "@rentalHidePieceTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalHidePieceBody": "It leaves the directory. Rentals already booked stand.",
-  "@rentalHidePieceBody": {"description": "Salons and rentals"},
+  "@rentalHidePieceBody": {
+    "description": "Salons and rentals"
+  },
   "rentalPhotos": "Photos",
-  "@rentalPhotos": {"description": "Salons and rentals"},
+  "@rentalPhotos": {
+    "description": "Salons and rentals"
+  },
   "rentalPhotosHelp": "Front, back and a detail. Up to 8.",
-  "@rentalPhotosHelp": {"description": "Salons and rentals"},
+  "@rentalPhotosHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalRequired": "Required",
-  "@rentalRequired": {"description": "Salons and rentals"},
+  "@rentalRequired": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldTitle": "Name of the piece",
-  "@rentalFieldTitle": {"description": "Salons and rentals"},
+  "@rentalFieldTitle": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCategory": "Category",
-  "@rentalFieldCategory": {"description": "Salons and rentals"},
+  "@rentalFieldCategory": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldColor": "Colour",
-  "@rentalFieldColor": {"description": "Salons and rentals"},
+  "@rentalFieldColor": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldDesigner": "Designer or brand",
-  "@rentalFieldDesigner": {"description": "Salons and rentals"},
+  "@rentalFieldDesigner": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldDescription": "Description",
-  "@rentalFieldDescription": {"description": "Salons and rentals"},
+  "@rentalFieldDescription": {
+    "description": "Salons and rentals"
+  },
   "rentalPricing": "Price and deposit",
-  "@rentalPricing": {"description": "Salons and rentals"},
+  "@rentalPricing": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldPrice": "Price",
-  "@rentalFieldPrice": {"description": "Salons and rentals"},
+  "@rentalFieldPrice": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldPeriod": "For days",
-  "@rentalFieldPeriod": {"description": "Salons and rentals"},
+  "@rentalFieldPeriod": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldExtraDay": "Each extra day",
-  "@rentalFieldExtraDay": {"description": "Salons and rentals"},
+  "@rentalFieldExtraDay": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldExtraDayHelp": "Leave empty to cap the rental at the base days.",
-  "@rentalFieldExtraDayHelp": {"description": "Salons and rentals"},
+  "@rentalFieldExtraDayHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldDeposit": "Deposit",
-  "@rentalFieldDeposit": {"description": "Salons and rentals"},
+  "@rentalFieldDeposit": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldLateFee": "Late fee per day",
-  "@rentalFieldLateFee": {"description": "Salons and rentals"},
+  "@rentalFieldLateFee": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldRetail": "Retail value (optional)",
-  "@rentalFieldRetail": {"description": "Salons and rentals"},
+  "@rentalFieldRetail": {
+    "description": "Salons and rentals"
+  },
   "rentalAddSize": "Add size",
-  "@rentalAddSize": {"description": "Salons and rentals"},
+  "@rentalAddSize": {
+    "description": "Salons and rentals"
+  },
   "rentalSizesHelp": "How many of each size you own. Measurements are optional but help her choose.",
-  "@rentalSizesHelp": {"description": "Salons and rentals"},
+  "@rentalSizesHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldSize": "Size",
-  "@rentalFieldSize": {"description": "Salons and rentals"},
+  "@rentalFieldSize": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldQuantity": "Pieces",
-  "@rentalFieldQuantity": {"description": "Salons and rentals"},
+  "@rentalFieldQuantity": {
+    "description": "Salons and rentals"
+  },
   "rentalRemoveSize": "Remove size",
-  "@rentalRemoveSize": {"description": "Salons and rentals"},
+  "@rentalRemoveSize": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldBust": "Bust",
-  "@rentalFieldBust": {"description": "Salons and rentals"},
+  "@rentalFieldBust": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldWaist": "Waist",
-  "@rentalFieldWaist": {"description": "Salons and rentals"},
+  "@rentalFieldWaist": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldHips": "Hips",
-  "@rentalFieldHips": {"description": "Salons and rentals"},
+  "@rentalFieldHips": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldLength": "Length",
-  "@rentalFieldLength": {"description": "Salons and rentals"},
+  "@rentalFieldLength": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldSizeNotes": "Size notes (e.g. runs small)",
-  "@rentalFieldSizeNotes": {"description": "Salons and rentals"},
+  "@rentalFieldSizeNotes": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldIncludes": "Comes with (veil, belt…)",
-  "@rentalFieldIncludes": {"description": "Salons and rentals"},
+  "@rentalFieldIncludes": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldMaterial": "Material",
-  "@rentalFieldMaterial": {"description": "Salons and rentals"},
+  "@rentalFieldMaterial": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCare": "Care notes",
-  "@rentalFieldCare": {"description": "Salons and rentals"},
+  "@rentalFieldCare": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldActive": "Available to rent",
-  "@rentalFieldActive": {"description": "Salons and rentals"},
+  "@rentalFieldActive": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldActiveHelp": "Turn off to hide it without losing it.",
-  "@rentalFieldActiveHelp": {"description": "Salons and rentals"},
+  "@rentalFieldActiveHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalSaveShop": "Save",
-  "@rentalSaveShop": {"description": "Salons and rentals"},
+  "@rentalSaveShop": {
+    "description": "Salons and rentals"
+  },
   "rentalLogo": "Logo",
-  "@rentalLogo": {"description": "Salons and rentals"},
+  "@rentalLogo": {
+    "description": "Salons and rentals"
+  },
   "rentalCover": "Cover",
-  "@rentalCover": {"description": "Salons and rentals"},
+  "@rentalCover": {
+    "description": "Salons and rentals"
+  },
   "rentalGallery": "Gallery",
-  "@rentalGallery": {"description": "Salons and rentals"},
+  "@rentalGallery": {
+    "description": "Salons and rentals"
+  },
   "rentalGalleryHelp": "Your counter, your fitting room, your best pieces.",
-  "@rentalGalleryHelp": {"description": "Salons and rentals"},
+  "@rentalGalleryHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalSectionAbout": "About",
-  "@rentalSectionAbout": {"description": "Salons and rentals"},
+  "@rentalSectionAbout": {
+    "description": "Salons and rentals"
+  },
   "rentalSectionWhere": "Where",
-  "@rentalSectionWhere": {"description": "Salons and rentals"},
+  "@rentalSectionWhere": {
+    "description": "Salons and rentals"
+  },
   "rentalSectionCounter": "Days and hours",
-  "@rentalSectionCounter": {"description": "Salons and rentals"},
+  "@rentalSectionCounter": {
+    "description": "Salons and rentals"
+  },
   "rentalSectionRules": "Rental rules",
-  "@rentalSectionRules": {"description": "Salons and rentals"},
+  "@rentalSectionRules": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldShopName": "Shop name",
-  "@rentalFieldShopName": {"description": "Salons and rentals"},
+  "@rentalFieldShopName": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldTagline": "One line about you",
-  "@rentalFieldTagline": {"description": "Salons and rentals"},
+  "@rentalFieldTagline": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldAbout": "About the shop",
-  "@rentalFieldAbout": {"description": "Salons and rentals"},
+  "@rentalFieldAbout": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldGovernorate": "Governorate",
-  "@rentalFieldGovernorate": {"description": "Salons and rentals"},
+  "@rentalFieldGovernorate": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCity": "City",
-  "@rentalFieldCity": {"description": "Salons and rentals"},
+  "@rentalFieldCity": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldDistrict": "District",
-  "@rentalFieldDistrict": {"description": "Salons and rentals"},
+  "@rentalFieldDistrict": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldAddress": "Street and building",
-  "@rentalFieldAddress": {"description": "Salons and rentals"},
+  "@rentalFieldAddress": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldLandmark": "Landmark",
-  "@rentalFieldLandmark": {"description": "Salons and rentals"},
+  "@rentalFieldLandmark": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldPhone": "Phone",
-  "@rentalFieldPhone": {"description": "Salons and rentals"},
+  "@rentalFieldPhone": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldWhatsapp": "WhatsApp",
-  "@rentalFieldWhatsapp": {"description": "Salons and rentals"},
+  "@rentalFieldWhatsapp": {
+    "description": "Salons and rentals"
+  },
   "rentalClosedDays": "Closed on",
-  "@rentalClosedDays": {"description": "Salons and rentals"},
+  "@rentalClosedDays": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldOpens": "Opens (HH:mm)",
-  "@rentalFieldOpens": {"description": "Salons and rentals"},
+  "@rentalFieldOpens": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCloses": "Closes (HH:mm)",
-  "@rentalFieldCloses": {"description": "Salons and rentals"},
+  "@rentalFieldCloses": {
+    "description": "Salons and rentals"
+  },
   "rentalTimeFormat": "Use HH:mm, e.g. 10:00",
-  "@rentalTimeFormat": {"description": "Salons and rentals"},
+  "@rentalTimeFormat": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldMinDays": "Shortest rental (days)",
-  "@rentalFieldMinDays": {"description": "Salons and rentals"},
+  "@rentalFieldMinDays": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldMaxDays": "Longest rental (days)",
-  "@rentalFieldMaxDays": {"description": "Salons and rentals"},
+  "@rentalFieldMaxDays": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldLeadDays": "Book ahead (days)",
-  "@rentalFieldLeadDays": {"description": "Salons and rentals"},
+  "@rentalFieldLeadDays": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldBufferDays": "Cleaning days",
-  "@rentalFieldBufferDays": {"description": "Salons and rentals"},
+  "@rentalFieldBufferDays": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCancelHours": "Free cancellation (hours before pickup)",
-  "@rentalFieldCancelHours": {"description": "Salons and rentals"},
+  "@rentalFieldCancelHours": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldCancelHoursHelp": "Later cancellations are still allowed and recorded as late.",
-  "@rentalFieldCancelHoursHelp": {"description": "Salons and rentals"},
+  "@rentalFieldCancelHoursHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldInstant": "Confirm bookings instantly",
-  "@rentalFieldInstant": {"description": "Salons and rentals"},
+  "@rentalFieldInstant": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldInstantHelp": "Off: you approve each request first.",
-  "@rentalFieldInstantHelp": {"description": "Salons and rentals"},
+  "@rentalFieldInstantHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalFieldDeliveryFee": "Delivery fee",
-  "@rentalFieldDeliveryFee": {"description": "Salons and rentals"},
+  "@rentalFieldDeliveryFee": {
+    "description": "Salons and rentals"
+  },
   "rentalTermsHint": "What the deposit covers, stains, alterations, ID at pickup…",
-  "@rentalTermsHint": {"description": "Salons and rentals"},
+  "@rentalTermsHint": {
+    "description": "Salons and rentals"
+  },
   "rentalMinOverMax": "The shortest rental can't be longer than the longest.",
-  "@rentalMinOverMax": {"description": "Salons and rentals"},
+  "@rentalMinOverMax": {
+    "description": "Salons and rentals"
+  },
   "rentalClosures": "Days off",
-  "@rentalClosures": {"description": "Salons and rentals"},
+  "@rentalClosures": {
+    "description": "Salons and rentals"
+  },
   "rentalClosuresHelp": "No pickups or returns are offered on these days.",
-  "@rentalClosuresHelp": {"description": "Salons and rentals"},
+  "@rentalClosuresHelp": {
+    "description": "Salons and rentals"
+  },
   "rentalAddClosure": "Add a day off",
-  "@rentalAddClosure": {"description": "Salons and rentals"},
+  "@rentalAddClosure": {
+    "description": "Salons and rentals"
+  },
   "rentalRemoveClosure": "Remove",
-  "@rentalRemoveClosure": {"description": "Salons and rentals"}
+  "@rentalRemoveClosure": {
+    "description": "Salons and rentals"
+  }
 }

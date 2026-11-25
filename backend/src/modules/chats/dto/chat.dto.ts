@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsIn,
   IsInt,
@@ -214,4 +215,51 @@ export class ReportUserDto {
   @IsString()
   @MaxLength(2000)
   description?: string;
+}
+
+/** «جدولة الرسالة» — text only, sent by the server at [send_at]. */
+export class ScheduleMessageDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(5000)
+  content!: string;
+
+  /** An instant, with its offset — at least a minute from now. */
+  @IsISO8601({ strict: true })
+  send_at!: string;
+}
+
+/** «تثبيت المحادثة». */
+export class PinChatDto {
+  @IsBoolean()
+  pinned!: boolean;
+}
+
+/** «عرض خاص» — a percentage off one of her pieces, for this customer. */
+export class SendOfferDto {
+  @IsUUID()
+  product_id!: string;
+
+  @Type(() => Number)
+  @IsInt({ message: 'نسبة الخصم لازم تكون رقم صحيح' })
+  @Min(5, { message: 'أقل خصم ٥٪' })
+  @Max(70, { message: 'أعلى خصم ٧٠٪' })
+  discount_percent!: number;
+
+  /** How long the offer stands: an hour to a week. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(168)
+  valid_hours!: number;
+}
+
+/** «الرد التلقائي». */
+export class AutoReplyDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsString()
+  @MaxLength(500)
+  message!: string;
 }

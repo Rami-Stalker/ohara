@@ -20,6 +20,9 @@ class ChatThreadEntity extends Equatable {
     this.sellerOrderId,
     this.lastSeenAt,
     this.isOnline = false,
+    this.markedUnread = false,
+    this.pinnedAt,
+    this.peerResponseHours,
   });
 
   final String id;
@@ -44,7 +47,20 @@ class ChatThreadEntity extends Equatable {
   final DateTime? lastSeenAt;
   final bool isOnline;
 
-  bool get hasUnread => unreadCount > 0;
+  /// «تعليم كغير مقروءة» — she set it aside to come back to. Counts as unread
+  /// (lit row, under the «غير المقروءة» filter) until she opens it again,
+  /// even with no new message in it.
+  final bool markedUnread;
+
+  /// «تثبيت المحادثة» — when she pinned it; null when it is not pinned.
+  final DateTime? pinnedAt;
+
+  bool get hasUnread => unreadCount > 0 || markedUnread;
+  bool get isPinned => pinnedAt != null;
+
+  /// «تردّ عادةً خلال…» — the boutique's median first-reply time, in hours.
+  /// Only on a customer's header, and only with enough history to say.
+  final double? peerResponseHours;
 
   ChatThreadEntity copyWith({
     String? lastMessage,
@@ -52,6 +68,9 @@ class ChatThreadEntity extends Equatable {
     DateTime? updatedAt,
     DateTime? lastSeenAt,
     bool? isOnline,
+    bool? markedUnread,
+    DateTime? pinnedAt,
+    bool unpin = false,
   }) {
     return ChatThreadEntity(
       id: id,
@@ -67,23 +86,29 @@ class ChatThreadEntity extends Equatable {
       sellerOrderId: sellerOrderId,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
       isOnline: isOnline ?? this.isOnline,
+      markedUnread: markedUnread ?? this.markedUnread,
+      pinnedAt: unpin ? null : (pinnedAt ?? this.pinnedAt),
+      peerResponseHours: peerResponseHours,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        avatarUrl,
-        lastMessage,
-        unreadCount,
-        updatedAt,
-        context,
-        peerId,
-        peerName,
-        productId,
-        sellerOrderId,
-        lastSeenAt,
-        isOnline,
-      ];
+    id,
+    title,
+    avatarUrl,
+    lastMessage,
+    unreadCount,
+    updatedAt,
+    context,
+    peerId,
+    peerName,
+    productId,
+    sellerOrderId,
+    lastSeenAt,
+    isOnline,
+    markedUnread,
+    pinnedAt,
+    peerResponseHours,
+  ];
 }

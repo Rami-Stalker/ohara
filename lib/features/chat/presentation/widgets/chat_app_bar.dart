@@ -5,6 +5,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/open_route.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/chat/domain/entities/chat_thread_entity.dart';
+import 'package:ohara/l10n/app_localizations.dart';
 
 /// The head of one conversation: who she is talking to, and whether they are
 /// there right now.
@@ -166,8 +167,23 @@ class ChatAppBar extends StatelessWidget {
     final current = thread;
     if (current == null) return '';
     if (current.isOnline) return l10n.chatOnlineNow;
+    // Away: how soon she can expect an answer says more than when the
+    // boutique was last here.
+    if (formatResponseTime(l10n, current.peerResponseHours) case final usual?) {
+      return usual;
+    }
     final lastSeen = current.lastSeenAt;
     if (lastSeen == null) return '';
     return l10n.chatLastSeen(formatRelativeTime(l10n, lastSeen));
   }
+}
+
+/// «تردّ عادةً خلال…» from a median first-reply time in hours. Null when
+/// there is no figure, or when it is over two days — a number that only
+/// discourages her is not worth a line in the header.
+String? formatResponseTime(AppLocalizations l10n, double? hours) {
+  if (hours == null || hours < 0 || hours > 48) return null;
+  if (hours < 0.5) return l10n.chatRepliesWithinMinutes;
+  if (hours < 20) return l10n.chatRepliesWithinHours(hours.ceil());
+  return l10n.chatRepliesWithinDay;
 }

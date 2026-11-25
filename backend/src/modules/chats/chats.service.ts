@@ -1,12 +1,15 @@
+import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   ChatContextType,
+  CouponType,
   ChatParticipantRole,
   MessageDeliveryStatus,
   MessageKind,
@@ -36,7 +39,10 @@ import {
   ReportUserDto,
   SendMessageDto,
   StartConversationDto,
+  AutoReplyDto,
+  SendOfferDto,
 } from './dto/chat.dto';
+import { firstReplyMedianSql } from './response-time';
 
 /** A client-sent metadata blob as an object to extend, whatever was sent. */
 function asRecord(value: unknown): Record<string, unknown> {
@@ -71,6 +77,31 @@ const chatInclude = {
  */
 const MAX_INBOX_THREADS = 300;
 
+/** Conversations one person may hold pinned at the top of her inbox. */
+export const MAX_PINNED = 3;
+
+/** «الرد التلقائي» goes once per conversation in this window. */
+export const AUTO_REPLY_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * Metadata keys only the server writes. A client that sends them has them
+ * dropped: an «عرض خاص» card or an "automatic" label must never be forgeable.
+ */
+const RESERVED_METADATA = ['auto_reply', 'offer', 'product', 'order'] as const;
+
+function withoutReserved(value: unknown): Record<string, unknown> | undefined {
+  if (value === undefined || value === null) return undefined;
+  const record = { ...asRecord(value) };
+  for (const key of RESERVED_METADATA) delete record[key];
+  return Object.keys(record).length ? record : undefined;
+}
+
+/** How long a response-time figure is reused before it is measured again. */
+const RESPONSE_TIME_TTL_MS = 60 * 60 * 1000;
+
+/** Fewer answered conversations than this is an anecdote, not a habit. */
+const RESPONSE_TIME_MIN_SAMPLE = 3;
+
 /** How long a message can still be taken back from both sides. */
 export const DELETE_FOR_EVERYONE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -99,6 +130,14 @@ export class ChatsService {
     private readonly notifications: NotificationsService,
     private readonly media: MediaService,
   ) {}
+
+  private readonly logger = new Logger(ChatsService.name);
+
+  /** sellerId → her median first-reply hours, and when it was measured. */
+  private readonly responseTimes = new Map<
+    string,
+    { at: number; hours: number | null }
+  >();
 
   async threads(userId: string, query: ChatListQueryDto = {}) {
     const participations = await this.prisma.chatParticipant.findMany({
@@ -133,7 +172,11 @@ export class ChatsService {
           : {}),
       },
       include: { chat: { include: chatInclude } },
-      orderBy: { chat: { updatedAt: 'desc' } },
+      // Her pins first (newest pin on top), then everything by activity.
+      orderBy: [
+        { pinnedAt: { sort: 'desc', nulls: 'last' } },
+        { chat: { updatedAt: 'desc' } },
+      ],
       take: MAX_INBOX_THREADS,
     });
 
@@ -164,7 +207,15 @@ export class ChatsService {
       include: chatInclude,
     });
     const unread = await this.unreadCount(chatId, userId);
-    return serializeChatThread(chat as ChatWithRelations, userId, unread);
+    // The customer's header says how quickly this boutique usually answers.
+    const responseHours =
+      chat.sellerId && chat.sellerId !== userId
+        ? await this.sellerResponseHours(chat.sellerId).catch(() => null)
+        : null;
+    return {
+      ...serializeChatThread(chat as ChatWithRelations, userId, unread),
+      peer_response_hours: responseHours,
+    };
   }
 
   /**
@@ -361,7 +412,13 @@ export class ChatsService {
     return { id: messageId, scope };
   }
 
-  async send(chatId: string, userId: string, dto: SendMessageDto) {
+  async send(
+    chatId: string,
+    userId: string,
+    dto: SendMessageDto,
+    /** Metadata only the server may set — see [RESERVED_METADATA]. */
+    internal: { metadata?: Record<string, unknown> } = {},
+  ) {
     const chat = await this.assertMember(chatId, userId);
     if (chat.closedAt) {
       throw new ForbiddenException('هذه المحادثة مغلقة');
@@ -414,14 +471,16 @@ export class ChatsService {
     const order = dto.order_id
       ? await this.orderReference(dto.order_id, chat.buyerId, chat.sellerId)
       : null;
+    const fromClient = withoutReserved(dto.metadata);
     const metadata =
-      product || order
+      product || order || internal.metadata
         ? {
-            ...asRecord(dto.metadata),
+            ...(fromClient ?? {}),
+            ...(internal.metadata ?? {}),
             ...(product ? { product } : {}),
             ...(order ? { order } : {}),
           }
-        : dto.metadata;
+        : fromClient;
 
     const message = await this.prisma.message.create({
       data: {
@@ -498,7 +557,173 @@ export class ChatsService {
     });
 
     await this.notifyRecipients(chat, userId, message);
+
+    // A customer wrote to a boutique: her away message, if she has one on
+    // and is not here to answer herself.
+    if (userId === chat.buyerId && chat.sellerId) {
+      await this.maybeAutoReply(chatId, chat.sellerId);
+    }
     return serialized;
+  }
+
+  /**
+   * «الرد التلقائي». Never fails the customer's send: anything that goes
+   * wrong here is logged and the customer's message stands.
+   */
+  private async maybeAutoReply(chatId: string, sellerId: string) {
+    try {
+      const config = await this.prisma.sellerAutoReply.findUnique({
+        where: { sellerId },
+      });
+      const text = config?.message.trim();
+      if (!config?.enabled || !text) return;
+
+      const presence = await this.prisma.userPresence.findUnique({
+        where: { userId: sellerId },
+        select: { status: true },
+      });
+      if (presence?.status === PresenceStatus.ONLINE) return;
+
+      const since = new Date(Date.now() - AUTO_REPLY_COOLDOWN_MS);
+      const already = await this.prisma.message.findFirst({
+        where: {
+          chatId,
+          senderId: sellerId,
+          createdAt: { gte: since },
+          metadata: { path: ['auto_reply'], equals: true },
+        },
+        select: { id: true },
+      });
+      if (already) return;
+
+      await this.send(
+        chatId,
+        sellerId,
+        { content: text },
+        { metadata: { auto_reply: true } },
+      );
+    } catch (error) {
+      this.logger.warn(`Auto-reply in ${chatId} skipped: ${String(error)}`);
+    }
+  }
+
+  async autoReply(sellerId: string) {
+    const config = await this.prisma.sellerAutoReply.findUnique({
+      where: { sellerId },
+    });
+    return {
+      enabled: config?.enabled ?? false,
+      message: config?.message ?? '',
+    };
+  }
+
+  async setAutoReply(sellerId: string, dto: AutoReplyDto) {
+    const message = dto.message.trim();
+    if (dto.enabled && !message) {
+      throw new BadRequestException('اكتبي نص الرد التلقائي');
+    }
+    const config = await this.prisma.sellerAutoReply.upsert({
+      where: { sellerId },
+      create: { sellerId, enabled: dto.enabled, message },
+      update: { enabled: dto.enabled, message },
+    });
+    return { enabled: config.enabled, message: config.message };
+  }
+
+  /**
+   * «عرض خاص» — a boutique offers this customer a discount on one of her
+   * pieces, right in the conversation.
+   *
+   * The offer *is* a coupon, so checkout enforces it with the rules it
+   * already has: for this customer only, on this piece only, from this
+   * boutique only, once, until it expires — and paid for by the boutique.
+   * The message carries the code; nothing about the price is trusted from
+   * the phone.
+   */
+  async sendOffer(chatId: string, userId: string, dto: SendOfferDto) {
+    const chat = await this.assertMember(chatId, userId);
+    if (chat.closedAt) throw new ForbiddenException('هذه المحادثة مغلقة');
+    if (!chat.sellerId || chat.sellerId !== userId || !chat.buyerId) {
+      throw new ForbiddenException('العرض الخاص ترسله صاحبة المتجر فقط');
+    }
+    const product = await this.productReference(dto.product_id, chat.sellerId);
+    if (!product.price) {
+      throw new BadRequestException('هذه القطعة غير معروضة في متجركِ حالياً');
+    }
+    const expiresAt = new Date(Date.now() + dto.valid_hours * 3600 * 1000);
+
+    let coupon: { id: string; code: string } | null = null;
+    for (let attempt = 0; attempt < 3 && !coupon; attempt++) {
+      try {
+        coupon = await this.prisma.coupon.create({
+          data: {
+            code: `OFFER${randomBytes(4).toString('hex').toUpperCase()}`,
+            title: `عرض خاص: ${product.title}`.slice(0, 120),
+            type: CouponType.PERCENTAGE,
+            discountPercent: dto.discount_percent,
+            maxUses: 1,
+            perUserLimit: 1,
+            userId: chat.buyerId,
+            sellerId: chat.sellerId,
+            productId: product.id,
+            fundedBySeller: true,
+            expiresAt,
+            isActive: true,
+          },
+          select: { id: true, code: true },
+        });
+      } catch (error) {
+        const clash =
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002';
+        if (!clash) throw error;
+      }
+    }
+    if (!coupon) throw new BadRequestException('تعذّر إنشاء العرض، حاولي مجدداً');
+
+    return this.send(
+      chatId,
+      userId,
+      {
+        content: `عرض خاص لكِ: خصم ${dto.discount_percent}% على «${product.title}»`,
+        product_id: product.id,
+      },
+      {
+        metadata: {
+          offer: {
+            coupon_id: coupon.id,
+            code: coupon.code,
+            discount_percent: dto.discount_percent,
+            expires_at: expiresAt.toISOString(),
+          },
+        },
+      },
+    );
+  }
+
+  /**
+   * «تردّ عادةً خلال…» — the boutique's median first-reply time over the last
+   * sixty days, or null with too few answered conversations to say.
+   * Measured at most hourly per boutique.
+   */
+  async sellerResponseHours(sellerId: string): Promise<number | null> {
+    const cached = this.responseTimes.get(sellerId);
+    if (cached && Date.now() - cached.at < RESPONSE_TIME_TTL_MS) {
+      return cached.hours;
+    }
+    const since = new Date(Date.now() - 60 * 24 * 3600 * 1000);
+    const rows = await this.prisma.$queryRaw<
+      Array<{ hours: number | string | null; sample: bigint }>
+    >(firstReplyMedianSql(sellerId, since));
+    const row = rows[0];
+    const sample = Number(row?.sample ?? 0);
+    const raw = row?.hours == null ? null : Number(row.hours);
+    const hours =
+      sample >= RESPONSE_TIME_MIN_SAMPLE && raw != null && Number.isFinite(raw)
+        ? Math.round(raw * 100) / 100
+        : null;
+    this.responseTimes.set(sellerId, { at: Date.now(), hours });
+    return hours;
   }
 
   /**
@@ -521,6 +746,12 @@ export class ChatsService {
    */
   async markRead(chatId: string, userId: string, dto: MarkReadDto = {}) {
     await this.assertMember(chatId, userId);
+    // Opening the conversation answers «تعليم كغير مقروءة», whether or not
+    // there is anything new in it to read.
+    await this.prisma.chatParticipant.updateMany({
+      where: { chatId, userId, markedUnreadAt: { not: null } },
+      data: { markedUnreadAt: null },
+    });
     const target = dto.message_id
       ? await this.prisma.message.findFirst({
           where: { id: dto.message_id, chatId },
@@ -606,6 +837,52 @@ export class ChatsService {
       upTo: upTo.toISOString(),
     });
     return { read: ids.length, message_id: cutoffId };
+  }
+
+  /**
+   * «تعليم كغير مقروءة» — Messenger's "mark as unread". A flag on her side of
+   * the conversation only: the messages keep their read receipts, so the
+   * other side is not told anything changed. Cleared by `markRead`, i.e. the
+   * next time she opens the conversation.
+   */
+  async markUnread(chatId: string, userId: string) {
+    await this.assertMember(chatId, userId);
+    await this.prisma.chatParticipant.update({
+      where: { chatId_userId: { chatId, userId } },
+      data: { markedUnreadAt: new Date() },
+    });
+    return { id: chatId, marked_unread: true };
+  }
+
+  /**
+   * «تثبيت المحادثة». At most [MAX_PINNED] at once: pinning a fourth is
+   * refused rather than silently unpinning one she chose.
+   */
+  async setPinned(chatId: string, userId: string, pinned: boolean) {
+    await this.assertMember(chatId, userId);
+    if (pinned) {
+      const already = await this.prisma.chatParticipant.findUnique({
+        where: { chatId_userId: { chatId, userId } },
+        select: { pinnedAt: true },
+      });
+      if (already?.pinnedAt) {
+        return { id: chatId, pinned_at: already.pinnedAt.toISOString() };
+      }
+      const count = await this.prisma.chatParticipant.count({
+        where: { userId, pinnedAt: { not: null }, archivedAt: null },
+      });
+      if (count >= MAX_PINNED) {
+        throw new BadRequestException(
+          `يمكنكِ تثبيت ${MAX_PINNED} محادثات فقط`,
+        );
+      }
+    }
+    const row = await this.prisma.chatParticipant.update({
+      where: { chatId_userId: { chatId, userId } },
+      data: { pinnedAt: pinned ? new Date() : null },
+      select: { pinnedAt: true },
+    });
+    return { id: chatId, pinned_at: row.pinnedAt?.toISOString() ?? null };
   }
 
   /**
