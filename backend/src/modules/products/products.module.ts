@@ -1,3 +1,4 @@
+import { PriceWatchModule } from '../price-watch/price-watch.module';
 import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';
 import { CategoriesController } from './categories.controller';
@@ -19,7 +20,13 @@ import { ValueModule } from '../value/value.module';
 @Module({
   // ValueModule is read-only here: the catalogue asks what her standing lets
   // her see. Nothing in the value module knows what a product is.
-  imports: [FavoritesModule, PricingModule, TrendsModule, ValueModule],
+  imports: [
+    PriceWatchModule,
+    FavoritesModule,
+    PricingModule,
+    TrendsModule,
+    ValueModule,
+  ],
   controllers: [
     CatalogDuplicatesController,
     CategoriesController,

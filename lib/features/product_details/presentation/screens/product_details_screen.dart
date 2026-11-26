@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/shared/entities/product.dart';
@@ -10,6 +9,7 @@ import 'package:ohara/core/shared/entities/seller_offer.dart';
 import 'package:ohara/features/catalog/presentation/providers/catalog_provider.dart';
 import 'package:ohara/features/closet/presentation/widgets/closet_pairing_panel.dart';
 import 'package:ohara/features/intelligence/presentation/widgets/product_intelligence_notes.dart';
+import 'package:ohara/features/price_watch/presentation/widgets/price_history_card.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_buy_bar.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_detail_body.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_fit_line.dart';
@@ -145,6 +145,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ProductSocialBar(product: product),
                     DsGaps.vLg,
                     ProductPriceBlock(product: product, offer: offer),
+                    // «سجل السعر» — hides itself until there is a history.
+                    PriceHistoryCard(productId: product.id),
                     if (product.hasMultipleOffers) ...[
                       DsGaps.section,
                       ProductOfferPicker(

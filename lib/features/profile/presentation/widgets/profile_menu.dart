@@ -78,6 +78,12 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.fitProfileTitle,
               onTap: () => context.push(RoutePaths.fitProfile),
             ),
+            // «تنبيهات الأسعار» — the prices she is waiting for.
+            _MenuRow(
+              icon: Icons.notifications_active_outlined,
+              label: context.l10n.priceAlertsTitle,
+              onTap: () => context.push(RoutePaths.priceAlerts),
+            ),
             // «المقرّبات» — who her close-friends stories reach.
             _MenuRow(
               icon: Icons.stars_outlined,

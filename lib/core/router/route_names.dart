@@ -112,6 +112,7 @@ abstract final class RouteNames {
   static const wallet = 'wallet';
   static const installments = 'installments';
   static const closeFriends = 'close-friends';
+  static const priceAlerts = 'price-alerts';
   static const installmentDetail = 'installment-detail';
   static const sellerEarnings = 'seller-earnings';
   static const sellerPayoutSettings = 'seller-payout-settings';

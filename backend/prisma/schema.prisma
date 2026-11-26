@@ -1137,6 +1137,7 @@ model User {
   closeFriendOf             CloseFriend[]                    @relation("CloseFriendMember")
   storyStickerResponses     StoryStickerResponse[]
   installmentPlans          InstallmentPlan[]
+  priceAlerts               PriceAlert[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -2640,6 +2641,8 @@ model Product {
   @@index([status, rankScore])
   @@index([createdBySellerId])
   @@map("products")
+  priceDaily              ProductPriceDaily[]
+  priceAlerts             PriceAlert[]
 }
 
 model ProductMedia {
@@ -11789,4 +11792,42 @@ model GiftClaim {
 
   @@index([status, expiresAt])
   @@map("gift_claims")
+}
+
+// ══════════════════════════ «سجل السعر» and price alerts ══════════════════════
+//
+// One row per product per Damascus day: the lowest and highest price any live
+// offer had, in SYP. Written hourly and on every price cut (see
+// `PriceWatchService.record`), with LEAST/GREATEST so writers cannot lose each
+// other's figure.
+
+model ProductPriceDaily {
+  productId String   @map("product_id") @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  lowSyp    Decimal  @map("low_syp") @db.Decimal(18, 4)
+  highSyp   Decimal  @map("high_syp") @db.Decimal(18, 4)
+  lastSyp   Decimal  @map("last_syp") @db.Decimal(18, 4)
+
+  @@id([productId, day])
+  @@map("product_price_daily")
+}
+
+/// «نبّهيني إذا نزل السعر» — rings once when the cheapest live offer reaches
+/// the target, then is spent until she sets it again.
+model PriceAlert {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId        String    @map("product_id") @db.Uuid
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  targetSyp        Decimal   @map("target_syp") @db.Decimal(18, 4)
+  triggeredAt      DateTime? @map("triggered_at")
+  notifiedPriceSyp Decimal?  @map("notified_price_syp") @db.Decimal(18, 4)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, productId])
+  @@index([productId, triggeredAt])
+  @@map("price_alerts")
 }

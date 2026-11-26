@@ -30492,6 +30492,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the recipient\'s name and number and choose the governorate'**
   String get giftLinkNeedRecipient;
+
+  /// Product page card
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get priceHistoryTitle;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest in 30 days'**
+  String get priceHistoryLowest;
+
+  /// Chart caption
+  ///
+  /// In en, this message translates to:
+  /// **'Low: {price}'**
+  String priceHistoryLow(String price);
+
+  /// Chart caption
+  ///
+  /// In en, this message translates to:
+  /// **'High: {price}'**
+  String priceHistoryHigh(String price);
+
+  /// Chart accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'The price ranged from {low} to {high}'**
+  String priceHistoryRange(String low, String high);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me if the price drops'**
+  String get priceAlertSet;
+
+  /// Button with an active alert
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at {price}'**
+  String priceAlertActive(String price);
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'Current price: {price}'**
+  String priceAlertCurrent(String price);
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at: {price}'**
+  String priceAlertTarget(String price);
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your price (SYP)'**
+  String get priceAlertCustom;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alert'**
+  String get priceAlertSave;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove alert'**
+  String get priceAlertRemove;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you when it reaches {price}'**
+  String priceAlertSaved(String price);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a price below the current one'**
+  String get priceAlertBelowCurrent;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to set a price alert'**
+  String get priceAlertSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the alert — try again'**
+  String get priceAlertFailed;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get priceAlertReached;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Price alerts'**
+  String get priceAlertsTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No price alerts'**
+  String get priceAlertsEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'On any product, tap «Alert me if the price drops».'**
+  String get priceAlertsEmptyBody;
 }
 
 class _AppLocalizationsDelegate

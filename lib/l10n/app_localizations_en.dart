@@ -17940,4 +17940,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get giftLinkNeedRecipient =>
       'Enter the recipient\'s name and number and choose the governorate';
+
+  @override
+  String get priceHistoryTitle => 'Price history';
+
+  @override
+  String get priceHistoryLowest => 'Lowest in 30 days';
+
+  @override
+  String priceHistoryLow(String price) {
+    return 'Low: $price';
+  }
+
+  @override
+  String priceHistoryHigh(String price) {
+    return 'High: $price';
+  }
+
+  @override
+  String priceHistoryRange(String low, String high) {
+    return 'The price ranged from $low to $high';
+  }
+
+  @override
+  String get priceAlertSet => 'Alert me if the price drops';
+
+  @override
+  String priceAlertActive(String price) {
+    return 'Alert at $price';
+  }
+
+  @override
+  String priceAlertCurrent(String price) {
+    return 'Current price: $price';
+  }
+
+  @override
+  String priceAlertTarget(String price) {
+    return 'Alert at: $price';
+  }
+
+  @override
+  String get priceAlertCustom => 'Or type your price (SYP)';
+
+  @override
+  String get priceAlertSave => 'Turn on alert';
+
+  @override
+  String get priceAlertRemove => 'Remove alert';
+
+  @override
+  String priceAlertSaved(String price) {
+    return 'We\'ll tell you when it reaches $price';
+  }
+
+  @override
+  String get priceAlertBelowCurrent => 'Choose a price below the current one';
+
+  @override
+  String get priceAlertSignIn => 'Sign in to set a price alert';
+
+  @override
+  String get priceAlertFailed => 'Couldn\'t save the alert — try again';
+
+  @override
+  String get priceAlertReached => 'Reached';
+
+  @override
+  String get priceAlertsTitle => 'Price alerts';
+
+  @override
+  String get priceAlertsEmptyTitle => 'No price alerts';
+
+  @override
+  String get priceAlertsEmptyBody =>
+      'On any product, tap «Alert me if the price drops».';
 }

@@ -18154,4 +18154,79 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get giftLinkNeedRecipient =>
       'اكتبي اسم المستلمة ورقمها واختاري المحافظة';
+
+  @override
+  String get priceHistoryTitle => 'سجل السعر';
+
+  @override
+  String get priceHistoryLowest => 'أقل سعر خلال 30 يوم';
+
+  @override
+  String priceHistoryLow(String price) {
+    return 'الأدنى: $price';
+  }
+
+  @override
+  String priceHistoryHigh(String price) {
+    return 'الأعلى: $price';
+  }
+
+  @override
+  String priceHistoryRange(String low, String high) {
+    return 'السعر تراوح بين $low و $high';
+  }
+
+  @override
+  String get priceAlertSet => 'نبّهيني إذا نزل السعر';
+
+  @override
+  String priceAlertActive(String price) {
+    return 'رح نبّهكِ عند $price';
+  }
+
+  @override
+  String priceAlertCurrent(String price) {
+    return 'السعر الحالي: $price';
+  }
+
+  @override
+  String priceAlertTarget(String price) {
+    return 'التنبيه عند: $price';
+  }
+
+  @override
+  String get priceAlertCustom => 'أو اكتبي السعر اللي بدّكِ ياه (ل.س)';
+
+  @override
+  String get priceAlertSave => 'فعّلي التنبيه';
+
+  @override
+  String get priceAlertRemove => 'احذفي التنبيه';
+
+  @override
+  String priceAlertSaved(String price) {
+    return 'رح نبعتلكِ لما يوصل السعر لـ $price';
+  }
+
+  @override
+  String get priceAlertBelowCurrent => 'اختاري سعر أقل من السعر الحالي';
+
+  @override
+  String get priceAlertSignIn => 'سجّلي الدخول لتفعّلي تنبيه السعر';
+
+  @override
+  String get priceAlertFailed => 'ما زبط التنبيه، جرّبي مرة تانية';
+
+  @override
+  String get priceAlertReached => 'وصل السعر';
+
+  @override
+  String get priceAlertsTitle => 'تنبيهات الأسعار';
+
+  @override
+  String get priceAlertsEmptyTitle => 'ما عندكِ تنبيهات';
+
+  @override
+  String get priceAlertsEmptyBody =>
+      'من صفحة أي قطعة اضغطي «نبّهيني إذا نزل السعر».';
 }

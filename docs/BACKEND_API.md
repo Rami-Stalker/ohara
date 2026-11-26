@@ -239,6 +239,20 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Price history and alerts
+
+«سجل السعر»: one row per product per Damascus day with the lowest and highest
+price of any live, in-stock offer, in SYP — sampled hourly and on every price
+cut. «نبّهيني إذا نزل السعر»: rings once when the cheapest offer reaches her
+target, then is spent until set again.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/price-history` | Public. `days` 7–180 (default 30). `{ current, lowest, highest, is_lowest, below_high_percent, days_tracked, suggested_targets[], points[] }` |
+| GET | `/price-alerts` | Her alerts with the current price |
+| PUT | `/price-alerts/:productId` | `{ target_price }` in SYP, below the current price; re-arms a spent alert |
+| DELETE | `/price-alerts/:productId` | |
+
 ## Gift links «هدية برابط»
 
 A gift sent without knowing the address. Checkout takes `gift: {

@@ -88,6 +88,7 @@ import 'package:ohara/features/onboarding/presentation/screens/onboarding_screen
 import 'package:ohara/features/policies/presentation/screens/admin_policies_screen.dart';
 import 'package:ohara/features/policies/presentation/screens/policy_centre_screen.dart';
 import 'package:ohara/features/policies/presentation/screens/policy_detail_screen.dart';
+import 'package:ohara/features/price_watch/presentation/screens/price_alerts_screen.dart';
 import 'package:ohara/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/favorites_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/profile_screen.dart';
@@ -929,6 +930,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.wallet,
         name: RouteNames.wallet,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.priceAlerts,
+        name: RouteNames.priceAlerts,
+        builder: (context, state) => const PriceAlertsScreen(),
       ),
       GoRoute(
         path: RoutePaths.closeFriends,

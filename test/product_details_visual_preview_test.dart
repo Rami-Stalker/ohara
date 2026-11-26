@@ -22,6 +22,8 @@ import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/installments/domain/entities/installment.dart';
 import 'package:ohara/features/installments/presentation/providers/installments_providers.dart';
+import 'package:ohara/features/price_watch/data/price_watch_remote_datasource.dart';
+import 'package:ohara/features/price_watch/presentation/price_watch_providers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_detail_body.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
@@ -87,6 +89,28 @@ class _PreviewState extends State<_Preview> {
     // who qualifies would be answered.
     return ProviderScope(
       overrides: [
+        // «سجل السعر» — a fortnight drifting down to today's lowest.
+        priceHistoryProvider.overrideWith(
+          (ref, id) async => PriceHistory(
+            points: [
+              for (var day = 0; day < 14; day++)
+                PricePoint(
+                  day: DateTime(2026, 11, 1 + day),
+                  low: Money(
+                    raw: '${320000 - day * 5000}',
+                    currency: Currency.syp,
+                  ),
+                ),
+            ],
+            current: const Money(raw: '250000', currency: Currency.syp),
+            lowest: const Money(raw: '250000', currency: Currency.syp),
+            highest: const Money(raw: '320000', currency: Currency.syp),
+            isLowest: true,
+            belowHighPercent: 22,
+            daysTracked: 14,
+            suggestedTargets: const [],
+          ),
+        ),
         installmentQuoteProvider.overrideWith(
           (ref, total) async => InstallmentQuote(
             eligible: true,

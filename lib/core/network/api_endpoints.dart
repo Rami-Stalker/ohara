@@ -1053,6 +1053,12 @@ abstract final class ApiEndpoints {
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
 
   // «مناسباتي». Every route is hers alone.
+  // «سجل السعر» and price alerts.
+  static String productPriceHistory(String productId) =>
+      '/products/$productId/price-history';
+  static const priceAlerts = '/price-alerts';
+  static String priceAlert(String productId) => '/price-alerts/$productId';
+
   /// «هدية برابط» — the buyer's link for a gift the recipient addresses.
   static String orderGiftLink(String orderId) => '/orders/$orderId/gift-link';
 
