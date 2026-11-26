@@ -17523,4 +17523,184 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'Usually replies within a day';
+
+  @override
+  String get installmentsPayInFull => 'Pay in full';
+
+  @override
+  String get installmentsSplit => 'Split it';
+
+  @override
+  String get installmentsSplitSubtitle =>
+      'A down payment today, the rest monthly — no interest, no fees';
+
+  @override
+  String installmentsCountOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instalments',
+      one: '1 instalment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String installmentsDownPaymentToday(String amount) {
+    return 'Down payment today: $amount';
+  }
+
+  @override
+  String installmentsMonthly(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get installmentsShipsAfterDown =>
+      'The order ships once the down payment arrives; we remind you before each instalment.';
+
+  @override
+  String get installmentsNeedsPrepaid =>
+      'The down payment is paid from the wallet or by transfer — not on delivery.';
+
+  @override
+  String get installmentsPayNow => 'You pay now';
+
+  @override
+  String get installmentsLater => 'In instalments';
+
+  @override
+  String installmentsTeaser(String amount) {
+    return 'Or split it: $amount a month, interest-free';
+  }
+
+  @override
+  String get installmentsTitle => 'My instalments';
+
+  @override
+  String get installmentsEmptyTitle => 'No instalments';
+
+  @override
+  String get installmentsEmptyBody =>
+      'When you split an order, its due dates appear here and you pay each with a tap.';
+
+  @override
+  String get installmentsLoadError => 'Couldn\'t load your instalments';
+
+  @override
+  String installmentsOrder(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get installmentsOutstanding => 'Left to pay';
+
+  @override
+  String get installmentsPaidSoFar => 'Paid';
+
+  @override
+  String get installmentsOrderTotal => 'Order total';
+
+  @override
+  String installmentsNextDue(String date) {
+    return 'Next instalment: $date';
+  }
+
+  @override
+  String installmentsProgress(int paid, int count) {
+    return '$paid of $count';
+  }
+
+  @override
+  String get installmentsHasOverdue => 'You have an overdue instalment';
+
+  @override
+  String get installmentStatusDue => 'Due';
+
+  @override
+  String get installmentStatusOverdue => 'Overdue';
+
+  @override
+  String get installmentStatusSubmitted => 'Under review';
+
+  @override
+  String get installmentStatusPaid => 'Paid';
+
+  @override
+  String get installmentStatusWaived => 'Cancelled';
+
+  @override
+  String installmentNumber(int number) {
+    return 'Instalment $number';
+  }
+
+  @override
+  String get installmentDownPayment => 'Down payment';
+
+  @override
+  String installmentDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get installmentPay => 'Pay instalment';
+
+  @override
+  String installmentPayTitle(int number) {
+    return 'Pay instalment $number';
+  }
+
+  @override
+  String get installmentPayFromWallet => 'From wallet';
+
+  @override
+  String get installmentPayByTransfer => 'Bank transfer';
+
+  @override
+  String get installmentPayByHawala => 'Hawala';
+
+  @override
+  String get installmentReferenceHint => 'Receipt number';
+
+  @override
+  String get installmentReferenceNeeded => 'Enter the transfer receipt number';
+
+  @override
+  String get installmentPaidSnack => 'Instalment paid';
+
+  @override
+  String get installmentSubmittedSnack =>
+      'Receipt sent — we\'ll confirm it shortly';
+
+  @override
+  String installmentRejected(String reason) {
+    return 'We couldn\'t match the transfer: $reason';
+  }
+
+  @override
+  String get installmentPlanAwaiting => 'Awaiting down payment';
+
+  @override
+  String get installmentPlanActive => 'Active';
+
+  @override
+  String get installmentPlanCompleted => 'Completed';
+
+  @override
+  String get installmentPlanDefaulted => 'Paused';
+
+  @override
+  String get installmentPlanCancelled => 'Cancelled';
+
+  @override
+  String get installmentsViewOrder => 'View order';
+
+  @override
+  String get installmentsSignInToSplit =>
+      'Sign in to split your order into instalments.';
 }

@@ -1045,6 +1045,13 @@ abstract final class ApiEndpoints {
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
 
   // «مناسباتي». Every route is hers alone.
+  // «قسّطيها» — instalment plans.
+  static const installments = '/installments';
+  static const installmentsQuote = '/installments/quote';
+  static String installmentPlan(String id) => '/installments/$id';
+  static String installmentPay(String installmentId) =>
+      '/installments/installment/$installmentId/pay';
+
   static const occasions = '/occasions';
   static String occasion(String id) => '/occasions/$id';
   static String occasionStep(String id, String key) =>

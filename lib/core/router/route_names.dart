@@ -110,6 +110,8 @@ abstract final class RouteNames {
   static const fitProfile = 'fit-profile';
   static const rewards = 'rewards';
   static const wallet = 'wallet';
+  static const installments = 'installments';
+  static const installmentDetail = 'installment-detail';
   static const sellerEarnings = 'seller-earnings';
   static const sellerPayoutSettings = 'seller-payout-settings';
   static const sellerWithdrawals = 'seller-withdrawals';

@@ -29844,6 +29844,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usually replies within a day'**
   String get chatRepliesWithinDay;
+
+  /// Checkout: no instalments
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in full'**
+  String get installmentsPayInFull;
+
+  /// Checkout: instalment option title
+  ///
+  /// In en, this message translates to:
+  /// **'Split it'**
+  String get installmentsSplit;
+
+  /// Checkout: instalment option subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A down payment today, the rest monthly — no interest, no fees'**
+  String get installmentsSplitSubtitle;
+
+  /// Checkout: instalment count chip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 instalment} other{{count} instalments}}'**
+  String installmentsCountOption(int count);
+
+  /// Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment today: {amount}'**
+  String installmentsDownPaymentToday(String amount);
+
+  /// Monthly instalment
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String installmentsMonthly(String amount);
+
+  /// Checkout note
+  ///
+  /// In en, this message translates to:
+  /// **'The order ships once the down payment arrives; we remind you before each instalment.'**
+  String get installmentsShipsAfterDown;
+
+  /// Checkout note
+  ///
+  /// In en, this message translates to:
+  /// **'The down payment is paid from the wallet or by transfer — not on delivery.'**
+  String get installmentsNeedsPrepaid;
+
+  /// Checkout summary row
+  ///
+  /// In en, this message translates to:
+  /// **'You pay now'**
+  String get installmentsPayNow;
+
+  /// Checkout summary row
+  ///
+  /// In en, this message translates to:
+  /// **'In instalments'**
+  String get installmentsLater;
+
+  /// Product page teaser
+  ///
+  /// In en, this message translates to:
+  /// **'Or split it: {amount} a month, interest-free'**
+  String installmentsTeaser(String amount);
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'My instalments'**
+  String get installmentsTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No instalments'**
+  String get installmentsEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'When you split an order, its due dates appear here and you pay each with a tap.'**
+  String get installmentsEmptyBody;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your instalments'**
+  String get installmentsLoadError;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String installmentsOrder(String number);
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Left to pay'**
+  String get installmentsOutstanding;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get installmentsPaidSoFar;
+
+  /// Plan detail
+  ///
+  /// In en, this message translates to:
+  /// **'Order total'**
+  String get installmentsOrderTotal;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment: {date}'**
+  String installmentsNextDue(String date);
+
+  /// Plan card progress
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count}'**
+  String installmentsProgress(int paid, int count);
+
+  /// Plan card warning
+  ///
+  /// In en, this message translates to:
+  /// **'You have an overdue instalment'**
+  String get installmentsHasOverdue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get installmentStatusDue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get installmentStatusOverdue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get installmentStatusSubmitted;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get installmentStatusPaid;
+
+  /// Instalment status: forgiven by a return
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get installmentStatusWaived;
+
+  /// Row title
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number}'**
+  String installmentNumber(int number);
+
+  /// Row title
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get installmentDownPayment;
+
+  /// Row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String installmentDueOn(String date);
+
+  /// Row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String installmentPaidOn(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Pay instalment'**
+  String get installmentPay;
+
+  /// Sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Pay instalment {number}'**
+  String installmentPayTitle(int number);
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'From wallet'**
+  String get installmentPayFromWallet;
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get installmentPayByTransfer;
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'Hawala'**
+  String get installmentPayByHawala;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get installmentReferenceHint;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the transfer receipt number'**
+  String get installmentReferenceNeeded;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment paid'**
+  String get installmentPaidSnack;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt sent — we\'ll confirm it shortly'**
+  String get installmentSubmittedSnack;
+
+  /// Row note
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t match the transfer: {reason}'**
+  String installmentRejected(String reason);
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting down payment'**
+  String get installmentPlanAwaiting;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get installmentPlanActive;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get installmentPlanCompleted;
+
+  /// Plan status: defaulted
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get installmentPlanDefaulted;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get installmentPlanCancelled;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get installmentsViewOrder;
+
+  /// Checkout: instalments for a guest
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to split your order into instalments.'**
+  String get installmentsSignInToSplit;
 }
 
 class _AppLocalizationsDelegate

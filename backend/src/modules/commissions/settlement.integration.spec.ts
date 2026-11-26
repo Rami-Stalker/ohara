@@ -12,6 +12,7 @@ import {
   UserRole,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../installments/installments.service';
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FinancialAuditService } from '../finance/financial-audit.service';
@@ -465,6 +466,7 @@ dbTest(
       world.ledger,
       new WalletService(db, world.ledger),
       audit,
+      new InstallmentsService(db, world.ledger, new WalletService(db, world.ledger), {} as never, {} as never),
     );
     const dispute = await disputes.open(
       {

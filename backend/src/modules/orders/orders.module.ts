@@ -1,3 +1,4 @@
+import { InstallmentsModule } from '../installments/installments.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
@@ -35,6 +36,7 @@ import { OrdersScheduler } from './orders.scheduler';
     // dependency goes this way and only this way: the market layer never
     // reaches into orders.
     MarketModule,
+    InstallmentsModule,
   ],
   controllers: [InvoicesController, OrdersController],
   providers: [

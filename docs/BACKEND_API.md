@@ -239,6 +239,24 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Instalments (`/installments`)
+
+«قسّطيها» — a down payment at checkout, the rest in monthly instalments, no
+interest or fees. Checkout takes `installment_count` (2, 3 or 4) beside
+`payment_method`; the method pays the down payment and must not be cash at the
+door. See [INSTALLMENTS.md](INSTALLMENTS.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/installments/quote` | `amount`, `currency`. Open to a guest. `{ eligible, reason, reason_code, tier, max_total, plans[] }` |
+| GET | `/installments` | Her plans |
+| GET | `/installments/:id` | One plan with its schedule |
+| POST | `/installments/installment/:id/pay` | `{ method: PLATFORM_WALLET \| BANK_TRANSFER \| HAWALA, reference? }` |
+| GET | `/installments/admin/transfers` | Finance: instalment transfers waiting to be matched |
+| POST | `/installments/admin/transfers/:id/confirm` | `{ note? }` |
+| POST | `/installments/admin/transfers/:id/reject` | `{ reason }` — shown to her |
+| GET | `/installments/admin/plans` | `status?` |
+
 ## Ohara AI Stylist (`/ai/stylist`)
 
 The conversational shopping assistant. Every route is authenticated: a stylist

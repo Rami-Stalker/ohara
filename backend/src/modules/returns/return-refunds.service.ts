@@ -14,6 +14,7 @@ import {
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OrderEventCopy } from '../../common/orders/order-event-copy';
+import { InstallmentsService } from '../installments/installments.service';
 import { LedgerService, PostingLine } from '../ledger/ledger.service';
 import { WalletService } from '../ledger/wallet.service';
 import { CommissionsService } from '../commissions/commissions.service';
@@ -90,6 +91,7 @@ export class ReturnRefundsService {
     // Whose money this is, and which account is holding it, is the same
     // question a cancellation asks. It must not be answered twice.
     private readonly refunds: CustomerRefundsService,
+    private readonly installments: InstallmentsService,
   ) {}
 
   /**
@@ -186,7 +188,15 @@ export class ReturnRefundsService {
       );
     }
 
-    const lines = this.postingLines(breakdown, sellerOrder.sellerId, customerId);
+    // On an instalment order, a return first cancels what she still owes and
+    // refunds only the rest.
+    const { lines, walletCredit } = await this.installments.divertRefund(tx, {
+      orderId: sellerOrder.orderId,
+      customerId,
+      reference: `return-refund:${returnId}`,
+      refund: breakdown.customerRefund,
+      lines: this.postingLines(breakdown, sellerOrder.sellerId, customerId),
+    });
 
     const entry = await this.ledger.post(
       {
@@ -215,11 +225,11 @@ export class ReturnRefundsService {
       tx,
     );
 
-    if (!breakdown.customerRefund.isZero()) {
+    if (!walletCredit.isZero()) {
       await this.wallets.recordPostedCredit(
         {
           userId: customerId,
-          amount: breakdown.customerRefund,
+          amount: walletCredit,
           source: WalletTransactionSource.RETURN_REFUND,
           reason: `قيمة مرتجع ${request.number}`,
           reference: `return-refund:${returnId}`,

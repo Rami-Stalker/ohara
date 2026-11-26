@@ -286,6 +286,12 @@ abstract final class RoutePaths {
   static const myReviews = '/my-reviews';
   static const rewards = '/rewards';
   static const wallet = '/wallet';
+
+  /// «أقساطي» — her instalment plans. The detail path is what an instalment
+  /// reminder's deep link (`reem://installments/<id>`) opens.
+  static const installments = '/installments';
+  static const installmentDetail = '/installments/:id';
+  static String installmentOf(String id) => '/installments/$id';
   static const sellerEarnings = '/seller/earnings';
 
   /// «إعدادات الدفع» — where her withdrawals are sent: Sham Cash or Visa.

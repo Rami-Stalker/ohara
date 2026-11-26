@@ -69,6 +69,8 @@ import 'package:ohara/features/experience/presentation/screens/experience_surfac
 import 'package:ohara/features/home/presentation/screens/categories_screen.dart';
 import 'package:ohara/features/home/presentation/screens/category_screen.dart';
 import 'package:ohara/features/home/presentation/screens/home_screen.dart';
+import 'package:ohara/features/installments/presentation/screens/installment_plan_screen.dart';
+import 'package:ohara/features/installments/presentation/screens/installments_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/invoice_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/order_invoices_screen.dart';
 import 'package:ohara/features/market/presentation/screens/bundle_screen.dart';
@@ -926,6 +928,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.wallet,
         name: RouteNames.wallet,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.installments,
+        name: RouteNames.installments,
+        builder: (context, state) => const InstallmentsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.installmentDetail,
+        name: RouteNames.installmentDetail,
+        builder: (context, state) => InstallmentPlanScreen(
+          planId: state.pathParameters['id'] ?? '',
+        ),
       ),
       GoRoute(
         path: RoutePaths.sellerEarnings,

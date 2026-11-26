@@ -116,6 +116,7 @@ environment switch is on (all such switches default off).
 | `ProductIndexerService.scheduled` | hourly | `VISUAL_SEARCH_INDEXER_ENABLED` | Embeds catalogue photographs. CPU-heavy — see §Growth. |
 | `SalonsScheduler.remindUpcoming` | every 10 min | — | Reminds a woman of her appointment `SALONS_REMINDER_LEAD_MINUTES` (12h) ahead. Claims its work by setting `reminder_sent_at` first, so two overlapping passes cannot both send. |
 | `OccasionsScheduler.remindUpcoming` | :07 hourly | — | «مناسباتي» countdown at 7, 3 and 1 days before, 10:00–21:00 Damascus only. Claims each mark through `last_reminder_stage` before sending, so overlapping passes ring once. See [OCCASIONS.md](OCCASIONS.md). |
+| `InstallmentsScheduler.sweep` | :23 hourly | — | «قسّطيها»: reminders 2 days before, on the day, 3 and 7 days late; a plan 14 days late defaults; plans whose order was cancelled before the down payment are closed. Each mark is claimed through `last_reminder_day` before sending. See [INSTALLMENTS.md](INSTALLMENTS.md). |
 | `SalonsScheduler.closeStale` | every 30 min | — | Auto-completes confirmed appointments 24h past their end and cancels pending ones nobody confirmed. Auto-completion is what eventually makes `can_review` true — without it a review would depend on the owner pressing a button. |
 
 **Merge considered:** the five analytics nightlies form one pipeline ordered by

@@ -30,6 +30,7 @@ import { DropsService } from '../market/drops/drops.service';
 import { DeliveryService } from '../delivery/delivery.service';
 import { fulfilmentModeFor } from '../delivery/fulfilment-routing';
 import { ShipmentsService } from '../delivery/shipments.service';
+import { InstallmentsService } from '../installments/installments.service';
 import { PaymentsService } from '../payments/payments.service';
 import { CouponsService } from '../rewards/coupons.service';
 import { ScopedLine, eligibleBySeller } from '../rewards/coupon-scope';
@@ -96,6 +97,7 @@ export class CheckoutService {
     private readonly codTrust: CodTrustService,
     private readonly drops: DropsService,
     private readonly reservations: InventoryReservationService,
+    private readonly installments: InstallmentsService,
   ) {}
 
   /**
@@ -254,8 +256,21 @@ export class CheckoutService {
     // she cannot afford is refused before it takes stock off the shelf, burns
     // her coupon and empties her cart — the debit itself still re-checks
     // under the wallet's row lock, so this is a courtesy, not the guard.
+    // «قسّطيها»: the plan is re-derived from her record and this total, and
+    // what she pays now on the chosen rail is the down payment alone. The
+    // rest is advanced when that payment clears (see `confirm`).
+    const installmentQuote = dto.installment_count
+      ? await this.installments.prepareForCheckout({
+          userId,
+          total: grandTotal,
+          count: dto.installment_count,
+          method: dto.payment_method,
+        })
+      : null;
+    const payNow = installmentQuote?.downPayment ?? grandTotal;
+
     if (dto.payment_method === PaymentMethodType.PLATFORM_WALLET) {
-      await this.assertWalletCovers(userId, grandTotal);
+      await this.assertWalletCovers(userId, payNow);
     }
 
     // 5. Cash going out on the road is assessed before anything is written.
@@ -494,6 +509,14 @@ export class CheckoutService {
         );
       }
 
+      if (installmentQuote && userId) {
+        await this.installments.createPlan(tx, {
+          orderId: created.id,
+          userId,
+          quote: installmentQuote,
+        });
+      }
+
       if (options.clearCart) {
         // Whichever basket she was actually shopping from. Emptying
         // `cart_items` for a guest cleared nothing, which would have left her
@@ -515,7 +538,7 @@ export class CheckoutService {
       await this.payments.initiateForOrder(
         order.id,
         order.number,
-        grandTotal,
+        payNow,
         dto.payment_method,
         userId,
       );
@@ -725,6 +748,11 @@ export class CheckoutService {
       // back on the shelf underneath her. Only a cancellation can, and that
       // goes through `restock`.
       await this.reservations.commit(tx, orderId);
+
+      // An instalment order's down payment has just cleared: the platform
+      // advances the rest now, in this transaction, so the order settles as
+      // fully prepaid and no seller ever waits on an instalment.
+      await this.installments.activate(tx, orderId);
 
       await this.openShipments(tx, orderId);
     };

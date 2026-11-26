@@ -48,6 +48,13 @@ export const CHART_OF_ACCOUNTS: Readonly<
     perOwner: false,
     label: 'Payment gateway receivable',
   },
+  [LedgerAccountCode.CUSTOMER_INSTALLMENT_RECEIVABLE]: {
+    kind: LedgerAccountKind.ASSET,
+    // One per customer: an unpaid instalment has a name against it.
+    perOwner: true,
+    ownerType: 'USER',
+    label: 'Customer instalment receivable',
+  },
 
   // ── Liabilities ───────────────────────────────────────────────────────
   [LedgerAccountCode.SELLER_ESCROW]: {

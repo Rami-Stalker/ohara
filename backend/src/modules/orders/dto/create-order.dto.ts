@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsIn,
   IsEnum,
   IsLatitude,
   IsLongitude,
@@ -127,6 +128,16 @@ export class CreateOrderDto {
 
   @IsEnum(PaymentMethodType)
   payment_method!: PaymentMethodType;
+
+  /**
+   * «قسّطيها» — split the order into a down payment, paid now on
+   * `payment_method`, and this many monthly instalments. Absent for an order
+   * paid in full. Eligibility and the split are decided on the server; see
+   * `InstallmentsService.prepareForCheckout`.
+   */
+  @IsOptional()
+  @IsIn([2, 3, 4])
+  installment_count?: number;
 
   /** Q49 P1 — the customer may be charged in SYP or USD. */
   @IsOptional()

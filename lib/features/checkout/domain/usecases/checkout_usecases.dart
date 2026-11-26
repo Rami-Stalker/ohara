@@ -47,6 +47,7 @@ class PlaceOrderUseCase {
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   }) =>
       _repo.placeOrder(
         idempotencyKey: idempotencyKey,
@@ -59,6 +60,7 @@ class PlaceOrderUseCase {
         notes: notes,
         privacyMask: privacyMask,
         gift: gift,
+        installmentCount: installmentCount,
       );
 }
 

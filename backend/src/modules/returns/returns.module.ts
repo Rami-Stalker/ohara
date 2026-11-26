@@ -1,3 +1,4 @@
+import { InstallmentsModule } from '../installments/installments.module';
 import { Module } from '@nestjs/common';
 
 import { PrismaModule } from '../../prisma/prisma.module';
@@ -23,6 +24,7 @@ import { ReturnsService } from './returns.service';
   imports: [
     PrismaModule,
     LedgerModule,
+    InstallmentsModule,
     CommissionsModule,
     FinanceModule,
     OrderWorkflowModule,

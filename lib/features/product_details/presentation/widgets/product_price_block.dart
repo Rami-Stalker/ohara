@@ -4,6 +4,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/shared/entities/product.dart';
 import 'package:ohara/core/shared/entities/seller_offer.dart';
+import 'package:ohara/features/installments/presentation/widgets/installment_choice_card.dart';
 
 /// What this piece costs, from the seller currently selected.
 ///
@@ -67,6 +68,12 @@ class ProductPriceBlock extends StatelessWidget {
               if (discount > 0) DsDiscountBadge(percentOff: discount),
             ],
           ),
+          // «أو قسّطيها» — only ever shown to a woman who would qualify, so
+          // the line is a promise checkout keeps.
+          if (offer != null) ...[
+            DsGaps.vXs,
+            InstallmentTeaser(price: offer!.price),
+          ],
           if (product.hasPriceRange) ...[
             DsGaps.vXs,
             Text(

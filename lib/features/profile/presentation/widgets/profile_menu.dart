@@ -55,6 +55,14 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.paymentMethods,
               onTap: () => context.push(RoutePaths.paymentMethods),
             ),
+            // «أقساطي» beside how she pays: the instalments are money she
+            // still owes, and the page with the pay button must be one tap
+            // from her profile, not only from a reminder.
+            _MenuRow(
+              icon: Icons.calendar_month_outlined,
+              label: context.l10n.installmentsTitle,
+              onTap: () => context.push(RoutePaths.installments),
+            ),
             _MenuRow(
               icon: Icons.reviews_outlined,
               label: context.l10n.reviewsAndRatings,

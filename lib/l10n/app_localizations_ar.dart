@@ -17732,4 +17732,184 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
+
+  @override
+  String get installmentsPayInFull => 'ادفعي المبلغ كامل';
+
+  @override
+  String get installmentsSplit => 'قسّطيها';
+
+  @override
+  String get installmentsSplitSubtitle =>
+      'دفعة أولى اليوم والباقي على أشهر — بلا فوائد ولا رسوم';
+
+  @override
+  String installmentsCountOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قسط',
+      few: '$count أقساط',
+      two: 'قسطين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String installmentsDownPaymentToday(String amount) {
+    return 'الدفعة الأولى اليوم: $amount';
+  }
+
+  @override
+  String installmentsMonthly(String amount) {
+    return '$amount شهرياً';
+  }
+
+  @override
+  String get installmentsShipsAfterDown =>
+      'يُشحن الطلب بعد وصول الدفعة الأولى، وبتوصلكِ تذكيرات قبل كل قسط.';
+
+  @override
+  String get installmentsNeedsPrepaid =>
+      'الدفعة الأولى بتندفع من المحفظة أو بحوالة — مو عند الاستلام.';
+
+  @override
+  String get installmentsPayNow => 'تدفعين الآن';
+
+  @override
+  String get installmentsLater => 'على أقساط';
+
+  @override
+  String installmentsTeaser(String amount) {
+    return 'أو قسّطيها: $amount شهرياً بلا فوائد';
+  }
+
+  @override
+  String get installmentsTitle => 'أقساطي';
+
+  @override
+  String get installmentsEmptyTitle => 'ما عندكِ أقساط';
+
+  @override
+  String get installmentsEmptyBody =>
+      'لما تقسّطي طلب، بتلاقي هون مواعيد الأقساط وبتدفعيها بضغطة.';
+
+  @override
+  String get installmentsLoadError => 'ما قدرنا نجيب الأقساط';
+
+  @override
+  String installmentsOrder(String number) {
+    return 'الطلب $number';
+  }
+
+  @override
+  String get installmentsOutstanding => 'المتبقي';
+
+  @override
+  String get installmentsPaidSoFar => 'المدفوع';
+
+  @override
+  String get installmentsOrderTotal => 'قيمة الطلب';
+
+  @override
+  String installmentsNextDue(String date) {
+    return 'القسط الجاي: $date';
+  }
+
+  @override
+  String installmentsProgress(int paid, int count) {
+    return '$paid من $count';
+  }
+
+  @override
+  String get installmentsHasOverdue => 'عندكِ قسط متأخر';
+
+  @override
+  String get installmentStatusDue => 'مستحق';
+
+  @override
+  String get installmentStatusOverdue => 'متأخر';
+
+  @override
+  String get installmentStatusSubmitted => 'قيد المراجعة';
+
+  @override
+  String get installmentStatusPaid => 'مدفوع';
+
+  @override
+  String get installmentStatusWaived => 'أُلغي';
+
+  @override
+  String installmentNumber(int number) {
+    return 'القسط $number';
+  }
+
+  @override
+  String get installmentDownPayment => 'الدفعة الأولى';
+
+  @override
+  String installmentDueOn(String date) {
+    return 'يستحق $date';
+  }
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'دُفع $date';
+  }
+
+  @override
+  String get installmentPay => 'ادفعي القسط';
+
+  @override
+  String installmentPayTitle(int number) {
+    return 'دفع القسط $number';
+  }
+
+  @override
+  String get installmentPayFromWallet => 'من المحفظة';
+
+  @override
+  String get installmentPayByTransfer => 'حوالة بنكية';
+
+  @override
+  String get installmentPayByHawala => 'حوالة مالية';
+
+  @override
+  String get installmentReferenceHint => 'رقم الإيصال';
+
+  @override
+  String get installmentReferenceNeeded => 'اكتبي رقم إيصال الحوالة';
+
+  @override
+  String get installmentPaidSnack => 'تم دفع القسط 💳';
+
+  @override
+  String get installmentSubmittedSnack => 'وصلنا رقم الحوالة، رح نأكدها قريباً';
+
+  @override
+  String installmentRejected(String reason) {
+    return 'ما قدرنا نطابق الحوالة: $reason';
+  }
+
+  @override
+  String get installmentPlanAwaiting => 'بانتظار الدفعة الأولى';
+
+  @override
+  String get installmentPlanActive => 'جارية';
+
+  @override
+  String get installmentPlanCompleted => 'مكتملة';
+
+  @override
+  String get installmentPlanDefaulted => 'متوقفة';
+
+  @override
+  String get installmentPlanCancelled => 'ملغاة';
+
+  @override
+  String get installmentsViewOrder => 'عرض الطلب';
+
+  @override
+  String get installmentsSignInToSplit =>
+      'سجّلي الدخول حتى تقدري تقسّطي طلبكِ.';
 }

@@ -19,6 +19,8 @@ import 'package:ohara/features/checkout/presentation/providers/checkout_controll
 import 'package:ohara/features/checkout/presentation/providers/checkout_providers.dart';
 import 'package:ohara/features/checkout/presentation/providers/saved_addresses_provider.dart';
 import 'package:ohara/features/checkout/presentation/widgets/cod_confirmation_sheet.dart';
+import 'package:ohara/features/installments/domain/entities/installment.dart';
+import 'package:ohara/features/installments/presentation/widgets/installment_choice_card.dart';
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
 import 'package:ohara/features/settings/domain/entities/address_entity.dart';
 import 'package:ohara/features/settings/presentation/widgets/push_ask_sheet.dart';
@@ -52,6 +54,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _isRural = false;
   bool _saveAddress = true;
   String? _paymentMethod;
+
+  /// «قسّطيها» — the split she picked, or null to pay in full. Only the
+  /// count is sent; the server re-derives the split from the final total.
+  InstallmentOption? _installment;
 
   /// Q44 — whether the boutique sees her full name.
   bool _privacyMask = false;
@@ -296,10 +302,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       );
       return;
     }
-    final total = _payableTotal(
-      ref.read(cartNotifierProvider).cart.summary.subtotal,
-      state,
-    );
+    if (_installment != null && (chosen?.isCashAtDoor ?? false)) {
+      DsSnackbar.show(
+        context,
+        message: l10n.installmentsNeedsPrepaid,
+        type: DsSnackbarType.error,
+      );
+      return;
+    }
+    // With instalments, what she pays now is the down payment alone.
+    final total =
+        _installment?.downPayment ??
+        _payableTotal(
+          ref.read(cartNotifierProvider).cart.summary.subtotal,
+          state,
+        );
     if (chosen != null && !chosen.canCover(total)) {
       DsSnackbar.show(
         context,
@@ -331,6 +348,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
           saveAddress: _selectedAddressId == null && _saveAddress,
           paymentMethod: _paymentMethod!,
+          installmentCount: _installment?.count,
           privacyMask: _privacyMask,
           gift: _isGift
               ? OrderGift(
@@ -563,19 +581,37 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             DsGaps.vSm,
                           ],
                           for (final method in state.paymentMethods.where(
-                            (m) => !(_isGift && m.isCashAtDoor),
+                            (m) =>
+                                !((_isGift || _installment != null) &&
+                                    m.isCashAtDoor),
                           ))
                             _PaymentTile(
                               option: method,
                               selected: _paymentMethod == method.method,
-                              total: _payableTotal(
-                                cart.summary.subtotal,
-                                state,
-                              ),
+                              total:
+                                  _installment?.downPayment ??
+                                  _payableTotal(cart.summary.subtotal, state),
                               onTap: () => setState(
                                 () => _paymentMethod = method.method,
                               ),
                             ),
+                          DsGaps.vSm,
+                          InstallmentChoiceCard(
+                            total: _payableTotal(cart.summary.subtotal, state),
+                            selectedCount: _installment?.count,
+                            onChanged: (option) => setState(() {
+                              _installment = option;
+                              // A down payment is paid before shipping, so a
+                              // cash choice made before is let go.
+                              final chosen = state.paymentMethods
+                                  .where((m) => m.method == _paymentMethod)
+                                  .firstOrNull;
+                              if (option != null &&
+                                  (chosen?.isCashAtDoor ?? false)) {
+                                _paymentMethod = null;
+                              }
+                            }),
+                          ),
                         ],
                       ),
                     ),
@@ -626,6 +662,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     _appliedDiscount,
                                     minus: true,
                                   ),
+                                if (_installment != null) ...[
+                                  _summaryRow(
+                                    context,
+                                    l10n.installmentsPayNow,
+                                    _installment!.downPayment,
+                                  ),
+                                  _summaryRow(
+                                    context,
+                                    l10n.installmentsLater,
+                                    _installment!.financed,
+                                  ),
+                                ],
                                 DsGaps.vSm,
                                 const DashedRule(),
                                 DsGaps.vSm,

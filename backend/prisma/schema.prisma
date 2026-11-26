@@ -1131,6 +1131,7 @@ model User {
   attributedPromotions      CommerceContentAttribution[]     @relation("CommerceAttributionActors")
   orders                    Order[]
   codRiskAssessments        CodRiskAssessment[]
+  installmentPlans          InstallmentPlan[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -3613,6 +3614,7 @@ model Order {
 
   sellerOrders      SellerOrder[]
   payment           Payment?
+  installmentPlan   InstallmentPlan?
   codRiskAssessment CodRiskAssessment?
   events            OrderEvent[]
   analyticsEvents   AnalyticsEvent[]
@@ -6528,6 +6530,9 @@ enum LedgerAccountCode {
   COURIER_CASH_IN_TRANSIT
   /// Captured by an e-payment provider, not yet in our account (Q140).
   GATEWAY_RECEIVABLE
+  /// «قسّطيها» — what a customer still owes on an instalment plan. One per
+  /// customer, so an overdue balance is attributable to a person.
+  CUSTOMER_INSTALLMENT_RECEIVABLE
 
   /// Earned by a seller but still inside the return window (Q24).
   SELLER_ESCROW
@@ -6598,6 +6603,10 @@ enum JournalEntryType {
   DISPUTE_RELEASED
   FX_REVALUATION
   MANUAL_ADJUSTMENT
+  /// The platform advances the unpaid part of an instalment order.
+  INSTALLMENT_FINANCED
+  /// One instalment of that advance came back.
+  INSTALLMENT_COLLECTED
   REVERSAL
 }
 
@@ -11583,3 +11592,100 @@ model SellerDeliverySettings {
 
   @@map("seller_delivery_settings")
 }
+
+// ══════════════════════════ «قسّطيها» — instalments ══════════════════════════
+//
+// A down payment at checkout, the rest in equal instalments. The platform
+// carries the unpaid part: the seller is settled exactly as for any prepaid
+// order, and what the customer still owes sits in her
+// CUSTOMER_INSTALLMENT_RECEIVABLE account until she pays it. Nothing ships
+// before the down payment clears — that is the "conditional delivery".
+// No interest and no fees, ever; the plan total is the order total.
+
+enum InstallmentPlanStatus {
+  /// Order placed, down payment not yet captured.
+  AWAITING_DOWN_PAYMENT
+  /// Down payment captured, the advance booked, instalments running.
+  ACTIVE
+  /// Every instalment paid.
+  COMPLETED
+  /// An instalment went unpaid past the grace period.
+  DEFAULTED
+  /// The order never went ahead (expired, cancelled) or was unwound in full.
+  CANCELLED
+}
+
+enum InstallmentStatus {
+  /// Not yet paid; may or may not be due.
+  DUE
+  /// She sent a transfer reference; finance has not matched it yet.
+  SUBMITTED
+  PAID
+  /// Cleared by a cancellation or return rather than by a payment.
+  WAIVED
+}
+
+model InstallmentPlan {
+  id      String @id @default(uuid()) @db.Uuid
+  orderId String @unique @map("order_id") @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId  String @map("user_id") @db.Uuid
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status   InstallmentPlanStatus @default(AWAITING_DOWN_PAYMENT)
+  currency Currency
+
+  /// The order's grand total — the plan never adds to it.
+  totalAmount       Decimal @map("total_amount") @db.Decimal(18, 4)
+  downPaymentAmount Decimal @map("down_payment_amount") @db.Decimal(18, 4)
+  /// totalAmount − downPaymentAmount: what the platform advances.
+  financedAmount    Decimal @map("financed_amount") @db.Decimal(18, 4)
+  /// Instalments after the down payment.
+  installmentCount  Int     @map("installment_count")
+  intervalDays      Int     @map("interval_days")
+
+  activatedAt DateTime? @map("activated_at")
+  completedAt DateTime? @map("completed_at")
+  defaultedAt DateTime? @map("defaulted_at")
+  cancelledAt DateTime? @map("cancelled_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  installments Installment[]
+
+  @@index([userId, status])
+  @@index([status])
+  @@map("installment_plans")
+}
+
+model Installment {
+  id     String          @id @default(uuid()) @db.Uuid
+  planId String          @map("plan_id") @db.Uuid
+  plan   InstallmentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  /// 1-based; the down payment is not an instalment, it is the order payment.
+  sequence Int
+  amount   Decimal           @db.Decimal(18, 4)
+  /// Null until the plan is activated — the clock starts at confirmation.
+  dueAt    DateTime?         @map("due_at")
+  status   InstallmentStatus @default(DUE)
+
+  /// Set when she pays by transfer: the rail and the reference she sent.
+  method          PaymentMethodType?
+  reference       String?
+  submittedAt     DateTime?          @map("submitted_at")
+  rejectionReason String?            @map("rejection_reason")
+  paidAt          DateTime?          @map("paid_at")
+  reviewedById    String?            @map("reviewed_by_id") @db.Uuid
+  /// The last reminder sent, as days relative to due (−2, 0, +3 …).
+  lastReminderDay Int?               @map("last_reminder_day")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([planId, sequence])
+  @@unique([method, reference])
+  @@index([status, dueAt])
+  @@map("installments")
+}
+

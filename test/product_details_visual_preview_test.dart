@@ -20,6 +20,8 @@ import 'package:ohara/core/shared/entities/product_variant.dart';
 import 'package:ohara/core/shared/entities/seller_offer.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
+import 'package:ohara/features/installments/domain/entities/installment.dart';
+import 'package:ohara/features/installments/presentation/providers/installments_providers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_detail_body.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
@@ -80,7 +82,31 @@ class _PreviewState extends State<_Preview> {
   Widget build(BuildContext context) {
     // The headline reads her bookmark from the shared engagement store, so
     // the page body needs the app's provider scope, as it has in the app.
-    return ProviderScope(child: _app(context));
+    //
+    // «أو قسّطيها» asks the server; the preview answers for it, as a woman
+    // who qualifies would be answered.
+    return ProviderScope(
+      overrides: [
+        installmentQuoteProvider.overrideWith(
+          (ref, total) async => InstallmentQuote(
+            eligible: true,
+            options: [
+              InstallmentOption(
+                count: 3,
+                intervalDays: 30,
+                total: total,
+                downPayment: total,
+                financed: total,
+                installments: const [
+                  Money(raw: '150000', currency: Currency.syp),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: _app(context),
+    );
   }
 
   Widget _app(BuildContext context) {

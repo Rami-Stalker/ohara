@@ -42,6 +42,7 @@ class CheckoutRepositoryImpl
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   }) =>
       // `addressId` and `saveAddress` are forwarded, not swallowed. They used
       // to stop here: the parameters were accepted and then simply left out of
@@ -60,6 +61,7 @@ class CheckoutRepositoryImpl
             notes: notes,
             privacyMask: privacyMask,
             gift: gift,
+            installmentCount: installmentCount,
           ));
 
   @override
