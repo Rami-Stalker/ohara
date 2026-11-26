@@ -239,6 +239,23 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Saved searches «بحث محفوظ»
+
+A saved search is the search endpoint's own parameters (`q` plus `category`,
+`min_price`, `max_price`, `rating`), so opening one replays it exactly. A
+daily digest — at most one per search per 20 hours, MARKETING category so it
+respects quiet hours — counts what was listed or relisted since the last one,
+asked through `SearchService.newMatchesSince`, the search screen's own
+matching and early-access gate.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/saved-searches` | With `new_count` since she last opened each |
+| POST | `/saved-searches` | `{ q?, filters?, name?, notify? }` — words or filters required; the same search is not saved twice; max 20 |
+| PATCH | `/saved-searches/:id` | `{ name?, notify? }` |
+| POST | `/saved-searches/:id/opened` | Resets the badge |
+| DELETE | `/saved-searches/:id` | |
+
 ## Price history and alerts
 
 «سجل السعر»: one row per product per Damascus day with the lowest and highest

@@ -113,6 +113,8 @@ abstract final class RouteNames {
   static const installments = 'installments';
   static const closeFriends = 'close-friends';
   static const priceAlerts = 'price-alerts';
+  static const savedSearches = 'saved-searches';
+  static const savedSearchDetail = 'saved-search-detail';
   static const installmentDetail = 'installment-detail';
   static const sellerEarnings = 'seller-earnings';
   static const sellerPayoutSettings = 'seller-payout-settings';

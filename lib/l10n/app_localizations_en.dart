@@ -18015,4 +18015,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get priceAlertsEmptyBody =>
       'On any product, tap «Alert me if the price drops».';
+
+  @override
+  String get savedSearchesTitle => 'Saved searches';
+
+  @override
+  String get savedSearchesEmptyTitle => 'No saved searches';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'Search for something and tap «Save search» — we\'ll tell you when new pieces match.';
+
+  @override
+  String get savedSearchSave => 'Save search';
+
+  @override
+  String get savedSearchSaved => 'Search saved — we\'ll tell you what\'s new';
+
+  @override
+  String get savedSearchFailed => 'That didn\'t work — try again';
+
+  @override
+  String savedSearchNew(int count) {
+    return '$count new';
+  }
+
+  @override
+  String get savedSearchMute => 'Mute alerts';
+
+  @override
+  String get savedSearchUnmute => 'Turn on alerts';
+
+  @override
+  String get savedSearchRemove => 'Delete search';
+
+  @override
+  String get savedSearchUnnamed => 'Filtered search';
+
+  @override
+  String savedSearchPrice(String min, String max) {
+    return 'Price $min–$max';
+  }
+
+  @override
+  String savedSearchRating(int stars) {
+    return '$stars★ and up';
+  }
 }

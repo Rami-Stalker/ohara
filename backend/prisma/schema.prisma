@@ -1138,6 +1138,7 @@ model User {
   storyStickerResponses     StoryStickerResponse[]
   installmentPlans          InstallmentPlan[]
   priceAlerts               PriceAlert[]
+  savedSearches             SavedSearch[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -11830,4 +11831,32 @@ model PriceAlert {
   @@unique([userId, productId])
   @@index([productId, triggeredAt])
   @@map("price_alerts")
+}
+
+// ══════════════════════════ «بحث محفوظ» — saved searches ═════════════════════
+//
+// The search endpoint's own parameters, so opening one replays exactly what
+// she saved and the daily digest asks SearchService the search screen's own
+// question.
+
+model SavedSearch {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String?
+  /// The words she typed; empty for a filters-only search.
+  query          String   @default("")
+  /// `{ category?, min_price?, max_price?, rating? }`.
+  filters        Json     @default("{}")
+  notify         Boolean  @default(true)
+  /// Since when the digest counts new matches.
+  lastNotifiedAt DateTime @default(now()) @map("last_notified_at")
+  /// Since when the badge counts new matches.
+  lastOpenedAt   DateTime @default(now()) @map("last_opened_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([notify, lastNotifiedAt])
+  @@map("saved_searches")
 }

@@ -30612,6 +30612,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On any product, tap «Alert me if the price drops».'**
   String get priceAlertsEmptyBody;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get savedSearchesTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No saved searches'**
+  String get savedSearchesEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'Search for something and tap «Save search» — we\'ll tell you when new pieces match.'**
+  String get savedSearchesEmptyBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save search'**
+  String get savedSearchSave;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved — we\'ll tell you what\'s new'**
+  String get savedSearchSaved;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get savedSearchFailed;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String savedSearchNew(int count);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Mute alerts'**
+  String get savedSearchMute;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alerts'**
+  String get savedSearchUnmute;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete search'**
+  String get savedSearchRemove;
+
+  /// Name when no words
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered search'**
+  String get savedSearchUnnamed;
+
+  /// Filter summary
+  ///
+  /// In en, this message translates to:
+  /// **'Price {min}–{max}'**
+  String savedSearchPrice(String min, String max);
+
+  /// Filter summary
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}★ and up'**
+  String savedSearchRating(int stars);
 }
 
 class _AppLocalizationsDelegate

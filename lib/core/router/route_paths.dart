@@ -289,6 +289,11 @@ abstract final class RoutePaths {
 
   /// «أقساطي» — her instalment plans. The detail path is what an instalment
   /// reminder's deep link (`reem://installments/<id>`) opens.
+  /// «عمليات البحث المحفوظة». The detail path is what a digest opens; it
+  /// replays that search.
+  static const savedSearches = '/saved-searches';
+  static const savedSearchDetail = '/saved-searches/:id';
+
   /// «تنبيهات الأسعار» — every price she is waiting for.
   static const priceAlerts = '/price-alerts';
 

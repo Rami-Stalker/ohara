@@ -18,6 +18,6 @@ import { SynonymsAdminService } from './synonyms.admin.service';
     SynonymsService,
     SynonymsAdminService,
   ],
-  exports: [ProductMatcher, SynonymsService],
+  exports: [ProductMatcher, SynonymsService, SearchService],
 })
 export class SearchModule {}

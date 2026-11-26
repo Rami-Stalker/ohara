@@ -5354,5 +5354,18 @@
   "priceAlertReached": "وصل السعر",
   "priceAlertsTitle": "تنبيهات الأسعار",
   "priceAlertsEmptyTitle": "ما عندكِ تنبيهات",
-  "priceAlertsEmptyBody": "من صفحة أي قطعة اضغطي «نبّهيني إذا نزل السعر»."
+  "priceAlertsEmptyBody": "من صفحة أي قطعة اضغطي «نبّهيني إذا نزل السعر».",
+  "savedSearchesTitle": "عمليات البحث المحفوظة",
+  "savedSearchesEmptyTitle": "ما في بحث محفوظ",
+  "savedSearchesEmptyBody": "ابحثي عن شي، واضغطي «احفظي البحث» — رح نخبركِ لما تنزل قطع جديدة بتطابقه.",
+  "savedSearchSave": "احفظي البحث",
+  "savedSearchSaved": "انحفظ البحث — رح نخبركِ بالجديد",
+  "savedSearchFailed": "ما زبط، جرّبي مرة تانية",
+  "savedSearchNew": "{count} جديد",
+  "savedSearchMute": "أوقفي التنبيهات",
+  "savedSearchUnmute": "فعّلي التنبيهات",
+  "savedSearchRemove": "احذفي البحث",
+  "savedSearchUnnamed": "بحث بالفلاتر",
+  "savedSearchPrice": "السعر {min}–{max}",
+  "savedSearchRating": "{stars}★ وأكثر"
 }

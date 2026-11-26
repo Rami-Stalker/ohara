@@ -18229,4 +18229,50 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get priceAlertsEmptyBody =>
       'من صفحة أي قطعة اضغطي «نبّهيني إذا نزل السعر».';
+
+  @override
+  String get savedSearchesTitle => 'عمليات البحث المحفوظة';
+
+  @override
+  String get savedSearchesEmptyTitle => 'ما في بحث محفوظ';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'ابحثي عن شي، واضغطي «احفظي البحث» — رح نخبركِ لما تنزل قطع جديدة بتطابقه.';
+
+  @override
+  String get savedSearchSave => 'احفظي البحث';
+
+  @override
+  String get savedSearchSaved => 'انحفظ البحث — رح نخبركِ بالجديد';
+
+  @override
+  String get savedSearchFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String savedSearchNew(int count) {
+    return '$count جديد';
+  }
+
+  @override
+  String get savedSearchMute => 'أوقفي التنبيهات';
+
+  @override
+  String get savedSearchUnmute => 'فعّلي التنبيهات';
+
+  @override
+  String get savedSearchRemove => 'احذفي البحث';
+
+  @override
+  String get savedSearchUnnamed => 'بحث بالفلاتر';
+
+  @override
+  String savedSearchPrice(String min, String max) {
+    return 'السعر $min–$max';
+  }
+
+  @override
+  String savedSearchRating(int stars) {
+    return '$stars★ وأكثر';
+  }
 }

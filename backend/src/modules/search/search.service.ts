@@ -484,6 +484,48 @@ export class SearchService {
    * play. Conflating them would empty the shop for anyone who cleared the
    * search box.
    */
+  /**
+   * «بحث محفوظ» — the products that would match this search and appeared
+   * since `since`: listed then, or given a new live offer then. The same
+   * phrase matching, filters and visibility gate as the search screen, so a
+   * notification never names a piece the search would not show her.
+   */
+  async newMatchesSince(
+    dto: ProductSearchDto,
+    since: Date,
+    viewerId: string,
+    take = 3,
+  ): Promise<{ total: number; titles: string[] }> {
+    const matches = await this.matcher.match(dto.q);
+    if (matches !== null && matches.length === 0) return { total: 0, titles: [] };
+    const gate = await this.visibility.catalogFilter(viewerId);
+    const categoryIds = dto.category
+      ? await categorySubtreeIds(this.prisma, dto.category.toLowerCase())
+      : undefined;
+    const where: Prisma.ProductWhereInput = {
+      AND: [
+        this.buildProductWhere(dto, matches?.map((m) => m.id), categoryIds),
+        ...(Object.keys(gate).length ? [gate] : []),
+        {
+          OR: [
+            { createdAt: { gt: since } },
+            { offers: { some: { ...LIVE_OFFER_WHERE, createdAt: { gt: since } } } },
+          ],
+        },
+      ],
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.product.count({ where }),
+      this.prisma.product.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: { title: true },
+      }),
+    ]);
+    return { total, titles: rows.map((row) => row.title) };
+  }
+
   private buildProductWhere(
     dto: ProductSearchDto,
     matchedIds?: string[],

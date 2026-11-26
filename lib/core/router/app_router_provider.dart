@@ -110,6 +110,7 @@ import 'package:ohara/features/salons/presentation/screens/salon_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_services_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_workspace_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salons_screen.dart';
+import 'package:ohara/features/saved_searches/presentation/saved_searches_screen.dart';
 import 'package:ohara/features/search/presentation/screens/discover_screen.dart';
 import 'package:ohara/features/search/presentation/screens/search_screen.dart';
 import 'package:ohara/features/seller_analytics/presentation/screens/seller_analytics_screen.dart';
@@ -930,6 +931,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.wallet,
         name: RouteNames.wallet,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.savedSearches,
+        name: RouteNames.savedSearches,
+        builder: (context, state) => const SavedSearchesScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.savedSearchDetail,
+        name: RouteNames.savedSearchDetail,
+        builder: (context, state) =>
+            SavedSearchesScreen(openId: state.pathParameters['id']),
       ),
       GoRoute(
         path: RoutePaths.priceAlerts,

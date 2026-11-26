@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/design_system/patterns/product_cues.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -16,6 +15,7 @@ import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/product.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money_format.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/catalog/domain/entities/category_node.dart';
 import 'package:ohara/features/catalog/presentation/providers/categories_provider.dart';
 import 'package:ohara/features/discovery/domain/entities/product_filters.dart';
@@ -23,6 +23,7 @@ import 'package:ohara/features/discovery/presentation/providers/sponsored_provid
 import 'package:ohara/features/discovery/presentation/widgets/product_filter_bar.dart';
 import 'package:ohara/features/discovery/presentation/widgets/sponsored_strip.dart';
 import 'package:ohara/features/home/presentation/widgets/ohara_post_card.dart';
+import 'package:ohara/features/saved_searches/presentation/saved_searches_screen.dart';
 import 'package:ohara/features/search/domain/entities/search_suggestions.dart';
 import 'package:ohara/features/search/presentation/providers/search_providers.dart';
 
@@ -100,10 +101,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_seededFromRoute) {
-      final routedQuery = GoRouterState.of(context).uri.queryParameters['q'];
+      final params = GoRouterState.of(context).uri.queryParameters;
+      final routedQuery = params['q'];
       if (routedQuery != null && routedQuery.trim().isNotEmpty) {
         _controller.text = routedQuery.trim();
         _query = routedQuery.trim();
+      }
+      // A saved search replays its filters as well as its words.
+      final minPrice = int.tryParse(params['min_price'] ?? '');
+      final maxPrice = int.tryParse(params['max_price'] ?? '');
+      final rating = int.tryParse(params['rating'] ?? '');
+      if (minPrice != null || maxPrice != null || rating != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          ref.read(searchFiltersProvider.notifier).state = ProductFilters(
+            price: PriceRange(min: minPrice, max: maxPrice),
+            minRating: rating,
+          );
+        });
       }
       _seededFromRoute = true;
     }
@@ -554,6 +569,16 @@ class _ProductResults extends ConsumerWidget {
           onChanged: (next) =>
               ref.read(searchFiltersProvider.notifier).state = next,
         ),
+        // «احفظي البحث» — for a signed-in shopper with something to save.
+        if (ref.watch(authNotifierProvider.select((s) => s.isAuthenticated)) &&
+            (query.trim().isNotEmpty || filters.narrows))
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DsSpacing.md),
+              child: SaveSearchButton(query: query, filters: filters),
+            ),
+          ),
         Expanded(
           child: _ProductResultsBody(query: query, filters: filters),
         ),
