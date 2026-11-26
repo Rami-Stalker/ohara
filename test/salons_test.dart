@@ -333,4 +333,90 @@ void main() {
       expect(RoutePaths.salonWorkspace, isNot(RoutePaths.salons));
     });
   });
+
+  // Both owner endpoints replace the whole row: a field left out of the body
+  // is cleared. Publishing from the hub and pausing a service once sent only
+  // a handful of fields, and wiped the phone, the photographs and the pin.
+  group('a write that changes one thing keeps everything else', () {
+    test('publishing sends the salon back whole', () {
+      final salon = salonFromJson({
+        'id': 's-1',
+        'slug': 'lamsa',
+        'name': 'لمسة',
+        'governorate': 'دمشق',
+        'city': 'دمشق',
+        'district': 'المزة',
+        'address_line': 'شارع الجلاء',
+        'landmark': 'جنب الصيدلية',
+        'tagline': 'أظافر وشعر',
+        'about': 'من ٢٠١٥',
+        'latitude': 33.5,
+        'longitude': 36.27,
+        'phone': '0944000000',
+        'whatsapp': '0944000001',
+        'logo_url': 'https://cdn/logo.jpg',
+        'cover_url': 'https://cdn/cover.jpg',
+        'home_service': true,
+        'home_service_fee': {'amount': '15000.0000', 'currency': 'SYP'},
+        'slot_minutes': 15,
+        'cancellation_hours': 6,
+      });
+
+      final body = SalonDraft.fromSalon(salon, publish: true).toJson();
+
+      expect(body['status'], 'ACTIVE');
+      for (final key in [
+        'tagline',
+        'about',
+        'district',
+        'landmark',
+        'latitude',
+        'longitude',
+        'phone',
+        'whatsapp',
+        'logo_url',
+        'cover_url',
+      ]) {
+        expect(body[key], isNotNull, reason: '$key would be wiped');
+      }
+      expect(body['home_service'], isTrue);
+      expect(body['slot_minutes'], 15);
+      expect(body['cancellation_hours'], 6);
+    });
+
+    test('resuming a service keeps its photograph, text and offer', () {
+      final service = salonServiceFromJson({
+        'id': 'svc-1',
+        'salon_id': 's-1',
+        'name': 'مانيكير',
+        'description': 'مع طلاء جل',
+        'category': 'NAILS',
+        'price': {'amount': '50000.0000', 'currency': 'SYP'},
+        'compare_at_price': {'amount': '65000.0000', 'currency': 'SYP'},
+        'duration_minutes': 45,
+        'buffer_minutes': 10,
+        'location': 'BOTH',
+        'image_url': 'https://cdn/nails.jpg',
+        'sort_order': 3,
+        'is_active': false,
+      });
+
+      final body = ServiceDraft.fromService(service, isActive: true).toJson();
+
+      expect(body['is_active'], isTrue);
+      expect(body['description'], 'مع طلاء جل');
+      expect(body['image_url'], 'https://cdn/nails.jpg');
+      expect(body['location'], 'BOTH');
+      expect(body['buffer_minutes'], 10);
+      expect(body['compare_at_price'], 65000);
+      expect(body['sort_order'], 3);
+    });
+
+    test('the sort can be cleared back to the recommended order', () {
+      const filters = SalonFilters(sort: 'newest');
+      expect(filters.copyWith(clearSort: true).sort, isNull);
+      // Sorting is not filtering: it does not light the badge.
+      expect(filters.activeCount, 0);
+    });
+  });
 }

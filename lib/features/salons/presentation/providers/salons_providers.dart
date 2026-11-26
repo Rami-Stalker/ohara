@@ -123,8 +123,9 @@ class SalonDirectoryNotifier extends StateNotifier<SalonDirectoryState> {
 
   Future<void> applyFilters(SalonFilters filters) => load(filters: filters);
 
-  Future<void> search(String query) =>
-      load(filters: state.filters.copyWith(query: query, clearQuery: query.isEmpty));
+  Future<void> search(String query) => load(
+    filters: state.filters.copyWith(query: query, clearQuery: query.isEmpty),
+  );
 
   Future<void> clearFilters() => load(filters: const SalonFilters());
 }
@@ -134,8 +135,23 @@ final salonDirectoryProvider =
       SalonDirectoryNotifier,
       SalonDirectoryState
     >((ref) {
-      return SalonDirectoryNotifier(ref.watch(salonsDataSourceProvider))..load();
+      return SalonDirectoryNotifier(ref.watch(salonsDataSourceProvider))
+        ..load();
     });
+
+/// The home page's shelf: the directory's own first page, unfiltered.
+///
+/// Its own read rather than a window onto [salonDirectoryProvider]. The home
+/// page keeps the directory notifier alive while she browses, so sharing it
+/// meant that filtering «الصالونات» to "nails in Homs" also turned the home
+/// shelf into nails in Homs — and reopening the directory showed filters
+/// whose search box was empty.
+final homeSalonsProvider = FutureProvider.autoDispose<List<Salon>>((ref) async {
+  final page = await ref
+      .watch(salonsDataSourceProvider)
+      .salons(page: 1, limit: 8);
+  return page.items;
+});
 
 /// The filter sheet's vocabulary, with live counts — so a filter that would
 /// return nothing is not offered.
@@ -230,16 +246,12 @@ final salonOpenDaysProvider = FutureProvider.autoDispose
 
 /// «حجوزاتي», split the way she thinks about them rather than by status.
 final myAppointmentsProvider = FutureProvider.autoDispose
-    .family<PaginatedData<Appointment>, String>(
-      (ref, filter) {
-        // Rebuilt when the account changes: a booking is a fact about one
-        // woman, and the previous account's Thursday must not linger.
-        ref.watch(authNotifierProvider.select((s) => s.user?.id));
-        return ref
-            .watch(salonsDataSourceProvider)
-            .appointments(filter: filter);
-      },
-    );
+    .family<PaginatedData<Appointment>, String>((ref, filter) {
+      // Rebuilt when the account changes: a booking is a fact about one
+      // woman, and the previous account's Thursday must not linger.
+      ref.watch(authNotifierProvider.select((s) => s.user?.id));
+      return ref.watch(salonsDataSourceProvider).appointments(filter: filter);
+    });
 
 final appointmentProvider = FutureProvider.autoDispose
     .family<Appointment, String>(
@@ -261,13 +273,22 @@ class AppointmentActions {
   Future<Appointment> book(String salonId, BookingRequest request) async {
     final appointment = await _api.book(salonId, request);
     _invalidateLists();
+    // The time she just took is no longer free for anyone, her included.
+    _ref
+      ..invalidate(salonAvailabilityProvider)
+      ..invalidate(salonOpenDaysProvider);
     return appointment;
   }
 
   Future<Appointment> cancel(String id, {String? reason}) async {
     final appointment = await _api.cancel(id, reason: reason);
     _invalidateLists();
-    _ref.invalidate(appointmentProvider(id));
+    _ref
+      ..invalidate(appointmentProvider(id))
+      // Cancelling frees the slot; the salon's own queue must drop it too.
+      ..invalidate(salonQueueProvider)
+      ..invalidate(salonAvailabilityProvider)
+      ..invalidate(salonOpenDaysProvider);
     return appointment;
   }
 
@@ -278,7 +299,10 @@ class AppointmentActions {
   }) async {
     final review = await _api.review(id, rating: rating, body: body);
     _invalidateLists();
-    _ref.invalidate(appointmentProvider(id));
+    _ref
+      ..invalidate(appointmentProvider(id))
+      ..invalidate(salonReviewsProvider)
+      ..invalidate(salonProvider);
     return review;
   }
 
@@ -340,37 +364,49 @@ class SalonOwnerActions {
 
   Future<Salon> save(SalonDraft draft) async {
     final salon = await _api.saveSalon(draft);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
     return salon;
   }
 
   Future<void> saveService(String? serviceId, ServiceDraft draft) async {
     await _api.saveService(serviceId, draft);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
   }
 
   Future<void> deactivateService(String serviceId) async {
     await _api.deactivateService(serviceId);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
   }
 
   Future<void> setHours(List<SalonHours> hours) async {
     await _api.setHours(hours);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
   }
 
   Future<void> addClosure(String date, {String? reason}) async {
     await _api.addClosure(date, reason: reason);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
   }
 
   Future<void> removeClosure(String date) async {
     await _api.removeClosure(date);
-    _ref.invalidate(mySalonProvider);
+    _invalidateSalon();
   }
 
-  Future<SalonReview> replyToReview(String reviewId, String body) =>
-      _api.replyToReview(reviewId, body);
+  Future<SalonReview> replyToReview(String reviewId, String body) async {
+    final review = await _api.replyToReview(reviewId, body);
+    _ref.invalidate(salonReviewsProvider);
+    return review;
+  }
+
+  /// Her workspace *and* the public page: «معاينة كزبونة» must show the menu
+  /// she just changed, not the one cached before she changed it.
+  void _invalidateSalon() {
+    _ref
+      ..invalidate(mySalonProvider)
+      ..invalidate(salonProvider)
+      ..invalidate(homeSalonsProvider);
+  }
 }
 
 final salonOwnerActionsProvider = Provider<SalonOwnerActions>(

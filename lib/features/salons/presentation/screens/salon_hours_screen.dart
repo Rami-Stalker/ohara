@@ -7,6 +7,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_switch.dart';
 
 /// «أوقات الدوام» — the week, and the days off.
 ///
@@ -29,10 +30,39 @@ class _SalonHoursScreenState extends ConsumerState<SalonHoursScreen> {
   List<_Day>? _week;
   bool _saving = false;
 
+  /// The week as last loaded or saved, to tell whether leaving loses work.
+  String? _savedSignature;
+
+  bool get _dirty =>
+      _week != null &&
+      _savedSignature != null &&
+      _signature(_week!) != _savedSignature;
+
+  static String _signature(List<_Day> week) => week
+      .map(
+        (d) =>
+            '${d.weekday}|${d.isClosed}|${d.opensAt}|${d.closesAt}|'
+            '${d.breakStartsAt}|${d.breakEndsAt}',
+      )
+      .join(';');
+
+  /// Asked before a back gesture throws away an edited week.
+  Future<void> _confirmLeave() async {
+    final leave = await DsDialog.confirm(
+      context,
+      title: context.l10n.salonDiscardChangesTitle,
+      message: context.l10n.salonDiscardChangesBody,
+      confirmLabel: context.l10n.salonDiscard,
+      destructive: true,
+    );
+    if (leave && mounted) Navigator.of(context).pop();
+  }
+
   void _seed(Salon salon) {
     final byWeekday = {for (final day in salon.hours) day.weekday: day};
     _week = [
-      for (var weekday = 0; weekday < 7; weekday += 1)
+      // Saturday first: the week as a salon here keeps it.
+      for (final weekday in const [6, 0, 1, 2, 3, 4, 5])
         _Day.from(
           byWeekday[weekday] ??
               // A weekday the salon has never set is closed rather than
@@ -46,6 +76,7 @@ class _SalonHoursScreenState extends ConsumerState<SalonHoursScreen> {
               ),
         ),
     ];
+    _savedSignature = _signature(_week!);
   }
 
   @override
@@ -53,26 +84,37 @@ class _SalonHoursScreenState extends ConsumerState<SalonHoursScreen> {
     final c = context.dsColors;
     final async = ref.watch(mySalonProvider);
 
-    return Scaffold(
-      backgroundColor: c.background,
-      appBar: OharaAppBar(title: context.l10n.salonWorkingHours),
-      body: async.when(
-        loading: () => const Center(child: DsLoadingIndicator()),
-        error: (_, _) => DsErrorState(
-          message: context.l10n.salonHoursLoadError,
-          onRetry: () => ref.invalidate(mySalonProvider),
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_confirmLeave());
+      },
+      child: Scaffold(
+        backgroundColor: c.background,
+        appBar: OharaAppBar(
+          title: context.l10n.salonWorkingHours,
+          // `maybePop`, so the back arrow passes through the same `PopScope`
+          // as the system gesture instead of popping past it.
+          onBack: () => unawaited(Navigator.of(context).maybePop()),
         ),
-        data: (salon) {
-          if (salon == null) {
-            return DsEmptyState(
-              icon: Icons.storefront_outlined,
-              title: context.l10n.salonNoSalonYet,
-              message: context.l10n.salonOpenFirstHours,
-            );
-          }
-          if (_week == null) _seed(salon);
-          return _body(salon, _week!);
-        },
+        body: async.when(
+          loading: () => const Center(child: DsLoadingIndicator()),
+          error: (_, _) => DsErrorState(
+            message: context.l10n.salonHoursLoadError,
+            onRetry: () => ref.invalidate(mySalonProvider),
+          ),
+          data: (salon) {
+            if (salon == null) {
+              return DsEmptyState(
+                icon: Icons.storefront_outlined,
+                title: context.l10n.salonNoSalonYet,
+                message: context.l10n.salonOpenFirstHours,
+              );
+            }
+            if (_week == null) _seed(salon);
+            return _body(salon, _week!);
+          },
+        ),
       ),
     );
   }
@@ -189,7 +231,9 @@ class _SalonHoursScreenState extends ConsumerState<SalonHoursScreen> {
       }
       if (day.breakStartsAt != null &&
           day.breakEndsAt != null &&
-          _minutes(day.breakEndsAt!) <= _minutes(day.breakStartsAt!)) {
+          (_minutes(day.breakEndsAt!) <= _minutes(day.breakStartsAt!) ||
+              _minutes(day.breakStartsAt!) < _minutes(day.opensAt) ||
+              _minutes(day.breakEndsAt!) > _minutes(day.closesAt))) {
         DsSnackbar.error(
           context,
           context.l10n.salonBreakEndAfterStart(
@@ -206,6 +250,7 @@ class _SalonHoursScreenState extends ConsumerState<SalonHoursScreen> {
           .read(salonOwnerActionsProvider)
           .setHours(week.map((day) => day.toEntity()).toList(growable: false));
       if (!mounted) return;
+      setState(() => _savedSignature = _signature(week));
       DsSnackbar.success(context, context.l10n.salonHoursSaved);
     } catch (_) {
       if (!mounted) return;
@@ -334,7 +379,7 @@ class _DayCard extends StatelessWidget {
                   day.isClosed ? c.onSurfaceVariant : c.success,
                 ),
               ),
-              Switch(value: !day.isClosed, onChanged: onToggle),
+              SalonSwitch(value: !day.isClosed, onChanged: onToggle),
             ],
           ),
           if (!day.isClosed) ...[

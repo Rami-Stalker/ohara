@@ -169,11 +169,34 @@ export function serializeSalon(salon: SalonWithRelations) {
 }
 
 type AppointmentWithRelations = Appointment & {
-  salon?: Salon | null;
+  salon?: (Salon & { owner?: User | null }) | null;
   customer?: User | null;
   address?: Address | null;
   review?: SalonReview | null;
 };
+
+/**
+ * The salon as a booking needs it: the card, plus what the booking screen acts
+ * on — who to message, how much notice a cancellation needs, what a home visit
+ * costs and where to go. The bare card left the "message the salon" button
+ * with nobody to address and the late-cancel warning guessing four hours.
+ */
+function serializeAppointmentSalon(salon: Salon & { owner?: User | null }) {
+  return {
+    ...serializeSalonCard(salon),
+    owner: salon.owner ? serializePublicUser(salon.owner) : null,
+    phone: salon.phone,
+    whatsapp: salon.whatsapp,
+    address_line: salon.addressLine,
+    landmark: salon.landmark,
+    latitude: salon.latitude,
+    longitude: salon.longitude,
+    cancellation_hours: salon.cancellationHours,
+    home_service_fee: salon.homeServiceFee
+      ? Money.of(salon.homeServiceFee, salon.currency).toJSON()
+      : null,
+  };
+}
 
 export function serializeAppointment(appointment: AppointmentWithRelations) {
   return {
@@ -181,7 +204,7 @@ export function serializeAppointment(appointment: AppointmentWithRelations) {
     reference: appointment.reference,
     status: appointment.status,
     salon_id: appointment.salonId,
-    salon: appointment.salon ? serializeSalonCard(appointment.salon) : null,
+    salon: appointment.salon ? serializeAppointmentSalon(appointment.salon) : null,
     /// Present on the salon's own queue and absent from the customer's copy —
     /// she knows who she is, and her own contact details do not belong in a
     /// response she can hand to somebody else.

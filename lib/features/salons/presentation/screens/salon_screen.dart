@@ -7,9 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/authorized_media_image.dart';
+import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/services/share_links.dart';
 import 'package:ohara/core/shared/services/share_service.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/chat/domain/entities/chat_start_request.dart';
 import 'package:ohara/features/chat/presentation/widgets/message_seller_button.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
@@ -58,6 +60,11 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.dsColors;
     final reviews = ref.watch(salonReviewsProvider(salon.id));
+    // Her own salon, opened through «معاينة كزبونة». She sees exactly what a
+    // customer sees, minus the buttons the server would refuse her: a salon
+    // cannot book itself or message itself.
+    final me = ref.watch(authNotifierProvider.select((s) => s.user?.id));
+    final isMine = me != null && salon.owner?.id == me;
 
     return CustomScrollView(
       slivers: [
@@ -73,7 +80,7 @@ class _Body extends ConsumerWidget {
             children: [
               _Identity(salon: salon),
               DsGaps.vMd,
-              _Actions(salon: salon),
+              _Actions(salon: salon, isMine: isMine),
               DsGaps.vLg,
 
               if (salon.about != null && salon.about!.trim().isNotEmpty) ...[
@@ -113,9 +120,14 @@ class _Body extends ConsumerWidget {
                             ),
                             child: SalonServiceTile(
                               service: service,
-                              onBook: () => context.push(
-                                RoutePaths.salonBookingOf(salon.id, service.id),
-                              ),
+                              onBook: isMine
+                                  ? null
+                                  : () => context.push(
+                                      RoutePaths.salonBookingOf(
+                                        salon.id,
+                                        service.id,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -153,7 +165,16 @@ class _Body extends ConsumerWidget {
                               padding: const EdgeInsets.only(
                                 bottom: DsSpacing.sm,
                               ),
-                              child: _ReviewCard(review: review),
+                              child: _ReviewCard(
+                                review: review,
+                                // Her answer, under the review, where the
+                                // next customer reads both.
+                                onReply: isMine
+                                    ? () => unawaited(
+                                        _replyToReview(context, ref, review),
+                                      )
+                                    : null,
+                              ),
                             ),
                         ],
                       ),
@@ -248,6 +269,28 @@ class _Identity extends StatelessWidget {
       children: [
         Row(
           children: [
+            // The logo beside the name, when the cover above is a different
+            // photograph — otherwise it would be the same picture twice.
+            if (salon.logoUrl != null &&
+                salon.logoUrl!.isNotEmpty &&
+                salon.coverUrl != null &&
+                salon.coverUrl!.isNotEmpty) ...[
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: AuthorizedMediaImage(
+                  url: salon.logoUrl!,
+                  variantWidth: MediaVariants.thumbnail,
+                  fallback: ColoredBox(color: c.surfaceVariant),
+                ),
+              ),
+              const SizedBox(width: DsSpacing.sm),
+            ],
             Expanded(
               child: Text(
                 salon.name,
@@ -276,15 +319,18 @@ class _Identity extends StatelessWidget {
           spacing: DsSpacing.xs,
           runSpacing: DsSpacing.xxs,
           children: [
-            DsChip(label: salon.area, icon: Icons.place_outlined),
+            // Facts, not controls. A `DsChip` with no handler is the design
+            // system's "unavailable" treatment — dimmed and struck through —
+            // which made «خدمة منزلية» read as *no* home service.
+            _Fact(label: salon.area, icon: Icons.place_outlined),
             if (salon.homeService)
-              DsChip(
+              _Fact(
                 label: context.l10n.salonHomeService,
                 icon: Icons.home_outlined,
-                selected: true,
+                highlighted: true,
               ),
             if (salon.servicesCount > 0)
-              DsChip(
+              _Fact(
                 label: context.l10n.salonServicesCount(salon.servicesCount),
                 icon: Icons.spa_outlined,
               ),
@@ -295,11 +341,59 @@ class _Identity extends StatelessWidget {
   }
 }
 
+/// One fact about the salon, as a quiet pill. Not tappable, and not drawn as
+/// though it were.
+class _Fact extends StatelessWidget {
+  const _Fact({
+    required this.label,
+    required this.icon,
+    this.highlighted = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dsColors;
+    final fg = highlighted ? c.primary : c.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsSpacing.sm,
+        vertical: DsSpacing.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: highlighted
+            ? c.primary.withValues(alpha: 0.10)
+            : c.surfaceVariant,
+        borderRadius: DsRadius.borderFull,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: fg),
+          DsGaps.hXxs,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.dsText.caption.semibold.tint(fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// What she can do from here, in the order she is likely to want it.
 class _Actions extends StatelessWidget {
-  const _Actions({required this.salon});
+  const _Actions({required this.salon, required this.isMine});
 
   final Salon salon;
+  final bool isMine;
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +402,7 @@ class _Actions extends StatelessWidget {
         // A salon has no inbox of its own: a question about an appointment
         // goes to the woman who runs it, through `MessageSellerButton` and the
         // chat that already exists. No second messaging system.
-        if (salon.owner != null)
+        if (salon.owner != null && !isMine)
           Expanded(
             child: MessageSellerButton(
               label: context.l10n.salonMessageSalon,
@@ -316,13 +410,28 @@ class _Actions extends StatelessWidget {
               request: ChatStartRequest.peer(peerId: salon.owner!.id),
             ),
           ),
+        if (salon.owner == null || isMine) const Spacer(),
         if (salon.phone != null && salon.phone!.isNotEmpty) ...[
           const SizedBox(width: DsSpacing.sm),
           DsIconButton(
             icon: Icons.call_outlined,
             tooltip: context.l10n.salonCall,
             variant: DsIconButtonVariant.surface,
-            onPressed: () => _launch('tel:${salon.phone}'),
+            onPressed: () => _launch(
+              context,
+              Uri(scheme: 'tel', path: salon.phone!.replaceAll(' ', '')),
+            ),
+          ),
+        ],
+        // WhatsApp is how most salons here actually take questions; the
+        // number was collected by the editor and, until now, never shown.
+        if (salon.whatsapp != null && salon.whatsapp!.trim().isNotEmpty) ...[
+          const SizedBox(width: DsSpacing.sm),
+          DsIconButton(
+            icon: Icons.chat_outlined,
+            tooltip: context.l10n.salonWhatsapp,
+            variant: DsIconButtonVariant.surface,
+            onPressed: () => _launch(context, _whatsappUri(salon.whatsapp!)),
           ),
         ],
         const SizedBox(width: DsSpacing.sm),
@@ -386,7 +495,7 @@ class _Location extends StatelessWidget {
             icon: Icons.map_outlined,
             variant: DsButtonVariant.tonal,
             size: DsButtonSize.md,
-            onPressed: () => _launch(_mapsUrl),
+            onPressed: () => _launch(context, Uri.parse(_mapsUrl)),
           ),
         ],
       ),
@@ -418,6 +527,9 @@ class _Hours extends StatelessWidget {
     }
 
     final today = DateTime.now().weekday % 7;
+    // The week as it is lived here: Saturday first, Friday last.
+    final week = [...salon.hours]
+      ..sort((a, b) => ((a.weekday + 1) % 7).compareTo((b.weekday + 1) % 7));
     return SurfaceCard(
       padding: const EdgeInsets.symmetric(
         horizontal: DsSpacing.md,
@@ -426,28 +538,39 @@ class _Hours extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final day in salon.hours)
+          for (final day in week)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      SalonLabels.weekday(context.l10n, day.weekday),
-                      style: day.weekday == today
-                          ? context.dsText.body.semibold.tint(c.primary)
-                          : context.dsText.body.tint(c.onSurface),
-                    ),
-                  ),
                   Text(
-                    day.isClosed
-                        ? context.l10n.salonClosed
-                        : day.hasBreak
-                        ? '${day.opensAt}–${day.breakStartsAt} · '
-                              '${day.breakEndsAt}–${day.closesAt}'
-                        : '${day.opensAt} – ${day.closesAt}',
-                    style: context.dsText.cardSubtitle.tint(
-                      day.isClosed ? c.onSurfaceVariant : c.onSurface,
+                    SalonLabels.weekday(context.l10n, day.weekday),
+                    style: day.weekday == today
+                        ? context.dsText.body.semibold.tint(c.primary)
+                        : context.dsText.body.tint(c.onSurface),
+                  ),
+                  const SizedBox(width: DsSpacing.md),
+                  // A day with a break is two spans, one per line: on a small
+                  // phone the two side by side ran off the card.
+                  Expanded(
+                    child: Align(
+                      // The far edge, where «مسكّر» sits too; the clock
+                      // itself reads left to right.
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        day.isClosed
+                            ? context.l10n.salonClosed
+                            : day.hasBreak
+                            ? '${day.opensAt} – ${day.breakStartsAt}\n'
+                                  '${day.breakEndsAt} – ${day.closesAt}'
+                            : '${day.opensAt} – ${day.closesAt}',
+                        textAlign: TextAlign.end,
+                        textDirection: day.isClosed ? null : TextDirection.ltr,
+                        style: context.dsText.cardSubtitle.tint(
+                          day.isClosed ? c.onSurfaceVariant : c.onSurface,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -460,9 +583,12 @@ class _Hours extends StatelessWidget {
 }
 
 class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.review});
+  const _ReviewCard({required this.review, this.onReply});
 
   final SalonReview review;
+
+  /// Offered only to the salon's owner.
+  final VoidCallback? onReply;
 
   @override
   Widget build(BuildContext context) {
@@ -530,15 +656,124 @@ class _ReviewCard extends StatelessWidget {
               ),
             ),
           ],
+          if (onReply != null) ...[
+            DsGaps.vXs,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: DsButton(
+                label: review.salonReply == null || review.salonReply!.isEmpty
+                    ? context.l10n.salonReplyToReview
+                    : context.l10n.salonEditReply,
+                icon: Icons.reply_rounded,
+                size: DsButtonSize.sm,
+                isExpanded: false,
+                variant: DsButtonVariant.ghost,
+                onPressed: onReply,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-Future<void> _launch(String url) async {
-  final uri = Uri.parse(url);
-  if (await canLaunchUrl(uri)) {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+/// Hands a link to whichever app answers it — the dialler, WhatsApp, maps.
+///
+/// No `canLaunchUrl` pre-check: on Android 11+ it answers false for any scheme
+/// the manifest has not declared, which made the call and map buttons do
+/// nothing at all. Launching and reporting a failure is both simpler and true.
+Future<void> _launch(BuildContext context, Uri uri) async {
+  var opened = false;
+  try {
+    opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    opened = false;
+  }
+  if (!opened && context.mounted) {
+    DsSnackbar.show(
+      context,
+      message: context.l10n.salonLinkOpenFailed,
+      type: DsSnackbarType.warning,
+    );
+  }
+}
+
+/// `wa.me` wants an international number with no plus and no spaces. Salons
+/// type their WhatsApp the way they say it — «0944 123 456» — so a local
+/// Syrian number is given its country code here.
+Uri _whatsappUri(String raw) {
+  var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('00')) digits = digits.substring(2);
+  if (digits.startsWith('0')) digits = '963${digits.substring(1)}';
+  if (digits.length == 9 && digits.startsWith('9')) digits = '963$digits';
+  return Uri.parse('https://wa.me/$digits');
+}
+
+/// The owner answers a review. One reply per review; writing again replaces it.
+Future<void> _replyToReview(
+  BuildContext context,
+  WidgetRef ref,
+  SalonReview review,
+) async {
+  final body = await DsBottomSheet.show<String>(
+    context,
+    builder: (_) => _ReplySheet(initial: review.salonReply ?? ''),
+  );
+  if (body == null || body.trim().isEmpty || !context.mounted) return;
+  try {
+    await ref
+        .read(salonOwnerActionsProvider)
+        .replyToReview(review.id, body.trim());
+    if (!context.mounted) return;
+    DsSnackbar.success(context, context.l10n.salonReplySent);
+  } catch (_) {
+    if (!context.mounted) return;
+    DsSnackbar.error(context, context.l10n.salonActionFailed);
+  }
+}
+
+class _ReplySheet extends StatefulWidget {
+  const _ReplySheet({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_ReplySheet> createState() => _ReplySheetState();
+}
+
+class _ReplySheetState extends State<_ReplySheet> {
+  late final _body = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DsSheetScaffold(
+      title: context.l10n.salonReplyToReview,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DsInputField(
+            controller: _body,
+            hint: context.l10n.salonReplyHint,
+            maxLines: 4,
+            minLines: 2,
+            maxLength: 1000,
+          ),
+          DsGaps.vMd,
+          DsButton(
+            label: context.l10n.salonSend,
+            onPressed: () => Navigator.of(context).pop(_body.text),
+          ),
+          DsGaps.vSm,
+        ],
+      ),
+    );
   }
 }

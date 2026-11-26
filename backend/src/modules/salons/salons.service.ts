@@ -297,6 +297,17 @@ export class SalonsService {
   ) {
     const salon = await this.requireOwned(user);
 
+    // An update names a row by id, and an id is only a claim. Without this a
+    // salon could rewrite — and, because `data.salonId` is hers, quietly move
+    // onto her own menu — a service belonging to any other salon.
+    if (serviceId) {
+      const owned = await this.prisma.salonService.findFirst({
+        where: { id: serviceId, salonId: salon.id },
+        select: { id: true },
+      });
+      if (!owned) throw new NotFoundException('Service not found');
+    }
+
     const currency = dto.currency ?? salon.currency;
     const price = new Prisma.Decimal(dto.price);
     const compareAt =
@@ -416,6 +427,23 @@ export class SalonsService {
         throw new BadRequestException(
           `Weekday ${day.weekday} closes before it opens`,
         );
+      }
+      // A break is a gap *inside* the day. One that ends before it starts, or
+      // spills outside opening hours, silently removes or invents slots.
+      const breakStart = day.break_starts_at ?? null;
+      const breakEnd = day.break_ends_at ?? null;
+      if (!day.is_closed && (breakStart !== null || breakEnd !== null)) {
+        if (
+          breakStart === null ||
+          breakEnd === null ||
+          breakEnd <= breakStart ||
+          breakStart < day.opens_at ||
+          breakEnd > day.closes_at
+        ) {
+          throw new BadRequestException(
+            `Weekday ${day.weekday} has a break outside its opening hours`,
+          );
+        }
       }
     }
 

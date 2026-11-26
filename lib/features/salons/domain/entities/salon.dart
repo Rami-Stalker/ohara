@@ -373,7 +373,10 @@ class SalonReview extends Equatable {
 /// The filter sheet's vocabulary, with live counts — so a filter that would
 /// return nothing is not offered.
 class SalonCategoryCount extends Equatable {
-  const SalonCategoryCount({required this.category, required this.servicesCount});
+  const SalonCategoryCount({
+    required this.category,
+    required this.servicesCount,
+  });
 
   final SalonCategory category;
   final int servicesCount;
@@ -457,6 +460,7 @@ class SalonFilters extends Equatable {
     bool clearCategory = false,
     bool clearPrice = false,
     bool clearRating = false,
+    bool clearSort = false,
   }) {
     return SalonFilters(
       query: clearQuery ? null : (query ?? this.query),
@@ -467,7 +471,7 @@ class SalonFilters extends Equatable {
       maxPrice: clearPrice ? null : (maxPrice ?? this.maxPrice),
       minRating: clearRating ? null : (minRating ?? this.minRating),
       homeServiceOnly: homeServiceOnly ?? this.homeServiceOnly,
-      sort: sort ?? this.sort,
+      sort: clearSort ? null : (sort ?? this.sort),
     );
   }
 

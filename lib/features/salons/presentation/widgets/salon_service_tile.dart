@@ -101,32 +101,48 @@ class SalonServiceTile extends StatelessWidget {
                 ),
                 DsGaps.vXs,
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      service.price.format(),
-                      style: DsTypography.price(
-                        c.price,
-                        size: DsTypography.bodyMedium,
+                    // The prices wrap rather than push the button off the
+                    // card: on a small phone, with a photograph and an offer,
+                    // the three side by side did not fit.
+                    Expanded(
+                      child: Wrap(
+                        spacing: DsSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            service.price.format(),
+                            style: DsTypography.price(
+                              c.price,
+                              size: DsTypography.bodyMedium,
+                            ),
+                          ),
+                          // Only when the server says it is genuinely an
+                          // offer. A compare-at at or below the asking price
+                          // is a data error, not a deal.
+                          if (service.hasOffer &&
+                              service.compareAtPrice != null)
+                            Text(
+                              service.compareAtPrice!.format(
+                                includeSymbol: false,
+                              ),
+                              style: DsTypography.priceStrike(
+                                c.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    // Only when the server says it is genuinely an offer. A
-                    // compare-at at or below the asking price is a data error,
-                    // not a deal.
-                    if (service.hasOffer && service.compareAtPrice != null) ...[
+                    if (onBook != null) ...[
                       const SizedBox(width: DsSpacing.xs),
-                      Text(
-                        service.compareAtPrice!.format(includeSymbol: false),
-                        style: DsTypography.priceStrike(c.onSurfaceVariant),
-                      ),
-                    ],
-                    const Spacer(),
-                    if (onBook != null)
                       DsButton(
                         label: context.l10n.salonBook,
                         size: DsButtonSize.sm,
                         isExpanded: false,
                         onPressed: onBook,
                       ),
+                    ],
                   ],
                 ),
               ],

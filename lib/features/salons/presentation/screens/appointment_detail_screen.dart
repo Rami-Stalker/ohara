@@ -122,6 +122,14 @@ class _Body extends ConsumerWidget {
                   label: context.l10n.salonCustomer,
                   value: appointment.customer!.name,
                 ),
+              if (appointment.atHome &&
+                  appointment.salon?.homeServiceFee != null &&
+                  !appointment.salon!.homeServiceFee!.isZero)
+                _Row(
+                  icon: Icons.directions_car_outlined,
+                  label: context.l10n.salonTravelFee,
+                  value: appointment.salon!.homeServiceFee!.format(),
+                ),
               if (appointment.atHome && appointment.address != null)
                 _Row(
                   icon: Icons.home_outlined,
@@ -240,22 +248,27 @@ class _ActionsState extends ConsumerState<_Actions> {
       final now = DateTime.now();
       final canServe =
           appointment.status.isLive &&
-          !now.isBefore(
-            appointment.startsAt.subtract(salonEarlyServiceWindow),
-          );
+          !now.isBefore(appointment.startsAt.subtract(salonEarlyServiceWindow));
       final canMarkMissed =
           appointment.status.isLive && !now.isBefore(appointment.startsAt);
       if (canServe) {
         actions.addAll([
           DsGaps.vSm,
           DsButton(
-            label: context.l10n.salonStatusHintCompleted,
+            label: context.l10n.salonMarkCompleted,
+            icon: Icons.check_circle_outline_rounded,
             variant: DsButtonVariant.tonal,
             isLoading: _busy,
-            onPressed: () => _run(
-              () =>
-                  ref.read(appointmentActionsProvider).complete(appointment.id),
-              context.l10n.salonVisitRecorded,
+            onPressed: () => unawaited(
+              _confirmThen(
+                title: context.l10n.salonMarkCompletedTitle,
+                message: context.l10n.salonMarkCompletedBody,
+                confirmLabel: context.l10n.salonMarkCompleted,
+                action: () => ref
+                    .read(appointmentActionsProvider)
+                    .complete(appointment.id),
+                success: context.l10n.salonVisitRecorded,
+              ),
             ),
           ),
         ]);
@@ -267,9 +280,18 @@ class _ActionsState extends ConsumerState<_Actions> {
             label: context.l10n.salonMarkNoShow,
             variant: DsButtonVariant.ghost,
             isLoading: _busy,
-            onPressed: () => _run(
-              () => ref.read(appointmentActionsProvider).noShow(appointment.id),
-              context.l10n.salonRecorded,
+            // Final, and it tells her she did not come — asked before it is
+            // said, because a mis-tap here cannot be taken back.
+            onPressed: () => unawaited(
+              _confirmThen(
+                title: context.l10n.salonMarkNoShowTitle,
+                message: context.l10n.salonMarkNoShowBody,
+                confirmLabel: context.l10n.salonMarkNoShow,
+                destructive: true,
+                action: () =>
+                    ref.read(appointmentActionsProvider).noShow(appointment.id),
+                success: context.l10n.salonRecorded,
+              ),
             ),
           ),
         ]);
@@ -335,10 +357,39 @@ class _ActionsState extends ConsumerState<_Actions> {
     );
     if (!confirmed || !mounted) return;
 
+    // The salon owes her a reason; she may give one. Either way it is
+    // optional, and it travels with the notification the other side gets.
+    final reason = await DsBottomSheet.show<String>(
+      context,
+      builder: (_) => const _ReasonSheet(),
+    );
+    if (reason == null || !mounted) return;
+
     await _run(
-      () => ref.read(appointmentActionsProvider).cancel(appointment.id),
+      () => ref
+          .read(appointmentActionsProvider)
+          .cancel(appointment.id, reason: reason.trim()),
       context.l10n.salonAppointmentCancelled,
     );
+  }
+
+  Future<void> _confirmThen({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required Future<void> Function() action,
+    required String success,
+    bool destructive = false,
+  }) async {
+    final confirmed = await DsDialog.confirm(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      destructive: destructive,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(action, success);
   }
 
   Future<void> _review() async {
@@ -498,3 +549,51 @@ class _Note extends StatelessWidget {
 /// How early a salon may record a visit as served — the server's
 /// `EARLY_SERVICE_MS`.
 const salonEarlyServiceWindow = Duration(minutes: 30);
+
+/// «سبب الإلغاء» — optional, and a single field.
+///
+/// Returns the text (possibly empty) when she goes ahead, or null if she
+/// backs out of the sheet, which leaves the appointment as it was.
+class _ReasonSheet extends StatefulWidget {
+  const _ReasonSheet();
+
+  @override
+  State<_ReasonSheet> createState() => _ReasonSheetState();
+}
+
+class _ReasonSheetState extends State<_ReasonSheet> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DsSheetScaffold(
+      title: context.l10n.salonCancelReasonTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DsInputField(
+            controller: _reason,
+            hint: context.l10n.salonCancelReasonHint,
+            maxLines: 3,
+            minLines: 2,
+            maxLength: 300,
+          ),
+          DsGaps.vMd,
+          DsButton(
+            label: context.l10n.salonCancelAppointmentAction,
+            variant: DsButtonVariant.primary,
+            onPressed: () => Navigator.of(context).pop(_reason.text),
+          ),
+          DsGaps.vSm,
+        ],
+      ),
+    );
+  }
+}

@@ -8,6 +8,7 @@ import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_switch.dart';
 
 /// «الخدمات والأسعار» — the menu, as its owner edits it.
 ///
@@ -57,7 +58,8 @@ class SalonServicesScreen extends ConsumerWidget {
                         title: context.l10n.salonNoServices,
                         message: context.l10n.salonAddFirstService,
                         actionLabel: context.l10n.salonAddService,
-                        onAction: () => unawaited(_edit(context, ref, null)),
+                        onAction: () =>
+                            unawaited(_edit(context, ref, null, salon)),
                       ),
                     ],
                   )
@@ -73,8 +75,9 @@ class SalonServicesScreen extends ConsumerWidget {
                         const SizedBox(height: DsSpacing.sm),
                     itemBuilder: (context, index) => _ServiceRow(
                       service: services[index],
-                      onEdit: () =>
-                          unawaited(_edit(context, ref, services[index])),
+                      onEdit: () => unawaited(
+                        _edit(context, ref, services[index], salon),
+                      ),
                       onToggle: () =>
                           unawaited(_toggle(context, ref, services[index])),
                     ),
@@ -84,10 +87,13 @@ class SalonServicesScreen extends ConsumerWidget {
       ),
       floatingActionButton: async.asData?.value == null
           ? null
-          : FloatingActionButton(
-              onPressed: () => unawaited(_edit(context, ref, null)),
+          : FloatingActionButton.extended(
+              onPressed: () =>
+                  unawaited(_edit(context, ref, null, async.asData!.value!)),
               backgroundColor: c.primary,
-              child: Icon(Icons.add_rounded, color: c.onPrimary),
+              foregroundColor: c.onPrimary,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(context.l10n.salonAddService),
             ),
     );
   }
@@ -96,10 +102,12 @@ class SalonServicesScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     SalonService? service,
+    Salon salon,
   ) async {
     final draft = await DsBottomSheet.show<ServiceDraft>(
       context,
-      builder: (_) => _ServiceSheet(service: service),
+      builder: (_) =>
+          _ServiceSheet(service: service, salonTravels: salon.homeService),
     );
     if (draft == null || !context.mounted) return;
 
@@ -125,15 +133,11 @@ class SalonServicesScreen extends ConsumerWidget {
         // reading a real row, and the server soft-closes it for that reason.
         await actions.deactivateService(service.id);
       } else {
+        // The whole row goes back: the endpoint replaces it, and a resume
+        // must not cost her the description, the photograph or the offer.
         await actions.saveService(
           service.id,
-          ServiceDraft(
-            name: service.name,
-            category: service.category,
-            price: service.price.approximateValue,
-            durationMinutes: service.durationMinutes,
-            isActive: true,
-          ),
+          ServiceDraft.fromService(service, isActive: true),
         );
       }
       if (!context.mounted) return;
@@ -240,9 +244,13 @@ class _ServiceRow extends StatelessWidget {
 /// It returns a [ServiceDraft] and writes nothing itself — so the one place
 /// that saves is the screen, and the sheet stays a form.
 class _ServiceSheet extends StatefulWidget {
-  const _ServiceSheet({required this.service});
+  const _ServiceSheet({required this.service, required this.salonTravels});
 
   final SalonService? service;
+
+  /// Whether the salon itself makes home visits. The server refuses a service
+  /// "at home" on a salon that does not, so the sheet does not offer it.
+  final bool salonTravels;
 
   @override
   State<_ServiceSheet> createState() => _ServiceSheetState();
@@ -267,6 +275,8 @@ class _ServiceSheetState extends State<_ServiceSheet> {
   late int _duration = widget.service?.durationMinutes ?? 30;
   late int _buffer = widget.service?.bufferMinutes ?? 0;
   late bool _isPackage = widget.service?.isPackage ?? false;
+  late String? _imageUrl = widget.service?.imageUrl;
+  bool _uploading = false;
 
   @override
   void dispose() {
@@ -306,6 +316,16 @@ class _ServiceSheetState extends State<_ServiceSheet> {
               maxLines: 3,
               minLines: 2,
               maxLength: 500,
+            ),
+            DsGaps.vSm,
+            // A photograph sells a manicure better than any description of
+            // one. Uploaded as it is chosen, so the save posts a short URL.
+            DsMediaField(
+              label: context.l10n.salonServicePhoto,
+              maxItems: 1,
+              initialUrls: [?_imageUrl],
+              onUploadingChanged: (busy) => setState(() => _uploading = busy),
+              onChanged: (urls) => setState(() => _imageUrl = urls.firstOrNull),
             ),
 
             DsGaps.vMd,
@@ -356,6 +376,22 @@ class _ServiceSheetState extends State<_ServiceSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    // Said here rather than discovered later: a "before"
+                    // price at or under the price is not an offer, and the
+                    // server would quietly drop the strike-through.
+                    validator: (value) {
+                      final text = value?.trim() ?? '';
+                      if (text.isEmpty) return null;
+                      final before = double.tryParse(text);
+                      final price = double.tryParse(_price.text.trim());
+                      if (before == null) {
+                        return context.l10n.salonInvalidNumber;
+                      }
+                      if (price != null && before > 0 && before <= price) {
+                        return context.l10n.salonCompareAtTooLow;
+                      }
+                      return null;
+                    },
                   ),
                 ),
               ],
@@ -388,15 +424,24 @@ class _ServiceSheetState extends State<_ServiceSheet> {
             DsGaps.vXs,
             Wrap(
               spacing: DsSpacing.xs,
+              runSpacing: DsSpacing.xs,
               children: [
                 for (final location in ServiceLocation.values)
-                  DsChip(
-                    label: SalonLabels.location(context.l10n, location),
-                    selected: _location == location,
-                    onTap: () => setState(() => _location = location),
-                  ),
+                  if (widget.salonTravels || !location.travels)
+                    DsChip(
+                      label: SalonLabels.location(context.l10n, location),
+                      selected: _location == location,
+                      onTap: () => setState(() => _location = location),
+                    ),
               ],
             ),
+            if (!widget.salonTravels) ...[
+              DsGaps.vXxs,
+              Text(
+                context.l10n.salonHomeVisitsOffHint,
+                style: context.dsText.caption.tint(c.onSurfaceVariant),
+              ),
+            ],
 
             DsGaps.vMd,
             Row(
@@ -407,7 +452,7 @@ class _ServiceSheetState extends State<_ServiceSheet> {
                     style: context.dsText.body.tint(c.onSurface),
                   ),
                 ),
-                Switch(
+                SalonSwitch(
                   value: _isPackage,
                   onChanged: (value) => setState(() => _isPackage = value),
                 ),
@@ -415,7 +460,12 @@ class _ServiceSheetState extends State<_ServiceSheet> {
             ),
 
             DsGaps.vLg,
-            DsButton(label: context.l10n.salonSave, onPressed: _submit),
+            DsButton(
+              label: context.l10n.salonSave,
+              // Not while a photograph is still on its way up: saving now
+              // would save the service without it.
+              onPressed: _uploading ? null : _submit,
+            ),
             DsGaps.vSm,
           ],
         ),
@@ -439,9 +489,17 @@ class _ServiceSheetState extends State<_ServiceSheet> {
         // through a price she has since changed.
         compareAtPrice: compareAt ?? 0,
         bufferMinutes: _buffer,
-        location: _location,
+        // A salon that stopped travelling cannot keep a home-only service.
+        location: widget.salonTravels || !_location.travels
+            ? _location
+            : ServiceLocation.inSalon,
+        // Sent every time: the endpoint replaces the row, so an edit that
+        // left these out would drop the photograph and the menu position.
+        imageUrl: _imageUrl ?? '',
         isPackage: _isPackage,
-        isActive: true,
+        // Editing does not quietly resume a paused service.
+        isActive: widget.service?.isActive ?? true,
+        sortOrder: widget.service?.sortOrder,
       ),
     );
   }

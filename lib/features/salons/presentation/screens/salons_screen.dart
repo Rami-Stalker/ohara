@@ -119,6 +119,11 @@ class _SalonsScreenState extends ConsumerState<SalonsScreen> {
                   message: state.filters.isEmpty
                       ? context.l10n.salonsComingSoon
                       : context.l10n.salonsWidenFilters,
+                  // A dead end with a way out: one tap back to everything.
+                  actionLabel: state.filters.isEmpty
+                      ? null
+                      : context.l10n.salonClearAll,
+                  onAction: state.filters.isEmpty ? null : _clearAll,
                 ),
               )
             else
@@ -249,6 +254,12 @@ class _SalonsScreenState extends ConsumerState<SalonsScreen> {
         children: chips,
       ),
     );
+  }
+
+  void _clearAll() {
+    _debounce?.cancel();
+    _search.clear();
+    unawaited(ref.read(salonDirectoryProvider.notifier).clearFilters());
   }
 
   Widget _removable(String label, VoidCallback onRemove) =>

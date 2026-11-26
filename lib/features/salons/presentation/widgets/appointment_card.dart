@@ -29,85 +29,84 @@ class AppointmentCard extends StatelessWidget {
     final c = context.dsColors;
     final when = appointment.startsAt.toLocal();
 
-    return GestureDetector(
+    // `SurfaceCard.onTap` rather than a bare gesture detector: the press
+    // shows, and a screen reader announces the card as a button.
+    return SurfaceCard(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SurfaceCard(
-        padding: const EdgeInsets.all(DsSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                AppointmentStatusBadge(status: appointment.status),
-                const Spacer(),
-                Text(
-                  appointment.reference,
-                  style: context.dsText.micro.tint(c.onSurfaceVariant),
-                ),
-              ],
-            ),
-            DsGaps.vSm,
-            Text(
-              appointment.serviceName,
-              style: context.dsText.tileTitle.semibold.tint(c.onSurface),
-            ),
-            DsGaps.vXxxs,
-            Text(
-              showCustomer
-                  ? appointment.customer?.name ??
-                        context.l10n.salonCustomerFallback
-                  : appointment.salon?.name ?? '',
-              style: context.dsText.cardSubtitle.tint(c.onSurfaceVariant),
-            ),
-            DsGaps.vSm,
-            Row(
-              children: [
-                Icon(
-                  Icons.event_rounded,
-                  size: 15,
-                  color: appointment.status.isLive
-                      ? c.primary
-                      : c.onSurfaceVariant,
-                ),
-                const SizedBox(width: DsSpacing.xxs),
-                Expanded(
-                  child: Text(
-                    // «غداً · ٦:٣٠ م» for anything close, a full date beyond
-                    // that. She does not need the word "Thursday" for tomorrow.
-                    '${SalonLabels.relativeDay(context.l10n, when)} · ${SalonLabels.time(context.l10n, when)}',
-                    style: context.dsText.body.semibold.tint(
-                      appointment.status.isLive
-                          ? c.onSurface
-                          : c.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Text(
-                  appointment.price.format(),
-                  style: DsTypography.price(
-                    c.price,
-                    size: DsTypography.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-            if (appointment.atHome) ...[
-              DsGaps.vXs,
-              Row(
-                children: [
-                  Icon(Icons.home_outlined, size: 14, color: c.primary),
-                  const SizedBox(width: DsSpacing.xxs),
-                  Text(
-                    context.l10n.salonHomeService,
-                    style: context.dsText.caption.tint(c.primary),
-                  ),
-                ],
+      padding: const EdgeInsets.all(DsSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              AppointmentStatusBadge(status: appointment.status),
+              const Spacer(),
+              Text(
+                appointment.reference,
+                style: context.dsText.micro.tint(c.onSurfaceVariant),
               ),
             ],
+          ),
+          DsGaps.vSm,
+          Text(
+            appointment.serviceName,
+            style: context.dsText.tileTitle.semibold.tint(c.onSurface),
+          ),
+          DsGaps.vXxxs,
+          Text(
+            showCustomer
+                ? appointment.customer?.name ??
+                      context.l10n.salonCustomerFallback
+                : appointment.salon?.name ?? '',
+            style: context.dsText.cardSubtitle.tint(c.onSurfaceVariant),
+          ),
+          DsGaps.vSm,
+          Row(
+            children: [
+              Icon(
+                Icons.event_rounded,
+                size: 15,
+                color: appointment.status.isLive
+                    ? c.primary
+                    : c.onSurfaceVariant,
+              ),
+              const SizedBox(width: DsSpacing.xxs),
+              Expanded(
+                child: Text(
+                  // «غداً · ٦:٣٠ م» for anything close, a full date beyond
+                  // that. She does not need the word "Thursday" for tomorrow.
+                  '${SalonLabels.relativeDay(context.l10n, when)} · ${SalonLabels.time(context.l10n, when)}',
+                  style: context.dsText.body.semibold.tint(
+                    appointment.status.isLive
+                        ? c.onSurface
+                        : c.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Text(
+                appointment.price.format(),
+                style: DsTypography.price(
+                  c.price,
+                  size: DsTypography.bodySmall,
+                ),
+              ),
+            ],
+          ),
+          if (appointment.atHome) ...[
+            DsGaps.vXs,
+            Row(
+              children: [
+                Icon(Icons.home_outlined, size: 14, color: c.primary),
+                const SizedBox(width: DsSpacing.xxs),
+                Text(
+                  context.l10n.salonHomeService,
+                  style: context.dsText.caption.tint(c.primary),
+                ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

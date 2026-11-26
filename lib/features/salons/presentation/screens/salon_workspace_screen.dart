@@ -167,6 +167,15 @@ class _Hub extends ConsumerWidget {
           onTap: () => unawaited(context.push(RoutePaths.salonHoursEditor)),
         ),
         DsGaps.vSm,
+        // Reviews are answered on the salon's own page, under each review,
+        // where the next customer will read the answer.
+        _Door(
+          icon: Icons.star_outline_rounded,
+          title: context.l10n.salonReviews,
+          subtitle: context.l10n.salonReviewsDoorSubtitle,
+          onTap: () => unawaited(context.push(RoutePaths.salonOf(salon.slug))),
+        ),
+        DsGaps.vSm,
         _Door(
           icon: Icons.storefront_outlined,
           title: context.l10n.salonEditorTitle,
@@ -224,17 +233,12 @@ class _Hub extends ConsumerWidget {
     try {
       // Publishing is a one-field change, but the endpoint takes the whole
       // draft — so the current values go back beside it, untouched.
+      // The endpoint replaces the whole salon, so everything it already says
+      // goes back beside the one change — otherwise publishing would wipe the
+      // phone number, the photographs and the pin.
       await ref
           .read(salonOwnerActionsProvider)
-          .save(
-            SalonDraft(
-              name: salon.name,
-              governorate: salon.governorate,
-              city: salon.city,
-              addressLine: salon.addressLine ?? '',
-              publish: true,
-            ),
-          );
+          .save(SalonDraft.fromSalon(salon, publish: true));
       if (!context.mounted) return;
       DsSnackbar.success(context, context.l10n.salonPublishedDone);
     } catch (_) {

@@ -12921,7 +12921,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String salonBreakEndAfterStart(String day) {
-    return '$day break: the end must be after the start.';
+    return '$day break: it must end after it starts and fall within opening hours.';
   }
 
   @override
@@ -17523,4 +17523,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'Usually replies within a day';
+
+  @override
+  String get salonCannotBookOwn => 'You can\'t book your own salon.';
+
+  @override
+  String get salonNoTimes => 'No times';
+
+  @override
+  String get salonHomeOnlyService => 'This service comes to your home';
+
+  @override
+  String salonPriceWithTravel(String price, String fee) {
+    return '$price + $fee travel';
+  }
+
+  @override
+  String get salonEditorSectionPhotos => 'Photos';
+
+  @override
+  String get salonEditorCover => 'Cover photo';
+
+  @override
+  String get salonEditorCoverHelp =>
+      'The first thing a customer sees in the directory. A wide, clear photo of the salon inside.';
+
+  @override
+  String get salonEditorLogo => 'Logo';
+
+  @override
+  String get salonDiscardChangesTitle => 'Leave without saving?';
+
+  @override
+  String get salonDiscardChangesBody =>
+      'Your changes to the opening hours haven\'t been saved and will be lost.';
+
+  @override
+  String get salonDiscard => 'Discard changes';
+
+  @override
+  String get salonWhatsapp => 'WhatsApp';
+
+  @override
+  String get salonReplyToReview => 'Reply to review';
+
+  @override
+  String get salonEditReply => 'Edit reply';
+
+  @override
+  String get salonReplyHint =>
+      'Thank her, or clarify something… your reply is shown to every customer.';
+
+  @override
+  String get salonReplySent => 'Reply saved';
+
+  @override
+  String get salonLinkOpenFailed => 'We couldn\'t open that on your device.';
+
+  @override
+  String get salonServicePhoto => 'Service photo';
+
+  @override
+  String get salonCompareAtTooLow => 'Must be higher than the price';
+
+  @override
+  String get salonHomeVisitsOffHint =>
+      'To offer this at home, turn on home visits in the salon\'s details first.';
+
+  @override
+  String get salonReviewsDoorSubtitle => 'See what customers wrote and reply';
+
+  @override
+  String get salonSortBy => 'Sort by';
+
+  @override
+  String get salonSortRecommended => 'Recommended';
+
+  @override
+  String get salonSortMostReviewed => 'Most reviewed';
+
+  @override
+  String get salonSortNewest => 'Newest';
+
+  @override
+  String get salonMarkCompleted => 'Mark as completed';
+
+  @override
+  String get salonMarkCompletedTitle => 'Mark this visit as completed?';
+
+  @override
+  String get salonMarkCompletedBody =>
+      'She\'ll be asked to review the visit. This can\'t be undone.';
+
+  @override
+  String get salonMarkNoShowTitle => 'Record a no-show?';
+
+  @override
+  String get salonMarkNoShowBody =>
+      'She\'ll be notified that she didn\'t show up. Be sure — this can\'t be undone.';
+
+  @override
+  String get salonCancelReasonTitle => 'Reason for cancelling';
+
+  @override
+  String get salonCancelReasonHint =>
+      'Optional — sent to the other side with the notification';
+
+  @override
+  String get salonTravelFee => 'Travel fee';
 }

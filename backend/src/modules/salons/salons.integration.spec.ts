@@ -12,7 +12,9 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ExchangeRateService } from '../pricing/exchange-rate.service';
 import { AppointmentsService } from './appointments.service';
+import { SalonsService } from './salons.service';
 import { SalonAvailabilityService } from './salon-availability.service';
 
 /**
@@ -624,6 +626,85 @@ dbTest('a reminder is sent once, however many times the sweep runs', async () =>
 
     const row = await prisma.appointment.findUnique({ where: { id: booked.id } });
     assert.ok(row?.reminderSentAt);
+  } finally {
+    await w.cleanup();
+  }
+});
+
+// ── Ownership ───────────────────────────────────────────────────────────────
+
+/** Every price in these fixtures is already in pounds. */
+const rates = {
+  toSyp: async (money: unknown) => money,
+} as unknown as ExchangeRateService;
+
+dbTest('a salon cannot rewrite, or take, another salon’s service', async () => {
+  const mine = await world();
+  const theirs = await world();
+  const salons = new SalonsService(prisma as unknown as PrismaService, rates);
+
+  try {
+    await assert.rejects(
+      salons.upsertService(
+        asUser(mine.owner.id, UserRole.SELLER),
+        theirs.service.id,
+        {
+          name: 'مسروقة',
+          category: 'HAIR',
+          price: 1,
+          duration_minutes: 30,
+        } as never,
+      ),
+      /Service not found/,
+    );
+
+    const untouched = await prisma.salonService.findUniqueOrThrow({
+      where: { id: theirs.service.id },
+    });
+    assert.equal(untouched.salonId, theirs.salon.id);
+    assert.equal(untouched.name, 'قص وتصفيف');
+  } finally {
+    await mine.cleanup();
+    await theirs.cleanup();
+  }
+});
+
+dbTest('a salon cannot book itself', async () => {
+  const w = await world();
+  const { appointments } = build();
+  try {
+    await assert.rejects(
+      appointments.book(asUser(w.owner.id, UserRole.SELLER), w.salon.id, {
+        service_id: w.service.id,
+        starts_at: tomorrowAt(11).toISOString(),
+      }),
+      /own salon/,
+    );
+    assert.equal(
+      await prisma.appointment.count({ where: { salonId: w.salon.id } }),
+      0,
+    );
+  } finally {
+    await w.cleanup();
+  }
+});
+
+dbTest('her booking carries who to message and how much notice to give', async () => {
+  const w = await world();
+  const { appointments } = build();
+  try {
+    const booked = await appointments.book(asUser(w.first.id), w.salon.id, {
+      service_id: w.service.id,
+      starts_at: tomorrowAt(12).toISOString(),
+    });
+    const salon = booked.salon as Record<string, unknown> | null;
+    assert.ok(salon);
+    // Without these the «راسلي الصالون» button had nobody to address, and
+    // the late-cancel warning guessed four hours for every salon.
+    assert.equal((salon.owner as { id: string } | null)?.id, w.owner.id);
+    assert.equal(salon.cancellation_hours, 4);
+    // Her copy still names nobody but the salon.
+    assert.equal(booked.customer, null);
   } finally {
     await w.cleanup();
   }
