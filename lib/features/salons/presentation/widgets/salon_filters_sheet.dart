@@ -154,6 +154,8 @@ class _SalonFiltersSheetState extends ConsumerState<_SalonFiltersSheet> {
               (null, context.l10n.salonSortRecommended),
               ('reviews', context.l10n.salonSortMostReviewed),
               ('newest', context.l10n.salonSortNewest),
+              ('price_asc', context.l10n.salonSortPriceLow),
+              ('price_desc', context.l10n.salonSortPriceHigh),
             ])
               _chip(
                 label,

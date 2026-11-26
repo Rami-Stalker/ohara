@@ -65,7 +65,7 @@ class _Body extends ConsumerWidget {
     // deciding anything about permission.
     final isSalonView =
         appointment.customer != null && appointment.customer!.id != me;
-    final when = appointment.startsAt.toLocal();
+    final when = appointment.startsAtSalonTime;
 
     return ListView(
       padding: const EdgeInsets.all(DsSpacing.lg),
@@ -122,13 +122,14 @@ class _Body extends ConsumerWidget {
                   label: context.l10n.salonCustomer,
                   value: appointment.customer!.name,
                 ),
-              if (appointment.atHome &&
-                  appointment.salon?.homeServiceFee != null &&
-                  !appointment.salon!.homeServiceFee!.isZero)
+              // The fee frozen on her booking, not whatever the salon charges
+              // today.
+              if (appointment.travelFee != null &&
+                  !appointment.travelFee!.isZero)
                 _Row(
                   icon: Icons.directions_car_outlined,
                   label: context.l10n.salonTravelFee,
-                  value: appointment.salon!.homeServiceFee!.format(),
+                  value: appointment.travelFee!.format(),
                 ),
               if (appointment.atHome && appointment.address != null)
                 _Row(

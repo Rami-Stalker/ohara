@@ -539,44 +539,49 @@ class _Manage extends ConsumerWidget {
         DsGaps.vSm,
         CustomerPanel(
           padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxs),
-          child: Column(
-            children: [
-              ListTile(
-                leading: Icon(
-                  shelved ? Icons.unarchive_outlined : Icons.inventory_2_outlined,
-                  color: context.boutique.primary,
+          // A transparent `Material` of their own: the panel paints a
+          // background, which would otherwise hide the tiles' ripples.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    shelved ? Icons.unarchive_outlined : Icons.inventory_2_outlined,
+                    color: context.boutique.primary,
+                  ),
+                  title: Text(
+                    shelved ? l10n.closetReturnToCloset : l10n.closetShelveForSeason,
+                    style: text.bodyStrong,
+                  ),
+                  subtitle: Text(
+                    shelved ? l10n.closetReturnHint : l10n.closetShelveHint,
+                    style: text.caption,
+                  ),
+                  onTap: () => _shelve(context, ref, shelved),
                 ),
-                title: Text(
-                  shelved ? l10n.closetReturnToCloset : l10n.closetShelveForSeason,
-                  style: text.bodyStrong,
+                Divider(color: context.boutique.line, height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.volunteer_activism_outlined,
+                    color: context.boutique.primary,
+                  ),
+                  title: Text(l10n.closetNoLongerOwn, style: text.bodyStrong),
+                  subtitle: Text(l10n.closetReleaseHint, style: text.caption),
+                  onTap: () => _release(context, ref),
                 ),
-                subtitle: Text(
-                  shelved ? l10n.closetReturnHint : l10n.closetShelveHint,
-                  style: text.caption,
+                Divider(color: context.boutique.line, height: 1),
+                ListTile(
+                  leading: Icon(Icons.delete_outline_rounded, color: colors.error),
+                  title: Text(
+                    l10n.closetDeleteForever,
+                    style: text.bodyStrong.tint(colors.errorInk),
+                  ),
+                  subtitle: Text(l10n.closetDeleteHint, style: text.caption),
+                  onTap: () => _delete(context, ref),
                 ),
-                onTap: () => _shelve(context, ref, shelved),
-              ),
-              Divider(color: context.boutique.line, height: 1),
-              ListTile(
-                leading: Icon(
-                  Icons.volunteer_activism_outlined,
-                  color: context.boutique.primary,
-                ),
-                title: Text(l10n.closetNoLongerOwn, style: text.bodyStrong),
-                subtitle: Text(l10n.closetReleaseHint, style: text.caption),
-                onTap: () => _release(context, ref),
-              ),
-              Divider(color: context.boutique.line, height: 1),
-              ListTile(
-                leading: Icon(Icons.delete_outline_rounded, color: colors.error),
-                title: Text(
-                  l10n.closetDeleteForever,
-                  style: text.bodyStrong.tint(colors.errorInk),
-                ),
-                subtitle: Text(l10n.closetDeleteHint, style: text.caption),
-                onTap: () => _delete(context, ref),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

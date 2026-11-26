@@ -78,7 +78,10 @@ class _Hub extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.dsColors;
-    final live = salon.services.where((service) => service.isActive).length;
+    // What a customer can actually book — the same count the directory shows.
+    final live = salon.services
+        .where((service) => service.bookableAt(salonTravels: salon.homeService))
+        .length;
 
     return ListView(
       padding: const EdgeInsets.all(DsSpacing.lg),

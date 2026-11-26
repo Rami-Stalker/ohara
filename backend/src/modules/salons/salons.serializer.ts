@@ -6,11 +6,36 @@ import {
   SalonMedia,
   SalonReview,
   SalonService,
+  SalonServiceLocation,
   SalonWorkingHours,
   User,
 } from '@prisma/client';
 import { Money } from '../../common/money';
 import { serializePublicUser } from '../../common/serializers/user.serializer';
+
+/**
+ * The salons' wall clock, as minutes east of UTC.
+ *
+ * Read from the same variable `configuration.ts` reads for
+ * `salons.utcOffsetMinutes`, and sent with every salon and appointment so the
+ * app prints «٦:٣٠ م» in the salon's time rather than the phone's — a woman
+ * booking her sister's appointment in Damascus from Dubai must see Damascus.
+ */
+export function salonUtcOffsetMinutes(): number {
+  const parsed = parseInt(process.env.SALON_UTC_OFFSET_MINUTES ?? '180', 10);
+  return Number.isFinite(parsed) ? parsed : 180;
+}
+
+/**
+ * Whether a customer can book this service at this salon today. A home-only
+ * service on a salon that has stopped travelling cannot be.
+ */
+export function isBookable(
+  location: SalonServiceLocation,
+  salonTravels: boolean,
+): boolean {
+  return location !== SalonServiceLocation.AT_HOME || salonTravels;
+}
 
 /**
  * The wire shapes for «الصالونات والجمال».
@@ -118,6 +143,7 @@ export function serializeSalonCard(salon: SalonCardRow) {
     services_count: salon.servicesCount,
     home_service: salon.homeService,
     is_featured: salon.isFeatured,
+    utc_offset_minutes: salonUtcOffsetMinutes(),
     /// The cheapest live service, so a card can say «من ٢٥٬٠٠٠ ل.س» without
     /// the client pulling the whole menu for every salon in a list.
     price_from:
@@ -218,6 +244,16 @@ export function serializeAppointment(appointment: AppointmentWithRelations) {
     starts_at: appointment.startsAt.toISOString(),
     ends_at: appointment.endsAt.toISOString(),
     at_home: appointment.atHome,
+    /// Frozen at booking, beside the price: what the salon charged to come to
+    /// her door on the day she booked, not what it charges now.
+    travel_fee:
+      appointment.atHome && appointment.travelFee
+        ? Money.of(
+            appointment.travelFee,
+            appointment.travelFeeCurrency ?? appointment.currency,
+          ).toJSON()
+        : null,
+    utc_offset_minutes: salonUtcOffsetMinutes(),
     address: appointment.address
       ? {
           id: appointment.address.id,

@@ -27,7 +27,12 @@ class AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
-    final when = appointment.startsAt.toLocal();
+    // The salon's clock, not the phone's.
+    final when = appointment.startsAtSalonTime;
+    final now = SalonLabels.salonClock(
+      DateTime.now(),
+      appointment.utcOffsetMinutes,
+    );
 
     // `SurfaceCard.onTap` rather than a bare gesture detector: the press
     // shows, and a screen reader announces the card as a button.
@@ -76,7 +81,8 @@ class AppointmentCard extends StatelessWidget {
                 child: Text(
                   // «غداً · ٦:٣٠ م» for anything close, a full date beyond
                   // that. She does not need the word "Thursday" for tomorrow.
-                  '${SalonLabels.relativeDay(context.l10n, when)} · ${SalonLabels.time(context.l10n, when)}',
+                  '${SalonLabels.relativeDay(context.l10n, when, now: now)} · '
+                  '${SalonLabels.time(context.l10n, when)}',
                   style: context.dsText.body.semibold.tint(
                     appointment.status.isLive
                         ? c.onSurface
@@ -85,7 +91,13 @@ class AppointmentCard extends StatelessWidget {
                 ),
               ),
               Text(
-                appointment.price.format(),
+                // What she hands over at the end, travel fee included.
+                appointment.travelFee == null
+                    ? appointment.price.format()
+                    : context.l10n.salonPriceWithTravel(
+                        appointment.price.format(),
+                        appointment.travelFee!.format(),
+                      ),
                 style: DsTypography.price(
                   c.price,
                   size: DsTypography.bodySmall,

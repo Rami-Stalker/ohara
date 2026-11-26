@@ -535,7 +535,10 @@ class _Slots extends ConsumerWidget {
                   DsChip(
                     label: SalonLabels.time(
                       context.l10n,
-                      slot.startsAt.toLocal(),
+                      SalonLabels.salonClock(
+                        slot.startsAt,
+                        salon.utcOffsetMinutes,
+                      ),
                     ),
                     selected: selected?.startsAt == slot.startsAt,
                     onTap: () {
@@ -684,7 +687,10 @@ class _BookBar extends StatelessWidget {
                   child: Text(
                     SalonLabels.dateTime(
                       context.l10n,
-                      chosen.startsAt.toLocal(),
+                      SalonLabels.salonClock(
+                        chosen.startsAt,
+                        salon.utcOffsetMinutes,
+                      ),
                     ),
                     style: context.dsText.body.semibold.tint(c.onSurface),
                   ),

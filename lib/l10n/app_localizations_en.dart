@@ -17631,4 +17631,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salonTravelFee => 'Travel fee';
+
+  @override
+  String get salonServiceHiddenHomeOff =>
+      'Can\'t be booked right now: home visits are off for your salon, so customers don\'t see this service.';
+
+  @override
+  String get salonSortPriceLow => 'Price: low to high';
+
+  @override
+  String get salonSortPriceHigh => 'Price: high to low';
 }

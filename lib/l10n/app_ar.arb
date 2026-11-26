@@ -5259,5 +5259,8 @@
   "salonMarkNoShowBody": "رح يوصلها إشعار إنها ما إجت. تأكدي قبل، لأنه ما فيكِ ترجعي عنه.",
   "salonCancelReasonTitle": "سبب الإلغاء",
   "salonCancelReasonHint": "اختياري — بيوصل للطرف التاني مع الإشعار",
-  "salonTravelFee": "أجرة المواصلات"
+  "salonTravelFee": "أجرة المواصلات",
+  "salonServiceHiddenHomeOff": "ما بتنحجز حالياً: الزيارات المنزلية مطفأة بالصالون، فهالخدمة مخفية عن الزبونات.",
+  "salonSortPriceLow": "الأرخص أولاً",
+  "salonSortPriceHigh": "الأغلى أولاً"
 }

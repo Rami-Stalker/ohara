@@ -75,6 +75,7 @@ class SalonServicesScreen extends ConsumerWidget {
                         const SizedBox(height: DsSpacing.sm),
                     itemBuilder: (context, index) => _ServiceRow(
                       service: services[index],
+                      salonTravels: salon.homeService,
                       onEdit: () => unawaited(
                         _edit(context, ref, services[index], salon),
                       ),
@@ -157,11 +158,13 @@ class SalonServicesScreen extends ConsumerWidget {
 class _ServiceRow extends StatelessWidget {
   const _ServiceRow({
     required this.service,
+    required this.salonTravels,
     required this.onEdit,
     required this.onToggle,
   });
 
   final SalonService service;
+  final bool salonTravels;
   final VoidCallback onEdit;
   final VoidCallback onToggle;
 
@@ -210,6 +213,28 @@ class _ServiceRow extends StatelessWidget {
                   '${SalonLabels.location(context.l10n, service.location)}',
                   style: context.dsText.caption.tint(c.onSurfaceVariant),
                 ),
+                // Live, but nobody can book it: said here rather than left for
+                // her to discover from an empty calendar.
+                if (service.isActive &&
+                    !service.bookableAt(salonTravels: salonTravels)) ...[
+                  DsGaps.vXs,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 14,
+                        color: c.warning,
+                      ),
+                      DsGaps.hXxs,
+                      Expanded(
+                        child: Text(
+                          context.l10n.salonServiceHiddenHomeOff,
+                          style: context.dsText.caption.tint(c.onSurface),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 DsGaps.vXs,
                 Text(
                   service.price.format(),

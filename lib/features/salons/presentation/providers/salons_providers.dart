@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-import 'package:ohara/core/domain/pagination/paginated_data.dart';
 import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.dart';
 import 'package:ohara/features/salons/domain/entities/appointment.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
+import 'package:ohara/features/salons/presentation/providers/paged_list.dart';
 
 /// «الصالونات والجمال», wired.
 ///
@@ -170,10 +170,16 @@ final salonProvider = FutureProvider.autoDispose.family<Salon, String>(
   (ref, idOrSlug) => ref.watch(salonsDataSourceProvider).salon(idOrSlug),
 );
 
-final salonReviewsProvider = FutureProvider.autoDispose
-    .family<PaginatedData<SalonReview>, String>(
-      (ref, salonId) => ref.watch(salonsDataSourceProvider).reviews(salonId),
-    );
+/// A salon's reviews, every page of them, on demand.
+final salonReviewsProvider = StateNotifierProvider.autoDispose
+    .family<
+      PagedListNotifier<SalonReview>,
+      PagedListState<SalonReview>,
+      String
+    >((ref, salonId) {
+      final api = ref.watch(salonsDataSourceProvider);
+      return PagedListNotifier((page) => api.reviews(salonId, page: page));
+    });
 
 // ── The calendar ────────────────────────────────────────────────────────────
 
@@ -245,12 +251,19 @@ final salonOpenDaysProvider = FutureProvider.autoDispose
 // ── Her bookings ────────────────────────────────────────────────────────────
 
 /// «حجوزاتي», split the way she thinks about them rather than by status.
-final myAppointmentsProvider = FutureProvider.autoDispose
-    .family<PaginatedData<Appointment>, String>((ref, filter) {
+final myAppointmentsProvider = StateNotifierProvider.autoDispose
+    .family<
+      PagedListNotifier<Appointment>,
+      PagedListState<Appointment>,
+      String
+    >((ref, filter) {
       // Rebuilt when the account changes: a booking is a fact about one
       // woman, and the previous account's Thursday must not linger.
       ref.watch(authNotifierProvider.select((s) => s.user?.id));
-      return ref.watch(salonsDataSourceProvider).appointments(filter: filter);
+      final api = ref.watch(salonsDataSourceProvider);
+      return PagedListNotifier(
+        (page) => api.appointments(filter: filter, page: page),
+      );
     });
 
 final appointmentProvider = FutureProvider.autoDispose
@@ -346,12 +359,20 @@ final mySalonProvider = FutureProvider.autoDispose<Salon?>((ref) {
 });
 
 /// What the salon has coming. `filter` is `upcoming`, `past` or a status.
-final salonQueueProvider = FutureProvider.autoDispose
-    .family<PaginatedData<Appointment>, ({String salonId, String filter})>(
-      (ref, key) => ref
-          .watch(salonsDataSourceProvider)
-          .queue(key.salonId, filter: key.filter),
-    );
+///
+/// Every page, not just the first: a request on page two is still a request
+/// the scheduler will cancel if nobody confirms it.
+final salonQueueProvider = StateNotifierProvider.autoDispose
+    .family<
+      PagedListNotifier<Appointment>,
+      PagedListState<Appointment>,
+      ({String salonId, String filter})
+    >((ref, key) {
+      final api = ref.watch(salonsDataSourceProvider);
+      return PagedListNotifier(
+        (page) => api.queue(key.salonId, filter: key.filter, page: page),
+      );
+    });
 
 /// The owner's writes. Separate from [AppointmentActions] because these change
 /// the salon rather than a booking, and they invalidate a different read.

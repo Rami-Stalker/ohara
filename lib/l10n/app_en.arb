@@ -19077,5 +19077,17 @@
   "salonTravelFee": "Travel fee",
   "@salonTravelFee": {
     "description": "Salons"
+  },
+  "salonServiceHiddenHomeOff": "Can't be booked right now: home visits are off for your salon, so customers don't see this service.",
+  "@salonServiceHiddenHomeOff": {
+    "description": "Salons"
+  },
+  "salonSortPriceLow": "Price: low to high",
+  "@salonSortPriceLow": {
+    "description": "Salons"
+  },
+  "salonSortPriceHigh": "Price: high to low",
+  "@salonSortPriceHigh": {
+    "description": "Salons"
   }
 }

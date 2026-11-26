@@ -110,6 +110,8 @@ export class AppointmentsService {
         horizonDays: true,
         concurrentCapacity: true,
         homeService: true,
+        homeServiceFee: true,
+        currency: true,
       },
     });
     if (!salon || salon.status !== SalonStatus.ACTIVE) {
@@ -216,6 +218,13 @@ export class AppointmentsService {
           currency: service.currency,
           atHome,
           addressId,
+          // The fee she was shown, frozen with the price.
+          ...(atHome && salon.homeServiceFee && salon.homeServiceFee.gt(0)
+            ? {
+                travelFee: salon.homeServiceFee,
+                travelFeeCurrency: salon.currency,
+              }
+            : {}),
           customerNote: dto.note?.trim() || null,
         },
         include: SALON_CARD_INCLUDE,

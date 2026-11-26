@@ -17839,4 +17839,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get salonTravelFee => 'أجرة المواصلات';
+
+  @override
+  String get salonServiceHiddenHomeOff =>
+      'ما بتنحجز حالياً: الزيارات المنزلية مطفأة بالصالون، فهالخدمة مخفية عن الزبونات.';
+
+  @override
+  String get salonSortPriceLow => 'الأرخص أولاً';
+
+  @override
+  String get salonSortPriceHigh => 'الأغلى أولاً';
 }

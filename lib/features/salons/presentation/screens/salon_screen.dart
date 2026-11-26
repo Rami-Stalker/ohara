@@ -65,6 +65,15 @@ class _Body extends ConsumerWidget {
     // cannot book itself or message itself.
     final me = ref.watch(authNotifierProvider.select((s) => s.user?.id));
     final isMine = me != null && salon.owner?.id == me;
+    // Normally already filtered by the server; checked again so a stale page
+    // never offers a booking the server will refuse.
+    final menu = salon.services
+        .where((service) => service.bookableAt(salonTravels: salon.homeService))
+        .toList(growable: false);
+    final categories = [
+      for (final category in salon.categories)
+        if (menu.any((service) => service.category == category)) category,
+    ];
 
     return CustomScrollView(
       slivers: [
@@ -94,7 +103,7 @@ class _Body extends ConsumerWidget {
               ],
 
               _SectionTitle(context.l10n.salonServices),
-              if (salon.services.isEmpty)
+              if (menu.isEmpty)
                 DsEmptyState(
                   icon: Icons.spa_outlined,
                   title: context.l10n.salonNoServicesYet,
@@ -103,7 +112,7 @@ class _Body extends ConsumerWidget {
               else
                 // Grouped by category, because a menu of thirty services with
                 // no headings is a menu nobody reads to the bottom of.
-                ...salon.categories.expand(
+                ...categories.expand(
                   (category) => [
                     DsGaps.vSm,
                     Text(
@@ -111,7 +120,7 @@ class _Body extends ConsumerWidget {
                       style: context.dsText.labelLarge.semibold.tint(c.primary),
                     ),
                     DsGaps.vXs,
-                    ...salon.services
+                    ...menu
                         .where((service) => service.category == category)
                         .map(
                           (service) => Padding(
@@ -148,37 +157,40 @@ class _Body extends ConsumerWidget {
                     ? context.l10n.salonReviewsCount(salon.reviewsCount)
                     : context.l10n.salonReviews,
               ),
-              reviews.when(
-                loading: () => const DsLoadingIndicator(),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (page) => page.items.isEmpty
-                    ? Text(
-                        context.l10n.salonNoReviews,
-                        style: context.dsText.cardSubtitle.tint(
-                          c.onSurfaceVariant,
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (final review in page.items)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: DsSpacing.sm,
-                              ),
-                              child: _ReviewCard(
-                                review: review,
-                                // Her answer, under the review, where the
-                                // next customer reads both.
-                                onReply: isMine
-                                    ? () => unawaited(
-                                        _replyToReview(context, ref, review),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
+              if (reviews.isLoading && reviews.items.isEmpty)
+                const DsLoadingIndicator()
+              else if (reviews.items.isEmpty)
+                Text(
+                  // A failed load says the same as an empty one here: the
+                  // page is about the salon, and the count above is true.
+                  context.l10n.salonNoReviews,
+                  style: context.dsText.cardSubtitle.tint(c.onSurfaceVariant),
+                )
+              else ...[
+                for (final review in reviews.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DsSpacing.sm),
+                    child: _ReviewCard(
+                      review: review,
+                      // Her answer, under the review, where the next customer
+                      // reads both.
+                      onReply: isMine
+                          ? () =>
+                                unawaited(_replyToReview(context, ref, review))
+                          : null,
+                    ),
+                  ),
+                // Every review, not only the first twenty.
+                if (reviews.hasMore)
+                  DsButton(
+                    label: context.l10n.showMore,
+                    variant: DsButtonVariant.ghost,
+                    isLoading: reviews.isLoadingMore,
+                    onPressed: ref
+                        .read(salonReviewsProvider(salon.id).notifier)
+                        .loadMore,
+                  ),
+              ],
             ],
           ),
         ),
@@ -526,7 +538,10 @@ class _Hours extends StatelessWidget {
       );
     }
 
-    final today = DateTime.now().weekday % 7;
+    // Today on the salon's calendar, not the phone's.
+    final today =
+        SalonLabels.salonClock(DateTime.now(), salon.utcOffsetMinutes).weekday %
+        7;
     // The week as it is lived here: Saturday first, Friday last.
     final week = [...salon.hours]
       ..sort((a, b) => ((a.weekday + 1) % 7).compareTo((b.weekday + 1) % 7));

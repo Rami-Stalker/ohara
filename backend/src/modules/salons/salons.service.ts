@@ -26,6 +26,7 @@ import {
   UpsertSalonServiceDto,
 } from './dto/salons.dto';
 import {
+  isBookable,
   serializeSalon,
   serializeSalonCard,
   serializeSalonReview,
@@ -84,7 +85,7 @@ export class SalonsService {
           // Only what a card prints: the live menu's prices, for «من …».
           services: {
             where: { isActive: true },
-            select: { price: true, currency: true },
+            select: { price: true, currency: true, location: true },
           },
         },
       }),
@@ -92,7 +93,14 @@ export class SalonsService {
     ]);
 
     return {
-      data: rows.map((salon) => serializeSalonCard(salon)),
+      data: rows.map((salon) =>
+        serializeSalonCard({
+          ...salon,
+          services: salon.services.filter((service) =>
+            isBookable(service.location, salon.homeService),
+          ),
+        }),
+      ),
       pagination: buildMeta(query.page, query.limit, total, rows.length),
     };
   }
@@ -127,7 +135,16 @@ export class SalonsService {
     if (salon.status !== SalonStatus.ACTIVE && salon.ownerId !== viewerId) {
       throw new NotFoundException('Salon not found');
     }
-    return serializeSalon(salon);
+    // A home-only service on a salon that has stopped travelling cannot be
+    // booked, so it is not offered: showing it would invite a booking that
+    // the booking rule then refuses. The owner still sees it in her own
+    // workspace, flagged, through `mine`.
+    return serializeSalon({
+      ...salon,
+      services: salon.services.filter((service) =>
+        isBookable(service.location, salon.homeService),
+      ),
+    });
   }
 
   async reviews(salonId: string, page: number, limit: number) {
@@ -262,11 +279,13 @@ export class SalonsService {
     };
 
     if (existing) {
-      const salon = await this.prisma.salon.update({
-        where: { id: existing.id },
-        data,
+      await this.prisma.$transaction(async (tx) => {
+        await tx.salon.update({ where: { id: existing.id }, data });
+        // Turning home visits on or off changes which services can be
+        // booked, and so the count and the «من …» price the directory shows.
+        await this.refreshServicesCount(tx, existing.id);
       });
-      return this.mine(user.id) ?? serializeSalon(salon);
+      return this.mine(user.id);
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
@@ -551,10 +570,27 @@ export class SalonsService {
     tx: Prisma.TransactionClient,
     salonId: string,
   ) {
-    const servicesCount = await tx.salonService.count({
-      where: { salonId, isActive: true },
+    // What a customer can actually book: live, and — for a home-only
+    // service — offered by a salon that still travels.
+    const salon = await tx.salon.findUniqueOrThrow({
+      where: { id: salonId },
+      select: { homeService: true },
     });
-    await tx.salon.update({ where: { id: salonId }, data: { servicesCount } });
+    const bookable: Prisma.SalonServiceWhereInput = {
+      salonId,
+      isActive: true,
+      ...(salon.homeService
+        ? {}
+        : { location: { not: SalonServiceLocation.AT_HOME } }),
+    };
+    const [servicesCount, cheapest] = await Promise.all([
+      tx.salonService.count({ where: bookable }),
+      tx.salonService.aggregate({ where: bookable, _min: { priceSyp: true } }),
+    ]);
+    await tx.salon.update({
+      where: { id: salonId },
+      data: { servicesCount, priceFromSyp: cheapest._min.priceSyp ?? null },
+    });
   }
 
   private orderFor(sort?: string): Prisma.SalonOrderByWithRelationInput[] {
@@ -563,6 +599,17 @@ export class SalonsService {
         return [{ reviewsCount: 'desc' }, { rating: 'desc' }];
       case 'newest':
         return [{ createdAt: 'desc' }];
+      // A salon with nothing on offer has no price and sorts last either way.
+      case 'price_asc':
+        return [
+          { priceFromSyp: { sort: 'asc', nulls: 'last' } },
+          { rating: 'desc' },
+        ];
+      case 'price_desc':
+        return [
+          { priceFromSyp: { sort: 'desc', nulls: 'last' } },
+          { rating: 'desc' },
+        ];
       default:
         // Featured first, then the best reviewed. A salon with no reviews yet
         // sorts under one with them, which is the honest order for a directory

@@ -30042,6 +30042,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Travel fee'**
   String get salonTravelFee;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be booked right now: home visits are off for your salon, so customers don\'t see this service.'**
+  String get salonServiceHiddenHomeOff;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get salonSortPriceLow;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get salonSortPriceHigh;
 }
 
 class _AppLocalizationsDelegate

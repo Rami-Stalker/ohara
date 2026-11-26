@@ -117,9 +117,23 @@ abstract final class SalonLabels {
   static String dateTime(AppLocalizations l10n, DateTime when) =>
       '${date(l10n, when)} · ${time(l10n, when)}';
 
-  /// How far away it is, for a card that has already said the date.
-  static String relativeDay(AppLocalizations l10n, DateTime when) {
-    final now = DateTime.now();
+  /// An instant on the salon's wall clock, for printing.
+  ///
+  /// The result is a UTC `DateTime` whose fields — day, hour, minute — are the
+  /// salon's. Only its fields are read; it is never compared with an instant.
+  /// The phone's own zone plays no part: «٦:٣٠ م» in Damascus is «٦:٣٠ م»
+  /// on a phone set to Dubai too.
+  static DateTime salonClock(DateTime instant, int utcOffsetMinutes) =>
+      instant.toUtc().add(Duration(minutes: utcOffsetMinutes));
+
+  /// How far away it is, for a card that has already said the date. [now]
+  /// must be on the same clock as [when] — see [salonClock].
+  static String relativeDay(
+    AppLocalizations l10n,
+    DateTime when, {
+    DateTime? now,
+  }) {
+    now ??= DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final that = DateTime(when.year, when.month, when.day);
     final days = that.difference(today).inDays;
