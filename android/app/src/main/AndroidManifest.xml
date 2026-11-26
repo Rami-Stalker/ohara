@@ -188,6 +188,7 @@
                 <data android:pathPrefix="/collection/"/>
                 <data android:pathPrefix="/salons/"/>
                 <data android:pathPrefix="/rooms/join/"/>
+                <data android:pathPrefix="/team/"/>
             </intent-filter>
         </activity>
         <!--

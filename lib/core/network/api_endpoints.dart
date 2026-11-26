@@ -1053,6 +1053,13 @@ abstract final class ApiEndpoints {
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
 
   // «مناسباتي». Every route is hers alone.
+  // «اشتري مع صديقاتك»
+  static String productTeams(String productId) => '/products/$productId/teams';
+  static String team(String code) => '/teams/$code';
+  static String teamJoin(String code) => '/teams/$code/join';
+  static String offerTeams(String offerId) => '/offers/$offerId/teams';
+  static String sellerOfferTeam(String offerId) => '/seller/offers/$offerId/team';
+
   // «بحث محفوظ»
   static const savedSearches = '/saved-searches';
   static String savedSearch(String id) => '/saved-searches/$id';

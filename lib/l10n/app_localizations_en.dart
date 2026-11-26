@@ -18061,4 +18061,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedSearchRating(int stars) {
     return '$stars★ and up';
   }
+
+  @override
+  String get teamTitle => 'Buy with friends';
+
+  @override
+  String teamSaving(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String teamPitch(int size, String price) {
+    return 'Get $size friends together and each pays $price.';
+  }
+
+  @override
+  String get teamStart => 'Start a team and share it';
+
+  @override
+  String get teamJoin => 'Join the team';
+
+  @override
+  String get teamBuyInvite => 'Invite friends';
+
+  @override
+  String get teamJoined => 'You joined the team';
+
+  @override
+  String get teamUnlocked =>
+      'The team is complete — the team price is yours and applies at checkout for 48 hours.';
+
+  @override
+  String get teamExpired =>
+      'This team expired. Start a new one from the product page.';
+
+  @override
+  String teamSeatsLeft(int left, int hours) {
+    return '$left to go — ends in ${hours}h';
+  }
+
+  @override
+  String get teamSignIn => 'Sign in to join a team';
+
+  @override
+  String get teamFailed => 'That didn\'t work — try again';
+
+  @override
+  String get teamNotFound => 'Team not found';
+
+  @override
+  String teamPriceLine(String team, String regular) {
+    return 'Team price $team instead of $regular';
+  }
+
+  @override
+  String teamShareText(String title, String price) {
+    return 'Let\'s buy «$title» together for $price 👯‍♀️';
+  }
+
+  @override
+  String get teamTermsTitle => 'Team price';
+
+  @override
+  String teamTermsRegular(String price) {
+    return 'Regular price: $price';
+  }
+
+  @override
+  String get teamTermsPrice => 'Team price per piece (SYP)';
+
+  @override
+  String get teamTermsSize => 'How many in a team?';
+
+  @override
+  String get teamTermsSave => 'Save team price';
+
+  @override
+  String get teamTermsTurnOff => 'Turn off team price';
+
+  @override
+  String get teamTermsSaved => 'Team price saved';
+
+  @override
+  String get teamTermsOff => 'Team price turned off';
+
+  @override
+  String get teamTermsNeedPrice => 'Enter the team price';
 }

@@ -140,6 +140,17 @@ export class LinksController {
     return this.render('salon', { id }, req, res);
   }
 
+  /** «اشتري مع صديقاتك» — a team link, opened by a friend. */
+  @Public()
+  @Get('team/:code')
+  team(
+    @Param('code') code: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    return this.render('team', { code }, req, res);
+  }
+
   @Public()
   @Get('invite/:code')
   referral(
@@ -314,6 +325,7 @@ const NOT_FOUND_DETAIL: Record<ShareLinkKind, string> = {
   'room-invite': 'قد تكون صاحبة الغرفة أوقفت الدعوة.',
   referral: 'انتهت صلاحية رمز الدعوة أو لم يعد مفعّلاً.',
   salon: 'قد يكون الصالون أغلق صفحته أو لم يعد متاحاً.',
+  team: 'قد يكون الفريق انتهى أو اكتمل.',
 };
 
 /** Re-exported so `SHARE_PATHS` and the routes above cannot drift unnoticed. */

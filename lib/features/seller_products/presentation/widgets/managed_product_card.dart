@@ -15,7 +15,7 @@ import 'package:ohara/features/seller_products/presentation/widgets/product_stat
 /// thing, one of them against a route that no longer existed. Removal is one
 /// action now — it takes the listing off the shop and leaves the row behind,
 /// because an order placed against it still has to be explainable.
-enum ProductCardAction { edit, publish, pause, draft, restock, remove }
+enum ProductCardAction { edit, publish, pause, draft, restock, teamPrice, remove }
 
 /// One listing in the seller's product list: its photo, price, stock, status
 /// and the menu of things she can do to it.
@@ -194,6 +194,11 @@ class ManagedProductCard extends StatelessWidget {
                 PopupMenuItem(
                   value: ProductCardAction.restock,
                   child: Text(l10n.productRestock),
+                ),
+                // «اشتري مع صديقاتك» — a lower price for a full team.
+                PopupMenuItem(
+                  value: ProductCardAction.teamPrice,
+                  child: Text(l10n.teamTermsTitle),
                 ),
                 if (product.status != ProductStatus.archived)
                   PopupMenuItem(

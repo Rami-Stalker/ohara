@@ -30690,6 +30690,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{stars}★ and up'**
   String savedSearchRating(int stars);
+
+  /// Team buy card title
+  ///
+  /// In en, this message translates to:
+  /// **'Buy with friends'**
+  String get teamTitle;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String teamSaving(int percent);
+
+  /// Card body
+  ///
+  /// In en, this message translates to:
+  /// **'Get {size} friends together and each pays {price}.'**
+  String teamPitch(int size, String price);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Start a team and share it'**
+  String get teamStart;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Join the team'**
+  String get teamJoin;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get teamBuyInvite;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the team'**
+  String get teamJoined;
+
+  /// Unlocked note
+  ///
+  /// In en, this message translates to:
+  /// **'The team is complete — the team price is yours and applies at checkout for 48 hours.'**
+  String get teamUnlocked;
+
+  /// Expired note
+  ///
+  /// In en, this message translates to:
+  /// **'This team expired. Start a new one from the product page.'**
+  String get teamExpired;
+
+  /// Seats line
+  ///
+  /// In en, this message translates to:
+  /// **'{left} to go — ends in {hours}h'**
+  String teamSeatsLeft(int left, int hours);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join a team'**
+  String get teamSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get teamFailed;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Team not found'**
+  String get teamNotFound;
+
+  /// Team screen
+  ///
+  /// In en, this message translates to:
+  /// **'Team price {team} instead of {regular}'**
+  String teamPriceLine(String team, String regular);
+
+  /// Share message
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s buy «{title}» together for {price} 👯‍♀️'**
+  String teamShareText(String title, String price);
+
+  /// Seller sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Team price'**
+  String get teamTermsTitle;
+
+  /// Seller sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Regular price: {price}'**
+  String teamTermsRegular(String price);
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Team price per piece (SYP)'**
+  String get teamTermsPrice;
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'How many in a team?'**
+  String get teamTermsSize;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save team price'**
+  String get teamTermsSave;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off team price'**
+  String get teamTermsTurnOff;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Team price saved'**
+  String get teamTermsSaved;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Team price turned off'**
+  String get teamTermsOff;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the team price'**
+  String get teamTermsNeedPrice;
 }
 
 class _AppLocalizationsDelegate

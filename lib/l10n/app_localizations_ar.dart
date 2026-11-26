@@ -18275,4 +18275,90 @@ class AppLocalizationsAr extends AppLocalizations {
   String savedSearchRating(int stars) {
     return '$stars★ وأكثر';
   }
+
+  @override
+  String get teamTitle => 'اشتري مع صديقاتك';
+
+  @override
+  String teamSaving(int percent) {
+    return 'وفّري $percent%';
+  }
+
+  @override
+  String teamPitch(int size, String price) {
+    return 'إذا اجتمعتوا $size بنات، كل وحدة بتاخدها بـ $price.';
+  }
+
+  @override
+  String get teamStart => 'ابدئي فريق وابعتيه';
+
+  @override
+  String get teamJoin => 'انضمّي للفريق';
+
+  @override
+  String get teamBuyInvite => 'ادعي صاحباتك';
+
+  @override
+  String get teamJoined => 'انضمّيتِ للفريق 🎉';
+
+  @override
+  String get teamUnlocked =>
+      'اكتمل الفريق — سعر الفريق صار إلكِ وبينطبق تلقائياً عند الدفع خلال 48 ساعة.';
+
+  @override
+  String get teamExpired =>
+      'انتهت مدة هالفريق. ابدئي فريق جديد من صفحة القطعة.';
+
+  @override
+  String teamSeatsLeft(int left, int hours) {
+    return 'باقي $left — ينتهي خلال $hours ساعة';
+  }
+
+  @override
+  String get teamSignIn => 'سجّلي الدخول حتى تشاركي بفريق';
+
+  @override
+  String get teamFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String get teamNotFound => 'ما لقينا هالفريق';
+
+  @override
+  String teamPriceLine(String team, String regular) {
+    return 'سعر الفريق $team بدل $regular';
+  }
+
+  @override
+  String teamShareText(String title, String price) {
+    return 'تعالي نشتري «$title» مع بعض بـ $price بدل السعر العادي 👯‍♀️';
+  }
+
+  @override
+  String get teamTermsTitle => 'سعر الفريق';
+
+  @override
+  String teamTermsRegular(String price) {
+    return 'السعر العادي: $price';
+  }
+
+  @override
+  String get teamTermsPrice => 'سعر القطعة للفريق (ل.س)';
+
+  @override
+  String get teamTermsSize => 'كم بنت بالفريق؟';
+
+  @override
+  String get teamTermsSave => 'احفظي سعر الفريق';
+
+  @override
+  String get teamTermsTurnOff => 'أوقفي سعر الفريق';
+
+  @override
+  String get teamTermsSaved => 'انحفظ سعر الفريق';
+
+  @override
+  String get teamTermsOff => 'توقّف سعر الفريق';
+
+  @override
+  String get teamTermsNeedPrice => 'اكتبي سعر الفريق';
 }

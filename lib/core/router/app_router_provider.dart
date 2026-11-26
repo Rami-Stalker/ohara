@@ -168,6 +168,7 @@ import 'package:ohara/features/support/domain/entities/support_ticket.dart';
 import 'package:ohara/features/support/presentation/screens/support_center_screen.dart';
 import 'package:ohara/features/support/presentation/screens/support_new_ticket_screen.dart';
 import 'package:ohara/features/support/presentation/screens/support_ticket_screen.dart';
+import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
 import 'package:ohara/features/trends/presentation/screens/admin_trends_screen.dart';
 import 'package:ohara/features/trends/presentation/screens/seller_trends_screen.dart';
 import 'package:ohara/features/user_profile/presentation/screens/edit_profile_screen.dart';
@@ -931,6 +932,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.wallet,
         name: RouteNames.wallet,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.team,
+        name: RouteNames.team,
+        builder: (context, state) =>
+            TeamScreen(code: state.pathParameters['code'] ?? ''),
       ),
       GoRoute(
         path: RoutePaths.savedSearches,

@@ -1139,6 +1139,8 @@ model User {
   installmentPlans          InstallmentPlan[]
   priceAlerts               PriceAlert[]
   savedSearches             SavedSearch[]
+  teamBuysLed               TeamBuy[]                        @relation("TeamBuyLeader")
+  teamBuySeats              TeamBuyMember[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -2708,6 +2710,9 @@ model SellerOffer {
   currency       Currency @default(SYP)
   price          Decimal  @db.Decimal(18, 4)
   compareAtPrice Decimal? @map("compare_at_price") @db.Decimal(18, 4)
+  /// «اشتري مع صديقاتك» — the price a full team of [teamSize] pays.
+  teamPrice      Decimal? @map("team_price") @db.Decimal(18, 4)
+  teamSize       Int?     @map("team_size")
 
   /// [price] converted to SYP, refreshed by `CatalogRollupService` on every
   /// offer mutation. It exists because ordering offers by the raw `price`
@@ -2763,6 +2768,7 @@ model SellerOffer {
   @@index([productId, status, priceSyp])
   @@index([status, isActive])
   @@map("seller_offers")
+  teamBuys       TeamBuy[]
 }
 
 model SellerOfferVariant {
@@ -11859,4 +11865,54 @@ model SavedSearch {
   @@index([userId])
   @@index([notify, lastNotifiedAt])
   @@map("saved_searches")
+}
+
+// ══════════════════════════ «اشتري مع صديقاتك» — team prices ═════════════════
+//
+// A team fills within its window; then every member may buy the offer at the
+// team price for 48 hours. Joining costs nothing, so an unfilled team needs no
+// refund. Checkout applies the price and spends the seat.
+
+enum TeamBuyStatus {
+  OPEN
+  COMPLETE
+  EXPIRED
+}
+
+model TeamBuy {
+  id          String        @id @default(uuid()) @db.Uuid
+  offerId     String        @map("offer_id") @db.Uuid
+  offer       SellerOffer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  leaderId    String        @map("leader_id") @db.Uuid
+  leader      User          @relation("TeamBuyLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  /// The share code in the link.
+  code        String        @unique
+  size        Int
+  status      TeamBuyStatus @default(OPEN)
+  expiresAt   DateTime      @map("expires_at")
+  completedAt DateTime?     @map("completed_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  members TeamBuyMember[]
+
+  @@index([offerId, status, expiresAt])
+  @@index([status, expiresAt])
+  @@map("team_buys")
+}
+
+model TeamBuyMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  teamId   String    @map("team_id") @db.Uuid
+  team     TeamBuy   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId   String    @map("user_id") @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime  @default(now()) @map("joined_at")
+  /// Set when checkout used her unlocked price.
+  usedAt   DateTime? @map("used_at")
+  orderId  String?   @map("order_id") @db.Uuid
+
+  @@unique([teamId, userId])
+  @@index([userId, usedAt])
+  @@map("team_buy_members")
 }

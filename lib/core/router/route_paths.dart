@@ -289,6 +289,10 @@ abstract final class RoutePaths {
 
   /// «أقساطي» — her instalment plans. The detail path is what an instalment
   /// reminder's deep link (`reem://installments/<id>`) opens.
+  /// «اشتري مع صديقاتك» — a team, opened from its share link.
+  static const team = '/team/:code';
+  static String teamOf(String code) => '/team/$code';
+
   /// «عمليات البحث المحفوظة». The detail path is what a digest opens; it
   /// replays that search.
   static const savedSearches = '/saved-searches';

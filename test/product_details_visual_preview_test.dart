@@ -28,6 +28,8 @@ import 'package:ohara/features/product_details/presentation/widgets/product_deta
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_price_block.dart';
+import 'package:ohara/features/team_buys/data/team_buys_remote_datasource.dart';
+import 'package:ohara/features/team_buys/presentation/team_buys_providers.dart';
 import 'package:ohara/l10n/app_localizations.dart' as gen;
 
 final _captureKey = GlobalKey();
@@ -89,6 +91,9 @@ class _PreviewState extends State<_Preview> {
     // who qualifies would be answered.
     return ProviderScope(
       overrides: [
+        productTeamsProvider.overrideWith(
+          (ref, id) async => const ProductTeams(),
+        ),
         // «سجل السعر» — a fortnight drifting down to today's lowest.
         priceHistoryProvider.overrideWith(
           (ref, id) async => PriceHistory(

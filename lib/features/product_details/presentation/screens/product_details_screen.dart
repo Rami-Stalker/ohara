@@ -23,6 +23,7 @@ import 'package:ohara/features/product_details/presentation/widgets/product_size
 import 'package:ohara/features/product_details/presentation/widgets/related_products_rail.dart';
 import 'package:ohara/features/product_social/presentation/product_gestures.dart';
 import 'package:ohara/features/product_social/presentation/widgets/product_social_bar.dart';
+import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
 import 'package:ohara/features/visual_search/presentation/widgets/visually_similar_rail.dart';
 
 /// The product page.
@@ -147,6 +148,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ProductPriceBlock(product: product, offer: offer),
                     // «سجل السعر» — hides itself until there is a history.
                     PriceHistoryCard(productId: product.id),
+                    // «اشتري مع صديقاتك» — hides itself without a team price.
+                    TeamBuyCard(productId: product.id),
                     if (product.hasMultipleOffers) ...[
                       DsGaps.section,
                       ProductOfferPicker(

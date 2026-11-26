@@ -239,6 +239,26 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Team prices «اشتري مع صديقاتك»
+
+A boutique sets a team price and size (2–5, at least 5% off) on an offer. A
+shopper starts a team and shares `/team/:code`; when the last seat fills,
+every member may buy at the team price for 48 hours. Joining costs nothing,
+so an unfilled team (24 h) needs no refund. Checkout applies the price like a
+flash-sale price and spends the seat in the order's transaction (a race for
+one seat fails the second order); a cancelled order gives the seat back
+while the window is open.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/teams` | Public. The team offers, open teams, and hers |
+| GET | `/teams/:code` | Public. One team — members by first name only |
+| GET | `/teams/mine` | |
+| POST | `/offers/:id/teams` | Start (returns her existing one if any) |
+| POST | `/teams/:code/join` | `TEAM_FULL`, `TEAM_EXPIRED`, `ALREADY_IN_A_TEAM` |
+| PUT | `/seller/offers/:id/team` | `{ team_price \| null, team_size? }` — her own offer |
+| GET | `/team/:code` | Share landing page (app link) |
+
 ## Saved searches «بحث محفوظ»
 
 A saved search is the search endpoint's own parameters (`q` plus `category`,

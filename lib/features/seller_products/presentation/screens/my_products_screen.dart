@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
@@ -11,6 +10,7 @@ import 'package:ohara/features/seller_products/presentation/providers/seller_pro
 import 'package:ohara/features/seller_products/presentation/widgets/bulk_change_sheet.dart';
 import 'package:ohara/features/seller_products/presentation/widgets/managed_product_card.dart';
 import 'package:ohara/features/seller_products/presentation/widgets/product_status_chip.dart';
+import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
 
 class MyProductsScreen extends ConsumerWidget {
   const MyProductsScreen({super.key});
@@ -179,6 +179,13 @@ class MyProductsScreen extends ConsumerWidget {
             type: DsSnackbarType.success,
           );
         }
+
+      case ProductCardAction.teamPrice:
+        await showTeamTermsSheet(
+          context,
+          offerId: product.id,
+          regularPrice: product.price.format(),
+        );
 
       case ProductCardAction.remove:
         final confirmed = await DsBottomSheet.show<bool>(

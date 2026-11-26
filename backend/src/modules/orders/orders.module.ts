@@ -1,3 +1,4 @@
+import { TeamBuysModule } from '../team-buys/team-buys.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { GiftClaimsScheduler } from './gifts/gift-claims.scheduler';
 import { GiftClaimsService } from './gifts/gift-claims.service';
@@ -42,6 +43,7 @@ import { OrdersScheduler } from './orders.scheduler';
     MarketModule,
     InstallmentsModule,
     NotificationsModule,
+    TeamBuysModule,
   ],
   controllers: [InvoicesController, OrdersController, GiftsController],
   providers: [

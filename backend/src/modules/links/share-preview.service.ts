@@ -1,3 +1,4 @@
+import { Money } from '../../common/money';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -78,6 +79,8 @@ export class SharePreviewService {
         return this.referral(params.code, origin);
       case 'salon':
         return this.salon(params.id, origin);
+      case 'team':
+        return this.team(params.code, origin);
       default:
         return null;
     }
@@ -387,6 +390,46 @@ export class SharePreviewService {
       imageUrl: this.absolutise(room.coverUrl, origin) ?? this.absolutise(room.owner.imageUrl, origin),
       byline: room.owner.name,
       bylineImageUrl: this.absolutise(room.owner.imageUrl, origin),
+    };
+  }
+
+  private async team(code: string, origin: string): Promise<SharePreview | null> {
+    if (!/^[A-Za-z0-9_-]{6,16}$/.test(code)) return null;
+    const team = await this.prisma.teamBuy.findUnique({
+      where: { code },
+      select: {
+        size: true,
+        status: true,
+        _count: { select: { members: true } },
+        offer: {
+          select: {
+            teamPrice: true,
+            currency: true,
+            product: {
+              select: {
+                title: true,
+                media: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!team || !team.offer.teamPrice) return null;
+    const price = Money.of(team.offer.teamPrice, team.offer.currency).toString();
+    const left = Math.max(team.size - team._count.members, 0);
+    return {
+      kind: 'team',
+      path: buildPath(SHARE_PATHS.team, { code }),
+      appRoute: appRouteFor('team', { code }),
+      label: 'اشتري مع صديقاتك',
+      title: team.offer.product.title,
+      description:
+        team.status === 'OPEN' && left > 0
+          ? `باقي ${left} من ${team.size} — مع بعض السعر ${price}`
+          : `سعر الفريق ${price}`,
+      price,
+      imageUrl: this.absolutise(team.offer.product.media[0]?.url ?? null, origin),
     };
   }
 

@@ -32,6 +32,7 @@ import { DeliveryService } from '../delivery/delivery.service';
 import { fulfilmentModeFor } from '../delivery/fulfilment-routing';
 import { ShipmentsService } from '../delivery/shipments.service';
 import { InstallmentsService } from '../installments/installments.service';
+import { TeamBuysService } from '../team-buys/team-buys.service';
 import { GIFT_PENDING_ADDRESS } from './gifts/gift-claim';
 import { GiftClaimsService } from './gifts/gift-claims.service';
 import { PaymentsService } from '../payments/payments.service';
@@ -102,6 +103,7 @@ export class CheckoutService {
     private readonly reservations: InventoryReservationService,
     private readonly installments: InstallmentsService,
     private readonly gifts: GiftClaimsService,
+    private readonly teamBuys: TeamBuysService,
   ) {}
 
   /**
@@ -171,8 +173,22 @@ export class CheckoutService {
     //    order — including refunds computed months later — agrees (Q46 P2).
     const frozen = await this.rates.current(Currency.USD, orderCurrency);
 
+    // «اشتري مع صديقاتك»: prices her completed teams have unlocked. Applied
+    // like a flash-sale price, and only where it is the lower one.
+    const teamPrices = await this.teamBuys.unlockedPrices(
+      userId,
+      items.map((item) => item.offerId),
+    );
+    const usedTeamSeats: string[] = [];
+
     // 2. Validate each line and convert it into the order currency.
-    const groups = await this.groupBySeller(items, orderCurrency, frozen);
+    const groups = await this.groupBySeller(
+      items,
+      orderCurrency,
+      frozen,
+      teamPrices,
+      usedTeamSeats,
+    );
     const itemsSubtotal = Money.sum(
       groups.map((group) => group.itemsSubtotal),
       orderCurrency,
@@ -513,6 +529,10 @@ export class CheckoutService {
           discountTotal,
         );
       }
+
+      // The seats whose price this order used are spent with it, or the order
+      // does not happen: a race for one seat must not give the price twice.
+      await this.teamBuys.markUsed(tx, usedTeamSeats, created.id);
 
       if (dto.gift?.recipient_fills_address) {
         giftClaim = await this.gifts.createInCheckout(tx, {
@@ -1012,6 +1032,8 @@ export class CheckoutService {
     items: PurchasableLine[],
     orderCurrency: Currency,
     frozen: FrozenRate,
+    teamPrices: ReadonlyMap<string, { memberId: string; price: Money }> = new Map(),
+    usedTeamSeats: string[] = [],
   ): Promise<SellerGroup[]> {
     const bySeller = new Map<string, SellerGroup>();
     // One rate per currency for the whole basket, starting from the one the
@@ -1022,7 +1044,15 @@ export class CheckoutService {
     for (const item of items) {
       this.assertPurchasable(item);
 
-      const listed = unitPriceOf(item);
+      const regular = unitPriceOf(item);
+      const team = teamPrices.get(item.offerId);
+      const useTeam =
+        team !== undefined &&
+        team.price.currency === regular.currency &&
+        team.price.lessThan(regular) &&
+        !usedTeamSeats.includes(team.memberId);
+      if (useTeam) usedTeamSeats.push(team.memberId);
+      const listed = useTeam ? team.price : regular;
       const rate =
         rates.get(listed.currency) ??
         (await this.rates.current(listed.currency, orderCurrency));
