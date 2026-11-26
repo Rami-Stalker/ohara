@@ -6,6 +6,7 @@ import {
   Prisma,
   SellerOrderStatus,
 } from '@prisma/client';
+import { GiftClaimsService } from '../gifts/gift-claims.service';
 
 import { AuthUser } from '../../../common/decorators/current-user.decorator';
 import {
@@ -75,6 +76,14 @@ export interface MoveOptions {
  * 4. **The parent order is re-derived** from its children — never written
  *    directly, which is what makes "partially shipped" representable at all.
  */
+/** The statuses that mean the parcel is leaving, or has left, the shop. */
+const SHIPPING_STATUSES: ReadonlySet<SellerOrderStatus> = new Set([
+  SellerOrderStatus.READY_TO_SHIP,
+  SellerOrderStatus.HANDED_TO_COURIER,
+  SellerOrderStatus.IN_TRANSIT,
+  SellerOrderStatus.DELIVERED,
+]);
+
 @Injectable()
 export class SellerOrderWorkflowService {
   private readonly announcer?: OrderStatusAnnouncer;
@@ -119,6 +128,12 @@ export class SellerOrderWorkflowService {
     if (!current) throw new NotFoundException('Sub-order not found');
 
     assertTransition(current.status, to, actor.role);
+
+    // «هدية برابط»: a gift whose recipient has not written her address yet may
+    // be prepared, but it may not leave the shop.
+    if (SHIPPING_STATUSES.has(to)) {
+      await GiftClaimsService.assertAddressKnown(tx, current.orderId);
+    }
 
     await tx.sellerOrder.update({
       where: { id: sellerOrderId },

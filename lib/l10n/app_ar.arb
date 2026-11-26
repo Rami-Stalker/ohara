@@ -5320,5 +5320,19 @@
   "storyStickerRemindersCount": "{count, plural, =0{ما حدا طلب تذكير} =1{شخص طلب تذكير} =2{شخصين طلبوا تذكير} few{{count} أشخاص طلبوا تذكير} other{{count} شخص طلبوا تذكير}}",
   "storyStickerRemove": "شيلي الملصق",
   "storyStickerFailed": "ما زبط، جرّبي مرة تانية",
-  "storyStickerAnswersCount": "{count, plural, =0{ما وصل أسئلة} =1{سؤال واحد} =2{سؤالين} few{{count} أسئلة} other{{count} سؤال}}"
+  "storyStickerAnswersCount": "{count, plural, =0{ما وصل أسئلة} =1{سؤال واحد} =2{سؤالين} few{{count} أسئلة} other{{count} سؤال}}",
+  "giftLinkToggle": "ما بعرف عنوانها — هي بتعبّيه",
+  "giftLinkHint": "بنعطيكِ رابط تبعتيه إلها، بتعبّي عنوانها بنفسها خلال 7 أيام. انتِ ما بتشوفي العنوان.",
+  "giftLinkRecipientName": "اسم المستلمة",
+  "giftLinkRecipientPhone": "رقم موبايلها",
+  "giftLinkPhoneHelp": "رح تكتبه هي لتأكيد إنها المستلمة.",
+  "giftLinkGovernorateHelp": "المحافظة اللي رح توصل عليها الهدية — بتحدد سعر التوصيل.",
+  "giftLinkTitle": "رابط الهدية",
+  "giftLinkPending": "بانتظار عنوان {name}. ابعتيلها الرابط.",
+  "giftLinkClaimed": "{name} عبّت عنوانها — الهدية بالطريق.",
+  "giftLinkExpired": "انتهت مدة الرابط وانلغى الطلب.",
+  "giftLinkExpires": "الرابط صالح لـ {date}",
+  "giftLinkShare": "ابعتي الرابط",
+  "giftLinkShareText": "{name}، وصلتكِ هدية من أوهارا 🎁 عبّي عنوانكِ هون:",
+  "giftLinkNeedRecipient": "اكتبي اسم المستلمة ورقمها واختاري المحافظة"
 }

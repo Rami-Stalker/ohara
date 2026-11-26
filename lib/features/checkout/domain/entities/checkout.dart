@@ -218,11 +218,15 @@ class PlacedOrder extends Equatable {
   /// Set when the order is held for a cash-on-delivery confirmation code.
   final CodAssurance? codAssurance;
 
+  /// «هدية برابط» — the link to send the recipient, when this is one.
+  final GiftLink? giftLink;
+
   const PlacedOrder({
     required this.order,
     this.redirectUrl,
     required this.requiresOnlineConfirmation,
     this.codAssurance,
+    this.giftLink,
   });
 
   /// She has placed it, but nobody is preparing it until the code is in.
@@ -230,5 +234,5 @@ class PlacedOrder extends Equatable {
 
   @override
   List<Object?> get props =>
-      [order, redirectUrl, requiresOnlineConfirmation, codAssurance];
+      [order, redirectUrl, requiresOnlineConfirmation, codAssurance, giftLink];
 }

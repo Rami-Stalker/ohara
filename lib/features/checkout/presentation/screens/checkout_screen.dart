@@ -8,6 +8,7 @@ import 'package:ohara/core/location/picked_place.dart';
 import 'package:ohara/core/location/presentation/map_location_field.dart';
 import 'package:ohara/core/location/syria_governorates.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/services/share_service.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
@@ -70,6 +71,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _giftAnonymous = false;
   bool _giftWrap = true;
   bool _giftHidePrices = true;
+
+  /// «هدية برابط» — she does not know the address; the recipient writes it.
+  bool _giftLink = false;
+  final _giftRecipientName = TextEditingController();
+  final _giftRecipientPhone = TextEditingController();
+
+  bool get _linkGift => _isGift && _giftLink;
 
   /// Null means "a new address" — the form. Anything else is a saved one.
   String? _selectedAddressId;
@@ -147,6 +155,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     for (final controller in [
       _name,
       _phone,
+      _giftRecipientName,
+      _giftRecipientPhone,
       _city,
       _address,
       _giftMessage,
@@ -269,8 +279,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _place() async {
     final l10n = context.l10n;
 
-    // A saved address is already complete; only the typed one is validated.
-    if (_selectedAddressId == null) {
+    if (_linkGift) {
+      if (!_formKey.currentState!.validate() || _governorate == null) {
+        DsSnackbar.show(
+          context,
+          message: l10n.giftLinkNeedRecipient,
+          type: DsSnackbarType.error,
+        );
+        return;
+      }
+    } else if (_selectedAddressId == null) {
+      // A saved address is already complete; only the typed one is validated.
       if (!_formKey.currentState!.validate()) return;
       if (_governorate == null) {
         DsSnackbar.show(
@@ -329,8 +348,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final placed = await ref
         .read(checkoutControllerProvider.notifier)
         .place(
-          addressId: _selectedAddressId,
-          shipping: _selectedAddressId != null
+          addressId: _linkGift ? null : _selectedAddressId,
+          shipping: _linkGift || _selectedAddressId != null
               ? null
               : ShippingInput(
                   recipientName: _name.text.trim(),
@@ -356,6 +375,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   fromName: _giftAnonymous ? null : _giftFrom.text.trim(),
                   wrap: _giftWrap,
                   hidePrices: _giftHidePrices,
+                  link: _linkGift
+                      ? GiftLinkRecipient(
+                          name: _giftRecipientName.text,
+                          phone: _giftRecipientPhone.text,
+                          governorate: _governorate!,
+                          district: _district,
+                          isRural: _isRural,
+                        )
+                      : null,
                 )
               : null,
           couponCode: _coupon.text.trim().isEmpty ? null : _coupon.text.trim(),
@@ -401,6 +429,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         message: context.l10n.checkoutPlacedSuccess(placed.order.number),
         type: DsSnackbarType.success,
       );
+      // «هدية برابط»: the link goes out now, while she is thinking of it.
+      final giftLink = placed.giftLink;
+      if (giftLink != null) {
+        await ShareService.link(
+          context: context,
+          url: giftLink.url,
+          text: context.l10n.giftLinkShareText(giftLink.recipientName),
+        );
+        if (!mounted) return;
+      }
       // She is about to wait for this parcel: the one moment asking for
       // phone notifications makes obvious sense to her.
       await maybeAskForPush(context, ref, PushAskMoment.order);
@@ -511,6 +549,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       onWrap: (value) => setState(() => _giftWrap = value),
                       onHidePrices: (value) =>
                           setState(() => _giftHidePrices = value),
+                      link: _giftLink,
+                      onLink: (value) => setState(() => _giftLink = value),
                     ),
                     DsGaps.vLg,
                     JourneyStep(
@@ -519,7 +559,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           ? l10n.giftRecipientAddress
                           : l10n.checkoutDeliveryAddress,
                       complete: addressDone,
-                      child: Column(
+                      child: _linkGift
+                          ? _giftLinkFields(context, state)
+                          : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_isGift) ...[
@@ -719,6 +761,60 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ),
           ),
+      ],
+    );
+  }
+
+  /// «هدية برابط»: who it is for and where — the governorate only.
+  Widget _giftLinkFields(BuildContext context, CheckoutState state) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _GiftNote(text: l10n.giftLinkHint),
+        DsGaps.vMd,
+        DsInputField(
+          controller: _giftRecipientName,
+          label: l10n.giftLinkRecipientName,
+          validator: (value) =>
+              (value ?? '').trim().length < 2 ? l10n.giftLinkNeedRecipient : null,
+        ),
+        DsGaps.vMd,
+        DsInputField(
+          controller: _giftRecipientPhone,
+          label: l10n.giftLinkRecipientPhone,
+          helperText: l10n.giftLinkPhoneHelp,
+          keyboardType: TextInputType.phone,
+          validator: (value) =>
+              (value ?? '').replaceAll(RegExp(r'\D'), '').length < 9
+              ? l10n.giftLinkNeedRecipient
+              : null,
+        ),
+        DsGaps.vMd,
+        DropdownButtonFormField<String>(
+          key: ValueKey((#giftGovernorate, _governorate)),
+          initialValue: _governorate,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l10n.checkoutGovernorate,
+            helperText: l10n.giftLinkGovernorateHelp,
+          ),
+          items: [
+            for (final option in state.governorates)
+              DropdownMenuItem(
+                value: option.name,
+                child: Text('${option.name} · ${option.fee.format()}'),
+              ),
+          ],
+          onChanged: (value) {
+            setState(() {
+              _governorate = value;
+              _district = null;
+              _isRural = false;
+            });
+            _requote();
+          },
+        ),
       ],
     );
   }
@@ -1485,9 +1581,13 @@ class _GiftCard extends StatelessWidget {
     required this.onAnonymous,
     required this.onWrap,
     required this.onHidePrices,
+    required this.link,
+    required this.onLink,
   });
 
   final bool enabled;
+  final bool link;
+  final ValueChanged<bool> onLink;
   final TextEditingController message;
   final TextEditingController fromName;
   final bool anonymous;
@@ -1609,6 +1709,12 @@ class _GiftCard extends StatelessWidget {
                           label: l10n.giftHidePrices,
                           value: hidePrices,
                           onChanged: onHidePrices,
+                        ),
+                        _GiftSwitch(
+                          icon: Icons.link_rounded,
+                          label: l10n.giftLinkToggle,
+                          value: link,
+                          onChanged: onLink,
                         ),
                       ],
                     ),

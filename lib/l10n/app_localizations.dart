@@ -30408,6 +30408,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No questions} =1{1 question} other{{count} questions}}'**
   String storyStickerAnswersCount(int count);
+
+  /// Checkout gift option
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know the address — she\'ll add it'**
+  String get giftLinkToggle;
+
+  /// Checkout gift link explainer
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get a link to send her; she adds her own address within 7 days. You won\'t see it.'**
+  String get giftLinkHint;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient\'s name'**
+  String get giftLinkRecipientName;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Her mobile number'**
+  String get giftLinkRecipientPhone;
+
+  /// Field helper
+  ///
+  /// In en, this message translates to:
+  /// **'She\'ll type it to confirm she\'s the recipient.'**
+  String get giftLinkPhoneHelp;
+
+  /// Field helper
+  ///
+  /// In en, this message translates to:
+  /// **'The governorate it will be delivered in — it sets the delivery price.'**
+  String get giftLinkGovernorateHelp;
+
+  /// Order card title
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link'**
+  String get giftLinkTitle;
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}\'s address. Send her the link.'**
+  String giftLinkPending(String name);
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added her address — it\'s on its way.'**
+  String giftLinkClaimed(String name);
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'The link expired and the order was cancelled.'**
+  String get giftLinkExpired;
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'Link valid until {date}'**
+  String giftLinkExpires(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get giftLinkShare;
+
+  /// Share message
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, you have a gift from Ohara 🎁 Add your address here:'**
+  String giftLinkShareText(String name);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recipient\'s name and number and choose the governorate'**
+  String get giftLinkNeedRecipient;
 }
 
 class _AppLocalizationsDelegate

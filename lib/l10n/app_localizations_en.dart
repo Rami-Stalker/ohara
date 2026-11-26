@@ -17886,4 +17886,58 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get giftLinkToggle => 'I don\'t know the address — she\'ll add it';
+
+  @override
+  String get giftLinkHint =>
+      'You\'ll get a link to send her; she adds her own address within 7 days. You won\'t see it.';
+
+  @override
+  String get giftLinkRecipientName => 'Recipient\'s name';
+
+  @override
+  String get giftLinkRecipientPhone => 'Her mobile number';
+
+  @override
+  String get giftLinkPhoneHelp =>
+      'She\'ll type it to confirm she\'s the recipient.';
+
+  @override
+  String get giftLinkGovernorateHelp =>
+      'The governorate it will be delivered in — it sets the delivery price.';
+
+  @override
+  String get giftLinkTitle => 'Gift link';
+
+  @override
+  String giftLinkPending(String name) {
+    return 'Waiting for $name\'s address. Send her the link.';
+  }
+
+  @override
+  String giftLinkClaimed(String name) {
+    return '$name added her address — it\'s on its way.';
+  }
+
+  @override
+  String get giftLinkExpired => 'The link expired and the order was cancelled.';
+
+  @override
+  String giftLinkExpires(String date) {
+    return 'Link valid until $date';
+  }
+
+  @override
+  String get giftLinkShare => 'Send the link';
+
+  @override
+  String giftLinkShareText(String name) {
+    return '$name, you have a gift from Ohara 🎁 Add your address here:';
+  }
+
+  @override
+  String get giftLinkNeedRecipient =>
+      'Enter the recipient\'s name and number and choose the governorate';
 }

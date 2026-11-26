@@ -1,3 +1,7 @@
+import { NotificationsModule } from '../notifications/notifications.module';
+import { GiftClaimsScheduler } from './gifts/gift-claims.scheduler';
+import { GiftClaimsService } from './gifts/gift-claims.service';
+import { GiftsController } from './gifts/gifts.controller';
 import { InstallmentsModule } from '../installments/installments.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { OrdersController } from './orders.controller';
@@ -37,13 +41,16 @@ import { OrdersScheduler } from './orders.scheduler';
     // reaches into orders.
     MarketModule,
     InstallmentsModule,
+    NotificationsModule,
   ],
-  controllers: [InvoicesController, OrdersController],
+  controllers: [InvoicesController, OrdersController, GiftsController],
   providers: [
     InvoicesService,
     OrdersService,
     CheckoutService,
     OrdersRepository,
+    GiftClaimsService,
+    GiftClaimsScheduler,
     // Lives in `cod-trust/` but is registered here: it cancels orders, and the
     // trust engine is not allowed to depend on the module that owns them.
     CodTrustScheduler,

@@ -12,10 +12,12 @@ import {
   MaxLength,
   MinLength,
   IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Currency, PaymentMethodType } from '@prisma/client';
 import { PHONE_REGEX } from '../../../common/constants';
+import { PhoneField } from '../../../common/phone/phone';
 
 export class ShippingDetailsDto {
   @IsString()
@@ -92,6 +94,40 @@ export class GiftDetailsDto {
   @IsOptional()
   @IsBoolean()
   hide_prices?: boolean;
+
+  /**
+   * «هدية برابط» — she does not know the address. The recipient writes it
+   * herself through a link; only her name, phone and governorate (which
+   * prices the delivery) are given here, and `shipping` is not sent.
+   */
+  @IsOptional()
+  @IsBoolean()
+  recipient_fills_address?: boolean;
+
+  @ValidateIf((gift: GiftDetailsDto) => gift.recipient_fills_address === true)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  recipient_name?: string;
+
+  @ValidateIf((gift: GiftDetailsDto) => gift.recipient_fills_address === true)
+  @PhoneField()
+  recipient_phone?: string;
+
+  @ValidateIf((gift: GiftDetailsDto) => gift.recipient_fills_address === true)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  governorate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  district?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_rural?: boolean;
 }
 
 export class CreateOrderDto {

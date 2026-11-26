@@ -18101,4 +18101,57 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get giftLinkToggle => 'ما بعرف عنوانها — هي بتعبّيه';
+
+  @override
+  String get giftLinkHint =>
+      'بنعطيكِ رابط تبعتيه إلها، بتعبّي عنوانها بنفسها خلال 7 أيام. انتِ ما بتشوفي العنوان.';
+
+  @override
+  String get giftLinkRecipientName => 'اسم المستلمة';
+
+  @override
+  String get giftLinkRecipientPhone => 'رقم موبايلها';
+
+  @override
+  String get giftLinkPhoneHelp => 'رح تكتبه هي لتأكيد إنها المستلمة.';
+
+  @override
+  String get giftLinkGovernorateHelp =>
+      'المحافظة اللي رح توصل عليها الهدية — بتحدد سعر التوصيل.';
+
+  @override
+  String get giftLinkTitle => 'رابط الهدية';
+
+  @override
+  String giftLinkPending(String name) {
+    return 'بانتظار عنوان $name. ابعتيلها الرابط.';
+  }
+
+  @override
+  String giftLinkClaimed(String name) {
+    return '$name عبّت عنوانها — الهدية بالطريق.';
+  }
+
+  @override
+  String get giftLinkExpired => 'انتهت مدة الرابط وانلغى الطلب.';
+
+  @override
+  String giftLinkExpires(String date) {
+    return 'الرابط صالح لـ $date';
+  }
+
+  @override
+  String get giftLinkShare => 'ابعتي الرابط';
+
+  @override
+  String giftLinkShareText(String name) {
+    return '$name، وصلتكِ هدية من أوهارا 🎁 عبّي عنوانكِ هون:';
+  }
+
+  @override
+  String get giftLinkNeedRecipient =>
+      'اكتبي اسم المستلمة ورقمها واختاري المحافظة';
 }

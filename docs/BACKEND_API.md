@@ -239,6 +239,25 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Gift links «هدية برابط»
+
+A gift sent without knowing the address. Checkout takes `gift: {
+recipient_fills_address: true, recipient_name, recipient_phone, governorate,
+district?, is_rural? }` and no `shipping`; the order is priced on that
+governorate and must be prepaid. The response carries `gift_link: { url,
+status, recipient_name, expires_at }`. The recipient claims within 7 days,
+proving it is her with the phone the buyer gave; until then the parcel can be
+prepared but `SellerOrderWorkflowService.move` refuses `READY_TO_SHIP` and
+later. Unclaimed links are cancelled and refunded by `GiftClaimsScheduler`.
+The buyer never sees the address.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/orders/:id/gift-link` | The buyer's link and its status |
+| GET | `/gifts/:token` | Public. Who it is from, the card and the items — never prices |
+| POST | `/gifts/:token/claim` | Public. `{ phone, city, address_line, district?, landmark?, latitude?, longitude? }` |
+| GET / POST | `/gift/:token` | Public HTML page with a plain form, for a recipient without the app; no script, `form-action 'self'`, never cached |
+
 ## Close friends and story stickers
 
 «المقرّبات» is a private list; a story published to it (`audience:

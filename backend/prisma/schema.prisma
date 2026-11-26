@@ -3621,6 +3621,7 @@ model Order {
   sellerOrders      SellerOrder[]
   payment           Payment?
   installmentPlan   InstallmentPlan?
+  giftClaim         GiftClaim?
   codRiskAssessment CodRiskAssessment?
   events            OrderEvent[]
   analyticsEvents   AnalyticsEvent[]
@@ -11752,4 +11753,40 @@ model StoryStickerResponse {
   @@index([contentId, stickerId])
   @@index([kind, remindAt, notifiedAt])
   @@map("story_sticker_responses")
+}
+
+// ══════════════════════════ «هدية برابط» — gift links ═════════════════════════
+//
+// A gift sent without knowing the address: the buyer names the recipient,
+// her phone and her governorate (which prices the delivery); the recipient
+// writes the rest through a link. Until she does, the parcel may be prepared
+// but not shipped (`SellerOrderWorkflowService.move`). Unclaimed after seven
+// days the order is cancelled and refunded.
+
+enum GiftClaimStatus {
+  PENDING
+  CLAIMED
+  EXPIRED
+}
+
+model GiftClaim {
+  id      String @id @default(uuid()) @db.Uuid
+  orderId String @unique @map("order_id") @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  /// 128 random bits — the link is the secret.
+  token          String          @unique
+  recipientName  String          @map("recipient_name")
+  /// The second factor: she must type this number to claim.
+  recipientPhone String          @map("recipient_phone")
+  status         GiftClaimStatus @default(PENDING)
+  expiresAt      DateTime        @map("expires_at")
+  claimedAt      DateTime?       @map("claimed_at")
+  reminderSentAt DateTime?       @map("reminder_sent_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, expiresAt])
+  @@map("gift_claims")
 }

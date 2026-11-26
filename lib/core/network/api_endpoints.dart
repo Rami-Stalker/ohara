@@ -1053,6 +1053,9 @@ abstract final class ApiEndpoints {
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
 
   // «مناسباتي». Every route is hers alone.
+  /// «هدية برابط» — the buyer's link for a gift the recipient addresses.
+  static String orderGiftLink(String orderId) => '/orders/$orderId/gift-link';
+
   // «قسّطيها» — instalment plans.
   static const installments = '/installments';
   static const installmentsQuote = '/installments/quote';

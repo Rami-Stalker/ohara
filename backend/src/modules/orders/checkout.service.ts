@@ -8,6 +8,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import {
+  GiftClaim,
   CodAssurance,
   CodAssuranceState,
   Currency,
@@ -31,6 +32,8 @@ import { DeliveryService } from '../delivery/delivery.service';
 import { fulfilmentModeFor } from '../delivery/fulfilment-routing';
 import { ShipmentsService } from '../delivery/shipments.service';
 import { InstallmentsService } from '../installments/installments.service';
+import { GIFT_PENDING_ADDRESS } from './gifts/gift-claim';
+import { GiftClaimsService } from './gifts/gift-claims.service';
 import { PaymentsService } from '../payments/payments.service';
 import { CouponsService } from '../rewards/coupons.service';
 import { ScopedLine, eligibleBySeller } from '../rewards/coupon-scope';
@@ -98,6 +101,7 @@ export class CheckoutService {
     private readonly drops: DropsService,
     private readonly reservations: InventoryReservationService,
     private readonly installments: InstallmentsService,
+    private readonly gifts: GiftClaimsService,
   ) {}
 
   /**
@@ -317,6 +321,7 @@ export class CheckoutService {
     // and the units it is holding expire together.
     const expiresAt = expiryFor(dto.payment_method, placedAt);
 
+    let giftClaim: GiftClaim | null = null;
     const order = await this.prisma.$transaction(async (tx) => {
       const created = await tx.order.create({
         data: {
@@ -509,6 +514,14 @@ export class CheckoutService {
         );
       }
 
+      if (dto.gift?.recipient_fills_address) {
+        giftClaim = await this.gifts.createInCheckout(tx, {
+          orderId: created.id,
+          recipientName: dto.gift.recipient_name!,
+          recipientPhone: dto.gift.recipient_phone!,
+        });
+      }
+
       if (installmentQuote && userId) {
         await this.installments.createPlan(tx, {
           orderId: created.id,
@@ -611,6 +624,8 @@ export class CheckoutService {
     const detail = await this.ordersRepo.findDetailById(order.id);
     return {
       order: serializeOrderDetail(detail!),
+      // The link she sends; null for any other order.
+      gift_link: giftClaim ? this.gifts.serializeForBuyer(giftClaim) : null,
       redirect_url: redirectUrl,
       requires_online_confirmation: requiresOnlineConfirmation,
       cod_assurance: codAssurance,
@@ -1109,6 +1124,31 @@ export class CheckoutService {
         // before. That is worth something to the risk score, and it is knowledge
         // only this branch has.
         fromAddressBook: true,
+      };
+    }
+
+    // «هدية برابط»: the recipient writes her own address later. The order is
+    // priced on the governorate the buyer chose, and carries a placeholder
+    // address until the claim replaces it.
+    const gift = dto.gift;
+    if (gift?.recipient_fills_address) {
+      if (!userId) {
+        throw new BadRequestException({
+          code: 'GIFT_LINK_REQUIRES_ACCOUNT',
+          message: 'سجّلي الدخول حتى تبعتي هدية برابط.',
+        });
+      }
+      return {
+        shipping: {
+          recipient_name: gift.recipient_name!.trim(),
+          recipient_phone: gift.recipient_phone!,
+          governorate: gift.governorate!,
+          district: gift.district,
+          is_rural: gift.is_rural ?? false,
+          city: gift.governorate!,
+          address_line: GIFT_PENDING_ADDRESS,
+        },
+        fromAddressBook: false,
       };
     }
 
