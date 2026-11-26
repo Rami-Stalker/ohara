@@ -213,8 +213,12 @@ export function deepLinkFor(
       if (productId) return `${SCHEME}product-details?id=${productId}`;
       return `${SCHEME}home`;
     }
-    case 'story':
+    case 'story': {
+      // A countdown reminder names the author's page.
+      const link = str(data, 'deepLink', 'deep_link');
+      if (link && link.startsWith(SCHEME)) return link;
       return `${SCHEME}home`;
+    }
     default: {
       // A system notice may name its own destination — a verification
       // decision opens the screen that shows the reviewer's note, which is

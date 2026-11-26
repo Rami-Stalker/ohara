@@ -75,6 +75,7 @@ import { PoliciesModule } from './modules/policies/policies.module';
 import { SalonsModule } from './modules/salons/salons.module';
 import { OccasionsModule } from './modules/occasions/occasions.module';
 import { InstallmentsModule } from './modules/installments/installments.module';
+import { CloseFriendsModule } from './modules/close-friends/close-friends.module';
 import { SellerCommerceModule } from './modules/seller-commerce/seller-commerce.module';
 import { ExperienceModule } from './modules/experience/experience.module';
 import { HealthModule } from './modules/health/health.module';
@@ -181,6 +182,7 @@ import { AppVersionGuard } from './common/versioning/app-version';
     SalonsModule,
     OccasionsModule,
     InstallmentsModule,
+    CloseFriendsModule,
     SellerCommerceModule,
     ExperienceModule,
     HealthModule,

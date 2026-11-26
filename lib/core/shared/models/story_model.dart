@@ -2,6 +2,7 @@
 
 import 'package:ohara/core/shared/entities/media.dart';
 import 'package:ohara/core/shared/entities/story.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/models/media_model.dart';
 import 'package:ohara/core/shared/models/product_model.dart';
@@ -19,6 +20,8 @@ class StoryModel extends Story {
     super.myReaction,
     required super.expiresAt,
     required super.createdAt,
+    super.isCloseFriends,
+    super.stickers,
   });
 
   factory StoryModel.fromJson(Map<String, dynamic> json) {
@@ -36,6 +39,8 @@ class StoryModel extends Story {
       myReaction: json['my_reaction'] as String?,
       expiresAt: DateTime.parse(json['expires_at'] as String),
       createdAt: DateTime.parse(json['created_at'] as String),
+      isCloseFriends: json['audience'] == 'close_friends',
+      stickers: StorySticker.listFromJson(json['stickers']),
     );
   }
 
@@ -64,6 +69,7 @@ class StoryModel extends Story {
         'my_reaction': myReaction,
         'expires_at': expiresAt.toIso8601String(),
         'created_at': createdAt.toIso8601String(),
+        if (isCloseFriends) 'audience': 'close_friends',
       };
 
   StoryModel copyWith({
@@ -88,6 +94,8 @@ class StoryModel extends Story {
       myReaction: myReaction ?? this.myReaction,
       expiresAt: expiresAt ?? this.expiresAt,
       createdAt: createdAt ?? this.createdAt,
+      isCloseFriends: isCloseFriends,
+      stickers: stickers,
     );
   }
 }

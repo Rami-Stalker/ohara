@@ -50,6 +50,7 @@ import 'package:ohara/features/checkout/presentation/providers/orders_notifier.d
 import 'package:ohara/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ohara/features/checkout/presentation/screens/order_detail_screen.dart';
 import 'package:ohara/features/checkout/presentation/screens/orders_screen.dart';
+import 'package:ohara/features/close_friends/presentation/screens/close_friends_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/add_personal_item_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/closet_compartment_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/closet_gap_screen.dart';
@@ -928,6 +929,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.wallet,
         name: RouteNames.wallet,
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.closeFriends,
+        name: RouteNames.closeFriends,
+        builder: (context, state) => const CloseFriendsScreen(),
       ),
       GoRoute(
         path: RoutePaths.installments,

@@ -1,6 +1,9 @@
 import { PRODUCT_CARD_INCLUDE } from '../../common/catalog/product-include';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
-import { CommerceContentStatus } from '@prisma/client';
+import {
+  CommerceContentStatus,
+  CommerceContentVisibility,
+} from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   LegacyViewerState,
@@ -11,6 +14,7 @@ import {
 import { TrendSignalService } from '../trends/collection/trend-signal.service';
 import { contentVisibilityWhere } from '../commerce-content/feed/content-feed.service';
 import { FeedRankingService } from '../commerce-content/ranking/feed-ranking.service';
+import { StoryStickersService } from './story-stickers.service';
 
 /**
  * `GET /stories` and the two engagement routes — the same contract, over the
@@ -33,6 +37,7 @@ export class StoriesService {
     private readonly prisma: PrismaService,
     private readonly signals: TrendSignalService,
     @Optional() private readonly ranking?: FeedRankingService,
+    @Optional() private readonly stickers?: StoryStickersService,
   ) {}
 
   /** `userId` is absent for a signed-out visitor — see the controller. */
@@ -73,10 +78,19 @@ export class StoriesService {
       userId,
     );
     const ordered = await this.trayOrder(stories, viewer, userId);
+    const stickers = this.stickers
+      ? await this.stickers.forViewer(stories, userId)
+      : new Map();
     // `product_id` is additive: the story it tags, for the viewer's
     // «تسوّقي القطعة». Older clients ignore the key.
     return ordered.map(({ productTags, ...story }) => ({
       ...serializeLegacyStory(story, viewer),
+      // «المقرّبات» — the green ring. Additive, like `product_id`.
+      audience:
+        story.visibility === CommerceContentVisibility.CLOSE_FRIENDS
+          ? 'close_friends'
+          : 'everyone',
+      stickers: stickers.get(story.id) ?? [],
       product_id: productTags[0]?.productId ?? null,
       products: productTags.map((tag) => serializeProduct(tag.product)),
     }));

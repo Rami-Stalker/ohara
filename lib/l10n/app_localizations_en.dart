@@ -17703,4 +17703,187 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get installmentsSignInToSplit =>
       'Sign in to split your order into instalments.';
+
+  @override
+  String get closeFriendsTitle => 'Close friends';
+
+  @override
+  String get closeFriendsSubtitle =>
+      'Your private list. Nobody is told when they\'re added or removed.';
+
+  @override
+  String get closeFriendsEmpty =>
+      'Your list is empty — add people from the suggestions.';
+
+  @override
+  String get closeFriendsSearch => 'Search a name or username';
+
+  @override
+  String get closeFriendsOnList => 'On your list';
+
+  @override
+  String get closeFriendsSuggested => 'Suggestions';
+
+  @override
+  String get closeFriendsMutual => 'Follows you';
+
+  @override
+  String get closeFriendsAdd => 'Add';
+
+  @override
+  String get closeFriendsRemove => 'Remove';
+
+  @override
+  String get closeFriendsLoadError => 'Couldn\'t load the list';
+
+  @override
+  String closeFriendsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyAudienceEveryone => 'Everyone';
+
+  @override
+  String get storyAudienceCloseFriends => 'Close friends only';
+
+  @override
+  String get storyAudienceTitle => 'Who can see this story?';
+
+  @override
+  String get storyAudienceEditList => 'Edit list';
+
+  @override
+  String get storyCloseFriendsBadge => 'Close friends';
+
+  @override
+  String get storyStickersTitle => 'Interactive stickers';
+
+  @override
+  String get storyStickersHint =>
+      'Up to 3 stickers: a poll, a question box or a countdown.';
+
+  @override
+  String get storyStickerPoll => 'Poll';
+
+  @override
+  String get storyStickerQuestion => 'Ask me';
+
+  @override
+  String get storyStickerCountdown => 'Countdown';
+
+  @override
+  String get storyStickerPollQuestion => 'Poll question';
+
+  @override
+  String storyStickerOption(int number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get storyStickerAddOption => 'Add option';
+
+  @override
+  String get storyStickerPrompt => 'What do you want to ask?';
+
+  @override
+  String get storyStickerPromptDefault => 'Ask me anything';
+
+  @override
+  String get storyStickerCountdownTitle => 'Event name';
+
+  @override
+  String storyStickerCountdownEnds(String date) {
+    return 'Ends: $date';
+  }
+
+  @override
+  String get storyStickerPickDate => 'Pick the date';
+
+  @override
+  String get storyStickerAdd => 'Add sticker';
+
+  @override
+  String get storyStickerIncomplete => 'Finish the sticker before adding it';
+
+  @override
+  String storyStickerVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+      zero: 'No votes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerAnswerHint => 'Type your answer…';
+
+  @override
+  String get storyStickerSend => 'Send';
+
+  @override
+  String get storyStickerSent => 'Your question was sent';
+
+  @override
+  String get storyStickerAnswered => 'You sent a question';
+
+  @override
+  String get storyStickerRemindMe => 'Remind me';
+
+  @override
+  String get storyStickerReminded => 'Reminder set';
+
+  @override
+  String get storyStickerEnded => 'It\'s time';
+
+  @override
+  String storyStickerDays(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get storyStickerResults => 'Sticker results';
+
+  @override
+  String get storyStickerNoAnswers => 'No questions yet';
+
+  @override
+  String storyStickerRemindersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders',
+      one: '1 reminder',
+      zero: 'No reminders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerRemove => 'Remove sticker';
+
+  @override
+  String get storyStickerFailed => 'That didn\'t work — try again';
+
+  @override
+  String storyStickerAnswersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+      zero: 'No questions',
+    );
+    return '$_temp0';
+  }
 }

@@ -2,7 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   CommerceAuthorKind,
   CommerceContentStatus,
+  CommerceContentVisibility,
   MediaType,
+  Prisma,
 } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -17,6 +19,7 @@ import {
 import { CreateStoryDto } from './dto/create-story.dto';
 import { MediaService } from '../media/media.service';
 import { assertAuthorMayChange } from '../commerce-content/commerce-content.service';
+import { buildStickers, viewerSticker } from './story-stickers';
 
 const STORY_TTL_HOURS = 24;
 
@@ -40,6 +43,10 @@ export class SellerStoriesService {
   async create(user: AuthUser, dto: CreateStoryDto) {
     // Her own upload, served from here — see `MediaService.assertOwnUploads`.
     await this.media.assertOwnUploads(user.id, [dto.media_url]);
+    // Validated before anything is written: a story that cannot carry its
+    // stickers is refused whole rather than published without them.
+    const stickers = buildStickers(dto.stickers, new Date());
+    const closeFriends = dto.audience === 'close_friends';
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + STORY_TTL_HOURS);
 
@@ -62,9 +69,15 @@ export class SellerStoriesService {
         moderationStatus: 'APPROVED',
         publishedAt: new Date(),
         expiresAt,
+        visibility: closeFriends
+          ? CommerceContentVisibility.CLOSE_FRIENDS
+          : CommerceContentVisibility.PUBLIC,
         payload: {
           frames: [{ media_url: dto.media_url, link: dto.link ?? null }],
           legacy: 'story',
+          ...(stickers.length
+            ? { stickers: stickers as unknown as Prisma.InputJsonValue }
+            : {}),
         },
         publicationTargets: ['STORY_FEED', 'STORE_FEED'],
         media: {
@@ -85,11 +98,21 @@ export class SellerStoriesService {
     // should leave the asset collectable.
     await this.media.markAttached(user.id, [dto.media_url]);
 
-    this.events.emit(AppEvent.StoryPublished, {
-      sellerId: user.id,
-      storyId: story.id,
-    });
-    return serializeLegacyStory(story);
+    // A close-friends story is not announced to followers: the
+    // announcement would tell them a story exists that they cannot open.
+    if (!closeFriends) {
+      this.events.emit(AppEvent.StoryPublished, {
+        sellerId: user.id,
+        storyId: story.id,
+      });
+    }
+    return {
+      ...serializeLegacyStory(story),
+      audience: closeFriends ? 'close_friends' : 'everyone',
+      stickers: stickers.map((sticker) =>
+        viewerSticker(sticker, [], user.id, true),
+      ),
+    };
   }
 
   async remove(user: AuthUser, id: string) {

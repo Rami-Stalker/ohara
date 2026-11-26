@@ -289,6 +289,9 @@ abstract final class RoutePaths {
 
   /// «أقساطي» — her instalment plans. The detail path is what an instalment
   /// reminder's deep link (`reem://installments/<id>`) opens.
+  /// «المقرّبات» — her private story audience.
+  static const closeFriends = '/close-friends';
+
   static const installments = '/installments';
   static const installmentDetail = '/installments/:id';
   static String installmentOf(String id) => '/installments/$id';

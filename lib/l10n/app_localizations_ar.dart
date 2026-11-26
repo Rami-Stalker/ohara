@@ -17912,4 +17912,193 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get installmentsSignInToSplit =>
       'سجّلي الدخول حتى تقدري تقسّطي طلبكِ.';
+
+  @override
+  String get closeFriendsTitle => 'المقرّبات';
+
+  @override
+  String get closeFriendsSubtitle =>
+      'قائمة خاصة فيكِ. ما حدا بيعرف إنه انضاف أو انشال منها.';
+
+  @override
+  String get closeFriendsEmpty => 'قائمتكِ فاضية — ضيفي ناس من الاقتراحات.';
+
+  @override
+  String get closeFriendsSearch => 'دوّري على اسم أو حساب';
+
+  @override
+  String get closeFriendsOnList => 'على القائمة';
+
+  @override
+  String get closeFriendsSuggested => 'اقتراحات';
+
+  @override
+  String get closeFriendsMutual => 'بتتابعكِ';
+
+  @override
+  String get closeFriendsAdd => 'ضيفي';
+
+  @override
+  String get closeFriendsRemove => 'شيلي';
+
+  @override
+  String get closeFriendsLoadError => 'ما قدرنا نجيب القائمة';
+
+  @override
+  String closeFriendsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      few: '$count أشخاص',
+      two: 'شخصين',
+      one: 'شخص واحد',
+      zero: 'ما في حدا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyAudienceEveryone => 'الكل';
+
+  @override
+  String get storyAudienceCloseFriends => 'المقرّبات فقط';
+
+  @override
+  String get storyAudienceTitle => 'مين بيشوف القصة؟';
+
+  @override
+  String get storyAudienceEditList => 'تعديل القائمة';
+
+  @override
+  String get storyCloseFriendsBadge => 'المقرّبات';
+
+  @override
+  String get storyStickersTitle => 'ملصقات تفاعلية';
+
+  @override
+  String get storyStickersHint => 'حتى 3 ملصقات: تصويت، سؤال، أو عدّ تنازلي.';
+
+  @override
+  String get storyStickerPoll => 'تصويت';
+
+  @override
+  String get storyStickerQuestion => 'اسأليني';
+
+  @override
+  String get storyStickerCountdown => 'عدّ تنازلي';
+
+  @override
+  String get storyStickerPollQuestion => 'سؤال التصويت';
+
+  @override
+  String storyStickerOption(int number) {
+    return 'الخيار $number';
+  }
+
+  @override
+  String get storyStickerAddOption => 'ضيفي خيار';
+
+  @override
+  String get storyStickerPrompt => 'شو بدّكِ تسألي متابعاتكِ؟';
+
+  @override
+  String get storyStickerPromptDefault => 'اسأليني أي شي';
+
+  @override
+  String get storyStickerCountdownTitle => 'اسم الحدث';
+
+  @override
+  String storyStickerCountdownEnds(String date) {
+    return 'بينتهي: $date';
+  }
+
+  @override
+  String get storyStickerPickDate => 'اختاري الموعد';
+
+  @override
+  String get storyStickerAdd => 'ضيفي الملصق';
+
+  @override
+  String get storyStickerIncomplete => 'كمّلي الملصق قبل ما تضيفيه';
+
+  @override
+  String storyStickerVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صوت',
+      few: '$count أصوات',
+      two: 'صوتين',
+      one: 'صوت واحد',
+      zero: 'ما في أصوات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerAnswerHint => 'اكتبي جوابكِ…';
+
+  @override
+  String get storyStickerSend => 'إرسال';
+
+  @override
+  String get storyStickerSent => 'وصلها سؤالكِ';
+
+  @override
+  String get storyStickerAnswered => 'بعتيلها سؤال';
+
+  @override
+  String get storyStickerRemindMe => 'ذكّريني';
+
+  @override
+  String get storyStickerReminded => 'رح نذكّركِ';
+
+  @override
+  String get storyStickerEnded => 'انتهى العدّ';
+
+  @override
+  String storyStickerDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get storyStickerResults => 'نتائج الملصقات';
+
+  @override
+  String get storyStickerNoAnswers => 'ما وصل أسئلة لهلّق';
+
+  @override
+  String storyStickerRemindersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص طلبوا تذكير',
+      few: '$count أشخاص طلبوا تذكير',
+      two: 'شخصين طلبوا تذكير',
+      one: 'شخص طلب تذكير',
+      zero: 'ما حدا طلب تذكير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerRemove => 'شيلي الملصق';
+
+  @override
+  String get storyStickerFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String storyStickerAnswersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال',
+      few: '$count أسئلة',
+      two: 'سؤالين',
+      one: 'سؤال واحد',
+      zero: 'ما وصل أسئلة',
+    );
+    return '$_temp0';
+  }
 }

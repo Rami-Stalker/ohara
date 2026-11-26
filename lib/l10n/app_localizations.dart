@@ -30132,6 +30132,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to split your order into instalments.'**
   String get installmentsSignInToSplit;
+
+  /// Close friends list title
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends'**
+  String get closeFriendsTitle;
+
+  /// Close friends explainer
+  ///
+  /// In en, this message translates to:
+  /// **'Your private list. Nobody is told when they\'re added or removed.'**
+  String get closeFriendsSubtitle;
+
+  /// Empty
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is empty — add people from the suggestions.'**
+  String get closeFriendsEmpty;
+
+  /// Search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name or username'**
+  String get closeFriendsSearch;
+
+  /// Section
+  ///
+  /// In en, this message translates to:
+  /// **'On your list'**
+  String get closeFriendsOnList;
+
+  /// Section
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get closeFriendsSuggested;
+
+  /// Suggestion hint
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get closeFriendsMutual;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get closeFriendsAdd;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get closeFriendsRemove;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the list'**
+  String get closeFriendsLoadError;
+
+  /// List size
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody} =1{1 person} other{{count} people}}'**
+  String closeFriendsCount(int count);
+
+  /// Story audience
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get storyAudienceEveryone;
+
+  /// Story audience
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends only'**
+  String get storyAudienceCloseFriends;
+
+  /// Story audience header
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this story?'**
+  String get storyAudienceTitle;
+
+  /// Link to close friends
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get storyAudienceEditList;
+
+  /// Viewer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends'**
+  String get storyCloseFriendsBadge;
+
+  /// Composer section
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive stickers'**
+  String get storyStickersTitle;
+
+  /// Composer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 stickers: a poll, a question box or a countdown.'**
+  String get storyStickersHint;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get storyStickerPoll;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get storyStickerQuestion;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get storyStickerCountdown;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Poll question'**
+  String get storyStickerPollQuestion;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String storyStickerOption(int number);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get storyStickerAddOption;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to ask?'**
+  String get storyStickerPrompt;
+
+  /// Default question prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me anything'**
+  String get storyStickerPromptDefault;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Event name'**
+  String get storyStickerCountdownTitle;
+
+  /// Countdown date
+  ///
+  /// In en, this message translates to:
+  /// **'Ends: {date}'**
+  String storyStickerCountdownEnds(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the date'**
+  String get storyStickerPickDate;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add sticker'**
+  String get storyStickerAdd;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the sticker before adding it'**
+  String get storyStickerIncomplete;
+
+  /// Poll total
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No votes} =1{1 vote} other{{count} votes}}'**
+  String storyStickerVotes(int count);
+
+  /// Question box field
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer…'**
+  String get storyStickerAnswerHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get storyStickerSend;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Your question was sent'**
+  String get storyStickerSent;
+
+  /// Question box state
+  ///
+  /// In en, this message translates to:
+  /// **'You sent a question'**
+  String get storyStickerAnswered;
+
+  /// Countdown button
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get storyStickerRemindMe;
+
+  /// Countdown state
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get storyStickerReminded;
+
+  /// Countdown over
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s time'**
+  String get storyStickerEnded;
+
+  /// Countdown unit
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String storyStickerDays(int days);
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker results'**
+  String get storyStickerResults;
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet'**
+  String get storyStickerNoAnswers;
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reminders} =1{1 reminder} other{{count} reminders}}'**
+  String storyStickerRemindersCount(int count);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sticker'**
+  String get storyStickerRemove;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get storyStickerFailed;
+
+  /// Question sticker, author view
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No questions} =1{1 question} other{{count} questions}}'**
+  String storyStickerAnswersCount(int count);
 }
 
 class _AppLocalizationsDelegate

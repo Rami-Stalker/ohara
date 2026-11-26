@@ -5,6 +5,7 @@ import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/features/stories/data/datasources/impl/stories_remote_datasource_impl.dart';
 import 'package:ohara/features/stories/data/datasources/stories_remote_datasource.dart';
 import 'package:ohara/features/stories/data/repositories/stories_repository_impl.dart';
+import 'package:ohara/features/stories/domain/entities/sticker_results.dart';
 import 'package:ohara/features/stories/domain/repositories/stories_repository.dart';
 import 'package:ohara/features/stories/domain/usecases/stories_usecases.dart';
 import 'package:ohara/features/stories/presentation/providers/stories_notifier.dart';
@@ -37,3 +38,10 @@ final storiesNotifierProvider =
     getStories: ref.watch(getStoriesUseCaseProvider),
   )..load(),
 );
+
+/// The author's view of her story's stickers: tallies, voters, questions.
+final storyStickerResultsProvider = FutureProvider.autoDispose
+    .family<List<StickerResults>, String>(
+      (ref, storyId) =>
+          ref.watch(storiesRemoteDataSourceProvider).stickerResults(storyId),
+    );

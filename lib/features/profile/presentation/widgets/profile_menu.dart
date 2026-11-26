@@ -78,6 +78,12 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.fitProfileTitle,
               onTap: () => context.push(RoutePaths.fitProfile),
             ),
+            // «المقرّبات» — who her close-friends stories reach.
+            _MenuRow(
+              icon: Icons.stars_outlined,
+              label: context.l10n.closeFriendsTitle,
+              onTap: () => context.push(RoutePaths.closeFriends),
+            ),
             _MenuRow(
               icon: Icons.notifications_none_rounded,
               label: context.l10n.notifications,

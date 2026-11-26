@@ -17,6 +17,7 @@ class DsAvatar extends StatelessWidget {
     this.size = 44,
     this.hasRing = false,
     this.ringSeen = false,
+    this.ringColor,
     this.isOnline = false,
     this.onTap,
   });
@@ -32,6 +33,10 @@ class DsAvatar extends StatelessWidget {
 
   /// When true the ring is muted (already viewed).
   final bool ringSeen;
+
+  /// A solid ring instead of the story gradient — the close-friends green.
+  /// Ignored once the ring is seen.
+  final Color? ringColor;
   final bool isOnline;
   final VoidCallback? onTap;
 
@@ -61,8 +66,10 @@ class DsAvatar extends StatelessWidget {
         padding: EdgeInsets.all(ringWidth),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: ringSeen ? null : context.storyRingGradient,
-          color: ringSeen ? c.border : null,
+          gradient: ringSeen || ringColor != null
+              ? null
+              : context.storyRingGradient,
+          color: ringSeen ? c.border : ringColor,
         ),
         child: Container(
           padding: EdgeInsets.all(gap),

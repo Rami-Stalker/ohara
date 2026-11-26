@@ -239,6 +239,28 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Close friends and story stickers
+
+«المقرّبات» is a private list; a story published to it (`audience:
+close_friends` on `POST /seller/stories`) is visible to the author and the
+people on the list only — enforced by the content platform's one visibility
+rule (`CLOSE_FRIENDS` in `content-feed.service.ts`). Nobody is told they were
+added. A close-friends story is not announced to followers.
+
+`POST /seller/stories` also takes `stickers[]` (at most 3): `{ kind: poll,
+question, options[2..4] }`, `{ kind: question, prompt }`, `{ kind: countdown,
+title, ends_at }`, each with optional `x`, `y` in 0–1. `GET /stories` returns
+`audience` and `stickers` with the viewer's state.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/close-friends` | Her list |
+| GET | `/close-friends/suggestions` | `q?` — people she follows, mutual first; a search reaches everyone |
+| PUT | `/close-friends/:userId` | Add |
+| DELETE | `/close-friends/:userId` | Remove |
+| POST | `/stories/:id/stickers/:stickerId` | `{ option_index }` \| `{ text }` \| `{ remind }` — returns the sticker as she now sees it; a poll's tally appears once she has voted, and a vote stands |
+| GET | `/seller/stories/:id/stickers` | Author only: tallies, who voted what, every question, reminder count |
+
 ## Instalments (`/installments`)
 
 «قسّطيها» — a down payment at checkout, the rest in monthly instalments, no

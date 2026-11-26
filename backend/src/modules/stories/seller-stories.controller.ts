@@ -14,6 +14,7 @@ import { Authorize } from '../../common/decorators/authorize.decorator';
 import { AppPermission } from '../../common/permissions';
 import { CurrentUser, AuthUser } from '../../common/decorators/current-user.decorator';
 import { SellerStoriesService } from './seller-stories.service';
+import { StoryStickersService } from './story-stickers.service';
 import { CreateStoryDto } from './dto/create-story.dto';
 
 /** Seller-only story authoring + analytics (viewers, reactions, reach). */
@@ -39,7 +40,10 @@ import { CreateStoryDto } from './dto/create-story.dto';
 )
 @Controller('seller/stories')
 export class SellerStoriesController {
-  constructor(private readonly seller: SellerStoriesService) {}
+  constructor(
+    private readonly seller: SellerStoriesService,
+    private readonly stickers: StoryStickersService,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -70,5 +74,14 @@ export class SellerStoriesController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.seller.viewers(user, id);
+  }
+
+  /** Her stickers' results: tallies, who voted what, every question asked. */
+  @Get(':id/stickers')
+  stickerResults(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.stickers.results(user, id);
   }
 }

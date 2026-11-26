@@ -127,6 +127,14 @@ abstract final class ApiEndpoints {
       '/highlights/$id/items/$contentId';
   static String storyView(String id) => '/stories/$id/view';
   static String storyReact(String id) => '/stories/$id/react';
+  static String storySticker(String storyId, String stickerId) =>
+      '/stories/$storyId/stickers/$stickerId';
+  static String sellerStoryStickers(String id) => '/seller/stories/$id/stickers';
+
+  // «المقرّبات»
+  static const closeFriends = '/close-friends';
+  static const closeFriendSuggestions = '/close-friends/suggestions';
+  static String closeFriend(String userId) => '/close-friends/$userId';
 
   // Seller — stories authoring + analytics
   static const sellerStories = '/seller/stories';

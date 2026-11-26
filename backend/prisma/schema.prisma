@@ -938,6 +938,8 @@ enum CommerceContentVisibility {
   UNLISTED
   PRIVATE
   CUSTOM
+  /// «المقرّبات» — only the people on the author's close-friends list.
+  CLOSE_FRIENDS
 }
 
 enum CommerceContentModerationStatus {
@@ -1131,6 +1133,9 @@ model User {
   attributedPromotions      CommerceContentAttribution[]     @relation("CommerceAttributionActors")
   orders                    Order[]
   codRiskAssessments        CodRiskAssessment[]
+  closeFriends              CloseFriend[]                    @relation("CloseFriendOwner")
+  closeFriendOf             CloseFriend[]                    @relation("CloseFriendMember")
+  storyStickerResponses     StoryStickerResponse[]
   installmentPlans          InstallmentPlan[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
@@ -3072,6 +3077,7 @@ model CommerceContent {
   promotions              ProductPromotion[]                @relation("PromotedContent")
   /// Who the ranked feed has shown it to.
   servedTo                FeedSeen[]
+  stickerResponses        StoryStickerResponse[]
 
   /// Her authoring workspace: drafts and scheduled rows, most recently touched
   /// first.
@@ -11689,3 +11695,61 @@ model Installment {
   @@map("installments")
 }
 
+// ══════════════════════════ Close friends and story stickers ══════════════════
+//
+// «المقرّبات»: a private list each woman keeps. A story or post published to
+// CLOSE_FRIENDS is visible to her and to the people on it, and to nobody
+// else — the visibility rule in `content-feed.service.ts` is the one place
+// that is decided. The list is never shown to anyone but its owner, and
+// being added to it sends no notification.
+
+model CloseFriend {
+  ownerId   String   @map("owner_id") @db.Uuid
+  owner     User     @relation("CloseFriendOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  friendId  String   @map("friend_id") @db.Uuid
+  friend    User     @relation("CloseFriendMember", fields: [friendId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([ownerId, friendId])
+  @@index([friendId])
+  @@map("close_friends")
+}
+
+/// What a viewer did with an interactive sticker on a story. The stickers
+/// themselves live in the story's payload (`payload.stickers`), each with a
+/// stable id; this records the answers.
+enum StoryStickerKind {
+  /// «تصويت» — one of two to four options.
+  POLL
+  /// «اسأليني» — a free-text question to the author.
+  QUESTION
+  /// «عدّ تنازلي» — a launch or an event; viewers ask to be reminded.
+  COUNTDOWN
+}
+
+model StoryStickerResponse {
+  id        String           @id @default(uuid()) @db.Uuid
+  contentId String           @map("content_id") @db.Uuid
+  content   CommerceContent  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  stickerId String           @map("sticker_id")
+  userId    String           @map("user_id") @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      StoryStickerKind
+
+  /// POLL: the option she chose.
+  optionIndex Int?    @map("option_index")
+  /// QUESTION: what she asked.
+  text        String?
+  /// COUNTDOWN: set once the reminder went out, so it goes out once.
+  notifiedAt  DateTime? @map("notified_at")
+  /// COUNTDOWN: copied from the sticker, so the reminder sweep needs no JSON.
+  remindAt    DateTime? @map("remind_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([contentId, stickerId, userId])
+  @@index([contentId, stickerId])
+  @@index([kind, remindAt, notifiedAt])
+  @@map("story_sticker_responses")
+}
