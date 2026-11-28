@@ -29,7 +29,7 @@ plugins {
  * — has run. Without the file there is nothing for it to read.
  *
  * Download it from the Firebase console (Project settings → Your apps →
- * Android app with applicationId `shop.reem.app`) and drop it in
+ * Android app with applicationId `app.ohara`) and drop it in
  * `android/app/`.
  */
 val googleServicesFile = file("google-services.json")
@@ -80,7 +80,7 @@ if (!hasReleaseKeystore) {
 }
 
 android {
-    namespace = "shop.reem.app"
+    namespace = "app.ohara"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
 
@@ -97,7 +97,7 @@ android {
     defaultConfig {
         // Permanent once the first build reaches the Play Store: an app's
         // identity there is its applicationId, and it cannot be changed.
-        applicationId = "shop.reem.app"
+        applicationId = "app.ohara"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
