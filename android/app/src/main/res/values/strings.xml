@@ -6,4 +6,5 @@
 -->
 <resources>
     <string name="app_name">Ohara</string>
+    <string name="app_name_admin">Ohara Admin</string>
 </resources>

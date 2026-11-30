@@ -17732,4 +17732,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
+
+  @override
+  String get wrongAppStaffTitle => 'هذا التطبيق لفريق أوهارا';
+
+  @override
+  String get wrongAppStaffBody =>
+      'حسابك ليس حساب إدارة. سجّلي الخروج، واستخدمي تطبيق أوهارا للتسوّق والبيع.';
+
+  @override
+  String get wrongAppStoreTitle => 'حساب الإدارة له تطبيق خاص';
+
+  @override
+  String get wrongAppStoreBody =>
+      'افتحي تطبيق «إدارة أوهارا» بهذا الحساب، أو سجّلي الخروج للدخول بحساب آخر.';
 }

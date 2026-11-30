@@ -17523,4 +17523,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'Usually replies within a day';
+
+  @override
+  String get wrongAppStaffTitle => 'This app is for Ohara staff';
+
+  @override
+  String get wrongAppStaffBody =>
+      'Your account is not a staff account. Sign out and use the Ohara app to shop and sell.';
+
+  @override
+  String get wrongAppStoreTitle => 'Staff accounts have their own app';
+
+  @override
+  String get wrongAppStoreBody =>
+      'Open Ohara Admin with this account, or sign out to use another one.';
 }

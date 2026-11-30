@@ -3,6 +3,7 @@ abstract final class RoutePaths {
   static const onboarding = '/onboarding';
   static const login = '/login';
   static const authRequired = '/auth-required';
+  static const wrongApp = '/wrong-app';
   static const register = '/register';
 
   /// The code step of the main sign-in journey.
