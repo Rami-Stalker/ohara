@@ -17732,4 +17732,1165 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
+
+  @override
+  String get actionRentals => 'تأجير الفساتين';
+
+  @override
+  String get actionRentalBookings => 'إيجاراتي';
+
+  @override
+  String get actionRentalWorkspace => 'محل التأجير تبعي';
+
+  @override
+  String get navBusinessToday => 'اليوم';
+
+  @override
+  String get navBusinessBookings => 'الحجوزات';
+
+  @override
+  String get navSalonMenu => 'الخدمات';
+
+  @override
+  String get navRentalWardrobe => 'الخزانة';
+
+  @override
+  String get navBusinessReviews => 'التقييمات';
+
+  @override
+  String get navBusinessAccount => 'حسابي';
+
+  @override
+  String get experienceTaglineSalon =>
+      'مواعيدكِ وخدماتكِ وزبوناتكِ بمكان واحد.';
+
+  @override
+  String get experienceTaglineRental => 'خزانتكِ ومواعيدها وكل استلام وإرجاع.';
+
+  @override
+  String get salonAppName => 'تطبيق الصالون';
+
+  @override
+  String get rentalAppName => 'تطبيق محل التأجير';
+
+  @override
+  String get businessAccount => 'حسابي';
+
+  @override
+  String get businessApplication => 'طلب النشاط التجاري';
+
+  @override
+  String get businessApproved => 'موافَق عليه';
+
+  @override
+  String get businessPendingApproval => 'قيد المراجعة';
+
+  @override
+  String get businessPendingBody =>
+      'فيكِ تجهزي كل شي هلأ، وبتقدري تنشري بعد الموافقة على طلبكِ.';
+
+  @override
+  String get businessEditSalon => 'تفاصيل الصالون وصوره';
+
+  @override
+  String get businessEditShop => 'تفاصيل المحل وشروطه وصوره';
+
+  @override
+  String get businessPreview => 'شوفيه متل الزبونة';
+
+  @override
+  String get businessShareLink => 'شاركي الرابط تبعكِ';
+
+  @override
+  String get businessShareLinkHelp =>
+      'بيفتح صفحتكِ على واتساب مع معاينة، أو بالتطبيق.';
+
+  @override
+  String get businessMessages => 'الرسائل';
+
+  @override
+  String get businessNotifications => 'الإشعارات';
+
+  @override
+  String get businessSettings => 'الإعدادات';
+
+  @override
+  String get businessSignOut => 'تسجيل الخروج';
+
+  @override
+  String get businessKindQuestion => 'شو نوع نشاطكِ؟';
+
+  @override
+  String get businessKindStore => 'متجر';
+
+  @override
+  String get businessKindSalon => 'صالون';
+
+  @override
+  String get businessKindRental => 'محل تأجير';
+
+  @override
+  String get businessKindStoreHelp =>
+      'بتبيعي قطع بتنشحن للزبونات: كتالوج وطلبات ودفعات.';
+
+  @override
+  String get businessKindSalonHelp =>
+      'الزبونات بيحجزوا مواعيد وبيدفعوا بالصالون. ما في شحن ولا معلومات بنك.';
+
+  @override
+  String get businessKindRentalHelp =>
+      'الزبونات بيستأجروا القطع بالأيام وبيستلموها وبيرجعوها. الدفع عندكِ بالمحل.';
+
+  @override
+  String get salonPhotos => 'الصور';
+
+  @override
+  String get salonGalleryHelp => 'لحد ١٢ صورة للصالون ولشغلكِ.';
+
+  @override
+  String get salonWaitForUploads => 'استني لتخلص الصور من الرفع.';
+
+  @override
+  String get salonReviewsTitle => 'التقييمات';
+
+  @override
+  String get salonKpiPending => 'طلبات بانتظاركِ';
+
+  @override
+  String get salonKpiToday => 'مواعيد اليوم';
+
+  @override
+  String get salonKpiWeek => 'هالأسبوع';
+
+  @override
+  String get salonNextUp => 'المواعيد الجاية';
+
+  @override
+  String salonMonthLine(int completed, int noShows, int rate) {
+    return '$completed زيارة · $noShows غياب ($rate%)';
+  }
+
+  @override
+  String salonBookedValue(String amount) {
+    return 'قيمة الحجوزات هالشهر: $amount';
+  }
+
+  @override
+  String salonUnansweredReviews(int count) {
+    return '$count تقييم بانتظار ردّكِ';
+  }
+
+  @override
+  String get salonChangeTime => 'غيّري الموعد';
+
+  @override
+  String get salonChangeTimeBody =>
+      'اختاري يوم ووقت جديد. موعدكِ الحالي بيضل محجوز لحتى يتثبت الجديد.';
+
+  @override
+  String get salonMoveHere => 'انقليه لهون';
+
+  @override
+  String get salonNoFreeTimes => 'ما في أوقات فاضية بالأيام الجاية.';
+
+  @override
+  String get salonMoveRequested => 'انبعت الموعد الجديد للصالون';
+
+  @override
+  String get salonMovedBySalon => 'انتقل الموعد وانبعتلها إشعار';
+
+  @override
+  String get rentalsTitle => 'تأجير الفساتين والأزياء';
+
+  @override
+  String get rentalsSearchHint => 'فستان، مصمم، لون أو محل';
+
+  @override
+  String get rentalsLoadError => 'ما قدرنا نحمّل القطع.';
+
+  @override
+  String get rentalsNoneYet => 'لسا ما في محلات تأجير';
+
+  @override
+  String get rentalsComingSoon =>
+      'محلات التأجير عم تنضم لأوهارا — ارجعي قريباً.';
+
+  @override
+  String get rentalsNoMatch => 'ما في شي مطابق';
+
+  @override
+  String get rentalsWidenFilters =>
+      'جربي تواريخ تانية أو مقاس تاني أو فلاتر أقل.';
+
+  @override
+  String get rentalPieces => 'القطع';
+
+  @override
+  String get rentalShops => 'المحلات';
+
+  @override
+  String get rentalAll => 'الكل';
+
+  @override
+  String get rentalFilterDates => 'التاريخ';
+
+  @override
+  String get rentalFilterDatesHelp => 'الاستلام والإرجاع';
+
+  @override
+  String get rentalFilterSize => 'المقاس';
+
+  @override
+  String get rentalSizeOther => 'مقاس تاني';
+
+  @override
+  String get rentalSort => 'الترتيب';
+
+  @override
+  String get rentalSortPopular => 'الأكتر طلباً';
+
+  @override
+  String get rentalSortCheapest => 'الأرخص';
+
+  @override
+  String get rentalSortPriciest => 'الأغلى';
+
+  @override
+  String get rentalSortRating => 'الأعلى تقييماً';
+
+  @override
+  String get rentalSortNewest => 'الأحدث';
+
+  @override
+  String get rentalMyRentals => 'إيجاراتي';
+
+  @override
+  String get rentalCategoryWeddingDress => 'فساتين عرس';
+
+  @override
+  String get rentalCategoryEveningDress => 'فساتين سهرة';
+
+  @override
+  String get rentalCategoryEngagementDress => 'فساتين خطبة';
+
+  @override
+  String get rentalCategoryTraditional => 'تراثي';
+
+  @override
+  String get rentalCategoryAbaya => 'عبايات';
+
+  @override
+  String get rentalCategoryKids => 'أطفال';
+
+  @override
+  String get rentalCategoryAccessories => 'إكسسوارات';
+
+  @override
+  String get rentalCategoryJewelry => 'مجوهرات';
+
+  @override
+  String get rentalCategoryBags => 'شنط';
+
+  @override
+  String get rentalCategoryShoes => 'أحذية';
+
+  @override
+  String get rentalCategoryOther => 'غير ذلك';
+
+  @override
+  String rentalPriceForDays(String price, int days) {
+    return '$price لـ $days أيام';
+  }
+
+  @override
+  String rentalPiecesCount(int count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String rentalSizeLabel(String size) {
+    return 'مقاس $size';
+  }
+
+  @override
+  String rentalDaysCount(int count) {
+    return '$count أيام';
+  }
+
+  @override
+  String get rentalNew => 'جديد';
+
+  @override
+  String get rentalHidden => 'مخفية';
+
+  @override
+  String get rentalBooked => 'محجوز';
+
+  @override
+  String get rentalDelivers => 'توصيل';
+
+  @override
+  String get rentalAlterations => 'تعديل المقاس';
+
+  @override
+  String get rentalInstant => 'تأكيد فوري';
+
+  @override
+  String get rentalShopLoadError => 'ما قدرنا نفتح المحل.';
+
+  @override
+  String get rentalShopDraftPreview => 'بس إنتِ بتشوفيه — لسا ما انتشر';
+
+  @override
+  String get rentalMessageShop => 'راسلي المحل';
+
+  @override
+  String get rentalMessageCustomer => 'راسليها';
+
+  @override
+  String get rentalCall => 'اتصلي';
+
+  @override
+  String get rentalShare => 'شاركي';
+
+  @override
+  String get rentalOpenMap => 'افتحي الخريطة';
+
+  @override
+  String get rentalHowItWorks => 'كيف بيصير الإيجار هون';
+
+  @override
+  String rentalRuleLength(int min, int max) {
+    return 'الإيجار من $min لـ $max أيام';
+  }
+
+  @override
+  String rentalRuleLead(int days) {
+    return 'احجزي قبل الاستلام بـ $days يوم عالأقل';
+  }
+
+  @override
+  String rentalRuleCleaning(int days) {
+    return '$days يوم تنظيف بعد كل إرجاع';
+  }
+
+  @override
+  String rentalRuleCancellation(int hours) {
+    return 'إلغاء مجاني لقبل الاستلام بـ $hours ساعة';
+  }
+
+  @override
+  String rentalRuleHours(String opens, String closes) {
+    return 'المحل مفتوح $opens–$closes';
+  }
+
+  @override
+  String rentalRuleClosed(String days) {
+    return 'مسكّر يوم $days';
+  }
+
+  @override
+  String rentalRuleDelivery(String fee) {
+    return 'توصيل بـ $fee';
+  }
+
+  @override
+  String get rentalTerms => 'شروط المحل';
+
+  @override
+  String get rentalWardrobe => 'الخزانة';
+
+  @override
+  String get rentalShopNoPieces => 'لسا ما في قطع';
+
+  @override
+  String get rentalShopNoPiecesBody => 'المحل عم يضيف قطعه.';
+
+  @override
+  String get rentalReviews => 'التقييمات';
+
+  @override
+  String get rentalVerifiedRental => 'استأجرت من هون';
+
+  @override
+  String rentalFitWas(String fit) {
+    return 'المقاس: $fit';
+  }
+
+  @override
+  String get rentalFitSmall => 'صغير شوي';
+
+  @override
+  String get rentalFitTrue => 'مظبوط';
+
+  @override
+  String get rentalFitLarge => 'كبير شوي';
+
+  @override
+  String rentalShopReplied(String reply) {
+    return 'ردّ المحل: $reply';
+  }
+
+  @override
+  String get rentalReply => 'ردّي';
+
+  @override
+  String get rentalEditReply => 'عدّلي الرد';
+
+  @override
+  String get rentalReplyHint => 'اشكريها أو وضّحي — هي وغيرها رح يقروه.';
+
+  @override
+  String get rentalItemLoadError => 'ما قدرنا نفتح القطعة.';
+
+  @override
+  String get rentalChooseDates => 'اختاري المقاس والتاريخ';
+
+  @override
+  String get rentalNotAvailable => 'مو متاحة للإيجار';
+
+  @override
+  String get rentalSizes => 'المقاسات';
+
+  @override
+  String get rentalDeposit => 'التأمين';
+
+  @override
+  String get rentalNoDeposit => 'بدون';
+
+  @override
+  String get rentalExtraDay => 'كل يوم إضافي';
+
+  @override
+  String rentalNoExtraDays(int days) {
+    return 'لحد $days أيام';
+  }
+
+  @override
+  String get rentalLateFee => 'غرامة التأخير باليوم';
+
+  @override
+  String get rentalRetailValue => 'قيمتها الأصلية';
+
+  @override
+  String rentalBust(int cm) {
+    return 'الصدر $cm سم';
+  }
+
+  @override
+  String rentalWaist(int cm) {
+    return 'الخصر $cm سم';
+  }
+
+  @override
+  String rentalHips(int cm) {
+    return 'الأرداف $cm سم';
+  }
+
+  @override
+  String rentalLength(int cm) {
+    return 'الطول $cm سم';
+  }
+
+  @override
+  String rentalHowItFits(int count) {
+    return 'كيف كان المقاس ($count زبونة)';
+  }
+
+  @override
+  String get rentalIncludes => 'بيجي معه';
+
+  @override
+  String get rentalMaterial => 'القماش';
+
+  @override
+  String get rentalCare => 'العناية';
+
+  @override
+  String get rentalBookTitle => 'استأجري القطعة';
+
+  @override
+  String get rentalStepSize => 'المقاس';
+
+  @override
+  String get rentalStepDates => 'الاستلام والإرجاع';
+
+  @override
+  String get rentalStepFulfilment => 'استلام أو توصيل';
+
+  @override
+  String get rentalPickSizeFirst => 'اختاري المقاس لتشوفي أيامه الفاضية.';
+
+  @override
+  String get rentalPickPickupDay => 'اختاري يوم الاستلام.';
+
+  @override
+  String get rentalPickReturnDay => 'هلأ اختاري يوم الإرجاع.';
+
+  @override
+  String get rentalCalendarLoadError => 'ما قدرنا نحمّل التقويم.';
+
+  @override
+  String get rentalPickup => 'استلام من المحل';
+
+  @override
+  String get rentalDelivery => 'توصيل';
+
+  @override
+  String get rentalAddAddress => 'ضيفي عنوان';
+
+  @override
+  String get rentalPickAddress => 'اختاري عنوان التوصيل.';
+
+  @override
+  String get rentalNoteLabel => 'ملاحظة للمحل';
+
+  @override
+  String get rentalNoteHint => 'المناسبة، القياس، أي شي لازم يعرفوه';
+
+  @override
+  String get rentalQuoteFailed => 'ما قدرنا نحسب السعر لهالتواريخ.';
+
+  @override
+  String get rentalUnavailable => 'مو متاحة بهالتواريخ.';
+
+  @override
+  String get rentalDeliveryFee => 'التوصيل';
+
+  @override
+  String get rentalTotalAtCounter => 'المبلغ عند المحل';
+
+  @override
+  String get rentalDepositHeld => 'التأمين (بيرجع)';
+
+  @override
+  String rentalReturnBy(String date) {
+    return 'رجّعيها بـ $date';
+  }
+
+  @override
+  String get rentalPickDatesButton => 'اختاري التواريخ';
+
+  @override
+  String get rentalConfirmRental => 'أكّدي الإيجار';
+
+  @override
+  String get rentalSendRequest => 'ابعتي الطلب للمحل';
+
+  @override
+  String rentalPayAtCounter(int hours) {
+    return 'الدفع بالمحل مو بالتطبيق. الإلغاء مجاني لقبل الاستلام بـ $hours ساعة.';
+  }
+
+  @override
+  String get rentalBookedConfirmed => 'انحجزت — القطعة إلكِ بهالأيام.';
+
+  @override
+  String get rentalBookedRequested => 'انبعت الطلب — المحل رح يرد قريباً.';
+
+  @override
+  String get rentalBookFailed => 'ما قدرنا نحجزها. جربي مرة تانية.';
+
+  @override
+  String get rentalTabUpcoming => 'الجاية';
+
+  @override
+  String get rentalTabWithMe => 'معي';
+
+  @override
+  String get rentalTabPast => 'السابقة';
+
+  @override
+  String get rentalBookingsLoadError => 'ما قدرنا نحمّل الحجوزات.';
+
+  @override
+  String get rentalNoBookings => 'ما في حجوزات هون';
+
+  @override
+  String get rentalNoBookingsBody => 'فستان لليلة وحدة، بدون ما تشتريه.';
+
+  @override
+  String get rentalBrowse => 'تصفحي القطع';
+
+  @override
+  String get rentalStatusRequested => 'بانتظار المحل';
+
+  @override
+  String get rentalStatusConfirmed => 'مؤكد';
+
+  @override
+  String get rentalStatusPickedUp => 'مستلَم';
+
+  @override
+  String get rentalStatusReturned => 'مرتجَع';
+
+  @override
+  String get rentalStatusCompleted => 'منتهي';
+
+  @override
+  String get rentalStatusCancelled => 'ملغى';
+
+  @override
+  String get rentalStatusDeclined => 'مرفوض';
+
+  @override
+  String get rentalStatusNoShow => 'ما استُلم';
+
+  @override
+  String get rentalOverdue => 'متأخر';
+
+  @override
+  String get rentalHintRequested => 'المحل استلم طلبكِ ورح يأكده قريباً.';
+
+  @override
+  String get rentalHintConfirmed => 'تأكد. استلميها بيوم الاستلام.';
+
+  @override
+  String rentalHintPickedUp(String date) {
+    return 'تتهني فيها! رجّعيها بـ $date.';
+  }
+
+  @override
+  String get rentalHintReturned => 'رجعت. المحل عم يفحصها ورح يرجعلكِ التأمين.';
+
+  @override
+  String get rentalHintCompleted => 'خلصت. كيف كانت؟';
+
+  @override
+  String get rentalHintCancelled => 'انلغى هالحجز.';
+
+  @override
+  String get rentalHintExpired => 'المحل ما رد بالوقت فانسحب الطلب.';
+
+  @override
+  String get rentalHintDeclined => 'المحل ما قدر ياخد هالحجز.';
+
+  @override
+  String get rentalHintNoShow => 'ما انستلمت القطعة.';
+
+  @override
+  String get rentalHintOverdue => 'القطعة متأخرة. رجّعيها بأقرب وقت.';
+
+  @override
+  String get rentalShopHintRequested => 'طلب جديد. أكديه أو ارفضيه مع السبب.';
+
+  @override
+  String get rentalShopHintConfirmed => 'مؤكد. علّمي إنه انستلم وقت تاخده.';
+
+  @override
+  String get rentalShopHintPickedUp => 'معها. علّمي إنه رجع وقت يرجع.';
+
+  @override
+  String get rentalShopHintReturned => 'رجع لعندكِ. افحصيه وسكّري التأمين.';
+
+  @override
+  String get rentalShopHintOverdue =>
+      'متأخر. انبعتلها تذكير، وغرامة التأخير بتنحسب وقت الإرجاع.';
+
+  @override
+  String get rentalBookingTitle => 'الحجز';
+
+  @override
+  String get rentalBookingLoadError => 'ما قدرنا نفتح الحجز.';
+
+  @override
+  String rentalDeliverTo(String address) {
+    return 'التوصيل لـ: $address';
+  }
+
+  @override
+  String rentalHerNote(String note) {
+    return 'ملاحظتها: $note';
+  }
+
+  @override
+  String rentalShopNote(String note) {
+    return 'ملاحظة المحل: $note';
+  }
+
+  @override
+  String get rentalCancelledLate => 'انلغى ضمن مهلة الإلغاء المتأخر.';
+
+  @override
+  String get rentalYourReview => 'تقييمكِ';
+
+  @override
+  String rentalLateDays(int days) {
+    return 'تأخير $days أيام';
+  }
+
+  @override
+  String get rentalDeduction => 'مقتطع من التأمين';
+
+  @override
+  String get rentalDepositReturned => 'التأمين المرتجع';
+
+  @override
+  String get rentalPaidAtCounterNote =>
+      'كل المبالغ بتندفع وبتتسكّر بالمحل، وأوهارا بتسجلها.';
+
+  @override
+  String get rentalRateIt => 'قيّمي الإيجار';
+
+  @override
+  String get rentalChangeDates => 'غيّري التواريخ';
+
+  @override
+  String get rentalChangeDatesBody =>
+      'أيامكِ الحالية بتضل محجوزة لحتى تنحفظ الجديدة.';
+
+  @override
+  String get rentalSaveDates => 'احفظي التواريخ';
+
+  @override
+  String get rentalCancel => 'ألغي الحجز';
+
+  @override
+  String get rentalCancelTitle => 'بدكِ تلغي الحجز؟';
+
+  @override
+  String rentalCancelNotice(int hours) {
+    return 'الإلغاء خلال $hours ساعة قبل الاستلام بينسجل متأخر.';
+  }
+
+  @override
+  String get rentalCancelReasonHint => 'السبب (اختياري)';
+
+  @override
+  String get rentalReviewThanks => 'شكراً — تقييمكِ بيساعد اللي بعدكِ.';
+
+  @override
+  String get rentalConfirm => 'أكّدي';
+
+  @override
+  String get rentalDecline => 'ارفضي';
+
+  @override
+  String get rentalDeclineTitle => 'ترفضي الطلب؟';
+
+  @override
+  String get rentalDeclineHint => 'قوليلها ليش — مثلاً المقاس عم يتعدل';
+
+  @override
+  String get rentalMarkPickedUp => 'انستلمت';
+
+  @override
+  String get rentalMarkReturned => 'رجعت';
+
+  @override
+  String get rentalMarkNoShow => 'ما إجت';
+
+  @override
+  String get rentalCloseAndSettle => 'افحصي وسكّري الحساب';
+
+  @override
+  String rentalSettleBody(String deposit) {
+    return 'التأمين: $deposit. اقتطعي منه بس لضرر حقيقي ومع سبب رح تشوفه.';
+  }
+
+  @override
+  String get rentalDeductionLabel => 'المبلغ المقتطع';
+
+  @override
+  String get rentalDeductionReason => 'السبب';
+
+  @override
+  String get rentalDeductionTooHigh => 'هاد أكتر من التأمين.';
+
+  @override
+  String get rentalDeductionNeedsReason => 'اكتبي سبب الاقتطاع.';
+
+  @override
+  String rentalWaiveLateFee(String fee) {
+    return 'سامحيها بغرامة التأخير ($fee)';
+  }
+
+  @override
+  String get rentalHowDidItFit => 'كيف كان المقاس؟';
+
+  @override
+  String get rentalReviewHint => 'القطعة، المحل، المقاس — أي شي بيفيد';
+
+  @override
+  String get rentalSendReview => 'ابعتي التقييم';
+
+  @override
+  String get rentalSaved => 'انحفظ';
+
+  @override
+  String get rentalActionFailed => 'ما زبطت. جربي مرة تانية.';
+
+  @override
+  String get rentalAppToday => 'اليوم';
+
+  @override
+  String get rentalAppBookings => 'الحجوزات';
+
+  @override
+  String get rentalAppWardrobe => 'الخزانة';
+
+  @override
+  String get rentalWorkspaceLoadError => 'ما قدرنا نحمّل محلكِ.';
+
+  @override
+  String get rentalOpenOnOhara => 'افتحي محل التأجير تبعكِ على أوهارا';
+
+  @override
+  String get rentalOpenOnOharaBody =>
+      'ضيفي قطعكِ بمقاساتها وأسعارها، والزبونات بيحجزوا الأيام وبيستلموا وبيرجعوا.';
+
+  @override
+  String get rentalStart => 'جهّزي محلي';
+
+  @override
+  String get rentalAddPiece => 'ضيفي قطعة';
+
+  @override
+  String get rentalLive => 'منشور';
+
+  @override
+  String get rentalDraft => 'مسودة';
+
+  @override
+  String get rentalSuspended => 'موقوف';
+
+  @override
+  String get rentalSuspendedBody =>
+      'انشال محلكِ من الدليل. الحجوزات الموجودة باقية — تواصلي مع الدعم.';
+
+  @override
+  String get rentalKpiRequests => 'طلبات';
+
+  @override
+  String get rentalKpiPickupsToday => 'استلام اليوم';
+
+  @override
+  String get rentalKpiReturnsToday => 'إرجاع اليوم';
+
+  @override
+  String get rentalKpiOverdue => 'متأخرة';
+
+  @override
+  String get rentalKpiOutNow => 'برا هلأ';
+
+  @override
+  String get rentalKpiAwaitingCheck => 'للفحص';
+
+  @override
+  String get rentalThisMonth => 'هالشهر';
+
+  @override
+  String get rentalCompletedRentals => 'حجوزات خلصت';
+
+  @override
+  String get rentalEarnedRecorded => 'المدخول (مسجّل)';
+
+  @override
+  String get rentalDepositsHeld => 'تأمينات معكِ';
+
+  @override
+  String get rentalPickupsThisWeek => 'استلامات هالأسبوع';
+
+  @override
+  String get rentalRating => 'التقييم';
+
+  @override
+  String get rentalRecordedNote => 'الدفع عندكِ بالمحل، ومسجّل هون لحساباتكِ.';
+
+  @override
+  String rentalUnansweredReviews(int count) {
+    return '$count تقييم بانتظار ردّكِ';
+  }
+
+  @override
+  String get rentalAnswer => 'ردّي';
+
+  @override
+  String get rentalChecklistItems =>
+      'ضيفي أول قطعة لتقدر الزبونات تستأجر منكِ.';
+
+  @override
+  String get rentalChecklistPhoto =>
+      'ضيفي لوغو أو صورة غلاف — محل بلا صورة بياخد حجوزات أقل.';
+
+  @override
+  String get rentalChecklistPublish => 'جاهز. انشري محلكِ ليظهر بالدليل.';
+
+  @override
+  String get rentalPublish => 'انشري';
+
+  @override
+  String get rentalPublished => 'محلكِ صار منشور.';
+
+  @override
+  String get rentalPublishFailed => 'ما قدرنا ننشره.';
+
+  @override
+  String get rentalEditShop => 'تفاصيل المحل';
+
+  @override
+  String get rentalTabAttention => 'بدها إياكِ';
+
+  @override
+  String get rentalTabOut => 'برا';
+
+  @override
+  String get rentalQueueAllClear => 'كل شي تمام';
+
+  @override
+  String get rentalQueueAllClearBody => 'ما في شي بدّه إياكِ هلأ.';
+
+  @override
+  String get rentalQueueEmpty => 'ما في شي هون';
+
+  @override
+  String get rentalWardrobeEmpty => 'خزانتكِ فاضية';
+
+  @override
+  String get rentalWardrobeEmptyBody => 'ضيفي قطعة مع مقاساتها وصورها وسعرها.';
+
+  @override
+  String get rentalReviewsUnanswered => 'بدون رد';
+
+  @override
+  String get rentalReviewsAll => 'الكل';
+
+  @override
+  String get rentalReviewsAllAnswered => 'كل التقييمات إلها رد';
+
+  @override
+  String get rentalReviewsNone => 'لسا ما في تقييمات';
+
+  @override
+  String get rentalEditPiece => 'عدّلي القطعة';
+
+  @override
+  String get rentalPreview => 'معاينة';
+
+  @override
+  String get rentalSavePiece => 'احفظي القطعة';
+
+  @override
+  String get rentalAddOneSize => 'ضيفي مقاس واحد عالأقل.';
+
+  @override
+  String get rentalHidePiece => 'خبّي القطعة';
+
+  @override
+  String get rentalHidePieceTitle => 'تخبّي القطعة؟';
+
+  @override
+  String get rentalHidePieceBody =>
+      'بتنشال من الدليل. الحجوزات الموجودة باقية.';
+
+  @override
+  String get rentalPhotos => 'الصور';
+
+  @override
+  String get rentalPhotosHelp => 'من قدام ومن ورا وتفصيلة. لحد ٨.';
+
+  @override
+  String get rentalRequired => 'مطلوب';
+
+  @override
+  String get rentalFieldTitle => 'اسم القطعة';
+
+  @override
+  String get rentalFieldCategory => 'الفئة';
+
+  @override
+  String get rentalFieldColor => 'اللون';
+
+  @override
+  String get rentalFieldDesigner => 'المصمم أو الماركة';
+
+  @override
+  String get rentalFieldDescription => 'الوصف';
+
+  @override
+  String get rentalPricing => 'السعر والتأمين';
+
+  @override
+  String get rentalFieldPrice => 'السعر';
+
+  @override
+  String get rentalFieldPeriod => 'لعدد أيام';
+
+  @override
+  String get rentalFieldExtraDay => 'كل يوم إضافي';
+
+  @override
+  String get rentalFieldExtraDayHelp =>
+      'اتركيه فاضي إذا ما بتأجري أكتر من الأيام الأساسية.';
+
+  @override
+  String get rentalFieldDeposit => 'التأمين';
+
+  @override
+  String get rentalFieldLateFee => 'غرامة التأخير باليوم';
+
+  @override
+  String get rentalFieldRetail => 'القيمة الأصلية (اختياري)';
+
+  @override
+  String get rentalAddSize => 'ضيفي مقاس';
+
+  @override
+  String get rentalSizesHelp =>
+      'كم قطعة عندكِ من كل مقاس. القياسات اختيارية بس بتساعدها تختار.';
+
+  @override
+  String get rentalFieldSize => 'المقاس';
+
+  @override
+  String get rentalFieldQuantity => 'العدد';
+
+  @override
+  String get rentalRemoveSize => 'احذفي المقاس';
+
+  @override
+  String get rentalFieldBust => 'صدر';
+
+  @override
+  String get rentalFieldWaist => 'خصر';
+
+  @override
+  String get rentalFieldHips => 'أرداف';
+
+  @override
+  String get rentalFieldLength => 'طول';
+
+  @override
+  String get rentalFieldSizeNotes => 'ملاحظات المقاس (مثلاً صغير شوي)';
+
+  @override
+  String get rentalFieldIncludes => 'بيجي معه (طرحة، حزام…)';
+
+  @override
+  String get rentalFieldMaterial => 'القماش';
+
+  @override
+  String get rentalFieldCare => 'ملاحظات العناية';
+
+  @override
+  String get rentalFieldActive => 'متاحة للإيجار';
+
+  @override
+  String get rentalFieldActiveHelp => 'سكريها لتخبيها بدون ما تضيع.';
+
+  @override
+  String get rentalSaveShop => 'احفظي';
+
+  @override
+  String get rentalLogo => 'اللوغو';
+
+  @override
+  String get rentalCover => 'الغلاف';
+
+  @override
+  String get rentalGallery => 'معرض الصور';
+
+  @override
+  String get rentalGalleryHelp => 'محلكِ، غرفة القياس، وأحلى قطعكِ.';
+
+  @override
+  String get rentalSectionAbout => 'عن المحل';
+
+  @override
+  String get rentalSectionWhere => 'العنوان';
+
+  @override
+  String get rentalSectionCounter => 'الأيام والساعات';
+
+  @override
+  String get rentalSectionRules => 'شروط الإيجار';
+
+  @override
+  String get rentalFieldShopName => 'اسم المحل';
+
+  @override
+  String get rentalFieldTagline => 'سطر عنكِ';
+
+  @override
+  String get rentalFieldAbout => 'عن المحل';
+
+  @override
+  String get rentalFieldGovernorate => 'المحافظة';
+
+  @override
+  String get rentalFieldCity => 'المدينة';
+
+  @override
+  String get rentalFieldDistrict => 'المنطقة';
+
+  @override
+  String get rentalFieldAddress => 'الشارع والبناء';
+
+  @override
+  String get rentalFieldLandmark => 'علامة مميزة';
+
+  @override
+  String get rentalFieldPhone => 'الهاتف';
+
+  @override
+  String get rentalFieldWhatsapp => 'واتساب';
+
+  @override
+  String get rentalClosedDays => 'أيام الإغلاق';
+
+  @override
+  String get rentalFieldOpens => 'بيفتح (HH:mm)';
+
+  @override
+  String get rentalFieldCloses => 'بيسكّر (HH:mm)';
+
+  @override
+  String get rentalTimeFormat => 'استعملي HH:mm، مثلاً 10:00';
+
+  @override
+  String get rentalFieldMinDays => 'أقل مدة (أيام)';
+
+  @override
+  String get rentalFieldMaxDays => 'أطول مدة (أيام)';
+
+  @override
+  String get rentalFieldLeadDays => 'الحجز المسبق (أيام)';
+
+  @override
+  String get rentalFieldBufferDays => 'أيام التنظيف';
+
+  @override
+  String get rentalFieldCancelHours => 'الإلغاء المجاني (ساعات قبل الاستلام)';
+
+  @override
+  String get rentalFieldCancelHoursHelp =>
+      'الإلغاء بعدها مسموح بس بينسجل متأخر.';
+
+  @override
+  String get rentalFieldInstant => 'أكّدي الحجوزات فوراً';
+
+  @override
+  String get rentalFieldInstantHelp => 'مسكّر: بتوافقي على كل طلب أول.';
+
+  @override
+  String get rentalFieldDeliveryFee => 'أجرة التوصيل';
+
+  @override
+  String get rentalTermsHint =>
+      'شو بيغطي التأمين، البقع، التعديلات، الهوية وقت الاستلام…';
+
+  @override
+  String get rentalMinOverMax => 'أقل مدة ما فيها تكون أطول من أطول مدة.';
+
+  @override
+  String get rentalClosures => 'أيام العطلة';
+
+  @override
+  String get rentalClosuresHelp => 'ما بينعرض استلام ولا إرجاع بهالأيام.';
+
+  @override
+  String get rentalAddClosure => 'ضيفي يوم عطلة';
+
+  @override
+  String get rentalRemoveClosure => 'احذفي';
 }

@@ -6,8 +6,10 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/experience/role_experience.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
+import 'package:ohara/features/experience/presentation/screens/business_account_screen.dart';
 import 'package:ohara/features/experience/presentation/screens/experience_surface_screen.dart';
 import 'package:ohara/features/highlights/presentation/widgets/highlights_rail.dart';
 import 'package:ohara/features/profile/presentation/providers/profile_overview_provider.dart';
@@ -39,6 +41,8 @@ class ProfileScreen extends ConsumerWidget {
     );
     return switch (role) {
       ExperienceRole.seller => const SellerProfileScreen(),
+      ExperienceRole.salon => const BusinessAccountScreen(kind: BusinessKind.salon),
+      ExperienceRole.rental => const BusinessAccountScreen(kind: BusinessKind.rental),
       ExperienceRole.admin => const ExperienceSurfaceScreen(
         surface: ExperienceSurface.settings,
       ),

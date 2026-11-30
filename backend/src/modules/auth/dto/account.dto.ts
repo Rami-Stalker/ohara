@@ -14,6 +14,7 @@ import {
   MinLength,
   Max,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { foldDigits, PhoneField } from '../../../common/phone/phone';
 
@@ -64,7 +65,23 @@ export class RenameDeviceDto {
   name!: string;
 }
 
+/**
+ * A boutique ships, so it is asked for a warehouse, shipping methods, a return
+ * policy and the categories it stocks. A salon and a rental shop do none of
+ * those — a woman walks in — and asking would only teach them to type "n/a".
+ */
+const isStore = (dto: { business_kind?: string }) =>
+  (dto.business_kind ?? 'STORE') === 'STORE';
+
 export class SubmitSellerVerificationDto {
+  /** What she runs. Chooses her workspace; defaults to a boutique. */
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.toUpperCase() : value,
+  )
+  @IsIn(['STORE', 'SALON', 'RENTAL'])
+  business_kind?: 'STORE' | 'SALON' | 'RENTAL';
+
   @IsString()
   @MinLength(2)
   @MaxLength(160)
@@ -101,10 +118,11 @@ export class SubmitSellerVerificationDto {
   @MaxLength(500)
   business_address!: string;
 
+  @ValidateIf(isStore)
   @IsString()
   @MinLength(5)
   @MaxLength(500)
-  warehouse_address!: string;
+  warehouse_address?: string;
 
   @IsString()
   @MinLength(4)
@@ -124,37 +142,49 @@ export class SubmitSellerVerificationDto {
   @MaxLength(80)
   tax_id?: string;
 
+  // No money reaches a salon or a rental shop through Ohara, so there is
+  // nothing to pay out and no account to ask for.
+  @ValidateIf(isStore)
   @IsString()
   @MinLength(2)
   @MaxLength(120)
-  bank_name!: string;
+  bank_name?: string;
 
+  // No money reaches a salon or a rental shop through Ohara, so there is
+  // nothing to pay out and no account to ask for.
+  @ValidateIf(isStore)
   @IsString()
   @MinLength(2)
   @MaxLength(160)
-  account_holder!: string;
+  account_holder?: string;
 
+  // No money reaches a salon or a rental shop through Ohara, so there is
+  // nothing to pay out and no account to ask for.
+  @ValidateIf(isStore)
   @IsString()
   @MinLength(8)
   @MaxLength(34)
-  iban!: string;
+  iban?: string;
 
   @IsOptional()
   @IsObject()
   payment_information?: Record<string, unknown>;
 
+  @ValidateIf(isStore)
   @IsArray()
   @IsString({ each: true })
-  shipping_methods!: string[];
+  shipping_methods?: string[];
 
+  @ValidateIf(isStore)
   @IsString()
   @MinLength(10)
   @MaxLength(2000)
-  return_policy!: string;
+  return_policy?: string;
 
+  @ValidateIf(isStore)
   @IsArray()
   @IsString({ each: true })
-  product_categories!: string[];
+  product_categories?: string[];
 
   @IsInt()
   @Min(0)

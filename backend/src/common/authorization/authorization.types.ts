@@ -26,6 +26,10 @@ export type AuthorizationResource =
   /// two have different owners: a salon belongs to the woman who runs it, an
   /// appointment belongs equally to her and to the customer who made it.
   | 'appointment'
+  /// «تأجير الفساتين والأزياء» — a rental shop, its wardrobe and calendar.
+  | 'rental'
+  /// One rental. Like `appointment`, it belongs to both the renter and the shop.
+  | 'rentalBooking'
   | 'seller'
   | 'session'
   | 'story'

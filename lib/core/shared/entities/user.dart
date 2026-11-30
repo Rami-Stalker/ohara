@@ -53,6 +53,30 @@ extension UserRoleX on UserRole {
       };
 }
 
+/// What a seller account runs, and so which workspace the app opens for it.
+///
+/// It chooses the *experience*, not the permissions: a boutique may still
+/// open a salon from her profile, and a salon may still list a product. The
+/// server holds the same three values on `users.business_kind`.
+enum BusinessKind {
+  /// A boutique: a catalogue, offers, orders that ship.
+  store,
+
+  /// A salon or beauty provider: a menu and a calendar of appointments.
+  salon,
+
+  /// A rental shop: a wardrobe lent by the day — picked up, brought back.
+  rental;
+
+  String get wire => name.toUpperCase();
+
+  static BusinessKind fromWire(String? value) => switch (value?.toLowerCase()) {
+        'salon' => BusinessKind.salon,
+        'rental' => BusinessKind.rental,
+        _ => BusinessKind.store,
+      };
+}
+
 class User extends Equatable {
   final String id;
   final String name;
@@ -102,6 +126,13 @@ class User extends Equatable {
   /// ever set for the signed-in user, like [permissions].
   final bool isCourier;
 
+  /// Which workspace a seller opens. Meaningless on a customer.
+  final BusinessKind businessKind;
+
+  /// When her business application was approved; null while it is pending.
+  /// A salon or rental shop can be built before this and published after.
+  final DateTime? sellerVerifiedAt;
+
   const User({
     required this.id,
     required this.name,
@@ -120,6 +151,8 @@ class User extends Equatable {
     this.followingCount = 0,
     this.permissions = const {},
     this.isCourier = false,
+    this.businessKind = BusinessKind.store,
+    this.sellerVerifiedAt,
     required this.createdAt,
   });
 
@@ -166,6 +199,8 @@ class User extends Equatable {
         followingCount,
         permissions,
         isCourier,
+        businessKind,
+        sellerVerifiedAt,
         createdAt,
       ];
 }

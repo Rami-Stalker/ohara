@@ -85,6 +85,8 @@ export class SalonAvailabilityService {
     serviceId: string,
     date: string,
     now: Date = new Date(),
+    /** A booking being moved: its own window does not block its new one. */
+    excludeAppointmentId?: string,
   ): Promise<AvailableSlot[]> {
     const parsed = parseLocalDate(date);
     if (!parsed) return [];
@@ -143,7 +145,12 @@ export class SalonAvailabilityService {
     const dayFrom = instantAt(parsed, 0, this.offsetMinutes);
     const dayTo = instantAt(parsed, 24 * 60, this.offsetMinutes);
 
-    const taken = await this.bookedWindows(salonId, dayFrom, dayTo);
+    const taken = await this.bookedWindows(
+      salonId,
+      dayFrom,
+      dayTo,
+      excludeAppointmentId,
+    );
 
     const free: AvailableSlot[] = [];
     for (const minute of starts) {
@@ -178,11 +185,13 @@ export class SalonAvailabilityService {
     startsAt: Date,
     endsAt: Date,
     tx?: Prisma.TransactionClient,
+    excludeAppointmentId?: string,
   ): Promise<number> {
     const db = tx ?? this.prisma;
     return db.appointment.count({
       where: {
         salonId,
+        ...(excludeAppointmentId ? { id: { not: excludeAppointmentId } } : {}),
         status: { in: LIVE_APPOINTMENT_STATUSES },
         // Half-open overlap. `startsAt < end AND endsAt > start` is the whole
         // predicate, and the (salon_id, starts_at, ends_at) index serves it.
@@ -193,10 +202,16 @@ export class SalonAvailabilityService {
   }
 
   /** Live bookings inside a day, for the grid above. */
-  private async bookedWindows(salonId: string, from: Date, to: Date) {
+  private async bookedWindows(
+    salonId: string,
+    from: Date,
+    to: Date,
+    excludeAppointmentId?: string,
+  ) {
     return this.prisma.appointment.findMany({
       where: {
         salonId,
+        ...(excludeAppointmentId ? { id: { not: excludeAppointmentId } } : {}),
         status: { in: LIVE_APPOINTMENT_STATUSES },
         startsAt: { lt: to },
         endsAt: { gt: from },

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -17,8 +18,11 @@ import { Money } from '../../common/money';
 import { buildMeta } from '../../common/dto/pagination.dto';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { searchKey } from '../search/arabic';
+import { MediaService } from '../media/media.service';
 import {
+  AdminSalonStatusDto,
   CreateClosureDto,
+  SetSalonMediaDto,
   ReplyToReviewDto,
   SalonQueryDto,
   SetWorkingHoursDto,
@@ -67,6 +71,7 @@ export class SalonsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rates: ExchangeRateService,
+    private readonly media: MediaService,
   ) {}
 
   // ── The directory ────────────────────────────────────────────────────────
@@ -221,24 +226,57 @@ export class SalonsService {
 
     const existing = await this.prisma.salon.findFirst({
       where: { ownerId: user.id },
-      select: { id: true },
+      select: { id: true, logoUrl: true, coverUrl: true, status: true },
     });
 
+    // Her own uploads only, exactly as a product gallery is: a logo that is a
+    // URL on somebody else's server sees the address of every woman who opens
+    // the directory, and can be swapped after the fact. The two already on
+    // the record are kept, so a salon saved before this rule re-saves as is.
+    // `undefined` keeps what is there; an empty string clears it.
+    const logoUrl =
+      dto.logo_url === undefined ? existing?.logoUrl ?? null : dto.logo_url.trim() || null;
+    const coverUrl =
+      dto.cover_url === undefined ? existing?.coverUrl ?? null : dto.cover_url.trim() || null;
+    await this.media.assertOwnUploads(
+      user.id,
+      [logoUrl, coverUrl],
+      [existing?.logoUrl, existing?.coverUrl].filter(
+        (url): url is string => Boolean(url),
+      ),
+    );
+
+    // Going live is the moment the platform starts answering for her to
+    // strangers, so it waits for the same approval a boutique waits for. A
+    // draft can be built — menu, hours, photographs — while she is pending.
+    if (
+      dto.status === SalonStatus.ACTIVE &&
+      existing?.status !== SalonStatus.ACTIVE
+    ) {
+      await this.assertMayPublish(user);
+    }
+
+    // Optional fields follow one rule: absent means "leave it", an empty
+    // string means "clear it". Treating absent as empty is how the one-tap
+    // «انشري» — which sends only the name and address — used to wipe the
+    // tagline, the about text, the phone numbers and both photographs.
+    const optional = (value: string | undefined) =>
+      value === undefined ? undefined : value.trim() || null;
     const data = {
       name: dto.name.trim(),
-      tagline: dto.tagline?.trim() || null,
-      about: dto.about?.trim() || null,
+      tagline: optional(dto.tagline),
+      about: optional(dto.about),
       governorate: dto.governorate.trim(),
       city: dto.city.trim(),
-      district: dto.district?.trim() || null,
+      district: optional(dto.district),
       addressLine: dto.address_line.trim(),
-      landmark: dto.landmark?.trim() || null,
-      latitude: dto.latitude ?? null,
-      longitude: dto.longitude ?? null,
-      phone: dto.phone?.trim() || null,
-      whatsapp: dto.whatsapp?.trim() || null,
-      logoUrl: dto.logo_url?.trim() || null,
-      coverUrl: dto.cover_url?.trim() || null,
+      landmark: optional(dto.landmark),
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      phone: optional(dto.phone),
+      whatsapp: optional(dto.whatsapp),
+      logoUrl,
+      coverUrl,
       ...(dto.slot_minutes === undefined ? {} : { slotMinutes: dto.slot_minutes }),
       ...(dto.lead_minutes === undefined ? {} : { leadMinutes: dto.lead_minutes }),
       ...(dto.horizon_days === undefined ? {} : { horizonDays: dto.horizon_days }),
@@ -262,11 +300,17 @@ export class SalonsService {
     };
 
     if (existing) {
+      if (existing.status === SalonStatus.SUSPENDED) {
+        // Her details stay editable; her standing does not. Only staff lift a
+        // suspension, so the status she sends is ignored rather than refused.
+        delete (data as { status?: SalonStatus }).status;
+      }
       const salon = await this.prisma.salon.update({
         where: { id: existing.id },
         data,
       });
-      return this.mine(user.id) ?? serializeSalon(salon);
+      await this.media.markAttached(user.id, [logoUrl, coverUrl]);
+      return (await this.mine(user.id)) ?? serializeSalon(salon);
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
@@ -286,8 +330,9 @@ export class SalonsService {
       });
       return salon;
     });
+    await this.media.markAttached(user.id, [logoUrl, coverUrl]);
 
-    return this.mine(user.id) ?? serializeSalon(created);
+    return (await this.mine(user.id)) ?? serializeSalon(created);
   }
 
   async upsertService(
@@ -296,6 +341,34 @@ export class SalonsService {
     dto: UpsertSalonServiceDto,
   ) {
     const salon = await this.requireOwned(user);
+
+    // The id in the path has to be one of *her* services. Without this, any
+    // salon owner could rewrite — and, through `salonId` below, take — a
+    // service on another salon's menu.
+    let current: { imageUrl: string | null } | null = null;
+    if (serviceId) {
+      current = await this.prisma.salonService.findFirst({
+        where: { id: serviceId, salonId: salon.id },
+        select: { imageUrl: true },
+      });
+      if (!current) throw new NotFoundException('Service not found');
+    }
+    const imageUrl = dto.image_url?.trim() || null;
+    await this.media.assertOwnUploads(
+      user.id,
+      [imageUrl],
+      current?.imageUrl ? [current.imageUrl] : [],
+    );
+
+    if (
+      dto.compare_at_price !== undefined &&
+      dto.compare_at_price !== null &&
+      dto.compare_at_price <= dto.price
+    ) {
+      throw new BadRequestException(
+        'The original price has to be above the offer price',
+      );
+    }
 
     const currency = dto.currency ?? salon.currency;
     const price = new Prisma.Decimal(dto.price);
@@ -322,7 +395,7 @@ export class SalonsService {
       durationMinutes: dto.duration_minutes,
       bufferMinutes: dto.buffer_minutes ?? 0,
       location: dto.location ?? SalonServiceLocation.IN_SALON,
-      imageUrl: dto.image_url?.trim() || null,
+      imageUrl,
       isPackage: dto.is_package ?? false,
       isActive: dto.is_active ?? true,
       sortOrder: dto.sort_order ?? 0,
@@ -348,7 +421,7 @@ export class SalonsService {
           })
         : await tx.salonService.create({ data });
 
-      if (dto.package_service_ids) {
+      if (dto.package_service_ids && (dto.is_package ?? row.isPackage)) {
         await tx.salonPackageItem.deleteMany({ where: { packageId: row.id } });
         const members = dto.package_service_ids.filter((id) => id !== row.id);
         if (members.length > 0) {
@@ -371,6 +444,7 @@ export class SalonsService {
       await this.refreshServicesCount(tx, salon.id);
       return row;
     });
+    await this.media.markAttached(user.id, [imageUrl]);
 
     return serializeSalonService(service);
   }
@@ -484,7 +558,257 @@ export class SalonsService {
     return serializeSalonReview(updated);
   }
 
+  /**
+   * The salon workspace's first screen, in one request: what needs answering,
+   * who is coming today, and how the month is going.
+   *
+   * Takings are the frozen prices of COMPLETED appointments, grouped by
+   * currency — never summed across two — and labelled as what was booked,
+   * because the money changed hands at the chair and not here.
+   */
+  async summary(user: AuthUser, offsetMinutes = 180) {
+    const salon = await this.requireOwned(user);
+    const now = new Date();
+    const local = new Date(now.getTime() + offsetMinutes * 60_000);
+    const dayStart = new Date(
+      Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) -
+        offsetMinutes * 60_000,
+    );
+    const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+    const weekEnd = new Date(dayStart.getTime() + 7 * 86_400_000);
+    const monthStart = new Date(
+      Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) -
+        offsetMinutes * 60_000,
+    );
+    const live = { in: ['PENDING', 'CONFIRMED'] as const };
+
+    const [
+      pending,
+      today,
+      week,
+      completedMonth,
+      noShowMonth,
+      takings,
+      unanswered,
+      nextUp,
+    ] = await Promise.all([
+      this.prisma.appointment.count({
+        where: { salonId: salon.id, status: 'PENDING', startsAt: { gte: now } },
+      }),
+      this.prisma.appointment.count({
+        where: {
+          salonId: salon.id,
+          status: { in: [...live.in] },
+          startsAt: { gte: dayStart, lt: dayEnd },
+        },
+      }),
+      this.prisma.appointment.count({
+        where: {
+          salonId: salon.id,
+          status: { in: [...live.in] },
+          startsAt: { gte: now, lt: weekEnd },
+        },
+      }),
+      this.prisma.appointment.count({
+        where: {
+          salonId: salon.id,
+          status: 'COMPLETED',
+          startsAt: { gte: monthStart },
+        },
+      }),
+      this.prisma.appointment.count({
+        where: {
+          salonId: salon.id,
+          status: 'NO_SHOW',
+          startsAt: { gte: monthStart },
+        },
+      }),
+      this.prisma.appointment.groupBy({
+        by: ['currency'],
+        where: {
+          salonId: salon.id,
+          status: 'COMPLETED',
+          startsAt: { gte: monthStart },
+        },
+        _sum: { price: true },
+      }),
+      this.prisma.salonReview.count({
+        where: { salonId: salon.id, salonReply: null, status: 'APPROVED' },
+      }),
+      this.prisma.appointment.findMany({
+        where: {
+          salonId: salon.id,
+          status: { in: [...live.in] },
+          startsAt: { gte: now },
+        },
+        orderBy: { startsAt: 'asc' },
+        take: 5,
+        include: { customer: true, address: true },
+      }),
+    ]);
+
+    const closedMonth = completedMonth + noShowMonth;
+    return {
+      salon_id: salon.id,
+      status: salon.status,
+      rating: salon.rating,
+      reviews_count: salon.reviewsCount,
+      services_count: salon.servicesCount,
+      pending_requests: pending,
+      today_count: today,
+      week_count: week,
+      completed_this_month: completedMonth,
+      no_shows_this_month: noShowMonth,
+      /// Of the visits that came due this month, the share that did not come.
+      no_show_rate:
+        closedMonth === 0 ? 0 : Number((noShowMonth / closedMonth).toFixed(3)),
+      booked_value_this_month: takings.map((row) =>
+        Money.of(row._sum.price ?? 0, row.currency).toJSON(),
+      ),
+      unanswered_reviews: unanswered,
+      next_up: nextUp.map((appointment) => ({
+        id: appointment.id,
+        reference: appointment.reference,
+        status: appointment.status,
+        service_name: appointment.serviceName,
+        starts_at: appointment.startsAt.toISOString(),
+        at_home: appointment.atHome,
+        customer_name: appointment.customer?.name ?? null,
+      })),
+      /// What stands between a draft and the directory, so the workspace can
+      /// say "two steps left" instead of a disabled switch with no reason.
+      checklist: {
+        has_services: salon.servicesCount > 0,
+        has_photo: Boolean(salon.logoUrl || salon.coverUrl),
+        is_live: salon.status === SalonStatus.ACTIVE,
+      },
+    };
+  }
+
+  /** Reviews of her own salon, newest first, with or without her answer. */
+  async ownReviews(user: AuthUser, page: number, limit: number, unanswered = false) {
+    const salon = await this.requireOwned(user);
+    const where: Prisma.SalonReviewWhereInput = {
+      salonId: salon.id,
+      ...(unanswered ? { salonReply: null } : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.salonReview.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: { user: true },
+      }),
+      this.prisma.salonReview.count({ where }),
+    ]);
+    return {
+      data: rows.map(serializeSalonReview),
+      pagination: buildMeta(page, limit, total, rows.length),
+    };
+  }
+
+  /**
+   * The salon's photographs, replaced as a whole.
+   *
+   * A gallery is edited as one ordered list — add, remove, reorder — and
+   * sending the whole list is the only shape in which "she moved the third
+   * photograph first" cannot be lost between two partial requests.
+   */
+  async setMedia(user: AuthUser, dto: SetSalonMediaDto) {
+    const salon = await this.requireOwned(user);
+    const current = await this.prisma.salonMedia.findMany({
+      where: { salonId: salon.id },
+      select: { url: true },
+    });
+    const urls = dto.items.map((item) => item.url.trim());
+    if (new Set(urls).size !== urls.length) {
+      throw new BadRequestException('The same photograph is listed twice');
+    }
+    await this.media.assertOwnUploads(
+      user.id,
+      urls,
+      current.map((row) => row.url),
+    );
+    const hashes = await this.media.blurHashesFor(urls, user.id);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.salonMedia.deleteMany({ where: { salonId: salon.id } });
+      if (dto.items.length > 0) {
+        await tx.salonMedia.createMany({
+          data: dto.items.map((item, index) => ({
+            salonId: salon.id,
+            url: item.url.trim(),
+            type: item.type ?? 'image',
+            blurHash: hashes.get(item.url.trim()) ?? null,
+            sortOrder: index,
+          })),
+        });
+      }
+    });
+    await this.media.markAttached(user.id, urls);
+    return this.mine(user.id);
+  }
+
+  /** Staff: the operator's word on a salon, with the reason on record. */
+  async setStatusAsStaff(salonId: string, dto: AdminSalonStatusDto) {
+    const salon = await this.prisma.salon.findUnique({
+      where: { id: salonId },
+      select: { id: true, status: true },
+    });
+    if (!salon) throw new NotFoundException('Salon not found');
+    if (salon.status === dto.status) {
+      throw new ConflictException(`The salon is already ${dto.status}`);
+    }
+    const updated = await this.prisma.salon.update({
+      where: { id: salon.id },
+      data: { status: dto.status },
+    });
+    return serializeSalonCard(updated);
+  }
+
+  /** Staff: the whole directory, any status, newest first. */
+  async listAsStaff(query: SalonQueryDto & { status?: SalonStatus }) {
+    const where: Prisma.SalonWhereInput = query.status
+      ? { status: query.status }
+      : {};
+    if (query.q?.trim()) {
+      where.name = { contains: query.q.trim(), mode: 'insensitive' };
+    }
+    const [rows, total] = await Promise.all([
+      this.prisma.salon.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: query.skip,
+        take: query.limit,
+      }),
+      this.prisma.salon.count({ where }),
+    ]);
+    return {
+      data: rows.map((row) => serializeSalonCard(row)),
+      pagination: buildMeta(query.page, query.limit, total, rows.length),
+    };
+  }
+
   // ── Helpers ──────────────────────────────────────────────────────────────
+
+  /**
+   * Whether this account may put a business in front of shoppers. A seller
+   * whose application has been approved, or staff.
+   */
+  private async assertMayPublish(user: AuthUser) {
+    if (user.role !== UserRole.SELLER) return;
+    const owner = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { sellerVerifiedAt: true },
+    });
+    if (!owner?.sellerVerifiedAt) {
+      throw new ForbiddenException({
+        code: 'BUSINESS_NOT_VERIFIED',
+        message: 'بتقدري تنشري صالونكِ بعد ما نوافق على طلبكِ',
+      });
+    }
+  }
 
   /**
    * The salon this account owns, or a refusal.
@@ -523,10 +847,18 @@ export class SalonsService {
     tx: Prisma.TransactionClient,
     salonId: string,
   ) {
-    const servicesCount = await tx.salonService.count({
+    const stats = await tx.salonService.aggregate({
       where: { salonId, isActive: true },
+      _count: { _all: true },
+      _min: { priceSyp: true },
     });
-    await tx.salon.update({ where: { id: salonId }, data: { servicesCount } });
+    await tx.salon.update({
+      where: { id: salonId },
+      data: {
+        servicesCount: stats._count._all,
+        minPriceSyp: stats._min.priceSyp,
+      },
+    });
   }
 
   private orderFor(sort?: string): Prisma.SalonOrderByWithRelationInput[] {
@@ -535,6 +867,12 @@ export class SalonsService {
         return [{ reviewsCount: 'desc' }, { rating: 'desc' }];
       case 'newest':
         return [{ createdAt: 'desc' }];
+      // A salon with no priced menu sorts last either way: «الأرخص» is a
+      // question about salons that have answered it.
+      case 'price_asc':
+        return [{ minPriceSyp: { sort: 'asc', nulls: 'last' } }, { rating: 'desc' }];
+      case 'price_desc':
+        return [{ minPriceSyp: { sort: 'desc', nulls: 'last' } }, { rating: 'desc' }];
       default:
         // Featured first, then the best reviewed. A salon with no reviews yet
         // sorts under one with them, which is the honest order for a directory

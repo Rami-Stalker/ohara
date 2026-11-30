@@ -1930,6 +1930,9 @@ export class AdminService {
       user: application.user ? serializeUser(application.user) : undefined,
       user_id: application.userId,
       status: application.status.toLowerCase(),
+      /// What she applied to run — a reviewer reads a salon's application
+      /// differently from a boutique's.
+      business_kind: (application.user?.businessKind ?? 'STORE').toLowerCase(),
       business_name: application.businessName,
       legal_name: application.legalName,
       business_category: application.businessCategory,

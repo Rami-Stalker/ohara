@@ -202,6 +202,7 @@ abstract interface class AuthRemoteDataSource {
   Future<void> deleteAccount({String? reason});
 
   Future<SellerVerificationModel> submitSellerVerification({
+    BusinessKind businessKind = BusinessKind.store,
     required String businessName,
     required String legalName,
     required String businessCategory,

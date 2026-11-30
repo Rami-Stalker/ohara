@@ -31,6 +31,14 @@ String? notificationDestination(NotificationEntity notification) {
   final roomId = id('room_id');
   if (roomId != null) return RoutePaths.roomOf(roomId);
 
+  // A booking opens itself, on whichever side she is: the customer and the
+  // salon or shop owner read the same rental or appointment page.
+  final rentalBookingId = id('rental_booking_id');
+  if (rentalBookingId != null) return RoutePaths.rentalBookingOf(rentalBookingId);
+
+  final appointmentId = id('appointment_id');
+  if (appointmentId != null) return RoutePaths.appointmentOf(appointmentId);
+
   final orderId = id('order_id');
   if (orderId != null) return RoutePaths.orderDetailOf(orderId);
 

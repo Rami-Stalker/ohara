@@ -1043,6 +1043,44 @@ abstract final class ApiEndpoints {
   static String appointmentConfirm(String id) => '/appointments/$id/confirm';
   static String appointmentComplete(String id) => '/appointments/$id/complete';
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
+  static String appointmentReschedule(String id) =>
+      '/appointments/$id/reschedule';
+  static const salonSummary = '/salons/mine/summary';
+  static const salonOwnReviews = '/salons/mine/reviews';
+  static const salonMedia = '/salons/media';
+
+  // ── «تأجير الفساتين والأزياء» ────────────────────────────────────────────
+  // Browsing, the calendar and the quote are open to a guest, as the salon
+  // directory is. Renting and the shop's own routes need a session.
+  static const rentals = '/rentals';
+  static const rentalCategories = '/rentals/categories';
+  static const rentalAreas = '/rentals/areas';
+  static const rentalItems = '/rentals/items';
+  static String rentalShop(String idOrSlug) => '/rentals/$idOrSlug';
+  static String rentalShopReviews(String id) => '/rentals/$id/reviews';
+  static String rentalItem(String id) => '/rentals/items/$id';
+  static String rentalItemCalendar(String id) => '/rentals/items/$id/calendar';
+  static String rentalItemQuote(String id) => '/rentals/items/$id/quote';
+  static String rentalItemBook(String id) => '/rentals/items/$id/bookings';
+
+  static const rentalBookings = '/rental-bookings';
+  static String rentalBooking(String id) => '/rental-bookings/$id';
+  static String rentalBookingAction(String id, String verb) =>
+      '/rental-bookings/$id/$verb';
+
+  // The shop's own side. Behind `rental:manage`.
+  static const rentalMine = '/rentals/mine';
+  static const rentalSummary = '/rentals/mine/summary';
+  static const rentalOwnItems = '/rentals/mine/items';
+  static const rentalQueue = '/rentals/mine/bookings';
+  static const rentalOwnReviews = '/rentals/mine/reviews';
+  static const rentalShopMedia = '/rentals/media';
+  static const rentalItemsWrite = '/rentals/items';
+  static String rentalItemWrite(String id) => '/rentals/items/$id';
+  static const rentalClosures = '/rentals/closures';
+  static String rentalClosure(String date) => '/rentals/closures/$date';
+  static String rentalReviewReply(String reviewId) =>
+      '/rentals/reviews/$reviewId/reply';
 
   // «مناسباتي». Every route is hers alone.
   static const occasions = '/occasions';

@@ -546,6 +546,7 @@ class AuthRepositoryImpl with RepositoryHandler implements AuthRepository {
 
   @override
   Future<Result<SellerVerification>> submitSellerVerification({
+    BusinessKind businessKind = BusinessKind.store,
     required String businessName,
     required String legalName,
     required String businessCategory,
@@ -574,6 +575,7 @@ class AuthRepositoryImpl with RepositoryHandler implements AuthRepository {
   }) => guard(() async {
     await _ensureConnected();
     return remote.submitSellerVerification(
+      businessKind: businessKind,
       businessName: businessName,
       legalName: legalName,
       businessCategory: businessCategory,

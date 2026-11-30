@@ -17523,4 +17523,1191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'Usually replies within a day';
+
+  @override
+  String get actionRentals => 'Dress rental';
+
+  @override
+  String get actionRentalBookings => 'My rentals';
+
+  @override
+  String get actionRentalWorkspace => 'My rental shop';
+
+  @override
+  String get navBusinessToday => 'Today';
+
+  @override
+  String get navBusinessBookings => 'Bookings';
+
+  @override
+  String get navSalonMenu => 'Menu';
+
+  @override
+  String get navRentalWardrobe => 'Wardrobe';
+
+  @override
+  String get navBusinessReviews => 'Reviews';
+
+  @override
+  String get navBusinessAccount => 'Account';
+
+  @override
+  String get experienceTaglineSalon =>
+      'Your calendar, your menu and your clients in one place.';
+
+  @override
+  String get experienceTaglineRental =>
+      'Your wardrobe, its calendar, and every pickup and return.';
+
+  @override
+  String get salonAppName => 'Salon app';
+
+  @override
+  String get rentalAppName => 'Rental shop app';
+
+  @override
+  String get businessAccount => 'Account';
+
+  @override
+  String get businessApplication => 'My business application';
+
+  @override
+  String get businessApproved => 'Approved';
+
+  @override
+  String get businessPendingApproval => 'Under review';
+
+  @override
+  String get businessPendingBody =>
+      'You can set everything up now. You can publish once your application is approved.';
+
+  @override
+  String get businessEditSalon => 'Salon details and photos';
+
+  @override
+  String get businessEditShop => 'Shop details, rules and photos';
+
+  @override
+  String get businessPreview => 'See it as a customer';
+
+  @override
+  String get businessShareLink => 'Share your link';
+
+  @override
+  String get businessShareLinkHelp =>
+      'Opens your page in WhatsApp with a preview, or in the app.';
+
+  @override
+  String get businessMessages => 'Messages';
+
+  @override
+  String get businessNotifications => 'Notifications';
+
+  @override
+  String get businessSettings => 'Settings';
+
+  @override
+  String get businessSignOut => 'Sign out';
+
+  @override
+  String get businessKindQuestion => 'What do you run?';
+
+  @override
+  String get businessKindStore => 'Boutique';
+
+  @override
+  String get businessKindSalon => 'Salon';
+
+  @override
+  String get businessKindRental => 'Rental shop';
+
+  @override
+  String get businessKindStoreHelp =>
+      'You sell pieces that are shipped to customers: catalogue, orders and payouts.';
+
+  @override
+  String get businessKindSalonHelp =>
+      'Clients book appointments and pay at the salon. No shipping or bank details needed.';
+
+  @override
+  String get businessKindRentalHelp =>
+      'Customers rent pieces by the day, collect and return them. Paid at your counter.';
+
+  @override
+  String get salonPhotos => 'Photos';
+
+  @override
+  String get salonGalleryHelp => 'Up to 12 photos of the salon and your work.';
+
+  @override
+  String get salonWaitForUploads => 'Wait for the photos to finish uploading.';
+
+  @override
+  String get salonReviewsTitle => 'Reviews';
+
+  @override
+  String get salonKpiPending => 'Requests waiting';
+
+  @override
+  String get salonKpiToday => 'Visits today';
+
+  @override
+  String get salonKpiWeek => 'This week';
+
+  @override
+  String get salonNextUp => 'Next up';
+
+  @override
+  String salonMonthLine(int completed, int noShows, int rate) {
+    return '$completed served · $noShows no-shows ($rate%)';
+  }
+
+  @override
+  String salonBookedValue(String amount) {
+    return 'Booked value this month: $amount';
+  }
+
+  @override
+  String salonUnansweredReviews(int count) {
+    return '$count reviews waiting for your answer';
+  }
+
+  @override
+  String get salonChangeTime => 'Change the time';
+
+  @override
+  String get salonChangeTimeBody =>
+      'Pick a new day and time. The current time is kept until the new one is confirmed.';
+
+  @override
+  String get salonMoveHere => 'Move it here';
+
+  @override
+  String get salonNoFreeTimes => 'No free times in the next days.';
+
+  @override
+  String get salonMoveRequested => 'New time sent to the salon';
+
+  @override
+  String get salonMovedBySalon => 'Appointment moved and the client told';
+
+  @override
+  String get rentalsTitle => 'Dress rental';
+
+  @override
+  String get rentalsSearchHint => 'Dress, designer, colour or shop';
+
+  @override
+  String get rentalsLoadError => 'We couldn\'t load the rentals.';
+
+  @override
+  String get rentalsNoneYet => 'No rental shops yet';
+
+  @override
+  String get rentalsComingSoon =>
+      'Rental shops are joining Ohara — check back soon.';
+
+  @override
+  String get rentalsNoMatch => 'Nothing matches';
+
+  @override
+  String get rentalsWidenFilters =>
+      'Try other dates, another size or fewer filters.';
+
+  @override
+  String get rentalPieces => 'Pieces';
+
+  @override
+  String get rentalShops => 'Shops';
+
+  @override
+  String get rentalAll => 'All';
+
+  @override
+  String get rentalFilterDates => 'Dates';
+
+  @override
+  String get rentalFilterDatesHelp => 'Pickup and return';
+
+  @override
+  String get rentalFilterSize => 'Size';
+
+  @override
+  String get rentalSizeOther => 'Another size';
+
+  @override
+  String get rentalSort => 'Sort';
+
+  @override
+  String get rentalSortPopular => 'Most rented';
+
+  @override
+  String get rentalSortCheapest => 'Lowest price';
+
+  @override
+  String get rentalSortPriciest => 'Highest price';
+
+  @override
+  String get rentalSortRating => 'Best rated';
+
+  @override
+  String get rentalSortNewest => 'Newest';
+
+  @override
+  String get rentalMyRentals => 'My rentals';
+
+  @override
+  String get rentalCategoryWeddingDress => 'Wedding dresses';
+
+  @override
+  String get rentalCategoryEveningDress => 'Evening dresses';
+
+  @override
+  String get rentalCategoryEngagementDress => 'Engagement dresses';
+
+  @override
+  String get rentalCategoryTraditional => 'Traditional';
+
+  @override
+  String get rentalCategoryAbaya => 'Abayas';
+
+  @override
+  String get rentalCategoryKids => 'Kids';
+
+  @override
+  String get rentalCategoryAccessories => 'Accessories';
+
+  @override
+  String get rentalCategoryJewelry => 'Jewellery';
+
+  @override
+  String get rentalCategoryBags => 'Bags';
+
+  @override
+  String get rentalCategoryShoes => 'Shoes';
+
+  @override
+  String get rentalCategoryOther => 'Other';
+
+  @override
+  String rentalPriceForDays(String price, int days) {
+    return '$price for $days days';
+  }
+
+  @override
+  String rentalPiecesCount(int count) {
+    return '$count pieces';
+  }
+
+  @override
+  String rentalSizeLabel(String size) {
+    return 'Size $size';
+  }
+
+  @override
+  String rentalDaysCount(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get rentalNew => 'New';
+
+  @override
+  String get rentalHidden => 'Hidden';
+
+  @override
+  String get rentalBooked => 'booked';
+
+  @override
+  String get rentalDelivers => 'Delivers';
+
+  @override
+  String get rentalAlterations => 'Alterations to fit';
+
+  @override
+  String get rentalInstant => 'Instant confirmation';
+
+  @override
+  String get rentalShopLoadError => 'We couldn\'t open this shop.';
+
+  @override
+  String get rentalShopDraftPreview =>
+      'Only you can see this — it is not published yet';
+
+  @override
+  String get rentalMessageShop => 'Message the shop';
+
+  @override
+  String get rentalMessageCustomer => 'Message her';
+
+  @override
+  String get rentalCall => 'Call';
+
+  @override
+  String get rentalShare => 'Share';
+
+  @override
+  String get rentalOpenMap => 'Open in maps';
+
+  @override
+  String get rentalHowItWorks => 'How renting here works';
+
+  @override
+  String rentalRuleLength(int min, int max) {
+    return 'Rentals from $min to $max days';
+  }
+
+  @override
+  String rentalRuleLead(int days) {
+    return 'Book at least $days day(s) before pickup';
+  }
+
+  @override
+  String rentalRuleCleaning(int days) {
+    return '$days day(s) of cleaning after each return';
+  }
+
+  @override
+  String rentalRuleCancellation(int hours) {
+    return 'Free cancellation up to $hours hours before pickup';
+  }
+
+  @override
+  String rentalRuleHours(String opens, String closes) {
+    return 'Counter open $opens–$closes';
+  }
+
+  @override
+  String rentalRuleClosed(String days) {
+    return 'Closed on $days';
+  }
+
+  @override
+  String rentalRuleDelivery(String fee) {
+    return 'Delivery for $fee';
+  }
+
+  @override
+  String get rentalTerms => 'The shop\'s terms';
+
+  @override
+  String get rentalWardrobe => 'The wardrobe';
+
+  @override
+  String get rentalShopNoPieces => 'No pieces yet';
+
+  @override
+  String get rentalShopNoPiecesBody =>
+      'This shop is still adding its wardrobe.';
+
+  @override
+  String get rentalReviews => 'Reviews';
+
+  @override
+  String get rentalVerifiedRental => 'Rented here';
+
+  @override
+  String rentalFitWas(String fit) {
+    return 'Fit: $fit';
+  }
+
+  @override
+  String get rentalFitSmall => 'runs small';
+
+  @override
+  String get rentalFitTrue => 'true to size';
+
+  @override
+  String get rentalFitLarge => 'runs large';
+
+  @override
+  String rentalShopReplied(String reply) {
+    return 'The shop: $reply';
+  }
+
+  @override
+  String get rentalReply => 'Reply';
+
+  @override
+  String get rentalEditReply => 'Edit reply';
+
+  @override
+  String get rentalReplyHint =>
+      'Thank her, or explain — she and other renters will read it.';
+
+  @override
+  String get rentalItemLoadError => 'We couldn\'t open this piece.';
+
+  @override
+  String get rentalChooseDates => 'Choose size and dates';
+
+  @override
+  String get rentalNotAvailable => 'Not available to rent';
+
+  @override
+  String get rentalSizes => 'Sizes';
+
+  @override
+  String get rentalDeposit => 'Deposit';
+
+  @override
+  String get rentalNoDeposit => 'None';
+
+  @override
+  String get rentalExtraDay => 'Each extra day';
+
+  @override
+  String rentalNoExtraDays(int days) {
+    return 'Up to $days days';
+  }
+
+  @override
+  String get rentalLateFee => 'Late fee per day';
+
+  @override
+  String get rentalRetailValue => 'Retail value';
+
+  @override
+  String rentalBust(int cm) {
+    return 'Bust $cm cm';
+  }
+
+  @override
+  String rentalWaist(int cm) {
+    return 'Waist $cm cm';
+  }
+
+  @override
+  String rentalHips(int cm) {
+    return 'Hips $cm cm';
+  }
+
+  @override
+  String rentalLength(int cm) {
+    return 'Length $cm cm';
+  }
+
+  @override
+  String rentalHowItFits(int count) {
+    return 'How it fitted ($count renters)';
+  }
+
+  @override
+  String get rentalIncludes => 'Comes with';
+
+  @override
+  String get rentalMaterial => 'Material';
+
+  @override
+  String get rentalCare => 'Care';
+
+  @override
+  String get rentalBookTitle => 'Rent this piece';
+
+  @override
+  String get rentalStepSize => 'Size';
+
+  @override
+  String get rentalStepDates => 'Pickup and return';
+
+  @override
+  String get rentalStepFulfilment => 'Pickup or delivery';
+
+  @override
+  String get rentalPickSizeFirst => 'Choose a size to see its free days.';
+
+  @override
+  String get rentalPickPickupDay => 'Tap the day you will collect it.';
+
+  @override
+  String get rentalPickReturnDay => 'Now tap the day you will bring it back.';
+
+  @override
+  String get rentalCalendarLoadError => 'We couldn\'t load the calendar.';
+
+  @override
+  String get rentalPickup => 'Pick up';
+
+  @override
+  String get rentalDelivery => 'Delivery';
+
+  @override
+  String get rentalAddAddress => 'Add an address';
+
+  @override
+  String get rentalPickAddress => 'Choose a delivery address.';
+
+  @override
+  String get rentalNoteLabel => 'Note to the shop';
+
+  @override
+  String get rentalNoteHint => 'Occasion, fitting, anything they should know';
+
+  @override
+  String get rentalQuoteFailed => 'We couldn\'t price these dates.';
+
+  @override
+  String get rentalUnavailable => 'Not available for these dates.';
+
+  @override
+  String get rentalDeliveryFee => 'Delivery';
+
+  @override
+  String get rentalTotalAtCounter => 'To pay at the shop';
+
+  @override
+  String get rentalDepositHeld => 'Deposit (returned)';
+
+  @override
+  String rentalReturnBy(String date) {
+    return 'Bring it back by $date';
+  }
+
+  @override
+  String get rentalPickDatesButton => 'Choose your dates';
+
+  @override
+  String get rentalConfirmRental => 'Confirm rental';
+
+  @override
+  String get rentalSendRequest => 'Send request to the shop';
+
+  @override
+  String rentalPayAtCounter(int hours) {
+    return 'Paid at the shop, not in the app. Free cancellation up to $hours hours before pickup.';
+  }
+
+  @override
+  String get rentalBookedConfirmed => 'Booked — it\'s yours for those days.';
+
+  @override
+  String get rentalBookedRequested =>
+      'Request sent — the shop will answer soon.';
+
+  @override
+  String get rentalBookFailed => 'We couldn\'t book it. Try again.';
+
+  @override
+  String get rentalTabUpcoming => 'Coming up';
+
+  @override
+  String get rentalTabWithMe => 'With me';
+
+  @override
+  String get rentalTabPast => 'Past';
+
+  @override
+  String get rentalBookingsLoadError => 'We couldn\'t load the rentals.';
+
+  @override
+  String get rentalNoBookings => 'No rentals here';
+
+  @override
+  String get rentalNoBookingsBody =>
+      'A dress for one night, without buying it.';
+
+  @override
+  String get rentalBrowse => 'Browse pieces';
+
+  @override
+  String get rentalStatusRequested => 'Requested';
+
+  @override
+  String get rentalStatusConfirmed => 'Confirmed';
+
+  @override
+  String get rentalStatusPickedUp => 'Collected';
+
+  @override
+  String get rentalStatusReturned => 'Returned';
+
+  @override
+  String get rentalStatusCompleted => 'Closed';
+
+  @override
+  String get rentalStatusCancelled => 'Cancelled';
+
+  @override
+  String get rentalStatusDeclined => 'Declined';
+
+  @override
+  String get rentalStatusNoShow => 'Not collected';
+
+  @override
+  String get rentalOverdue => 'Overdue';
+
+  @override
+  String get rentalHintRequested =>
+      'The shop has your request and will confirm it soon.';
+
+  @override
+  String get rentalHintConfirmed => 'Confirmed. Collect it on your pickup day.';
+
+  @override
+  String rentalHintPickedUp(String date) {
+    return 'Enjoy it! Please bring it back by $date.';
+  }
+
+  @override
+  String get rentalHintReturned =>
+      'Returned. The shop is checking it and will settle your deposit.';
+
+  @override
+  String get rentalHintCompleted => 'All settled. How was it?';
+
+  @override
+  String get rentalHintCancelled => 'This rental was cancelled.';
+
+  @override
+  String get rentalHintExpired =>
+      'The shop didn\'t answer in time, so the request was withdrawn.';
+
+  @override
+  String get rentalHintDeclined => 'The shop couldn\'t take this rental.';
+
+  @override
+  String get rentalHintNoShow => 'This rental was not collected.';
+
+  @override
+  String get rentalHintOverdue =>
+      'This piece is overdue. Please return it as soon as you can.';
+
+  @override
+  String get rentalShopHintRequested =>
+      'New request. Confirm it, or decline with a reason.';
+
+  @override
+  String get rentalShopHintConfirmed =>
+      'Confirmed. Mark it collected when she picks it up.';
+
+  @override
+  String get rentalShopHintPickedUp =>
+      'With her. Mark it returned when it comes back.';
+
+  @override
+  String get rentalShopHintReturned =>
+      'Back with you. Check it and settle the deposit.';
+
+  @override
+  String get rentalShopHintOverdue =>
+      'Late. She has been reminded; any late fee is recorded on return.';
+
+  @override
+  String get rentalBookingTitle => 'Rental';
+
+  @override
+  String get rentalBookingLoadError => 'We couldn\'t open this rental.';
+
+  @override
+  String rentalDeliverTo(String address) {
+    return 'Deliver to: $address';
+  }
+
+  @override
+  String rentalHerNote(String note) {
+    return 'Her note: $note';
+  }
+
+  @override
+  String rentalShopNote(String note) {
+    return 'Shop note: $note';
+  }
+
+  @override
+  String get rentalCancelledLate =>
+      'Cancelled inside the shop\'s notice window.';
+
+  @override
+  String get rentalYourReview => 'Your review';
+
+  @override
+  String rentalLateDays(int days) {
+    return '$days days late';
+  }
+
+  @override
+  String get rentalDeduction => 'Kept from the deposit';
+
+  @override
+  String get rentalDepositReturned => 'Deposit returned';
+
+  @override
+  String get rentalPaidAtCounterNote =>
+      'All amounts are paid and settled at the shop; Ohara records them.';
+
+  @override
+  String get rentalRateIt => 'Rate this rental';
+
+  @override
+  String get rentalChangeDates => 'Change dates';
+
+  @override
+  String get rentalChangeDatesBody =>
+      'Your current days stay held until the new ones are saved.';
+
+  @override
+  String get rentalSaveDates => 'Save new dates';
+
+  @override
+  String get rentalCancel => 'Cancel rental';
+
+  @override
+  String get rentalCancelTitle => 'Cancel this rental?';
+
+  @override
+  String rentalCancelNotice(int hours) {
+    return 'Cancelling within $hours hours of pickup is recorded as late.';
+  }
+
+  @override
+  String get rentalCancelReasonHint => 'Reason (optional)';
+
+  @override
+  String get rentalReviewThanks =>
+      'Thank you — your review helps the next renter.';
+
+  @override
+  String get rentalConfirm => 'Confirm';
+
+  @override
+  String get rentalDecline => 'Decline';
+
+  @override
+  String get rentalDeclineTitle => 'Decline this request?';
+
+  @override
+  String get rentalDeclineHint =>
+      'Tell her why — e.g. the size is being altered';
+
+  @override
+  String get rentalMarkPickedUp => 'Mark collected';
+
+  @override
+  String get rentalMarkReturned => 'Mark returned';
+
+  @override
+  String get rentalMarkNoShow => 'Not collected';
+
+  @override
+  String get rentalCloseAndSettle => 'Check and settle';
+
+  @override
+  String rentalSettleBody(String deposit) {
+    return 'Deposit held: $deposit. Keep part of it only for real damage, with a reason she will see.';
+  }
+
+  @override
+  String get rentalDeductionLabel => 'Keep from deposit';
+
+  @override
+  String get rentalDeductionReason => 'Reason';
+
+  @override
+  String get rentalDeductionTooHigh => 'That is more than the deposit.';
+
+  @override
+  String get rentalDeductionNeedsReason =>
+      'Say why part of the deposit is kept.';
+
+  @override
+  String rentalWaiveLateFee(String fee) {
+    return 'Waive the late fee ($fee)';
+  }
+
+  @override
+  String get rentalHowDidItFit => 'How did the size fit?';
+
+  @override
+  String get rentalReviewHint =>
+      'The piece, the shop, the fit — anything that helps';
+
+  @override
+  String get rentalSendReview => 'Send review';
+
+  @override
+  String get rentalSaved => 'Saved';
+
+  @override
+  String get rentalActionFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get rentalAppToday => 'Today';
+
+  @override
+  String get rentalAppBookings => 'Bookings';
+
+  @override
+  String get rentalAppWardrobe => 'Wardrobe';
+
+  @override
+  String get rentalWorkspaceLoadError => 'We couldn\'t load your shop.';
+
+  @override
+  String get rentalOpenOnOhara => 'Open your rental shop on Ohara';
+
+  @override
+  String get rentalOpenOnOharaBody =>
+      'Add your pieces with their sizes and prices; women book days, collect, and return.';
+
+  @override
+  String get rentalStart => 'Set up my shop';
+
+  @override
+  String get rentalAddPiece => 'Add a piece';
+
+  @override
+  String get rentalLive => 'Published';
+
+  @override
+  String get rentalDraft => 'Draft';
+
+  @override
+  String get rentalSuspended => 'Suspended';
+
+  @override
+  String get rentalSuspendedBody =>
+      'Your shop has been taken off the directory. Existing rentals stand — contact support.';
+
+  @override
+  String get rentalKpiRequests => 'Requests';
+
+  @override
+  String get rentalKpiPickupsToday => 'Pickups today';
+
+  @override
+  String get rentalKpiReturnsToday => 'Returns today';
+
+  @override
+  String get rentalKpiOverdue => 'Overdue';
+
+  @override
+  String get rentalKpiOutNow => 'Out now';
+
+  @override
+  String get rentalKpiAwaitingCheck => 'To check';
+
+  @override
+  String get rentalThisMonth => 'This month';
+
+  @override
+  String get rentalCompletedRentals => 'Completed rentals';
+
+  @override
+  String get rentalEarnedRecorded => 'Earned (recorded)';
+
+  @override
+  String get rentalDepositsHeld => 'Deposits you hold';
+
+  @override
+  String get rentalPickupsThisWeek => 'Pickups this week';
+
+  @override
+  String get rentalRating => 'Rating';
+
+  @override
+  String get rentalRecordedNote =>
+      'Paid at your counter; recorded here for your books.';
+
+  @override
+  String rentalUnansweredReviews(int count) {
+    return '$count reviews waiting for your answer';
+  }
+
+  @override
+  String get rentalAnswer => 'Answer';
+
+  @override
+  String get rentalChecklistItems =>
+      'Add your first piece so women can rent from you.';
+
+  @override
+  String get rentalChecklistPhoto =>
+      'Add a logo or cover photo — a shop without a face gets few bookings.';
+
+  @override
+  String get rentalChecklistPublish =>
+      'Ready. Publish your shop to appear in the directory.';
+
+  @override
+  String get rentalPublish => 'Publish';
+
+  @override
+  String get rentalPublished => 'Your shop is live.';
+
+  @override
+  String get rentalPublishFailed => 'We couldn\'t publish it.';
+
+  @override
+  String get rentalEditShop => 'Shop details';
+
+  @override
+  String get rentalTabAttention => 'Needs you';
+
+  @override
+  String get rentalTabOut => 'Out';
+
+  @override
+  String get rentalQueueAllClear => 'All clear';
+
+  @override
+  String get rentalQueueAllClearBody => 'Nothing needs you right now.';
+
+  @override
+  String get rentalQueueEmpty => 'Nothing here';
+
+  @override
+  String get rentalWardrobeEmpty => 'Your wardrobe is empty';
+
+  @override
+  String get rentalWardrobeEmptyBody =>
+      'Add a piece with its sizes, photos and price.';
+
+  @override
+  String get rentalReviewsUnanswered => 'Unanswered';
+
+  @override
+  String get rentalReviewsAll => 'All';
+
+  @override
+  String get rentalReviewsAllAnswered => 'Every review has an answer';
+
+  @override
+  String get rentalReviewsNone => 'No reviews yet';
+
+  @override
+  String get rentalEditPiece => 'Edit piece';
+
+  @override
+  String get rentalPreview => 'Preview';
+
+  @override
+  String get rentalSavePiece => 'Save piece';
+
+  @override
+  String get rentalAddOneSize => 'Add at least one size.';
+
+  @override
+  String get rentalHidePiece => 'Hide this piece';
+
+  @override
+  String get rentalHidePieceTitle => 'Hide this piece?';
+
+  @override
+  String get rentalHidePieceBody =>
+      'It leaves the directory. Rentals already booked stand.';
+
+  @override
+  String get rentalPhotos => 'Photos';
+
+  @override
+  String get rentalPhotosHelp => 'Front, back and a detail. Up to 8.';
+
+  @override
+  String get rentalRequired => 'Required';
+
+  @override
+  String get rentalFieldTitle => 'Name of the piece';
+
+  @override
+  String get rentalFieldCategory => 'Category';
+
+  @override
+  String get rentalFieldColor => 'Colour';
+
+  @override
+  String get rentalFieldDesigner => 'Designer or brand';
+
+  @override
+  String get rentalFieldDescription => 'Description';
+
+  @override
+  String get rentalPricing => 'Price and deposit';
+
+  @override
+  String get rentalFieldPrice => 'Price';
+
+  @override
+  String get rentalFieldPeriod => 'For days';
+
+  @override
+  String get rentalFieldExtraDay => 'Each extra day';
+
+  @override
+  String get rentalFieldExtraDayHelp =>
+      'Leave empty to cap the rental at the base days.';
+
+  @override
+  String get rentalFieldDeposit => 'Deposit';
+
+  @override
+  String get rentalFieldLateFee => 'Late fee per day';
+
+  @override
+  String get rentalFieldRetail => 'Retail value (optional)';
+
+  @override
+  String get rentalAddSize => 'Add size';
+
+  @override
+  String get rentalSizesHelp =>
+      'How many of each size you own. Measurements are optional but help her choose.';
+
+  @override
+  String get rentalFieldSize => 'Size';
+
+  @override
+  String get rentalFieldQuantity => 'Pieces';
+
+  @override
+  String get rentalRemoveSize => 'Remove size';
+
+  @override
+  String get rentalFieldBust => 'Bust';
+
+  @override
+  String get rentalFieldWaist => 'Waist';
+
+  @override
+  String get rentalFieldHips => 'Hips';
+
+  @override
+  String get rentalFieldLength => 'Length';
+
+  @override
+  String get rentalFieldSizeNotes => 'Size notes (e.g. runs small)';
+
+  @override
+  String get rentalFieldIncludes => 'Comes with (veil, belt…)';
+
+  @override
+  String get rentalFieldMaterial => 'Material';
+
+  @override
+  String get rentalFieldCare => 'Care notes';
+
+  @override
+  String get rentalFieldActive => 'Available to rent';
+
+  @override
+  String get rentalFieldActiveHelp => 'Turn off to hide it without losing it.';
+
+  @override
+  String get rentalSaveShop => 'Save';
+
+  @override
+  String get rentalLogo => 'Logo';
+
+  @override
+  String get rentalCover => 'Cover';
+
+  @override
+  String get rentalGallery => 'Gallery';
+
+  @override
+  String get rentalGalleryHelp =>
+      'Your counter, your fitting room, your best pieces.';
+
+  @override
+  String get rentalSectionAbout => 'About';
+
+  @override
+  String get rentalSectionWhere => 'Where';
+
+  @override
+  String get rentalSectionCounter => 'Days and hours';
+
+  @override
+  String get rentalSectionRules => 'Rental rules';
+
+  @override
+  String get rentalFieldShopName => 'Shop name';
+
+  @override
+  String get rentalFieldTagline => 'One line about you';
+
+  @override
+  String get rentalFieldAbout => 'About the shop';
+
+  @override
+  String get rentalFieldGovernorate => 'Governorate';
+
+  @override
+  String get rentalFieldCity => 'City';
+
+  @override
+  String get rentalFieldDistrict => 'District';
+
+  @override
+  String get rentalFieldAddress => 'Street and building';
+
+  @override
+  String get rentalFieldLandmark => 'Landmark';
+
+  @override
+  String get rentalFieldPhone => 'Phone';
+
+  @override
+  String get rentalFieldWhatsapp => 'WhatsApp';
+
+  @override
+  String get rentalClosedDays => 'Closed on';
+
+  @override
+  String get rentalFieldOpens => 'Opens (HH:mm)';
+
+  @override
+  String get rentalFieldCloses => 'Closes (HH:mm)';
+
+  @override
+  String get rentalTimeFormat => 'Use HH:mm, e.g. 10:00';
+
+  @override
+  String get rentalFieldMinDays => 'Shortest rental (days)';
+
+  @override
+  String get rentalFieldMaxDays => 'Longest rental (days)';
+
+  @override
+  String get rentalFieldLeadDays => 'Book ahead (days)';
+
+  @override
+  String get rentalFieldBufferDays => 'Cleaning days';
+
+  @override
+  String get rentalFieldCancelHours =>
+      'Free cancellation (hours before pickup)';
+
+  @override
+  String get rentalFieldCancelHoursHelp =>
+      'Later cancellations are still allowed and recorded as late.';
+
+  @override
+  String get rentalFieldInstant => 'Confirm bookings instantly';
+
+  @override
+  String get rentalFieldInstantHelp => 'Off: you approve each request first.';
+
+  @override
+  String get rentalFieldDeliveryFee => 'Delivery fee';
+
+  @override
+  String get rentalTermsHint =>
+      'What the deposit covers, stains, alterations, ID at pickup…';
+
+  @override
+  String get rentalMinOverMax =>
+      'The shortest rental can\'t be longer than the longest.';
+
+  @override
+  String get rentalClosures => 'Days off';
+
+  @override
+  String get rentalClosuresHelp =>
+      'No pickups or returns are offered on these days.';
+
+  @override
+  String get rentalAddClosure => 'Add a day off';
+
+  @override
+  String get rentalRemoveClosure => 'Remove';
 }

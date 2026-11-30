@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MediaModule } from '../media/media.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PricingModule } from '../pricing/pricing.module';
 import { AppointmentsService } from './appointments.service';
@@ -67,6 +68,9 @@ import { SalonsService } from './salons.service';
     PricingModule,
     // So a confirmation reaches the phone of somebody who is not in the app.
     NotificationsModule,
+    // So a logo, a cover or a gallery photograph must be her own upload, and
+    // is claimed once saved rather than swept as an orphan a day later.
+    MediaModule,
   ],
   controllers: [SalonsController, AppointmentsController],
   providers: [

@@ -115,6 +115,8 @@ test('app-link patterns collapse nested paths and carry no duplicates', () => {
     '/collection/*',
     '/rooms/join/*',
     '/salons/*',
+    '/rentals/*',
+    '/rental-items/*',
   ]);
   assert.equal(new Set(patterns).size, patterns.length);
   assert.ok(!patterns.some((pattern) => pattern.includes(':')));

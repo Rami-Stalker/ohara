@@ -498,6 +498,7 @@ final class AuthRemoteDataSourceImpl extends BaseRemoteDataSource
 
   @override
   Future<SellerVerificationModel> submitSellerVerification({
+    BusinessKind businessKind = BusinessKind.store,
     required String businessName,
     required String legalName,
     required String businessCategory,
@@ -529,6 +530,7 @@ final class AuthRemoteDataSourceImpl extends BaseRemoteDataSource
       body: {
         'business_name': businessName,
         'legal_name': legalName,
+        'business_kind': businessKind.wire,
         'business_category': businessCategory,
         'store_description': storeDescription,
         'store_logo_url': storeLogoUrl,

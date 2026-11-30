@@ -7,6 +7,7 @@ const rolePermissions: Record<UserRole, string[]> = {
   [UserRole.SUPER_ADMIN]: allPermissions,
   [UserRole.OPERATIONS_ADMIN]: [
     AppPermission.salonManage,
+    AppPermission.rentalManage,
     AppPermission.policyManage,
     AppPermission.securityForensicsRead,
     AppPermission.accountRecoveryReview,
@@ -59,6 +60,8 @@ const rolePermissions: Record<UserRole, string[]> = {
   [UserRole.ADMIN]: [
     AppPermission.salonManage,
     AppPermission.appointmentBook,
+    AppPermission.rentalManage,
+    AppPermission.rentalBook,
     AppPermission.securityForensicsRead,
     AppPermission.accountRecoveryReview,
     AppPermission.adminDashboard,
@@ -107,6 +110,9 @@ const rolePermissions: Record<UserRole, string[]> = {
     // starts trading.
     AppPermission.salonManage,
     AppPermission.appointmentBook,
+    // And a rental shop, on the same terms.
+    AppPermission.rentalManage,
+    AppPermission.rentalBook,
   ],
   [UserRole.CUSTOMER]: [
     AppPermission.accountRead,
@@ -122,6 +128,7 @@ const rolePermissions: Record<UserRole, string[]> = {
     AppPermission.contentAuthor,
     AppPermission.contentInteract,
     AppPermission.appointmentBook,
+    AppPermission.rentalBook,
   ],
 };
 

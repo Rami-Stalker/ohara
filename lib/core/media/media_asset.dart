@@ -106,7 +106,13 @@ enum MediaPurpose {
   /// A photograph of the piece, attached to a product review under
   /// «تقييمات من بمقاسي». The composer asks for the piece itself, not her in
   /// it. Public, and moderated with the review it belongs to.
-  review('review');
+  review('review'),
+
+  /// A salon's logo, cover, gallery or service photograph. Public.
+  salon('salon'),
+
+  /// A rental shop's photographs, and its pieces'. Public.
+  rental('rental');
 
   const MediaPurpose(this.wire);
 

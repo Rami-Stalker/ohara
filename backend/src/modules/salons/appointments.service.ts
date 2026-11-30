@@ -26,6 +26,7 @@ import {
   AppointmentQueryDto,
   CancelAppointmentDto,
   CreateAppointmentDto,
+  RescheduleAppointmentDto,
   ReviewAppointmentDto,
   SalonNoteDto,
 } from './dto/salons.dto';
@@ -114,6 +115,11 @@ export class AppointmentsService {
     });
     if (!salon || salon.status !== SalonStatus.ACTIVE) {
       throw new NotFoundException('Salon not found');
+    }
+    // Her own chair is not hers to book: it would hold a slot a customer
+    // could have had, and fill her queue with requests from herself.
+    if (salon.ownerId === user.id) {
+      throw new ForbiddenException('You cannot book your own salon');
     }
 
     const service = await this.prisma.salonService.findFirst({
@@ -308,8 +314,10 @@ export class AppointmentsService {
       isCustomer &&
       appointment.startsAt.getTime() - Date.now() < noticeMs;
 
-    const updated = await this.prisma.appointment.update({
-      where: { id },
+    // Conditional on the status just read: a salon marking her served in the
+    // same second must not be overwritten into a cancellation.
+    const moved = await this.prisma.appointment.updateMany({
+      where: { id, status: { in: LIVE_APPOINTMENT_STATUSES } },
       data: {
         status: AppointmentStatus.CANCELLED,
         cancelledAt: new Date(),
@@ -319,6 +327,12 @@ export class AppointmentsService {
         cancellationReason: dto.reason?.trim() || null,
         cancelledLate: late,
       },
+    });
+    if (moved.count === 0) {
+      throw new ConflictException('This appointment changed — reload it');
+    }
+    const updated = await this.prisma.appointment.findUniqueOrThrow({
+      where: { id },
       include: SALON_CARD_INCLUDE,
     });
 
@@ -327,6 +341,138 @@ export class AppointmentsService {
       isCustomer ? appointment.salon.ownerId : appointment.customerId,
       {
         title: isCustomer ? 'أُلغي حجز' : 'أُلغي موعدك',
+        body: `${updated.serviceName} — ${this.when(updated.startsAt)}`,
+        appointmentId: updated.id,
+      },
+    );
+
+    return serializeAppointment(updated);
+  }
+
+  /**
+   * Move a live booking to another time.
+   *
+   * One transaction under the same salon lock a booking takes, so the old
+   * window is released and the new one claimed atomically: there is no moment
+   * at which she has neither, and no moment at which a second woman can take
+   * the new time between the check and the write. A cancel-then-book from the
+   * client would have both holes.
+   *
+   * Either side may move it. When she moves it, the salon has to say yes
+   * again — it agreed to Thursday, not to Saturday. When the salon moves it,
+   * it is confirmed by the act, and she is told.
+   */
+  async reschedule(user: AuthUser, id: string, dto: RescheduleAppointmentDto) {
+    const startsAt = new Date(dto.starts_at);
+    if (Number.isNaN(startsAt.getTime())) {
+      throw new BadRequestException('starts_at must be an ISO instant');
+    }
+
+    const appointment = await this.prisma.appointment.findUnique({
+      where: { id },
+      include: { salon: true, service: true },
+    });
+    if (!appointment) throw new NotFoundException('Appointment not found');
+    const isCustomer = appointment.customerId === user.id;
+    const isSalon = appointment.salon.ownerId === user.id;
+    if (!isCustomer && !isSalon) {
+      throw new ForbiddenException('That is not your appointment');
+    }
+    if (!LIVE_APPOINTMENT_STATUSES.includes(appointment.status)) {
+      throw new ConflictException('That appointment is already closed');
+    }
+    if (appointment.startsAt.getTime() <= Date.now()) {
+      throw new ConflictException('That appointment has already begun');
+    }
+    if (startsAt.getTime() === appointment.startsAt.getTime()) {
+      throw new BadRequestException('That is the time it is already booked for');
+    }
+    const maxMoves =
+      this.config.get<number>('salons.maxReschedules') ?? 3;
+    if (isCustomer && appointment.rescheduleCount >= maxMoves) {
+      throw new ConflictException({
+        code: 'RESCHEDULE_LIMIT',
+        message: 'غيّرتِ موعد هالحجز أكتر من مرة — تواصلي مع الصالون',
+      });
+    }
+
+    const date = this.availability.localDate(startsAt);
+    const offered = await this.availability.slotsFor(
+      appointment.salonId,
+      appointment.serviceId,
+      date,
+      new Date(),
+      appointment.id,
+    );
+    if (!offered.some((slot) => slot.startsAt.getTime() === startsAt.getTime())) {
+      throw new ConflictException('That time is no longer available');
+    }
+    const occupied =
+      appointment.endsAt.getTime() - appointment.startsAt.getTime();
+    const endsAt = new Date(startsAt.getTime() + occupied);
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM salons WHERE id = ${appointment.salonId}::uuid FOR UPDATE`;
+
+      const concurrent = await this.availability.concurrentAt(
+        appointment.salonId,
+        startsAt,
+        endsAt,
+        tx,
+        appointment.id,
+      );
+      if (concurrent >= appointment.salon.concurrentCapacity) {
+        throw new ConflictException('That time has just been taken');
+      }
+      const hers = await tx.appointment.count({
+        where: {
+          id: { not: appointment.id },
+          customerId: appointment.customerId,
+          status: { in: LIVE_APPOINTMENT_STATUSES },
+          startsAt: { lt: endsAt },
+          endsAt: { gt: startsAt },
+        },
+      });
+      if (hers > 0) {
+        throw new ConflictException('You already have a booking at that time');
+      }
+
+      const moved = await tx.appointment.updateMany({
+        where: { id: appointment.id, status: appointment.status },
+        data: {
+          startsAt,
+          endsAt,
+          status: isCustomer
+            ? AppointmentStatus.PENDING
+            : AppointmentStatus.CONFIRMED,
+          confirmedAt: isCustomer ? null : new Date(),
+          rescheduledAt: new Date(),
+          rescheduledBy: isCustomer
+            ? AppointmentActor.CUSTOMER
+            : AppointmentActor.SALON,
+          rescheduleCount: { increment: 1 },
+          // A reminder sent for the old time says nothing true about the new.
+          reminderSentAt: null,
+          ...(dto.reason?.trim()
+            ? isCustomer
+              ? { customerNote: dto.reason.trim() }
+              : { salonNote: dto.reason.trim() }
+            : {}),
+        },
+      });
+      if (moved.count === 0) {
+        throw new ConflictException('This appointment changed — reload it');
+      }
+      return tx.appointment.findUniqueOrThrow({
+        where: { id: appointment.id },
+        include: SALON_CARD_INCLUDE,
+      });
+    });
+
+    await this.notify(
+      isCustomer ? appointment.salon.ownerId : appointment.customerId,
+      {
+        title: isCustomer ? 'طلب تغيير موعد' : 'تغيّر موعدك',
         body: `${updated.serviceName} — ${this.when(updated.startsAt)}`,
         appointmentId: updated.id,
       },

@@ -8,6 +8,7 @@ import 'package:ohara/core/location/picked_place.dart';
 import 'package:ohara/core/location/presentation/map_location_field.dart';
 import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/core/result/result.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/auth/domain/entities/auth_account.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_account_provider.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
@@ -80,6 +81,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   late final _business = _seed(widget.existing?.businessName);
   late final _legal = _seed(widget.existing?.legalName);
   late final _category = _seed(widget.existing?.businessCategory);
+
+  /// What she is applying to run. A salon and a rental shop are asked for
+  /// less: nothing ships, and no money reaches them through Ohara, so the
+  /// warehouse, shipping, returns and bank fields are a boutique's alone.
+  late BusinessKind _kind = ref.read(authNotifierProvider).user?.businessKind ?? BusinessKind.store;
+  bool get _isStore => _kind == BusinessKind.store;
   late final _description = _seed(widget.existing?.storeDescription);
   late final _contactPhone = _seed(widget.existing?.contactPhone);
   late final _contactEmail = _seed(widget.existing?.contactEmail);
@@ -190,17 +197,17 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       (l10n.contactPhone, _contactPhone.text.trim().isEmpty),
       (l10n.contactEmail, _contactEmail.text.trim().isEmpty),
       (l10n.businessAddress, _businessAddress.text.trim().isEmpty),
-      (l10n.warehouseAddress, _warehouseAddress.text.trim().isEmpty),
+      (l10n.warehouseAddress, _isStore && _warehouseAddress.text.trim().isEmpty),
       (l10n.commercialRegistration, _commercialRegistration.text.trim().isEmpty),
       (l10n.governmentIdDocument, (_governmentIdUrl ?? '').isEmpty),
       (l10n.businessLicenseDocument, (_businessLicenseUrl ?? '').isEmpty),
       (l10n.additionalDocuments, _documentUrls.isEmpty),
-      (l10n.bankName, _bankName.text.trim().isEmpty),
-      (l10n.accountHolder, _accountHolder.text.trim().isEmpty),
-      (l10n.iban, _iban.text.trim().isEmpty),
-      (l10n.shippingMethods, shipping.isEmpty),
-      (l10n.returnPolicy, _returnPolicy.text.trim().length < 10),
-      (l10n.productCategories, categories.isEmpty),
+      (l10n.bankName, _isStore && _bankName.text.trim().isEmpty),
+      (l10n.accountHolder, _isStore && _accountHolder.text.trim().isEmpty),
+      (l10n.iban, _isStore && _iban.text.trim().isEmpty),
+      (l10n.shippingMethods, _isStore && shipping.isEmpty),
+      (l10n.returnPolicy, _isStore && _returnPolicy.text.trim().length < 10),
+      (l10n.productCategories, _isStore && categories.isEmpty),
       (l10n.yearsOfExperience, years == null),
     ];
 
@@ -273,6 +280,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     return ref
         .read(authRepositoryProvider)
         .submitSellerVerification(
+          businessKind: _kind,
           businessName: _business.text.trim(),
           legalName: _legal.text.trim(),
           businessCategory: _category.text.trim(),
@@ -326,6 +334,45 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       children: [
         _StatusBanner(existing: widget.existing),
         const SizedBox(height: DsSpacing.xl),
+
+        _Section(
+          title: l10n.businessKindQuestion,
+          children: [
+            SegmentedButton<BusinessKind>(
+              segments: [
+                ButtonSegment(
+                  value: BusinessKind.store,
+                  icon: const Icon(Icons.storefront_rounded),
+                  label: Text(l10n.businessKindStore),
+                ),
+                ButtonSegment(
+                  value: BusinessKind.salon,
+                  icon: const Icon(Icons.content_cut_rounded),
+                  label: Text(l10n.businessKindSalon),
+                ),
+                ButtonSegment(
+                  value: BusinessKind.rental,
+                  icon: const Icon(Icons.checkroom_rounded),
+                  label: Text(l10n.businessKindRental),
+                ),
+              ],
+              selected: {_kind},
+              showSelectedIcon: false,
+              onSelectionChanged: enabled
+                  ? (value) => setState(() => _kind = value.first)
+                  : null,
+            ),
+            const SizedBox(height: DsSpacing.xs),
+            Text(
+              switch (_kind) {
+                BusinessKind.store => l10n.businessKindStoreHelp,
+                BusinessKind.salon => l10n.businessKindSalonHelp,
+                BusinessKind.rental => l10n.businessKindRentalHelp,
+              },
+              style: context.dsText.caption.tint(context.dsColors.onSurfaceVariant),
+            ),
+          ],
+        ),
 
         _Section(
           title: l10n.verificationSectionStore,
@@ -386,12 +433,13 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               Icons.location_on_outlined,
               maxLines: 2,
             ),
-            _input(
-              _warehouseAddress,
-              l10n.warehouseAddress,
-              Icons.warehouse_outlined,
-              maxLines: 2,
-            ),
+            if (_isStore)
+              _input(
+                _warehouseAddress,
+                l10n.warehouseAddress,
+                Icons.warehouse_outlined,
+                maxLines: 2,
+              ),
           ],
         ),
 
@@ -447,6 +495,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           ],
         ),
 
+        if (_isStore)
         _Section(
           title: l10n.verificationSectionPayout,
           children: [
@@ -463,24 +512,26 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         _Section(
           title: l10n.verificationSectionOperations,
           children: [
-            _input(
-              _shippingMethods,
-              l10n.shippingMethods,
-              Icons.local_shipping_outlined,
-              hint: l10n.shippingMethodsHint,
-            ),
-            _input(
-              _returnPolicy,
-              l10n.returnPolicy,
-              Icons.assignment_return_outlined,
-              maxLines: 4,
-            ),
-            _input(
-              _productCategories,
-              l10n.productCategories,
-              Icons.inventory_2_outlined,
-              hint: l10n.productCategoriesHint,
-            ),
+            if (_isStore) ...[
+              _input(
+                _shippingMethods,
+                l10n.shippingMethods,
+                Icons.local_shipping_outlined,
+                hint: l10n.shippingMethodsHint,
+              ),
+              _input(
+                _returnPolicy,
+                l10n.returnPolicy,
+                Icons.assignment_return_outlined,
+                maxLines: 4,
+              ),
+              _input(
+                _productCategories,
+                l10n.productCategories,
+                Icons.inventory_2_outlined,
+                hint: l10n.productCategoriesHint,
+              ),
+            ],
             _input(
               _yearsExperience,
               l10n.yearsOfExperience,

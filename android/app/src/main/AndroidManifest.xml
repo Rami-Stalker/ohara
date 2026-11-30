@@ -187,6 +187,8 @@
                 <data android:pathPrefix="/content/"/>
                 <data android:pathPrefix="/collection/"/>
                 <data android:pathPrefix="/salons/"/>
+                <data android:pathPrefix="/rentals/"/>
+                <data android:pathPrefix="/rental-items/"/>
                 <data android:pathPrefix="/rooms/join/"/>
             </intent-filter>
         </activity>

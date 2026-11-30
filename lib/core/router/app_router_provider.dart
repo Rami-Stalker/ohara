@@ -10,6 +10,7 @@ import 'package:ohara/core/router/app_shell.dart';
 import 'package:ohara/core/router/auth_guard.dart';
 import 'package:ohara/core/router/route_names.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/services/share_links.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ohara/features/admin/presentation/screens/admin_analytics_screen.dart';
@@ -65,6 +66,7 @@ import 'package:ohara/features/discovery/domain/entities/product_collection.dart
 import 'package:ohara/features/discovery/presentation/providers/discovery_providers.dart';
 import 'package:ohara/features/discovery/presentation/screens/collection_screen.dart';
 import 'package:ohara/features/discovery/presentation/widgets/product_collection_title.dart';
+import 'package:ohara/features/experience/presentation/screens/business_account_screen.dart';
 import 'package:ohara/features/experience/presentation/screens/experience_surface_screen.dart';
 import 'package:ohara/features/home/presentation/screens/categories_screen.dart';
 import 'package:ohara/features/home/presentation/screens/category_screen.dart';
@@ -88,6 +90,16 @@ import 'package:ohara/features/policies/presentation/screens/policy_detail_scree
 import 'package:ohara/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/favorites_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/my_rentals_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_booking_detail_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_booking_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_item_editor_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_item_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_owner_screens.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_shop_editor_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_shop_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rental_workspace_screen.dart';
+import 'package:ohara/features/rentals/presentation/screens/rentals_screen.dart';
 import 'package:ohara/features/reputation/presentation/screens/fit_profile_screen.dart';
 import 'package:ohara/features/reputation/presentation/screens/my_reviews_screen.dart';
 import 'package:ohara/features/returns/presentation/screens/return_request_screen.dart';
@@ -102,6 +114,7 @@ import 'package:ohara/features/salons/presentation/screens/salon_booking_screen.
 import 'package:ohara/features/salons/presentation/screens/salon_editor_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_hours_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_queue_screen.dart';
+import 'package:ohara/features/salons/presentation/screens/salon_reviews_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_services_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_workspace_screen.dart';
@@ -567,30 +580,69 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       // The owner's side. Declared before `/salon/:id` would ever match it —
       // it cannot, because the customer's route is `/salons/:id` with an `s`,
       // and that spelling difference is deliberate.
-      GoRoute(
-        path: RoutePaths.salonWorkspace,
-        name: RouteNames.salonWorkspace,
-        builder: (context, state) => const SalonWorkspaceScreen(),
-      ),
+      // `/salon`, `/salon/queue` and `/salon/services` are tabs of the salon
+      // app now and live in the shell below. These two are pushed over it.
       GoRoute(
         path: RoutePaths.salonEditor,
         name: RouteNames.salonEditor,
         builder: (context, state) => const SalonEditorScreen(),
       ),
       GoRoute(
-        path: RoutePaths.salonServicesEditor,
-        name: RouteNames.salonServicesEditor,
-        builder: (context, state) => const SalonServicesScreen(),
-      ),
-      GoRoute(
         path: RoutePaths.salonHoursEditor,
         name: RouteNames.salonHoursEditor,
         builder: (context, state) => const SalonHoursScreen(),
       ),
+
+      // «تأجير الفساتين والأزياء» — the customer's half. The directory, a
+      // shop and a piece are public, like the salons: a shared link has to
+      // open for a woman who has not signed in.
       GoRoute(
-        path: RoutePaths.salonQueue,
-        name: RouteNames.salonQueue,
-        builder: (context, state) => const SalonQueueScreen(),
+        path: RoutePaths.rentals,
+        name: RouteNames.rentals,
+        builder: (context, state) => const RentalsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalShop,
+        name: RouteNames.rentalShop,
+        builder: (context, state) =>
+            RentalShopScreen(shopId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalItem,
+        name: RouteNames.rentalItem,
+        builder: (context, state) =>
+            RentalItemScreen(itemId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalItemBook,
+        name: RouteNames.rentalItemBook,
+        builder: (context, state) => RentalBookingScreen(
+          itemId: state.pathParameters['id'] ?? '',
+          initialSize: state.uri.queryParameters['size'],
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalBookings,
+        name: RouteNames.rentalBookings,
+        builder: (context, state) => const MyRentalsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalBookingDetail,
+        name: RouteNames.rentalBookingDetail,
+        builder: (context, state) =>
+            RentalBookingDetailScreen(bookingId: state.pathParameters['id'] ?? ''),
+      ),
+      // The rental shop app's forms, pushed over its tabs.
+      GoRoute(
+        path: RoutePaths.rentalShopEditor,
+        name: RouteNames.rentalShopEditor,
+        builder: (context, state) => const RentalShopEditorScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.rentalItemEditor,
+        name: RouteNames.rentalItemEditor,
+        builder: (context, state) =>
+            RentalItemEditorScreen(itemId: state.uri.queryParameters['id']),
       ),
 
       // Ohara AI Stylist. Full-screen rather than a shell tab: a conversation
@@ -1487,11 +1539,40 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // ── The salon app ─────────────────────────────────────────────
+          // Its own tabs rather than the boutique's: a salon's day is a
+          // calendar, not a catalogue and a parcel queue. Branch order is
+          // mirrored in `AppShell._branchIndexForPath`.
+          _branch(RoutePaths.salonWorkspace, RouteNames.salonWorkspace, const SalonWorkspaceScreen()),
+          _branch(RoutePaths.salonQueue, RouteNames.salonQueue, const SalonQueueScreen()),
+          _branch(RoutePaths.salonServicesEditor, RouteNames.salonServicesEditor, const SalonServicesScreen()),
+          _branch(RoutePaths.salonReviews, RouteNames.salonReviews, const SalonReviewsScreen()),
+          _branch(
+            RoutePaths.salonAccount,
+            RouteNames.salonAccount,
+            const BusinessAccountScreen(kind: BusinessKind.salon),
+          ),
+          // ── The rental shop app ───────────────────────────────────────
+          _branch(RoutePaths.rentalWorkspace, RouteNames.rentalWorkspace, const RentalWorkspaceScreen()),
+          _branch(RoutePaths.rentalQueue, RouteNames.rentalQueue, const RentalQueueScreen()),
+          _branch(RoutePaths.rentalWardrobe, RouteNames.rentalWardrobe, const RentalWardrobeScreen()),
+          _branch(RoutePaths.rentalReviews, RouteNames.rentalReviews, const RentalReviewsScreen()),
+          _branch(
+            RoutePaths.rentalAccount,
+            RouteNames.rentalAccount,
+            const BusinessAccountScreen(kind: BusinessKind.rental),
+          ),
         ],
       ),
     ],
   );
 });
+
+/// One shell tab holding one screen.
+StatefulShellBranch _branch(String path, String name, Widget screen) =>
+    StatefulShellBranch(
+      routes: [GoRoute(path: path, name: name, builder: (context, state) => screen)],
+    );
 
 OtpPurpose _otpPurposeFromWire(String? value) => switch (value) {
   'password_reset' => OtpPurpose.passwordReset,

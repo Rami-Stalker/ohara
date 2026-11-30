@@ -7,10 +7,12 @@ import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 
 final roleExperienceProvider = Provider<AppRoleExperience>((ref) {
-  final role = ref.watch(
-    authNotifierProvider.select((state) => state.user?.role),
+  final user = ref.watch(
+    authNotifierProvider.select(
+      (state) => (role: state.user?.role, kind: state.user?.businessKind),
+    ),
   );
-  return AppRoleExperience.forUserRole(role);
+  return AppRoleExperience.forUser(user.role, user.kind);
 });
 
 /// The permission set the server resolved for whoever is signed in.

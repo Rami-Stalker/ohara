@@ -24,12 +24,17 @@ import { PaginationDto } from '../../common/dto/pagination.dto';
 import { AppPermission } from '../../common/permissions';
 import { AppointmentsService } from './appointments.service';
 import {
+  AdminSalonQueryDto,
+  AdminSalonStatusDto,
   AppointmentQueryDto,
   AvailabilityQueryDto,
+  RescheduleAppointmentDto,
+  SetSalonMediaDto,
   CancelAppointmentDto,
   CreateAppointmentDto,
   CreateClosureDto,
   OpenDaysQueryDto,
+  OwnReviewsQueryDto,
   ReplyToReviewDto,
   ReviewAppointmentDto,
   SalonNoteDto,
@@ -53,6 +58,13 @@ const MANAGE_SALON: AuthorizationPolicy = {
   resource: 'salon',
   roles: [UserRole.SELLER, UserRole.ADMIN, UserRole.SUPER_ADMIN],
   permissions: [AppPermission.salonManage],
+};
+
+/** Operators: the directory in any state, and the word on a salon's standing. */
+const ADMINISTER_SALONS: AuthorizationPolicy = {
+  action: 'moderate',
+  resource: 'salon',
+  roles: [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.OPERATIONS_ADMIN],
 };
 
 /** Making and holding a booking. Every customer holds this. */
@@ -111,10 +123,42 @@ export class SalonsController {
   }
 
   /** Her own salon's management view. Also before `:id`, for the same reason. */
+  @Authorize(ADMINISTER_SALONS)
+  @Get('admin/all')
+  adminList(@Query() query: AdminSalonQueryDto) {
+    return this.salons.listAsStaff(query);
+  }
+
+  @Authorize(ADMINISTER_SALONS)
+  @Patch('admin/:id/status')
+  adminStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdminSalonStatusDto,
+  ) {
+    return this.salons.setStatusAsStaff(id, dto);
+  }
+
   @Authorize(MANAGE_SALON)
   @Get('mine')
   mine(@CurrentUser('id') userId: string) {
     return this.salons.mine(userId);
+  }
+
+  @Authorize(MANAGE_SALON)
+  @Get('mine/summary')
+  summary(@CurrentUser() user: AuthUser) {
+    return this.salons.summary(user, this.availability.offsetMinutes);
+  }
+
+  @Authorize(MANAGE_SALON)
+  @Get('mine/reviews')
+  ownReviews(@CurrentUser() user: AuthUser, @Query() query: OwnReviewsQueryDto) {
+    return this.salons.ownReviews(
+      user,
+      query.page,
+      query.limit,
+      query.unanswered ?? false,
+    );
   }
 
   @OptionalAuth()
@@ -227,6 +271,12 @@ export class SalonsController {
   }
 
   @Authorize(MANAGE_SALON)
+  @Put('media')
+  setMedia(@CurrentUser() user: AuthUser, @Body() dto: SetSalonMediaDto) {
+    return this.salons.setMedia(user, dto);
+  }
+
+  @Authorize(MANAGE_SALON)
   @Put('hours')
   setHours(@CurrentUser() user: AuthUser, @Body() dto: SetWorkingHoursDto) {
     return this.salons.setHours(user, dto);
@@ -307,6 +357,18 @@ export class AppointmentsController {
     @Body() dto: CancelAppointmentDto,
   ) {
     return this.appointments.cancel(user, id, dto);
+  }
+
+  /** Either side may move it; the service decides what the move means. */
+  @Authorize(OWN_APPOINTMENT)
+  @Post(':id/reschedule')
+  @HttpCode(HttpStatus.OK)
+  reschedule(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: RescheduleAppointmentDto,
+  ) {
+    return this.appointments.reschedule(user, id, dto);
   }
 
   @Authorize(OWN_APPOINTMENT)

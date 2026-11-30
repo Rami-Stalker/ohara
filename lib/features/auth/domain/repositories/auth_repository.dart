@@ -198,6 +198,7 @@ abstract interface class AuthRepository {
   Future<Result<void>> deleteAccount({String? reason});
 
   Future<Result<SellerVerification>> submitSellerVerification({
+    BusinessKind businessKind = BusinessKind.store,
     required String businessName,
     required String legalName,
     required String businessCategory,

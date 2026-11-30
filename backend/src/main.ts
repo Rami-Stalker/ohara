@@ -6,6 +6,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { shareNegotiation } from './modules/links/share-negotiation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import type { NextFunction, Request, Response } from 'express';
 import { LocalDiskDriver } from './modules/media/storage/local-disk.driver';
@@ -30,6 +31,11 @@ async function bootstrap() {
   // is refused by authentication still needs a name, or the one failure a
   // customer reports is the one nothing can be found for.
   app.use(new RequestContextMiddleware().use.bind(new RequestContextMiddleware()));
+
+  // A shared `/salons/<slug>` or `/rentals/<slug>` link is also an API path.
+  // A browser or a preview crawler is sent to the landing page; the app, which
+  // asks for JSON, is not. See `share-negotiation.ts`.
+  app.use(shareNegotiation);
 
   // Security headers.
   app.use(helmet());

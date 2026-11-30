@@ -404,6 +404,50 @@ abstract final class RoutePaths {
   static const salonHoursEditor = '/salon/hours';
   static const salonQueue = '/salon/queue';
 
+  /// Her salon's reviews, with her answers. A tab of the salon app.
+  static const salonReviews = '/salon/reviews';
+
+  /// The salon app's account tab: the business, the gallery, the share link.
+  static const salonAccount = '/salon/account';
+
+  // ── «تأجير الفساتين والأزياء» ────────────────────────────────────────────
+
+  /// The directory: shops and pieces. Public, like the salons.
+  static const rentals = '/rentals';
+
+  /// One shop, by id **or slug** — what a shared link carries.
+  static const rentalShop = '/rentals/:id';
+  static String rentalShopOf(String idOrSlug) => '/rentals/$idOrSlug';
+
+  /// One piece. Its own top-level path so a shared link is short and does not
+  /// depend on the shop's slug staying the same.
+  static const rentalItem = '/rental-items/:id';
+  static String rentalItemOf(String id) => '/rental-items/$id';
+
+  /// Choosing a size and dates, and renting. Needs a session.
+  static const rentalItemBook = '/rental-items/:id/book';
+  static String rentalItemBookOf(String id, {String? size}) =>
+      size == null ? '/rental-items/$id/book' : '/rental-items/$id/book?size=$size';
+
+  /// «إيجاراتي», and one rental — what a rental notification opens.
+  static const rentalBookings = '/rental-bookings';
+  static const rentalBookingDetail = '/rental-bookings/:id';
+  static String rentalBookingOf(String id) => '/rental-bookings/$id';
+
+  /// The rental shop app. `/rental-shop` rather than `/rentals`, for the
+  /// reason the salon app is `/salon`: the customer's directory owns the
+  /// plural.
+  static const rentalWorkspace = '/rental-shop';
+  static const rentalQueue = '/rental-shop/bookings';
+  static const rentalWardrobe = '/rental-shop/items';
+  static const rentalReviews = '/rental-shop/reviews';
+  static const rentalAccount = '/rental-shop/account';
+  static const rentalShopEditor = '/rental-shop/edit';
+  static const rentalItemEditor = '/rental-shop/items/edit';
+  static String rentalItemEditorOf(String? itemId) => itemId == null
+      ? '/rental-shop/items/edit'
+      : '/rental-shop/items/edit?id=$itemId';
+
   // ── مناسباتي ─────────────────────────────────────────────
   //
   // Reached from the closet and from the profile menu, like the salons. The

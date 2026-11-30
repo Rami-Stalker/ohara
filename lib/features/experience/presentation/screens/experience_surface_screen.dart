@@ -27,12 +27,16 @@ class ExperienceSurfaceScreen extends ConsumerWidget {
 
     return OharaScrollPage(
       background: switch (role) {
-        ExperienceRole.seller => const SellerAtelierBackground(),
+        ExperienceRole.seller ||
+        ExperienceRole.salon ||
+        ExperienceRole.rental => const SellerAtelierBackground(),
         ExperienceRole.admin => const AdminChromeBackground(),
         ExperienceRole.buyer => const CustomerBackdrop(),
       },
       backgroundColor: switch (role) {
-        ExperienceRole.seller => context.atelier.background,
+        ExperienceRole.seller ||
+        ExperienceRole.salon ||
+        ExperienceRole.rental => context.atelier.background,
         ExperienceRole.admin => context.console.background,
         ExperienceRole.buyer => context.boutique.surface,
       },

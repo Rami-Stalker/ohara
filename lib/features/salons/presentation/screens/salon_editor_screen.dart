@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/errors/app_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/location/picked_place.dart';
 import 'package:ohara/core/location/presentation/map_location_field.dart';
+import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
@@ -55,6 +57,13 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
   /// `FutureProvider` would overwrite what she is in the middle of typing.
   bool _seeded = false;
   bool _saving = false;
+
+  /// Her photographs, uploaded from her phone rather than typed as URLs —
+  /// the server only accepts her own uploads now.
+  List<String> _logo = const [];
+  List<String> _cover = const [];
+  List<String> _gallery = const [];
+  int _uploading = 0;
 
   @override
   void dispose() {
@@ -104,7 +113,12 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
     _capacity = salon.concurrentCapacity;
     _cancellationHours = salon.cancellationHours;
     _homeService = salon.homeService;
+    _logo = [if (salon.logoUrl != null) salon.logoUrl!];
+    _cover = [if (salon.coverUrl != null) salon.coverUrl!];
+    _gallery = [for (final media in salon.media) media.url];
   }
+
+  void _busy(bool value) => setState(() => _uploading += value ? 1 : -1);
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +148,44 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
       child: ListView(
         padding: const EdgeInsets.all(DsSpacing.lg),
         children: [
+          _Section(title: context.l10n.salonPhotos),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: DsMediaField(
+                  label: context.l10n.rentalLogo,
+                  purpose: MediaPurpose.salon,
+                  maxItems: 1,
+                  initialUrls: _logo,
+                  onChanged: (urls) => _logo = urls,
+                  onUploadingChanged: _busy,
+                ),
+              ),
+              const SizedBox(width: DsSpacing.md),
+              Expanded(
+                child: DsMediaField(
+                  label: context.l10n.rentalCover,
+                  purpose: MediaPurpose.salon,
+                  maxItems: 1,
+                  initialUrls: _cover,
+                  onChanged: (urls) => _cover = urls,
+                  onUploadingChanged: _busy,
+                ),
+              ),
+            ],
+          ),
+          DsGaps.vMd,
+          DsMediaField(
+            label: context.l10n.rentalGallery,
+            helperText: context.l10n.salonGalleryHelp,
+            purpose: MediaPurpose.salon,
+            maxItems: 12,
+            initialUrls: _gallery,
+            onChanged: (urls) => _gallery = urls,
+            onUploadingChanged: _busy,
+          ),
+          DsGaps.vLg,
           _Section(title: context.l10n.salonEditorSectionProfile),
           DsInputField(
             controller: _name,
@@ -383,6 +435,10 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
 
   Future<void> _save({required bool? publish}) async {
     if (_saving) return;
+    if (_uploading > 0) {
+      DsSnackbar.error(context, context.l10n.salonWaitForUploads);
+      return;
+    }
     if (!(_form.currentState?.validate() ?? false)) return;
 
     setState(() => _saving = true);
@@ -403,6 +459,10 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
               longitude: _pin?.longitude,
               phone: _text(_phone),
               whatsapp: _text(_whatsapp),
+              // Empty clears it on purpose; the server keeps a field that is
+              // absent, so these are always sent.
+              logoUrl: _logo.firstOrNull ?? '',
+              coverUrl: _cover.firstOrNull ?? '',
               slotMinutes: _slotMinutes,
               leadMinutes: _leadMinutes,
               horizonDays: _horizonDays,
@@ -417,9 +477,18 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
               publish: publish,
             ),
           );
+      await ref.read(salonOwnerActionsProvider).setMedia(_gallery);
       if (!mounted) return;
       DsSnackbar.success(context, context.l10n.salonEditorSaved);
       if (context.canPop()) context.pop();
+    } on AppException catch (error) {
+      if (!mounted) return;
+      // The server's own words when it has them — «بتقدري تنشري صالونكِ بعد
+      // ما نوافق على طلبكِ» says far more than "could not save".
+      DsSnackbar.error(
+        context,
+        error.message.isNotEmpty ? error.message : context.l10n.salonSaveFailed,
+      );
     } catch (_) {
       if (!mounted) return;
       DsSnackbar.error(context, context.l10n.salonSaveFailed);

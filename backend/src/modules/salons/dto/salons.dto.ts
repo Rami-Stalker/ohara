@@ -1,5 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -18,6 +20,7 @@ import {
 } from 'class-validator';
 import {
   Currency,
+  MediaType,
   SalonServiceCategory,
   SalonServiceLocation,
   SalonStatus,
@@ -464,4 +467,62 @@ export class SalonNoteDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+}
+
+export class SalonMediaItemDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  url!: string;
+
+  @IsOptional()
+  @IsEnum(MediaType)
+  type?: MediaType;
+}
+
+/** The whole gallery, in the order it is drawn. Twelve is a page, not an archive. */
+export class SetSalonMediaDto {
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => SalonMediaItemDto)
+  items!: SalonMediaItemDto[];
+}
+
+/** Staff only: suspend, reinstate, or send back to draft. */
+export class AdminSalonStatusDto {
+  @Transform(upper)
+  @IsEnum(SalonStatus)
+  status!: SalonStatus;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}
+
+export class AdminSalonQueryDto extends SalonQueryDto {
+  @IsOptional()
+  @Transform(upper)
+  @IsEnum(SalonStatus)
+  status?: SalonStatus;
+}
+
+/** A move to another time. The instant must be one the day view offered. */
+export class RescheduleAppointmentDto {
+  @IsString()
+  starts_at!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}
+
+/** Her own reviews; `unanswered` narrows to the ones still waiting on her. */
+export class OwnReviewsQueryDto extends PaginationDto {
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  unanswered?: boolean;
 }

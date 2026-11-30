@@ -168,6 +168,23 @@ abstract final class RouteNames {
   static const salonServicesEditor = 'salon-services-editor';
   static const salonHoursEditor = 'salon-hours-editor';
   static const salonQueue = 'salon-queue';
+  static const salonReviews = 'salon-reviews';
+  static const salonAccount = 'salon-account';
+
+  /// «تأجير الفساتين والأزياء».
+  static const rentals = 'rentals';
+  static const rentalShop = 'rental-shop';
+  static const rentalItem = 'rental-item';
+  static const rentalItemBook = 'rental-item-book';
+  static const rentalBookings = 'rental-bookings';
+  static const rentalBookingDetail = 'rental-booking-detail';
+  static const rentalWorkspace = 'rental-workspace';
+  static const rentalQueue = 'rental-queue';
+  static const rentalWardrobe = 'rental-wardrobe';
+  static const rentalReviews = 'rental-reviews';
+  static const rentalAccount = 'rental-account';
+  static const rentalShopEditor = 'rental-shop-editor';
+  static const rentalItemEditor = 'rental-item-editor';
 
   /// «مناسباتي» — her calendar, a new one, one of them, editing one.
   static const support = 'support';

@@ -236,15 +236,34 @@ rows and the race test writes them four at a time.
 
 ---
 
+## Hardening (November 2026)
+
+- **A separate salon app.** An account whose `business_kind` is `SALON` opens
+  the salon app — Today · Bookings · Menu · Reviews · Account — rather than the
+  boutique workspace. See [RENTALS.md](RENTALS.md#business-kinds-and-the-separate-apps).
+- **Ownership on the menu.** `PATCH /salons/services/:id` now checks the
+  service belongs to the caller's salon. It did not, so any salon owner could
+  edit — and move onto her own menu — another salon's service.
+- **Photographs are real uploads.** Logo, cover, service photos and the
+  gallery (`PUT /salons/media`) must be her own uploads (purpose `salon`) and
+  are claimed once saved; before, they were never claimed and the media
+  sweeper deleted them a day later.
+- **Absent fields are kept.** The workspace's one-tap «انشري» sent only the
+  required fields and the server cleared everything else — tagline, about,
+  phones, logo, cover. Absent now means unchanged; an empty string clears.
+- **«الأرخص أولاً» sorts.** `sort=price_asc|price_desc` was accepted and
+  ignored. `salons.min_price_syp` is maintained with the menu and indexed.
+- **Atomic rescheduling.** `POST /appointments/:id/reschedule`, either side,
+  under the salon lock, with this appointment's own hour counted free. Hers
+  goes back to PENDING and is limited (`salons.maxReschedules`); the salon's is
+  confirmed. Raced in `salons-hardening.integration.spec.ts`, which fails
+  without the lock.
+- **Publishing waits for approval**; staff can suspend and reinstate; a salon
+  cannot book its own chair; a cancel cannot overwrite a concurrent move.
+- **Dashboard and reviews.** `GET /salons/mine/summary` and
+  `GET /salons/mine/reviews`, with replies from the app.
+
 ## What is not built
 
-- **Media upload for salons.** `logo_url`, `cover_url` and `SalonMedia` are
-  read and rendered; the owner's editor takes URLs rather than opening the
-  picker. Wiring it is `DsMediaField` plus the existing upload subsystem.
-- **Rescheduling.** She cancels and books again. A real reschedule is the same
-  lock over two rows and is worth doing properly rather than as a cancel-plus-
-  create that can lose the slot in between.
 - **Package composition in the client editor.** `is_package` is settable;
   choosing which services a package contains is server-side only for now.
-- **Salon-side review replies.** The endpoint and the provider method exist;
-  no screen calls them yet.
