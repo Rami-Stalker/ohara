@@ -71,6 +71,10 @@ function clientConfig(databaseUrl) {
   return config;
 }
 
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const toLf = (bytes) => Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'));
+const toCrlf = (bytes) => Buffer.from(toLf(bytes).toString('utf8').replace(/\n/g, '\r\n'));
+
 function localMigrations() {
   return readdirSync(migrationsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^\d{14}_/.test(entry.name))
@@ -81,7 +85,10 @@ function localMigrations() {
       const bytes = readFileSync(file);
       return {
         name,
-        checksum: createHash('sha256').update(bytes).digest('hex'),
+        checksum: sha256(bytes),
+        // The same text with the other line endings: some rows were recorded
+        // from a Windows checkout. Any difference beyond that is still drift.
+        accepted: new Set([bytes, toLf(bytes), toCrlf(bytes)].map(sha256)),
         // Prisma's generator wraps enum rewrites in BEGIN;/COMMIT;. The whole
         // migration already runs inside one transaction here, and a COMMIT in
         // the middle would end it early.
@@ -119,7 +126,7 @@ async function main() {
     }
     const drifted = local.filter((m) => {
       const row = byName.get(m.name);
-      return row?.finished_at && row.checksum !== m.checksum;
+      return row?.finished_at && !m.accepted.has(row.checksum);
     });
     if (drifted.length > 0) {
       throw new Error(
