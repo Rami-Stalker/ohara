@@ -13,6 +13,7 @@ import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/value_objects/money_format.dart';
 import 'package:ohara/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ohara/features/admin/presentation/widgets/admin_jump_palette.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/experience/presentation/providers/role_experience_provider.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
@@ -373,6 +374,30 @@ class _AdminNavigation extends StatelessWidget {
                   selected: false,
                   extended: extended,
                   onTap: () => context.push(RoutePaths.securitySettings),
+                ),
+              ),
+              // The staff app has no settings page to sign out from.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DsSpacing.sm,
+                  0,
+                  DsSpacing.sm,
+                  DsSpacing.sm,
+                ),
+                child: Consumer(
+                  builder: (context, ref, _) => _AdminNavTile(
+                    item: _AdminNavItem(
+                      path: '',
+                      icon: Icons.logout_rounded,
+                      selectedIcon: Icons.logout_rounded,
+                      label: l10n.signOut,
+                    ),
+                    selected: false,
+                    extended: extended,
+                    onTap: () => unawaited(
+                      ref.read(authNotifierProvider.notifier).logout(),
+                    ),
+                  ),
                 ),
               ),
             ],

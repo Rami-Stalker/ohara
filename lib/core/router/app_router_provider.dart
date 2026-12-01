@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ohara/core/config/app_edition.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/experience/role_experience.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -41,6 +42,7 @@ import 'package:ohara/features/auth/presentation/screens/register_screen.dart';
 import 'package:ohara/features/auth/presentation/screens/security_settings_screen.dart';
 import 'package:ohara/features/auth/presentation/screens/seller_verification_screen.dart';
 import 'package:ohara/features/auth/presentation/screens/sign_in_code_screen.dart';
+import 'package:ohara/features/auth/presentation/screens/wrong_app_screen.dart';
 import 'package:ohara/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ohara/features/chat/domain/entities/chat_message_entity.dart';
 import 'package:ohara/features/chat/presentation/screens/chat_details_screen.dart';
@@ -261,7 +263,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: RoutePaths.home,
+    // The staff app has no shop front to show while the session restores.
+    initialLocation: AppEdition.current == AppEdition.admin
+        ? RoutePaths.login
+        : RoutePaths.home,
     // Debug only. GoRouter's diagnostics print every redirect, every match
     // and every full location to the device log, and `debugLogDiagnostics`
     // is not compiled out of a release build — a shipped app was narrating
@@ -312,6 +317,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.authRequired,
         builder: (context, state) =>
             AuthRequiredScreen(from: state.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        path: RoutePaths.wrongApp,
+        name: RouteNames.wrongApp,
+        builder: (context, state) => const WrongAppScreen(),
       ),
       GoRoute(
         path: RoutePaths.register,
@@ -1124,170 +1134,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
-        path: RoutePaths.admin,
-        name: RouteNames.adminDashboard,
-        builder: (context, state) =>
-            const AdminShell(
-              child: PushAskOnArrival(
-                moment: PushAskMoment.staff,
-                child: AdminDashboardScreen(),
-              ),
-            ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminOrders,
-        name: RouteNames.adminOrders,
-        builder: (context, state) =>
-            const AdminShell(child: AdminOrdersScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminProducts,
-        name: RouteNames.adminProducts,
-        builder: (context, state) =>
-            const AdminShell(child: AdminProductsScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminUsers,
-        name: RouteNames.adminUsers,
-        builder: (context, state) =>
-            const AdminShell(child: AdminUsersScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminSellerApplications,
-        name: RouteNames.adminSellerApplications,
-        builder: (context, state) =>
-            const AdminShell(child: AdminSellerApplicationsScreen()),
-      ),
-      // «توثيق الحسابات» — the generic queue screen, because the claim is a
-      // record with a status and a reason like every other one in the console.
-      GoRoute(
-        path: RoutePaths.adminAccountVerifications,
-        name: RouteNames.adminAccountVerifications,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(
-            config: adminSectionConfigs['accountVerifications']!,
-          ),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminDelivery,
-        name: RouteNames.adminDelivery,
-        builder: (context, state) =>
-            const AdminShell(child: AdminDeliveryScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminSellers,
-        name: RouteNames.adminSellers,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['sellers']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminFinancials,
-        name: RouteNames.adminFinancials,
-        builder: (context, state) =>
-            const AdminShell(child: AdminFinanceScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminCommissions,
-        name: RouteNames.adminCommissions,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(
-            config: adminSectionConfigs['commissions']!,
-          ),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminAnalytics,
-        name: RouteNames.adminAnalytics,
-        builder: (context, state) =>
-            const AdminShell(child: AdminAnalyticsScreen()),
-      ),
-      // Market intelligence sits beside the analytics console rather than
-      // inside it: one answers what happened, the other what is about to.
-      GoRoute(
-        path: RoutePaths.adminTrends,
-        name: RouteNames.adminTrends,
-        builder: (context, state) =>
-            const AdminShell(child: AdminTrendsScreen()),
-      ),
-      // Ohara Value's console sits beside market intelligence rather than under
-      // settings: both are engines with a policy behind them, and both are
-      // operated rather than configured.
-      GoRoute(
-        path: RoutePaths.adminValue,
-        name: RouteNames.adminValue,
-        builder: (context, state) =>
-            const AdminShell(child: AdminValueScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminReports,
-        name: RouteNames.adminReports,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['reports']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminModeration,
-        name: RouteNames.adminModeration,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['moderation']!),
-        ),
-      ),
-      // Social content gets a purpose-built screen rather than the generic
-      // section table: the queue needs a thumbnail, the author's kind, and a
-      // removal dialog that will not submit without a reason — none of which
-      // `AdminSectionScreen` can express. Same precedent as
-      // `AdminSellerApplicationsScreen`.
-      GoRoute(
-        path: RoutePaths.adminContent,
-        name: RouteNames.adminContent,
-        builder: (context, state) =>
-            const AdminShell(child: AdminContentScreen()),
-      ),
-      GoRoute(
-        path: RoutePaths.adminSupport,
-        name: RouteNames.adminSupport,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['support']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminApprovals,
-        name: RouteNames.adminApprovals,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['approvals']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminAuditLogs,
-        name: RouteNames.adminAuditLogs,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['audit']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminSystemSettings,
-        name: RouteNames.adminSystemSettings,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['settings']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminCampaigns,
-        name: RouteNames.adminCampaigns,
-        builder: (context, state) => AdminShell(
-          child: AdminSectionScreen(config: adminSectionConfigs['campaigns']!),
-        ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminNotificationAnalytics,
-        name: RouteNames.adminNotificationAnalytics,
-        builder: (context, state) => const AdminShell(
-          child: AdminNotificationAnalyticsScreen(),
-        ),
-      ),
+      if (AppEdition.includesConsole) ..._consoleRoutes(),
       // ── Policies ────────────────────────────────────────────────────────
       //
       // Public by design — a woman reads the terms before she has an account,
@@ -1308,12 +1155,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           slug: state.pathParameters['slug'] ?? '',
           versionId: state.uri.queryParameters['version'],
         ),
-      ),
-      GoRoute(
-        path: RoutePaths.adminPolicies,
-        name: RouteNames.adminPolicies,
-        builder: (context, state) =>
-            const AdminShell(child: AdminPoliciesScreen()),
       ),
       GoRoute(
         path: RoutePaths.chatDetails,
@@ -1501,3 +1342,178 @@ OtpPurpose _otpPurposeFromWire(String? value) => switch (value) {
   'account_recovery' => OtpPurpose.accountRecovery,
   _ => OtpPurpose.phoneVerification,
 };
+
+/// The staff console. Referenced only behind [AppEdition.includesConsole], so a
+/// store build carries none of it.
+List<RouteBase> _consoleRoutes() => [
+  GoRoute(
+    path: RoutePaths.admin,
+    name: RouteNames.adminDashboard,
+    builder: (context, state) =>
+        const AdminShell(
+          child: PushAskOnArrival(
+            moment: PushAskMoment.staff,
+            child: AdminDashboardScreen(),
+          ),
+        ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminOrders,
+    name: RouteNames.adminOrders,
+    builder: (context, state) =>
+        const AdminShell(child: AdminOrdersScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminProducts,
+    name: RouteNames.adminProducts,
+    builder: (context, state) =>
+        const AdminShell(child: AdminProductsScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminUsers,
+    name: RouteNames.adminUsers,
+    builder: (context, state) =>
+        const AdminShell(child: AdminUsersScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminSellerApplications,
+    name: RouteNames.adminSellerApplications,
+    builder: (context, state) =>
+        const AdminShell(child: AdminSellerApplicationsScreen()),
+  ),
+  // «توثيق الحسابات» — the generic queue screen, because the claim is a
+  // record with a status and a reason like every other one in the console.
+  GoRoute(
+    path: RoutePaths.adminAccountVerifications,
+    name: RouteNames.adminAccountVerifications,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(
+        config: adminSectionConfigs['accountVerifications']!,
+      ),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminDelivery,
+    name: RouteNames.adminDelivery,
+    builder: (context, state) =>
+        const AdminShell(child: AdminDeliveryScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminSellers,
+    name: RouteNames.adminSellers,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['sellers']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminFinancials,
+    name: RouteNames.adminFinancials,
+    builder: (context, state) =>
+        const AdminShell(child: AdminFinanceScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminCommissions,
+    name: RouteNames.adminCommissions,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(
+        config: adminSectionConfigs['commissions']!,
+      ),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminAnalytics,
+    name: RouteNames.adminAnalytics,
+    builder: (context, state) =>
+        const AdminShell(child: AdminAnalyticsScreen()),
+  ),
+  // Market intelligence sits beside the analytics console rather than
+  // inside it: one answers what happened, the other what is about to.
+  GoRoute(
+    path: RoutePaths.adminTrends,
+    name: RouteNames.adminTrends,
+    builder: (context, state) =>
+        const AdminShell(child: AdminTrendsScreen()),
+  ),
+  // Ohara Value's console sits beside market intelligence rather than under
+  // settings: both are engines with a policy behind them, and both are
+  // operated rather than configured.
+  GoRoute(
+    path: RoutePaths.adminValue,
+    name: RouteNames.adminValue,
+    builder: (context, state) =>
+        const AdminShell(child: AdminValueScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminReports,
+    name: RouteNames.adminReports,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['reports']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminModeration,
+    name: RouteNames.adminModeration,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['moderation']!),
+    ),
+  ),
+  // Social content gets a purpose-built screen rather than the generic
+  // section table: the queue needs a thumbnail, the author's kind, and a
+  // removal dialog that will not submit without a reason — none of which
+  // `AdminSectionScreen` can express. Same precedent as
+  // `AdminSellerApplicationsScreen`.
+  GoRoute(
+    path: RoutePaths.adminContent,
+    name: RouteNames.adminContent,
+    builder: (context, state) =>
+        const AdminShell(child: AdminContentScreen()),
+  ),
+  GoRoute(
+    path: RoutePaths.adminSupport,
+    name: RouteNames.adminSupport,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['support']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminApprovals,
+    name: RouteNames.adminApprovals,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['approvals']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminAuditLogs,
+    name: RouteNames.adminAuditLogs,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['audit']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminSystemSettings,
+    name: RouteNames.adminSystemSettings,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['settings']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminCampaigns,
+    name: RouteNames.adminCampaigns,
+    builder: (context, state) => AdminShell(
+      child: AdminSectionScreen(config: adminSectionConfigs['campaigns']!),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminNotificationAnalytics,
+    name: RouteNames.adminNotificationAnalytics,
+    builder: (context, state) => const AdminShell(
+      child: AdminNotificationAnalyticsScreen(),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.adminPolicies,
+    name: RouteNames.adminPolicies,
+    builder: (context, state) =>
+        const AdminShell(child: AdminPoliciesScreen()),
+  ),
+];

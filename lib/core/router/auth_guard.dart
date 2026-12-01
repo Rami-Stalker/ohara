@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ohara/core/config/app_edition.dart';
 import 'package:ohara/core/experience/role_experience.dart';
 import 'package:ohara/core/network/interceptors/store_context_interceptor.dart';
+import 'package:ohara/core/router/edition_guard.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_state.dart';
@@ -153,6 +155,15 @@ String? authGuard(BuildContext context, GoRouterState state, AuthState auth) {
   final pattern = state.fullPath?.isNotEmpty == true
       ? state.fullPath!
       : location;
+
+  // First: an account that belongs in the other app goes nowhere else here.
+  final wrongEdition = editionRedirect(
+    edition: AppEdition.current,
+    user: auth.user,
+    pattern: pattern,
+  );
+  if (wrongEdition != null) return wrongEdition;
+
   final isPublic = _publicRoutes.contains(pattern);
   final isAuthenticated = auth.isAuthenticated;
 
