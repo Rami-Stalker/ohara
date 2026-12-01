@@ -127,12 +127,12 @@ export class OtpService {
       input.userId || !input.phone
         ? null
         : await this.prisma.user.findUnique({ where: { phone: input.phone } });
-    const fixedCode = this.fixedTestCode(input, Boolean(input.userId ?? user?.id));
+    const fixedHash = await this.fixedCodeHash(input, input.userId ?? user?.id);
 
     // Reverse SMS first. Not for a named test account: a fixed code exists
     // precisely so a tester can sign in with no provider in the loop, and
     // routing her through a ceremony that needs one would defeat it.
-    if (!fixedCode && this.reverse?.isPrimary()) {
+    if (!fixedHash && this.reverse?.isPrimary()) {
       const challenge = await this.reverse.start({
         phone: input.phone,
         purpose: input.purpose,
@@ -164,7 +164,7 @@ export class OtpService {
       );
     }
 
-    const code = fixedCode ?? this.generateCode();
+    const code = this.generateCode();
 
     // The challenge and its outbox row are written together: a code that
     // exists but was never queued is an account nobody can get into, and that
@@ -178,7 +178,7 @@ export class OtpService {
           // in `otp_transport_routes` decides what actually carries it.
           channel: input.channel ?? OtpChannel.WHATSAPP,
           purpose: input.purpose,
-          codeHash: this.digest(code),
+          codeHash: fixedHash ?? this.digest(code),
           matchCode,
           clientNonceHash: input.clientNonce
             ? createHash('sha256').update(input.clientNonce).digest('hex')
@@ -189,11 +189,11 @@ export class OtpService {
         },
       });
       // A fixed test code has nobody to be sent to: it is never queued.
-      if (!fixedCode) await this.dispatcher.enqueue(created.id, code, tx);
+      if (!fixedHash) await this.dispatcher.enqueue(created.id, code, tx);
       return created;
     });
 
-    if (fixedCode) {
+    if (fixedHash) {
       this.logger.warn(
         `Fixed test code issued for ${maskDestination(input.phone)}; nothing sent`,
       );
@@ -204,7 +204,7 @@ export class OtpService {
       this.events?.emit(OTP_ENQUEUED, { challengeId: request.id });
     }
 
-    if (this.devEcho) {
+    if (this.devEcho && !fixedHash) {
       this.logger.warn(
         `[dev-echo] ${input.purpose} code for ${input.phone}: ${code} (match ${matchCode})`,
       );
@@ -661,16 +661,27 @@ export class OtpService {
   }
 
   /**
-   * The configured code for a named test account signing in, or null.
+   * The digest of a fixed code for a named account signing in, or null: from
+   * the environment window, else from `fixed_login_codes`.
    *
    * Only LOGIN, only an account that already exists (a listed number that was
    * never registered gets a real code, and cannot be used to create one), and
    * only inside the dated window. See `otp/otp-test-accounts.ts`.
    */
-  private fixedTestCode(input: RequestOtpInput, accountExists: boolean): string | null {
-    if (input.purpose !== OtpPurpose.LOGIN || !accountExists) return null;
-    if (!testAccountsActive(this.testAccounts)) return null;
-    return this.testAccounts.codes.get(input.phone) ?? null;
+  private async fixedCodeHash(
+    input: RequestOtpInput,
+    userId: string | undefined,
+  ): Promise<string | null> {
+    if (input.purpose !== OtpPurpose.LOGIN || !userId) return null;
+    if (testAccountsActive(this.testAccounts)) {
+      const code = this.testAccounts.codes.get(input.phone);
+      if (code) return this.digest(code);
+    }
+    const row = await this.prisma.fixedLoginCode.findFirst({
+      where: { userId, enabled: true, expiresAt: { gt: new Date() } },
+      select: { codeHash: true },
+    });
+    return row?.codeHash ?? null;
   }
 
   /** Uniform over 000000-999999, from the CSPRNG. */

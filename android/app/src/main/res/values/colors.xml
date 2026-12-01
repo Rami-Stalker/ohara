@@ -15,4 +15,7 @@
       read.
     -->
     <color name="notification_accent">#FFE85A8A</color>
+
+    <!-- The staff app's icon ground, so it is never confused with the shop. -->
+    <color name="admin_icon_background">#FF2B1B2E</color>
 </resources>

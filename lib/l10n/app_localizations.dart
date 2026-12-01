@@ -30060,6 +30060,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price: high to low'**
   String get salonSortPriceHigh;
+
+  /// No description provided for @wrongAppStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for Ohara staff'**
+  String get wrongAppStaffTitle;
+
+  /// No description provided for @wrongAppStaffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not a staff account. Sign out and use the Ohara app to shop and sell.'**
+  String get wrongAppStaffBody;
+
+  /// No description provided for @wrongAppStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff accounts have their own app'**
+  String get wrongAppStoreTitle;
+
+  /// No description provided for @wrongAppStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Ohara Admin with this account, or sign out to use another one.'**
+  String get wrongAppStoreBody;
 }
 
 class _AppLocalizationsDelegate

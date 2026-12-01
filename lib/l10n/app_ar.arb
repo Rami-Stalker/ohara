@@ -5262,5 +5262,9 @@
   "salonTravelFee": "أجرة المواصلات",
   "salonServiceHiddenHomeOff": "ما بتنحجز حالياً: الزيارات المنزلية مطفأة بالصالون، فهالخدمة مخفية عن الزبونات.",
   "salonSortPriceLow": "الأرخص أولاً",
-  "salonSortPriceHigh": "الأغلى أولاً"
+  "salonSortPriceHigh": "الأغلى أولاً",
+  "wrongAppStaffTitle": "هذا التطبيق لفريق أوهارا",
+  "wrongAppStaffBody": "حسابكِ ليس حساب إدارة. سجّلي الخروج، وافتحي تطبيق أوهارا للتسوّق والبيع.",
+  "wrongAppStoreTitle": "حساب الإدارة له تطبيق خاص",
+  "wrongAppStoreBody": "افتحي تطبيق «إدارة أوهارا» بهذا الحساب، أو سجّلي الخروج للدخول بحساب آخر."
 }

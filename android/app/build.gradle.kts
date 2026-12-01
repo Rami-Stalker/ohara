@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -29,15 +30,41 @@ plugins {
  * — has run. Without the file there is nothing for it to read.
  *
  * Download it from the Firebase console (Project settings → Your apps →
- * Android app with applicationId `shop.reem.app`) and drop it in
+ * Android app with applicationId `app.ohara`) and drop it in
  * `android/app/`.
  */
 val googleServicesFile = file("google-services.json")
-if (googleServicesFile.exists()) {
+
+/** `--dart-define`s, which Flutter hands Gradle as comma-separated base64. */
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        .orEmpty()
+        .split(",")
+        .filter { it.isNotBlank() }
+        .associate { entry ->
+            val pair = String(Base64.getDecoder().decode(entry), Charsets.UTF_8)
+            pair.substringBefore("=") to pair.substringAfter("=", "")
+        }
+
+/**
+ * The staff app: `--dart-define=APP_EDITION=admin`. A second applicationId, so
+ * it installs beside the Play app and can never be mistaken for an update to
+ * it. The same define decides which screens are compiled in (`AppEdition`).
+ */
+val isAdminEdition = dartDefines["APP_EDITION"] == "admin"
+val editionApplicationId = if (isAdminEdition) "app.ohara.admin" else "app.ohara"
+
+// The google-services plugin fails a build whose applicationId the file does
+// not list, so an edition not yet registered in Firebase builds without push.
+val firebaseKnowsEdition =
+    googleServicesFile.exists() &&
+        Regex("\"package_name\"\\s*:\\s*\"${Regex.escape(editionApplicationId)}\"")
+            .containsMatchIn(googleServicesFile.readText())
+if (firebaseKnowsEdition) {
     apply(plugin = "com.google.gms.google-services")
 } else {
     logger.lifecycle(
-        "ohara: android/app/google-services.json not found — push notifications " +
+        "ohara: no google-services.json entry for $editionApplicationId — push notifications " +
             "are disabled in this build. See lib/core/notifications/push_config.dart.",
     )
 }
@@ -80,7 +107,7 @@ if (!hasReleaseKeystore) {
 }
 
 android {
-    namespace = "shop.reem.app"
+    namespace = "app.ohara"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
 
@@ -97,7 +124,19 @@ android {
     defaultConfig {
         // Permanent once the first build reaches the Play Store: an app's
         // identity there is its applicationId, and it cannot be changed.
-        applicationId = "shop.reem.app"
+        applicationId = editionApplicationId
+        // The staff app takes no shop links: a product link tapped in WhatsApp
+        // must keep opening the shop, not ask which of two apps to use.
+        manifestPlaceholders +=
+            mapOf(
+                "appLabel" to if (isAdminEdition) "@string/app_name_admin" else "@string/app_name",
+                "appIcon" to if (isAdminEdition) "@drawable/ic_launcher_admin" else "@mipmap/ic_launcher",
+                "linkScheme" to if (isAdminEdition) "ohara-admin" else "reem",
+                "linkVerify" to if (isAdminEdition) "false" else "true",
+                "linkHost" to if (isAdminEdition) "admin.invalid" else "reem-api.onrender.com",
+                "linkHostShop" to if (isAdminEdition) "admin.invalid" else "reem.shop",
+                "linkHostShopWww" to if (isAdminEdition) "admin.invalid" else "www.reem.shop",
+            )
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

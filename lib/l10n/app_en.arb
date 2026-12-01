@@ -19089,5 +19089,9 @@
   "salonSortPriceHigh": "Price: high to low",
   "@salonSortPriceHigh": {
     "description": "Salons"
-  }
+  },
+  "wrongAppStaffTitle": "This app is for Ohara staff",
+  "wrongAppStaffBody": "Your account is not a staff account. Sign out and use the Ohara app to shop and sell.",
+  "wrongAppStoreTitle": "Staff accounts have their own app",
+  "wrongAppStoreBody": "Open Ohara Admin with this account, or sign out to use another one."
 }
