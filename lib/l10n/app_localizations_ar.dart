@@ -18426,4 +18426,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qaSend => 'إرسال';
+
+  @override
+  String get reviewSummaryTitle => 'شو بيحكوا عنها';
+
+  @override
+  String reviewSummaryBasis(int count) {
+    return 'من $count تقييم';
+  }
+
+  @override
+  String get reviewSummaryByAi => 'ملخّص مكتوب آلياً من التقييمات';
+
+  @override
+  String get completeTheLookTitle => 'أكملي الإطلالة';
 }

@@ -18214,4 +18214,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qaSend => 'Send';
+
+  @override
+  String get reviewSummaryTitle => 'What buyers say';
+
+  @override
+  String reviewSummaryBasis(int count) {
+    return 'From $count reviews';
+  }
+
+  @override
+  String get reviewSummaryByAi =>
+      'Summary written automatically from the reviews';
+
+  @override
+  String get completeTheLookTitle => 'Complete the look';
 }

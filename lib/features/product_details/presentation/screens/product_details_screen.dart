@@ -24,6 +24,7 @@ import 'package:ohara/features/product_details/presentation/widgets/related_prod
 import 'package:ohara/features/product_questions/presentation/product_questions_section.dart';
 import 'package:ohara/features/product_social/presentation/product_gestures.dart';
 import 'package:ohara/features/product_social/presentation/widgets/product_social_bar.dart';
+import 'package:ohara/features/smart_shopping/presentation/smart_shopping_widgets.dart';
 import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
 import 'package:ohara/features/visual_search/presentation/widgets/visually_similar_rail.dart';
 
@@ -216,6 +217,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     // first.
                     ProductSellerCard(product: product, offer: offer),
                     DsGaps.section,
+                    // «ملخص المراجعات» — the gist before the reviews.
+                    ReviewSummaryCard(productId: product.id),
                     ProductReviewsSection(
                       productId: product.id,
                       rating: product.rating,
@@ -227,6 +230,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     // نفس القسم". It renders nothing when the server has no
                     // visual neighbours, so the page is unchanged for a
                     // listing the indexer has not reached yet.
+                    // «أكملي الإطلالة» — what goes with it, before what is
+                    // like it.
+                    CompleteTheLookRail(productId: product.id),
                     VisuallySimilarRail(productId: product.id),
                     DsGaps.section,
                     RelatedProductsRail(product: product),

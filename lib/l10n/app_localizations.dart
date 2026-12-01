@@ -30948,6 +30948,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get qaSend;
+
+  /// Review summary title
+  ///
+  /// In en, this message translates to:
+  /// **'What buyers say'**
+  String get reviewSummaryTitle;
+
+  /// Review summary basis
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} reviews'**
+  String reviewSummaryBasis(int count);
+
+  /// AI disclosure
+  ///
+  /// In en, this message translates to:
+  /// **'Summary written automatically from the reviews'**
+  String get reviewSummaryByAi;
+
+  /// Rail title
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the look'**
+  String get completeTheLookTitle;
 }
 
 class _AppLocalizationsDelegate

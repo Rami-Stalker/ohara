@@ -19305,5 +19305,13 @@
   "qaNoContacts": "No numbers or links — buying inside Ohara protects you.",
   "@qaNoContacts": {"description": "Hint"},
   "qaSend": "Send",
-  "@qaSend": {"description": "Button"}
+  "@qaSend": {"description": "Button"},
+  "reviewSummaryTitle": "What buyers say",
+  "@reviewSummaryTitle": {"description": "Review summary title"},
+  "reviewSummaryBasis": "From {count} reviews",
+  "@reviewSummaryBasis": {"description": "Review summary basis", "placeholders": {"count": {"type": "int"}}},
+  "reviewSummaryByAi": "Summary written automatically from the reviews",
+  "@reviewSummaryByAi": {"description": "AI disclosure"},
+  "completeTheLookTitle": "Complete the look",
+  "@completeTheLookTitle": {"description": "Rail title"}
 }

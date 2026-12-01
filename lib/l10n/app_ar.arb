@@ -5410,5 +5410,9 @@
   "qaSignIn": "سجّلي الدخول لتشاركي بالأسئلة",
   "qaFailed": "ما زبط، جرّبي مرة تانية",
   "qaNoContacts": "بلا أرقام أو روابط — البيع داخل أوهارا بيحميكِ.",
-  "qaSend": "إرسال"
+  "qaSend": "إرسال",
+  "reviewSummaryTitle": "شو بيحكوا عنها",
+  "reviewSummaryBasis": "من {count} تقييم",
+  "reviewSummaryByAi": "ملخّص مكتوب آلياً من التقييمات",
+  "completeTheLookTitle": "أكملي الإطلالة"
 }

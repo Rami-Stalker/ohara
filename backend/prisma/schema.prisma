@@ -2650,6 +2650,7 @@ model Product {
   priceDaily              ProductPriceDaily[]
   priceAlerts             PriceAlert[]
   questions               ProductQuestion[]
+  reviewSummary           ReviewSummary?
 }
 
 model ProductMedia {
@@ -3744,6 +3745,9 @@ model OrderItem {
 
   /// Q30 — made-to-order payload: engraved text, uploaded artwork, due date.
   customisation Json?
+  /// «خلص عندكِ؟» — set once the replenishment reminder for a consumable
+  /// line went out, so it goes out once.
+  replenishRemindedAt DateTime? @map("replenish_reminded_at")
 
   returnItems ReturnItem[]
 
@@ -11979,4 +11983,18 @@ model ProductAnswerHelpful {
 
   @@id([answerId, userId])
   @@map("product_answer_helpful")
+}
+
+/// «ملخص المراجعات» — cached per product, recomputed when its review count
+/// changes. `source` says whether the sentence is the rules' or a model's.
+model ReviewSummary {
+  productId    String   @id @map("product_id") @db.Uuid
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  summary      String
+  source       String   @default("rules")
+  digest       Json
+  reviewsCount Int      @map("reviews_count")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("review_summaries")
 }

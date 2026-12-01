@@ -239,6 +239,29 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Review summary and complete the look
+
+«ملخص المراجعات»: from three approved reviews, a summary computed by rules —
+average, the fit-vote split («المقاس صغير شوي» at 40%+), and aspects (quality,
+size, colour, delivery, price, comfort, scent) praised or criticised by at
+least two agreeing reviews. Cached per product and recomputed when the review
+count changes. When `REVIEW_SUMMARY_PROVIDER=anthropic` and a key are set, a
+nightly job asks Claude (`claude-opus-5-5`, low effort, server-side refusal
+fallback) to rephrase it; the sentence is kept only if it is Arabic and quotes
+no number the digest did not contain, and the app labels it «ملخّص آلي».
+
+«أكملي الإطلالة»: the commerce graph's complements and bought-together pairs,
+then live co-purchases from the last 180 days, then the same boutique's best
+sellers — never the same department.
+
+«خلص عندكِ؟»: one reminder 45–75 days after a beauty product is delivered,
+unless she has bought it again (MARKETING category).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/review-summary` | Public. `{ summary: null \| { summary, generated_by, reviews_count, average, fit, praised[], criticised[] } }` |
+| GET | `/products/:id/complete-the-look` | Public. `limit` ≤ 20. `{ products[] }` |
+
 ## Product Q&A «أسئلة وأجوبة»
 
 Public questions on a product. Anyone signed in may ask (10 a day). Only a
