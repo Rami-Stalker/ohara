@@ -1144,6 +1144,9 @@ model User {
   productQuestions          ProductQuestion[]
   productAnswers            ProductAnswer[]
   productAnswerHelpful      ProductAnswerHelpful[]
+  liveStreams               LiveStream[]
+  liveComments              LiveStreamComment[]
+  liveReminders             LiveStreamReminder[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -2774,6 +2777,7 @@ model SellerOffer {
   @@index([status, isActive])
   @@map("seller_offers")
   teamBuys       TeamBuy[]
+  liveStreamItems LiveStreamProduct[]
 }
 
 model SellerOfferVariant {
@@ -5672,6 +5676,7 @@ model Coupon {
   @@index([categoryId])
   @@index([productId])
   @@map("coupons")
+  liveStreams     LiveStream[]
 }
 
 model CouponRedemption {
@@ -11997,4 +12002,87 @@ model ReviewSummary {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("review_summaries")
+}
+
+// ══════════════════════════ «بث مباشر» — live shopping ══════════════════════
+//
+// A boutique goes live with a set of her listings, pins one at a time, and
+// may offer a live-only code — an ordinary seller-funded Coupon that expires
+// when the stream ends, so checkout applies it with no new path. Video runs
+// on a pluggable provider (`LiveVideoProvider`, LiveKit first); everything
+// here works without one except the video itself.
+
+enum LiveStreamStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+}
+
+model LiveStream {
+  id          String           @id @default(uuid()) @db.Uuid
+  sellerId    String           @map("seller_id") @db.Uuid
+  seller      User             @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title       String
+  coverUrl    String?          @map("cover_url")
+  status      LiveStreamStatus @default(SCHEDULED)
+  scheduledAt DateTime?        @map("scheduled_at")
+  startedAt   DateTime?        @map("started_at")
+  endedAt     DateTime?        @map("ended_at")
+  /// The provider's room name; stable for the stream's life.
+  room        String           @unique
+  /// The live-only code, when she offers one.
+  couponId    String?          @map("coupon_id") @db.Uuid
+  coupon      Coupon?          @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  viewersPeak Int              @default(0) @map("viewers_peak")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  products  LiveStreamProduct[]
+  comments  LiveStreamComment[]
+  reminders LiveStreamReminder[]
+
+  @@index([status, scheduledAt])
+  @@index([sellerId, status])
+  @@map("live_streams")
+}
+
+model LiveStreamProduct {
+  streamId  String      @map("stream_id") @db.Uuid
+  stream    LiveStream  @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  offerId   String      @map("offer_id") @db.Uuid
+  offer     SellerOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  sortOrder Int         @default(0) @map("sort_order")
+  /// The one she is showing now; the newest pin wins.
+  pinnedAt  DateTime?   @map("pinned_at")
+
+  @@id([streamId, offerId])
+  @@map("live_stream_products")
+}
+
+model LiveStreamComment {
+  id        String     @id @default(uuid()) @db.Uuid
+  streamId  String     @map("stream_id") @db.Uuid
+  stream    LiveStream @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  userId    String     @map("user_id") @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  hiddenAt  DateTime?  @map("hidden_at")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([streamId, createdAt])
+  @@map("live_stream_comments")
+}
+
+/// «ذكّريني» on a scheduled stream: told when it goes live.
+model LiveStreamReminder {
+  streamId   String     @map("stream_id") @db.Uuid
+  stream     LiveStream @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  userId     String     @map("user_id") @db.Uuid
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifiedAt DateTime?  @map("notified_at")
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  @@id([streamId, userId])
+  @@map("live_stream_reminders")
 }

@@ -447,14 +447,20 @@ abstract final class RoutePaths {
 
   /// The new-conversation form, opened about one order: the topic is set to
   /// «طلب» and the subject to its number.
-  static String supportNewAboutOrder(String orderNumber) =>
-      Uri(
-        path: supportNew,
-        queryParameters: {'category': 'order', 'order': orderNumber},
-      ).toString();
+  static String supportNewAboutOrder(String orderNumber) => Uri(
+    path: supportNew,
+    queryParameters: {'category': 'order', 'order': orderNumber},
+  ).toString();
 
   static const chats = '/chats';
   static const chatDetails = '/chat-details';
   static const calls = '/calls';
   static const chatMediaGallery = '/chat-media-gallery';
+
+  /// «بث مباشر». The stream path is what a «مباشر هلّق» notification
+  /// (`reem://live/<id>`) opens.
+  static const live = '/live';
+  static const liveStudio = '/live/studio';
+  static const liveStream = '/live/:id';
+  static String liveStreamOf(String id) => '/live/$id';
 }

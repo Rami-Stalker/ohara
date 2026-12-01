@@ -30972,6 +30972,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete the look'**
   String get completeTheLookTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live shopping'**
+  String get liveTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load live streams. Try again.'**
+  String get liveLoadFailed;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing live right now'**
+  String get liveEmptyTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'When a boutique goes live or schedules a stream, it shows up here.'**
+  String get liveEmptyMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get liveNowSection;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get liveSoonSection;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveBadge;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off during the stream'**
+  String liveOfferBadge(int percent);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get liveReminded;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get liveRemindMe;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first.'**
+  String get liveSignIn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you when it starts.'**
+  String get liveReminderOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder removed.'**
+  String get liveReminderOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get liveActionFailed;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'End the stream?'**
+  String get liveEndConfirmTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Viewers will leave and the discount code stops immediately.'**
+  String get liveEndConfirmMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'End stream'**
+  String get liveEnd;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this comment?'**
+  String get liveHideCommentTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get liveHideComment;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get liveCommentTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied — use it at checkout.'**
+  String get liveCodeCopied;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces ({count})'**
+  String liveProductsTitle(int count);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off · {code}'**
+  String liveCodeChip(int percent, String code);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'The stream has ended. The pieces are still here.'**
+  String get liveEnded;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Video isn\'t available right now, but you can shop the pieces and comment.'**
+  String get liveVideoUnavailable;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Ready? Tap “Go live” to turn on the camera.'**
+  String get liveHostReady;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting you to the stream…'**
+  String get liveConnecting;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String liveStartsAt(String time);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get liveStartsSoon;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{count} watching'**
+  String liveAudience(int count);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get liveSoldOut;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get liveShopNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin stream'**
+  String get liveRejoin;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Go live'**
+  String get liveGoLive;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Mute microphone'**
+  String get liveMicOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute microphone'**
+  String get liveMicOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera off'**
+  String get liveCameraOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera on'**
+  String get liveCameraOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Flip camera'**
+  String get liveFlipCamera;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment…'**
+  String get liveCommentHint;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pin piece'**
+  String get livePin;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live streams'**
+  String get liveStudioTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'New stream'**
+  String get liveNew;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'No streams yet'**
+  String get liveStudioEmptyTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Show your pieces live, pin them one by one, and give viewers a code that only works while you\'re on air.'**
+  String get liveStudioEmptyMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Give the stream a title (at least 3 characters).'**
+  String get liveTitleTooShort;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one piece.'**
+  String get livePickProducts;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time in the future.'**
+  String get liveScheduleInPast;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stream title'**
+  String get liveTitleLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. The new winter collection'**
+  String get liveTitleHint;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get liveWhenLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get liveWhenNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get liveWhenLater;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live-only discount'**
+  String get liveDiscountLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'A code that works only while you\'re on air, on your shop\'s pieces, funded by you.'**
+  String get liveDiscountExplainer;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces picked: {count} of {max}'**
+  String livePickedCount(int count, int max);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'You have no active listings to show.'**
+  String get liveNoListings;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the stream'**
+  String get liveCreateNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule it'**
+  String get liveCreateLater;
 }
 
 class _AppLocalizationsDelegate

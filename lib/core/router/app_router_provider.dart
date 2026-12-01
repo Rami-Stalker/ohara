@@ -74,6 +74,9 @@ import 'package:ohara/features/installments/presentation/screens/installment_pla
 import 'package:ohara/features/installments/presentation/screens/installments_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/invoice_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/order_invoices_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_feed_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_stream_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_studio_screen.dart';
 import 'package:ohara/features/market/presentation/screens/bundle_screen.dart';
 import 'package:ohara/features/market/presentation/screens/bundles_screen.dart';
 import 'package:ohara/features/market/presentation/screens/drops_screen.dart';
@@ -558,16 +561,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.occasionDetail,
         name: RouteNames.occasionDetail,
-        builder: (context, state) => OccasionDetailScreen(
-          occasionId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            OccasionDetailScreen(occasionId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: RoutePaths.occasionEdit,
         name: RouteNames.occasionEdit,
-        builder: (context, state) => OccasionEditorScreen(
-          occasionId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            OccasionEditorScreen(occasionId: state.pathParameters['id'] ?? ''),
       ),
 
       // The owner's side. Declared before `/salon/:id` would ever match it —
@@ -605,9 +606,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.stylist,
         name: RouteNames.stylist,
-        builder: (context, state) => AiStylistScreen(
-          initialQuestion: state.uri.queryParameters['q'],
-        ),
+        builder: (context, state) =>
+            AiStylistScreen(initialQuestion: state.uri.queryParameters['q']),
       ),
       GoRoute(
         path: RoutePaths.stylistConversation,
@@ -940,6 +940,23 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             TeamScreen(code: state.pathParameters['code'] ?? ''),
       ),
       GoRoute(
+        path: RoutePaths.live,
+        name: RouteNames.live,
+        builder: (context, state) => const LiveFeedScreen(),
+      ),
+      // Before `/live/:id`, which would otherwise take «studio» for an id.
+      GoRoute(
+        path: RoutePaths.liveStudio,
+        name: RouteNames.liveStudio,
+        builder: (context, state) => const LiveStudioScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.liveStream,
+        name: RouteNames.liveStream,
+        builder: (context, state) =>
+            LiveStreamScreen(streamId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
         path: RoutePaths.savedSearches,
         name: RouteNames.savedSearches,
         builder: (context, state) => const SavedSearchesScreen(),
@@ -968,9 +985,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.installmentDetail,
         name: RouteNames.installmentDetail,
-        builder: (context, state) => InstallmentPlanScreen(
-          planId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            InstallmentPlanScreen(planId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: RoutePaths.sellerEarnings,
@@ -1034,9 +1050,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         // start without it has nothing to open and goes back to the list.
         redirect: (context, state) =>
             state.extra is StoreMembership ? null : RoutePaths.storeMemberships,
-        builder: (context, state) => StoreWorkspaceScreen(
-          membership: state.extra! as StoreMembership,
-        ),
+        builder: (context, state) =>
+            StoreWorkspaceScreen(membership: state.extra! as StoreMembership),
       ),
       GoRoute(
         path: RoutePaths.storeWorkspaceOrders,
@@ -1172,13 +1187,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.admin,
         name: RouteNames.adminDashboard,
-        builder: (context, state) =>
-            const AdminShell(
-              child: PushAskOnArrival(
-                moment: PushAskMoment.staff,
-                child: AdminDashboardScreen(),
-              ),
-            ),
+        builder: (context, state) => const AdminShell(
+          child: PushAskOnArrival(
+            moment: PushAskMoment.staff,
+            child: AdminDashboardScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: RoutePaths.adminOrders,
@@ -1329,9 +1343,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.adminNotificationAnalytics,
         name: RouteNames.adminNotificationAnalytics,
-        builder: (context, state) => const AdminShell(
-          child: AdminNotificationAnalyticsScreen(),
-        ),
+        builder: (context, state) =>
+            const AdminShell(child: AdminNotificationAnalyticsScreen()),
       ),
       // ── Policies ────────────────────────────────────────────────────────
       //
@@ -1404,9 +1417,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.activity,
         name: RouteNames.activity,
-        builder: (context, state) => const ExperienceSurfaceScreen(
-          surface: ExperienceSurface.activity,
-        ),
+        builder: (context, state) =>
+            const ExperienceSurfaceScreen(surface: ExperienceSurface.activity),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

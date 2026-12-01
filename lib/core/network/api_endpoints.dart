@@ -129,7 +129,8 @@ abstract final class ApiEndpoints {
   static String storyReact(String id) => '/stories/$id/react';
   static String storySticker(String storyId, String stickerId) =>
       '/stories/$storyId/stickers/$stickerId';
-  static String sellerStoryStickers(String id) => '/seller/stories/$id/stickers';
+  static String sellerStoryStickers(String id) =>
+      '/seller/stories/$id/stickers';
 
   // «المقرّبات»
   static const closeFriends = '/close-friends';
@@ -1071,7 +1072,8 @@ abstract final class ApiEndpoints {
   static String team(String code) => '/teams/$code';
   static String teamJoin(String code) => '/teams/$code/join';
   static String offerTeams(String offerId) => '/offers/$offerId/teams';
-  static String sellerOfferTeam(String offerId) => '/seller/offers/$offerId/team';
+  static String sellerOfferTeam(String offerId) =>
+      '/seller/offers/$offerId/team';
 
   // «بحث محفوظ»
   static const savedSearches = '/saved-searches';
@@ -1098,4 +1100,17 @@ abstract final class ApiEndpoints {
   static String occasion(String id) => '/occasions/$id';
   static String occasionStep(String id, String key) =>
       '/occasions/$id/steps/$key';
+
+  // ── «بث مباشر» ──────────────────────────────────────────────────────────
+  static const live = '/live';
+  static const liveMine = '/live/mine';
+  static String liveStream(String id) => '/live/$id';
+  static String liveStart(String id) => '/live/$id/start';
+  static String liveEnd(String id) => '/live/$id/end';
+  static String livePin(String id) => '/live/$id/pin';
+  static String liveWatch(String id) => '/live/$id/watch';
+  static String liveComments(String id) => '/live/$id/comments';
+  static String liveComment(String id, String commentId) =>
+      '/live/$id/comments/$commentId';
+  static String liveRemind(String id) => '/live/$id/remind';
 }

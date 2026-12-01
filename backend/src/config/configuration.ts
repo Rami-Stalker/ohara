@@ -438,6 +438,18 @@ export default () => ({
    * deterministic mode, and it is the one the tests run in.
    */
   /**
+   * «بث مباشر» video. `none` (default) lets boutiques schedule and stock a
+   * stream but not start it; `livekit` needs the three values below.
+   */
+  live: {
+    provider: process.env.LIVE_VIDEO_PROVIDER ?? 'none',
+    url: process.env.LIVEKIT_URL ?? '',
+    apiKey: process.env.LIVEKIT_API_KEY ?? '',
+    apiSecret: process.env.LIVEKIT_API_SECRET ?? '',
+    tokenTtlSeconds: parseInt(process.env.LIVEKIT_TOKEN_TTL_SECONDS ?? '14400', 10),
+  },
+
+  /**
    * «ملخص المراجعات» phrasing. Off by default: the rules-written summary is
    * complete on its own, and a model only rewrites it, nightly, when a key is
    * set. See `ReviewPhraser`.

@@ -189,4 +189,7 @@ abstract final class RouteNames {
   static const chatDetails = 'chat-details';
   static const calls = 'calls';
   static const chatMediaGallery = 'chat-media-gallery';
+  static const live = 'live';
+  static const liveStudio = 'live-studio';
+  static const liveStream = 'live-stream';
 }

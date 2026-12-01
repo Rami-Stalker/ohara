@@ -18440,4 +18440,198 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get completeTheLookTitle => 'أكملي الإطلالة';
+
+  @override
+  String get liveTitle => 'بث مباشر';
+
+  @override
+  String get liveLoadFailed => 'ما قدرنا نجيب البثوث. جرّبي كمان مرة.';
+
+  @override
+  String get liveEmptyTitle => 'ما في بث هلّق';
+
+  @override
+  String get liveEmptyMessage =>
+      'لما تبدأ بوتيك بث مباشر أو تحدد موعد بث، بيطلع هون.';
+
+  @override
+  String get liveNowSection => 'مباشر هلّق';
+
+  @override
+  String get liveSoonSection => 'قريباً';
+
+  @override
+  String get liveBadge => 'مباشر';
+
+  @override
+  String liveOfferBadge(int percent) {
+    return 'خصم $percent٪ خلال البث';
+  }
+
+  @override
+  String get liveReminded => 'رح نذكّركِ';
+
+  @override
+  String get liveRemindMe => 'ذكّريني';
+
+  @override
+  String get liveSignIn => 'سجّلي دخولكِ أولاً.';
+
+  @override
+  String get liveReminderOn => 'رح نبعتلكِ إشعار لما يبدأ البث.';
+
+  @override
+  String get liveReminderOff => 'ألغينا التذكير.';
+
+  @override
+  String get liveActionFailed => 'ما زبطت. جرّبي كمان مرة.';
+
+  @override
+  String get liveEndConfirmTitle => 'تنهي البث؟';
+
+  @override
+  String get liveEndConfirmMessage =>
+      'المشاهدات رح يطلعوا، وكود الخصم بيوقف فوراً.';
+
+  @override
+  String get liveEnd => 'إنهاء البث';
+
+  @override
+  String get liveHideCommentTitle => 'تخفي هالتعليق؟';
+
+  @override
+  String get liveHideComment => 'إخفاء';
+
+  @override
+  String get liveCommentTitle => 'تعليق';
+
+  @override
+  String get liveCodeCopied => 'نسخنا الكود — استعمليه بالدفع.';
+
+  @override
+  String liveProductsTitle(int count) {
+    return 'القطع ($count)';
+  }
+
+  @override
+  String liveCodeChip(int percent, String code) {
+    return 'خصم $percent٪ · $code';
+  }
+
+  @override
+  String get liveEnded => 'انتهى البث. القطع لسا موجودة.';
+
+  @override
+  String get liveVideoUnavailable =>
+      'الفيديو مو متاح هلّق، بس فيكِ تتسوقي القطع وتعلّقي.';
+
+  @override
+  String get liveHostReady => 'جاهزة؟ اضغطي «ابدئي البث» لتشغّلي الكاميرا.';
+
+  @override
+  String get liveConnecting => 'عم نوصلكِ بالبث…';
+
+  @override
+  String liveStartsAt(String time) {
+    return 'بيبدأ $time';
+  }
+
+  @override
+  String get liveStartsSoon => 'بيبدأ قريباً';
+
+  @override
+  String liveAudience(int count) {
+    return '$count مشاهدة';
+  }
+
+  @override
+  String get liveSoldOut => 'خلصت الكمية';
+
+  @override
+  String get liveShopNow => 'شوفيها';
+
+  @override
+  String get liveRejoin => 'رجعي للبث';
+
+  @override
+  String get liveGoLive => 'ابدئي البث';
+
+  @override
+  String get liveMicOff => 'اكتمي المايك';
+
+  @override
+  String get liveMicOn => 'شغّلي المايك';
+
+  @override
+  String get liveCameraOff => 'طفّي الكاميرا';
+
+  @override
+  String get liveCameraOn => 'شغّلي الكاميرا';
+
+  @override
+  String get liveFlipCamera => 'اقلبي الكاميرا';
+
+  @override
+  String get liveCommentHint => 'اكتبي تعليق…';
+
+  @override
+  String get livePin => 'ثبّتي القطعة';
+
+  @override
+  String get liveStudioTitle => 'البث المباشر';
+
+  @override
+  String get liveNew => 'بث جديد';
+
+  @override
+  String get liveStudioEmptyTitle => 'ما عملتِ بث لسا';
+
+  @override
+  String get liveStudioEmptyMessage =>
+      'اعرضي قطعكِ مباشرة، ثبّتي وحدة وحدة، واعطي المشاهدات كود خصم بس خلال البث.';
+
+  @override
+  String get liveTitleTooShort => 'اكتبي عنوان للبث (٣ أحرف على الأقل).';
+
+  @override
+  String get livePickProducts => 'اختاري قطعة وحدة على الأقل.';
+
+  @override
+  String get liveScheduleInPast => 'اختاري وقت جاي، مو وقت مضى.';
+
+  @override
+  String get liveTitleLabel => 'عنوان البث';
+
+  @override
+  String get liveTitleHint => 'مثلاً: تشكيلة الشتاء الجديدة';
+
+  @override
+  String get liveWhenLabel => 'إمتى؟';
+
+  @override
+  String get liveWhenNow => 'هلّق';
+
+  @override
+  String get liveWhenLater => 'حددي موعد';
+
+  @override
+  String get liveDiscountLabel => 'خصم خاص بالبث';
+
+  @override
+  String get liveDiscountExplainer =>
+      'كود بيشتغل بس وأنتِ عالهوا، على قطع متجركِ، ومن حسابكِ.';
+
+  @override
+  String livePickedCount(int count, int max) {
+    return 'القطع المختارة: $count من $max';
+  }
+
+  @override
+  String get liveNoListings => 'ما عندكِ قطع فعّالة لتعرضيها.';
+
+  @override
+  String get liveCreateNow => 'جهّزي البث';
+
+  @override
+  String get liveCreateLater => 'حددي الموعد';
 }

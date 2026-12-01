@@ -18229,4 +18229,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completeTheLookTitle => 'Complete the look';
+
+  @override
+  String get liveTitle => 'Live shopping';
+
+  @override
+  String get liveLoadFailed => 'Couldn\'t load live streams. Try again.';
+
+  @override
+  String get liveEmptyTitle => 'Nothing live right now';
+
+  @override
+  String get liveEmptyMessage =>
+      'When a boutique goes live or schedules a stream, it shows up here.';
+
+  @override
+  String get liveNowSection => 'Live now';
+
+  @override
+  String get liveSoonSection => 'Coming up';
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String liveOfferBadge(int percent) {
+    return '$percent% off during the stream';
+  }
+
+  @override
+  String get liveReminded => 'Reminder set';
+
+  @override
+  String get liveRemindMe => 'Remind me';
+
+  @override
+  String get liveSignIn => 'Sign in first.';
+
+  @override
+  String get liveReminderOn => 'We\'ll notify you when it starts.';
+
+  @override
+  String get liveReminderOff => 'Reminder removed.';
+
+  @override
+  String get liveActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String get liveEndConfirmTitle => 'End the stream?';
+
+  @override
+  String get liveEndConfirmMessage =>
+      'Viewers will leave and the discount code stops immediately.';
+
+  @override
+  String get liveEnd => 'End stream';
+
+  @override
+  String get liveHideCommentTitle => 'Hide this comment?';
+
+  @override
+  String get liveHideComment => 'Hide';
+
+  @override
+  String get liveCommentTitle => 'Comment';
+
+  @override
+  String get liveCodeCopied => 'Code copied — use it at checkout.';
+
+  @override
+  String liveProductsTitle(int count) {
+    return 'Pieces ($count)';
+  }
+
+  @override
+  String liveCodeChip(int percent, String code) {
+    return '$percent% off · $code';
+  }
+
+  @override
+  String get liveEnded => 'The stream has ended. The pieces are still here.';
+
+  @override
+  String get liveVideoUnavailable =>
+      'Video isn\'t available right now, but you can shop the pieces and comment.';
+
+  @override
+  String get liveHostReady => 'Ready? Tap “Go live” to turn on the camera.';
+
+  @override
+  String get liveConnecting => 'Connecting you to the stream…';
+
+  @override
+  String liveStartsAt(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get liveStartsSoon => 'Starting soon';
+
+  @override
+  String liveAudience(int count) {
+    return '$count watching';
+  }
+
+  @override
+  String get liveSoldOut => 'Sold out';
+
+  @override
+  String get liveShopNow => 'View';
+
+  @override
+  String get liveRejoin => 'Rejoin stream';
+
+  @override
+  String get liveGoLive => 'Go live';
+
+  @override
+  String get liveMicOff => 'Mute microphone';
+
+  @override
+  String get liveMicOn => 'Unmute microphone';
+
+  @override
+  String get liveCameraOff => 'Turn camera off';
+
+  @override
+  String get liveCameraOn => 'Turn camera on';
+
+  @override
+  String get liveFlipCamera => 'Flip camera';
+
+  @override
+  String get liveCommentHint => 'Write a comment…';
+
+  @override
+  String get livePin => 'Pin piece';
+
+  @override
+  String get liveStudioTitle => 'Live streams';
+
+  @override
+  String get liveNew => 'New stream';
+
+  @override
+  String get liveStudioEmptyTitle => 'No streams yet';
+
+  @override
+  String get liveStudioEmptyMessage =>
+      'Show your pieces live, pin them one by one, and give viewers a code that only works while you\'re on air.';
+
+  @override
+  String get liveTitleTooShort =>
+      'Give the stream a title (at least 3 characters).';
+
+  @override
+  String get livePickProducts => 'Pick at least one piece.';
+
+  @override
+  String get liveScheduleInPast => 'Pick a time in the future.';
+
+  @override
+  String get liveTitleLabel => 'Stream title';
+
+  @override
+  String get liveTitleHint => 'e.g. The new winter collection';
+
+  @override
+  String get liveWhenLabel => 'When?';
+
+  @override
+  String get liveWhenNow => 'Now';
+
+  @override
+  String get liveWhenLater => 'Schedule';
+
+  @override
+  String get liveDiscountLabel => 'Live-only discount';
+
+  @override
+  String get liveDiscountExplainer =>
+      'A code that works only while you\'re on air, on your shop\'s pieces, funded by you.';
+
+  @override
+  String livePickedCount(int count, int max) {
+    return 'Pieces picked: $count of $max';
+  }
+
+  @override
+  String get liveNoListings => 'You have no active listings to show.';
+
+  @override
+  String get liveCreateNow => 'Set up the stream';
+
+  @override
+  String get liveCreateLater => 'Schedule it';
 }
