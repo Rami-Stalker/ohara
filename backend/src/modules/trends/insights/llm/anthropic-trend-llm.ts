@@ -1,3 +1,4 @@
+import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
 import {
   PhrasedInsight,
@@ -13,6 +14,8 @@ export interface AnthropicTrendConfig {
   maxOutputTokens: number;
   /** Findings per request. Batched so one run has one voice. */
   batchSize: number;
+  /** Test seam: replaces the HTTP transport the SDK uses. */
+  fetch?: typeof fetch;
 }
 
 /**
@@ -41,7 +44,19 @@ export interface AnthropicTrendConfig {
 export class AnthropicTrendLlm implements TrendLlm {
   private readonly logger = new Logger(AnthropicTrendLlm.name);
 
-  constructor(private readonly config: AnthropicTrendConfig) {}
+  private readonly client: Anthropic;
+
+  constructor(private readonly config: AnthropicTrendConfig) {
+    this.client = new Anthropic({
+      apiKey: config.apiKey || 'unset',
+      baseURL: config.baseUrl,
+      timeout: config.timeoutMs,
+      // One attempt inside one deadline: a retry would outlive the timeout
+      // the caller budgeted, and the templates are already computed.
+      maxRetries: 0,
+      ...(config.fetch ? { fetch: config.fetch } : {}),
+    });
+  }
 
   get name(): string {
     return this.config.model;
@@ -130,57 +145,47 @@ export class AnthropicTrendLlm implements TrendLlm {
   private async send(request: {
     system: string;
     maxTokens: number;
-    messages: Array<{ role: 'user'; content: string }>;
+    messages: Anthropic.MessageParam[];
   }): Promise<string | null> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
-
     try {
-      const response = await fetch(`${this.config.baseUrl}/v1/messages`, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': this.config.apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: this.config.model,
-          max_tokens: request.maxTokens,
-          // Low, not zero: these are short business sentences, and the job is
-          // clarity rather than variety.
-          temperature: 0.3,
-          system: request.system,
-          messages: request.messages,
-        }),
+      // No sampling parameters: current Claude models reject `temperature`,
+      // `top_p` and `top_k` with a 400. Tone ("short, clear business
+      // sentences") is set in the system prompt instead.
+      const response = await this.client.messages.create({
+        model: this.config.model,
+        max_tokens: request.maxTokens,
+        system: request.system,
+        messages: request.messages,
       });
 
-      if (!response.ok) {
-        this.logger.warn(
-          `Trend model returned ${response.status}; keeping the Arabic templates.`,
-        );
+      if (response.stop_reason === 'refusal') {
+        this.logger.warn('Trend model declined; keeping the Arabic templates.');
         return null;
       }
 
-      const body = (await response.json()) as {
-        content?: Array<{ type?: string; text?: string }>;
-      };
-      const text = (body.content ?? [])
-        .filter((block) => block.type === 'text' && typeof block.text === 'string')
-        .map((block) => block.text as string)
+      const text = response.content
+        .filter((block): block is Anthropic.TextBlock => block.type === 'text')
+        .map((block) => block.text)
         .join('\n')
         .trim();
       return text || null;
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
       this.logger.warn(
-        `Trend model unavailable (${reason}); keeping the Arabic templates.`,
+        `Trend model unavailable (${describeError(error)}); keeping the Arabic templates.`,
       );
       return null;
-    } finally {
-      clearTimeout(timer);
     }
   }
+}
+
+/** One log-friendly line per SDK failure class; the caller's fallback is the same for all. */
+function describeError(error: unknown): string {
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return 'timeout';
+  if (error instanceof Anthropic.APIConnectionError) return `connection: ${error.message}`;
+  if (error instanceof Anthropic.APIError) {
+    return `${error.status ?? 'error'} ${error.type ?? ''}: ${error.message}`.trim();
+  }
+  return error instanceof Error ? error.message : String(error);
 }
 
 /**
@@ -328,6 +333,7 @@ const SYSTEM_PROMPT = [
   '- audience = SELLER: خاطبي البائعة مباشرةً بضمير المخاطبة، بنبرة عملية مشجّعة.',
   '- audience = ADMIN: اكتبي بنبرة تقرير سوق محايد، بلا مخاطبة.',
   '- العنوان أقل من ٨٠ حرفًا، والنص أقل من ٣٠٠ حرف.',
+  '- اختاري أوضح صياغة وأبسطها، وحافظي على أسلوب واحد متّسق بين الملاحظات؛ الوضوح أهم من التنويع.',
   '- "reference" هي صياغة النظام؛ حسّني أسلوبها ولا تغيّري معناها ولا أرقامها.',
   '- أعيدي مصفوفة JSON فقط، بلا شرح ولا أسوار برمجية.',
 ].join('\n');
