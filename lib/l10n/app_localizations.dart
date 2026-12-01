@@ -30834,6 +30834,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the team price'**
   String get teamTermsNeedPrice;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & answers'**
+  String get qaTitle;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & answers ({count})'**
+  String qaTitleCount(int count);
+
+  /// Empty
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet — be the first to ask.'**
+  String get qaEmpty;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this piece'**
+  String get qaAsk;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Is the fabric see-through? Does it run true to size?'**
+  String get qaAskHint;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Question sent — we\'ll tell you when it\'s answered'**
+  String get qaAsked;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'All questions ({count})'**
+  String qaSeeAll(int count);
+
+  /// Question line
+  ///
+  /// In en, this message translates to:
+  /// **'Q: {text}'**
+  String qaQuestion(String text);
+
+  /// Answer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get qaBySeller;
+
+  /// Answer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Bought it'**
+  String get qaByBuyer;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful ({count})'**
+  String qaHelpful(int count);
+
+  /// Question state
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting an answer'**
+  String get qaNoAnswerYet;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get qaAnswer;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Answer from your experience with the piece'**
+  String get qaAnswerHint;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was added — thank you!'**
+  String get qaAnswered;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to take part'**
+  String get qaSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get qaFailed;
+
+  /// Hint
+  ///
+  /// In en, this message translates to:
+  /// **'No numbers or links — buying inside Ohara protects you.'**
+  String get qaNoContacts;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get qaSend;
 }
 
 class _AppLocalizationsDelegate

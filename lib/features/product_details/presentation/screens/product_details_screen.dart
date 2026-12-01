@@ -21,6 +21,7 @@ import 'package:ohara/features/product_details/presentation/widgets/product_revi
 import 'package:ohara/features/product_details/presentation/widgets/product_seller_card.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_size_guide.dart';
 import 'package:ohara/features/product_details/presentation/widgets/related_products_rail.dart';
+import 'package:ohara/features/product_questions/presentation/product_questions_section.dart';
 import 'package:ohara/features/product_social/presentation/product_gestures.dart';
 import 'package:ohara/features/product_social/presentation/widgets/product_social_bar.dart';
 import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
@@ -150,6 +151,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     PriceHistoryCard(productId: product.id),
                     // «اشتري مع صديقاتك» — hides itself without a team price.
                     TeamBuyCard(productId: product.id),
+                    // «أسئلة وأجوبة» — answered by the boutique or a buyer.
+                    ProductQuestionsSection(productId: product.id),
                     if (product.hasMultipleOffers) ...[
                       DsGaps.section,
                       ProductOfferPicker(

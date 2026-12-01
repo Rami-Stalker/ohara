@@ -28,6 +28,8 @@ import 'package:ohara/features/product_details/presentation/widgets/product_deta
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_price_block.dart';
+import 'package:ohara/features/product_questions/data/product_questions_remote_datasource.dart';
+import 'package:ohara/features/product_questions/presentation/product_questions_providers.dart';
 import 'package:ohara/features/team_buys/data/team_buys_remote_datasource.dart';
 import 'package:ohara/features/team_buys/presentation/team_buys_providers.dart';
 import 'package:ohara/l10n/app_localizations.dart' as gen;
@@ -91,6 +93,9 @@ class _PreviewState extends State<_Preview> {
     // who qualifies would be answered.
     return ProviderScope(
       overrides: [
+        productQuestionsProvider.overrideWith(
+          (ref, key) async => const QuestionsPage(),
+        ),
         productTeamsProvider.overrideWith(
           (ref, id) async => const ProductTeams(),
         ),

@@ -239,6 +239,24 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Product Q&A «أسئلة وأجوبة»
+
+Public questions on a product. Anyone signed in may ask (10 a day). Only a
+boutique that lists the piece (`seller`) or a woman who received it
+(`buyer`) may answer, and the badge says which; the boutique's answer is
+shown first, then the most helpful. Phone numbers, messenger handles and
+links are refused (`CONTACT_DETAILS_NOT_ALLOWED`). Listing boutiques are
+told of a new question; the asker is told of each answer.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/questions` | Public. `page`, `limit` ≤ 30. `{ total, can_answer, questions[] }` |
+| POST | `/products/:id/questions` | `{ text }` 5–300 characters |
+| POST | `/questions/:id/answers` | `{ text }` 2–600 characters; `NOT_ALLOWED_TO_ANSWER` |
+| POST | `/answers/:id/helpful` | Toggles «مفيد»; not on her own answer |
+| DELETE | `/questions/:id` | Withdraw her own question |
+| DELETE | `/admin/questions/:id`, `/admin/answers/:id` | Moderators: hide |
+
 ## Team prices «اشتري مع صديقاتك»
 
 A boutique sets a team price and size (2–5, at least 5% off) on an offer. A

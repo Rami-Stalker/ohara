@@ -18361,4 +18361,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teamTermsNeedPrice => 'اكتبي سعر الفريق';
+
+  @override
+  String get qaTitle => 'أسئلة وأجوبة';
+
+  @override
+  String qaTitleCount(int count) {
+    return 'أسئلة وأجوبة ($count)';
+  }
+
+  @override
+  String get qaEmpty => 'ما في أسئلة لهلّق — كوني أول وحدة بتسأل.';
+
+  @override
+  String get qaAsk => 'اسألي عن القطعة';
+
+  @override
+  String get qaAskHint => 'مثلاً: هل القماش شفاف؟ هل المقاس مضبوط؟';
+
+  @override
+  String get qaAsked => 'وصل سؤالكِ — رح نخبركِ لما ينجاوب';
+
+  @override
+  String qaSeeAll(int count) {
+    return 'كل الأسئلة ($count)';
+  }
+
+  @override
+  String qaQuestion(String text) {
+    return 'س: $text';
+  }
+
+  @override
+  String get qaBySeller => 'البائعة';
+
+  @override
+  String get qaByBuyer => 'اشترتها';
+
+  @override
+  String qaHelpful(int count) {
+    return 'مفيد ($count)';
+  }
+
+  @override
+  String get qaNoAnswerYet => 'بانتظار جواب';
+
+  @override
+  String get qaAnswer => 'جاوبي';
+
+  @override
+  String get qaAnswerHint => 'جاوبي من تجربتكِ مع القطعة';
+
+  @override
+  String get qaAnswered => 'انضاف جوابكِ، شكراً!';
+
+  @override
+  String get qaSignIn => 'سجّلي الدخول لتشاركي بالأسئلة';
+
+  @override
+  String get qaFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String get qaNoContacts => 'بلا أرقام أو روابط — البيع داخل أوهارا بيحميكِ.';
+
+  @override
+  String get qaSend => 'إرسال';
 }

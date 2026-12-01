@@ -79,6 +79,7 @@ import { CloseFriendsModule } from './modules/close-friends/close-friends.module
 import { PriceWatchModule } from './modules/price-watch/price-watch.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { TeamBuysModule } from './modules/team-buys/team-buys.module';
+import { ProductQuestionsModule } from './modules/product-questions/product-questions.module';
 import { SellerCommerceModule } from './modules/seller-commerce/seller-commerce.module';
 import { ExperienceModule } from './modules/experience/experience.module';
 import { HealthModule } from './modules/health/health.module';
@@ -189,6 +190,7 @@ import { AppVersionGuard } from './common/versioning/app-version';
     PriceWatchModule,
     SavedSearchesModule,
     TeamBuysModule,
+    ProductQuestionsModule,
     SellerCommerceModule,
     ExperienceModule,
     HealthModule,

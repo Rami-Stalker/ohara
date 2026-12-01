@@ -18147,4 +18147,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamTermsNeedPrice => 'Enter the team price';
+
+  @override
+  String get qaTitle => 'Questions & answers';
+
+  @override
+  String qaTitleCount(int count) {
+    return 'Questions & answers ($count)';
+  }
+
+  @override
+  String get qaEmpty => 'No questions yet — be the first to ask.';
+
+  @override
+  String get qaAsk => 'Ask about this piece';
+
+  @override
+  String get qaAskHint =>
+      'E.g. Is the fabric see-through? Does it run true to size?';
+
+  @override
+  String get qaAsked => 'Question sent — we\'ll tell you when it\'s answered';
+
+  @override
+  String qaSeeAll(int count) {
+    return 'All questions ($count)';
+  }
+
+  @override
+  String qaQuestion(String text) {
+    return 'Q: $text';
+  }
+
+  @override
+  String get qaBySeller => 'Seller';
+
+  @override
+  String get qaByBuyer => 'Bought it';
+
+  @override
+  String qaHelpful(int count) {
+    return 'Helpful ($count)';
+  }
+
+  @override
+  String get qaNoAnswerYet => 'Awaiting an answer';
+
+  @override
+  String get qaAnswer => 'Answer';
+
+  @override
+  String get qaAnswerHint => 'Answer from your experience with the piece';
+
+  @override
+  String get qaAnswered => 'Your answer was added — thank you!';
+
+  @override
+  String get qaSignIn => 'Sign in to take part';
+
+  @override
+  String get qaFailed => 'That didn\'t work — try again';
+
+  @override
+  String get qaNoContacts =>
+      'No numbers or links — buying inside Ohara protects you.';
+
+  @override
+  String get qaSend => 'Send';
 }

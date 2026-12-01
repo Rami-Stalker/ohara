@@ -1141,6 +1141,9 @@ model User {
   savedSearches             SavedSearch[]
   teamBuysLed               TeamBuy[]                        @relation("TeamBuyLeader")
   teamBuySeats              TeamBuyMember[]
+  productQuestions          ProductQuestion[]
+  productAnswers            ProductAnswer[]
+  productAnswerHelpful      ProductAnswerHelpful[]
   cartItems                 CartItem[]
   searchHistory             SearchHistory[]
   favorites                 Favorite[]
@@ -2646,6 +2649,7 @@ model Product {
   @@map("products")
   priceDaily              ProductPriceDaily[]
   priceAlerts             PriceAlert[]
+  questions               ProductQuestion[]
 }
 
 model ProductMedia {
@@ -11915,4 +11919,64 @@ model TeamBuyMember {
   @@unique([teamId, userId])
   @@index([userId, usedAt])
   @@map("team_buy_members")
+}
+
+// ══════════════════════════ «أسئلة وأجوبة» — product Q&A ═════════════════════
+//
+// Public questions on a product, answered only by a boutique that lists it or
+// a woman who received it. Hidden rather than deleted, so moderation leaves a
+// record.
+
+enum ProductAnswerAuthor {
+  SELLER
+  BUYER
+}
+
+model ProductQuestion {
+  id           String    @id @default(uuid()) @db.Uuid
+  productId    String    @map("product_id") @db.Uuid
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId       String    @map("user_id") @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text         String
+  answersCount Int       @default(0) @map("answers_count")
+  hiddenAt     DateTime? @map("hidden_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  answers ProductAnswer[]
+
+  @@index([productId, hiddenAt, answersCount, createdAt])
+  @@index([userId, createdAt])
+  @@map("product_questions")
+}
+
+model ProductAnswer {
+  id           String              @id @default(uuid()) @db.Uuid
+  questionId   String              @map("question_id") @db.Uuid
+  question     ProductQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId       String              @map("user_id") @db.Uuid
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text         String
+  authorKind   ProductAnswerAuthor @map("author_kind")
+  helpfulCount Int                 @default(0) @map("helpful_count")
+  hiddenAt     DateTime?           @map("hidden_at")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  helpful ProductAnswerHelpful[]
+
+  @@index([questionId, hiddenAt])
+  @@map("product_answers")
+}
+
+model ProductAnswerHelpful {
+  answerId  String        @map("answer_id") @db.Uuid
+  answer    ProductAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  userId    String        @map("user_id") @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@id([answerId, userId])
+  @@map("product_answer_helpful")
 }
