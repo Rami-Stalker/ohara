@@ -17738,7 +17738,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wrongAppStaffBody =>
-      'حسابك ليس حساب إدارة. سجّلي الخروج، واستخدمي تطبيق أوهارا للتسوّق والبيع.';
+      'حسابكِ ليس حساب إدارة. سجّلي الخروج، وافتحي تطبيق أوهارا للتسوّق والبيع.';
 
   @override
   String get wrongAppStoreTitle => 'حساب الإدارة له تطبيق خاص';
