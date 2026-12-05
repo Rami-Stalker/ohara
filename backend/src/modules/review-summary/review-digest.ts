@@ -181,6 +181,6 @@ export function acceptPhrasing(text: string, d: ReviewDigest): boolean {
     ].map(String),
   );
   const folded = value.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
-  const numbers = folded.match(/\d+(?:[.,]\d+)?/g) ?? [];
+  const numbers: string[] = folded.match(/\d+(?:[.,]\d+)?/g) ?? [];
   return numbers.every((n) => allowed.has(n.replace(',', '.')));
 }
