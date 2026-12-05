@@ -242,8 +242,34 @@ class _SignInCodeScreenState extends ConsumerState<SignInCodeScreen> {
             },
           ).toString(),
         );
+      case OtpLoginTotpRequired(:final ticket):
+        unawaited(_askAuthenticator(ticket));
       case null:
         _showError();
+    }
+  }
+
+  /// A staff account's second step. Asked again after a wrong code, until it
+  /// is right or she closes the sheet; the ticket lasts five minutes.
+  Future<void> _askAuthenticator(String ticket) async {
+    while (mounted) {
+      final controller = TextEditingController();
+      final code = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => _AuthenticatorSheet(controller: controller),
+      );
+      controller.dispose();
+      if (code == null || code.isEmpty || !mounted) return;
+      final result = await ref
+          .read(authNotifierProvider.notifier)
+          .verifyTotpLogin(ticket: ticket, code: code);
+      if (!mounted) return;
+      if (result is OtpLoginAuthenticated) {
+        context.go(_postAuthPath);
+        return;
+      }
+      _showError();
     }
   }
 
@@ -635,6 +661,76 @@ class _MatchCodeCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The authenticator code, asked after the phone code on a staff account.
+class _AuthenticatorSheet extends StatelessWidget {
+  const _AuthenticatorSheet({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.dsColors;
+    void submit() => Navigator.pop(context, controller.text.trim());
+    return Padding(
+      padding: EdgeInsets.only(
+        left: DsSpacing.xl,
+        right: DsSpacing.xl,
+        top: DsSpacing.xl,
+        bottom: MediaQuery.of(context).viewInsets.bottom + DsSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: DsSizes.avatarLg,
+              height: DsSizes.avatarLg,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: context.primaryGradient,
+                boxShadow: context.primaryGlow,
+              ),
+              child: Icon(
+                Icons.verified_user_rounded,
+                color: colors.onPrimary,
+                size: DsSizes.iconMd,
+              ),
+            ),
+          ),
+          DsGaps.vMd,
+          Text(
+            l10n.totpTitle,
+            textAlign: TextAlign.center,
+            style: context.dsText.screenTitle.bold,
+          ),
+          DsGaps.vXxs,
+          Text(
+            l10n.totpSignInHint,
+            textAlign: TextAlign.center,
+            style: context.dsText.cardSubtitle,
+          ),
+          DsGaps.vLg,
+          DsInputField(
+            controller: controller,
+            label: l10n.totpCodeLabel,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            autofillHints: const [AutofillHints.oneTimeCode],
+            prefixIcon: Icon(Icons.pin_rounded, color: colors.primary),
+            onSubmitted: (_) => submit(),
+          ),
+          DsGaps.vLg,
+          PrimaryButton(label: l10n.totpConfirm, onPressed: submit),
+        ],
       ),
     );
   }

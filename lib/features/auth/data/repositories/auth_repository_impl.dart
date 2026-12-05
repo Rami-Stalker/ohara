@@ -101,6 +101,26 @@ class AuthRepositoryImpl with RepositoryHandler implements AuthRepository {
   });
 
   @override
+  Future<Result<OtpLoginResult>> completeTotpLogin({
+    required String ticket,
+    required String code,
+  }) => guard(() async {
+    await _ensureConnected();
+    final response = await remote.completeTotpLogin(
+      ticket: ticket,
+      code: code,
+      platform: defaultTargetPlatform.name,
+    );
+    final tokens = response.tokens;
+    if (tokens != null) {
+      await _persistTokens(tokens);
+      await local.clearGuestSession();
+      await local.saveGuestMode(false);
+    }
+    return response.result;
+  });
+
+  @override
   Future<Result<OtpLoginResult>> completeReverseOtpLogin({
     required String phone,
   }) => guard(() async {

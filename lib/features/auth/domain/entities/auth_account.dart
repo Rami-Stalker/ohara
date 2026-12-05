@@ -4,12 +4,15 @@ enum OtpPurpose {
   phoneVerification,
   passwordReset,
   deviceVerification,
+
   /// The main door. A code on her SIM is the credential Ohara signs in with;
   /// a password, if she has one, only shortens this on a device we know.
   login,
+
   /// The challenge on the number she is *leaving*, which is the half a SIM
   /// swapper cannot answer.
   phoneChange,
+
   /// Reaching a woman who has lost the SIM, on whatever number she has now.
   accountRecovery,
 }
@@ -111,6 +114,17 @@ class OtpLoginAuthenticated extends OtpLoginResult {
 
   /// Whether she has opted into a password. Drives the security-centre copy.
   final bool passwordEnabled;
+}
+
+/// A staff account: the phone code was right, and the authenticator app's code
+/// is still needed. Nothing is signed in until it is given with this ticket.
+class OtpLoginTotpRequired extends OtpLoginResult {
+  const OtpLoginTotpRequired({required this.ticket, required this.expiresIn});
+
+  final String ticket;
+
+  /// Seconds.
+  final int expiresIn;
 }
 
 /// The number is free. She carries this ticket to the signup form, which is

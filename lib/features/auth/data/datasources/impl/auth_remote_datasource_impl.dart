@@ -91,6 +91,19 @@ final class AuthRemoteDataSourceImpl extends BaseRemoteDataSource
   }
 
   @override
+  Future<OtpLoginResponse> completeTotpLogin({
+    required String ticket,
+    required String code,
+    String? platform,
+  }) async {
+    final json = await postJson(
+      ApiEndpoints.authLoginTotp,
+      body: {'totp_ticket': ticket, 'code': code, 'platform': ?platform},
+    );
+    return OtpLoginResponse.fromJson(json);
+  }
+
+  @override
   Future<OtpLoginResponse> completeReverseOtpLogin({
     required String phone,
     String? clientNonce,

@@ -238,8 +238,38 @@ class AuthNotifier extends StateNotifier<AuthState> {
               user: user,
               isGuest: false,
             );
-          case OtpLoginRegistrationRequired():
+          case OtpLoginRegistrationRequired() || OtpLoginTotpRequired():
             state = state.copyWith(isLoading: false);
+        }
+        return data;
+      }(),
+      Error(:final failure) => () {
+        state = state.copyWith(isLoading: false, error: failure.message);
+        return null;
+      }(),
+    };
+  }
+
+  /// A staff sign-in's last step: the authenticator app's code.
+  Future<OtpLoginResult?> verifyTotpLogin({
+    required String ticket,
+    required String code,
+  }) async {
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearSuccess: true,
+    );
+    final result = await _repository.completeTotpLogin(
+      ticket: ticket,
+      code: code,
+    );
+    return switch (result) {
+      Success(:final data) => () {
+        if (data case OtpLoginAuthenticated(:final user)) {
+          state = state.copyWith(isLoading: false, user: user, isGuest: false);
+        } else {
+          state = state.copyWith(isLoading: false);
         }
         return data;
       }(),
@@ -270,7 +300,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
               user: user,
               isGuest: false,
             );
-          case OtpLoginRegistrationRequired():
+          case OtpLoginRegistrationRequired() || OtpLoginTotpRequired():
             state = state.copyWith(isLoading: false);
         }
         return data;

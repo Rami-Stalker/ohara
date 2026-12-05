@@ -19,6 +19,7 @@ import { AuditService } from './audit.service';
 import { GuestService } from './guest.service';
 import { OtpDeliveryModule } from './otp/otp-delivery.module';
 import { RegistrationTicketService } from './login/registration-ticket.service';
+import { LoginTotpTicketService } from './login/login-totp-ticket.service';
 import { PhoneChangeService } from './phone-change/phone-change.service';
 import { AccountRecoveryService } from './recovery/account-recovery.service';
 import { AccountDeletionService } from './deletion/account-deletion.service';
@@ -56,6 +57,7 @@ import { PoliciesModule } from '../policies/policies.module';
     AuditService,
     GuestService,
     RegistrationTicketService,
+    LoginTotpTicketService,
     PhoneChangeService,
     AccountRecoveryService,
     SecurityForensicsService,

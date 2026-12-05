@@ -54,6 +54,7 @@ import {
 } from './dto/account.dto';
 import {
   CompleteOtpLoginDto,
+  CompleteTotpLoginDto,
   CompleteReverseOtpLoginDto,
   ReverseOtpStatusDto,
   StartOtpLoginDto,
@@ -237,6 +238,25 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   completeOtpLogin(@Body() dto: CompleteOtpLoginDto, @Req() req: Request) {
     return this.auth.completeOtpLogin(
+      dto,
+      requestContextFrom(req),
+      (req as Request & { provenDevice?: { deviceKeyId: string } }).provenDevice
+        ?.deviceKeyId,
+    );
+  }
+
+  /**
+   * A staff account's last step: the code from her authenticator app, with the
+   * ticket the phone-code step returned. Throttled like the code route; wrong
+   * codes also count toward the account lock.
+   */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @DeviceProof()
+  @Post('login/totp')
+  @HttpCode(HttpStatus.OK)
+  completeTotpLogin(@Body() dto: CompleteTotpLoginDto, @Req() req: Request) {
+    return this.auth.completeTotpLogin(
       dto,
       requestContextFrom(req),
       (req as Request & { provenDevice?: { deviceKeyId: string } }).provenDevice

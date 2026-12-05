@@ -17863,4 +17863,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get wrongAppStoreBody =>
       'افتحي تطبيق «إدارة أوهارا» بهذا الحساب، أو سجّلي الخروج للدخول بحساب آخر.';
+
+  @override
+  String get totpSignInHint =>
+      'افتحي تطبيق المصادقة واكتبي الرمز اللي فيه، 6 أرقام.';
 }

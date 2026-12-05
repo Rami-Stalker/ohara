@@ -18,6 +18,12 @@ abstract interface class AuthRepository {
 
   /// Step two on the reverse rail, where she sent the code rather than typing
   /// it. Same two outcomes as `completeOtpLogin`.
+  /// Finishes a staff sign-in with the authenticator app's code.
+  Future<Result<OtpLoginResult>> completeTotpLogin({
+    required String ticket,
+    required String code,
+  });
+
   Future<Result<OtpLoginResult>> completeReverseOtpLogin({
     required String phone,
   });

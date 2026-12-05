@@ -30084,6 +30084,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Ohara Admin with this account, or sign out to use another one.'**
   String get wrongAppStoreBody;
+
+  /// No description provided for @totpSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your authenticator app and enter the 6-digit code.'**
+  String get totpSignInHint;
 }
 
 class _AppLocalizationsDelegate

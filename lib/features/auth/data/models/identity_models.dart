@@ -3,7 +3,7 @@ import 'package:ohara/features/auth/data/models/account_models.dart';
 import 'package:ohara/features/auth/data/models/token_model.dart';
 import 'package:ohara/features/auth/domain/entities/auth_account.dart';
 
-/// The two shapes `POST /auth/otp/login/verify` can return.
+/// The shapes `POST /auth/otp/login/verify` (and `/auth/login/totp`) return.
 ///
 /// Parsed off the `status` discriminator rather than by sniffing which keys are
 /// present: guessing from key presence is how a partially-parsed error body
@@ -27,6 +27,15 @@ class OtpLoginResponse {
         result: OtpLoginRegistrationRequired(
           phone: json['phone'] as String? ?? '',
           registrationTicket: json['registration_ticket'] as String? ?? '',
+          expiresIn: json['expires_in'] as int? ?? 0,
+        ),
+      );
+    }
+
+    if (status == 'totp_required') {
+      return OtpLoginResponse(
+        result: OtpLoginTotpRequired(
+          ticket: json['totp_ticket'] as String? ?? '',
           expiresIn: json['expires_in'] as int? ?? 0,
         ),
       );
