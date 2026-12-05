@@ -141,4 +141,24 @@ void main() {
     expect(lock.state.locked, isFalse);
     expect(lock.state.enabled, isFalse);
   });
+
+  test('the staff app is always locked and cannot be switched off', () async {
+    final storage = _FakeStorage();
+    final auth = _FakeAuth();
+    final lock = AppLockController(
+      storage: storage,
+      authenticator: auth,
+      alwaysOn: true,
+    );
+    await lock.load();
+    expect(lock.state.enabled, isTrue);
+    expect(lock.state.locked, isTrue);
+
+    expect(await lock.setEnabled(false, 'off'), isFalse);
+    expect(lock.state.enabled, isTrue);
+    expect(auth.asked, 0);
+
+    await lock.clear();
+    expect(lock.state.enabled, isTrue);
+  });
 }

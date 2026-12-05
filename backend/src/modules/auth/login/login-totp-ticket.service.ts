@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 
 /** Five minutes: time to open the authenticator, not time to leave it lying about. */
 const TICKET_TTL_SECONDS = 5 * 60;
 
-const AUDIENCE = "reem:login-totp";
+const AUDIENCE = 'reem:login-totp';
 
 /**
  * The bridge between "the phone code was right" and "the authenticator code
@@ -27,8 +27,8 @@ export class LoginTotpTicketService {
     private readonly jwt: JwtService,
     config: ConfigService,
   ) {
-    this.secret = config.get<string>("jwt.accessSecret") as string;
-    this.production = config.get<string>("nodeEnv") === "production";
+    this.secret = config.get<string>('jwt.accessSecret') as string;
+    this.production = config.get<string>('nodeEnv') === 'production';
   }
 
   /**
@@ -64,7 +64,7 @@ export class LoginTotpTicketService {
         secret: this.secret,
         audience: AUDIENCE,
       });
-      return typeof payload.sub === "string" && payload.sub.length > 0
+      return typeof payload.sub === 'string' && payload.sub.length > 0
         ? payload.sub
         : null;
     } catch {

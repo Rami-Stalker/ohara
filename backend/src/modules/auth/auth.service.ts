@@ -503,8 +503,10 @@ export class AuthService {
       );
     }
 
-    // Staff: the phone code was right, and is spent. The authenticator is next.
+    // Staff: the phone code was right, and is spent. The authenticator is next,
+    // and only on the phone this account is bound to.
     if (await this.needsLoginTotp(user)) {
+      await this.assertStaffDevice(user, provenDeviceKeyId, context);
       await this.recordLoginAttempt(
         user.id,
         dto.phone,
@@ -541,7 +543,7 @@ export class AuthService {
       throw this.authException(
         HttpStatus.UNAUTHORIZED,
         'TOTP_TICKET_INVALID',
-        'Sign-in expired. Start again.',
+        'انتهت مهلة تسجيل الدخول. ابدئي من جديد.',
       );
     }
     const identifier = user.phone ?? '';
@@ -574,13 +576,17 @@ export class AuthService {
         'Too many attempts',
       );
     }
+    await this.assertStaffDevice(user, provenDeviceKeyId, context);
     if (!(await this.totp.verify(user.id, dto.code))) {
       await this.handleFailedLogin(user, identifier, context);
       throw this.authException(
         HttpStatus.UNAUTHORIZED,
         'INVALID_TOTP',
-        'Invalid authenticator code',
+        'رمز تطبيق المصادقة غير صحيح.',
       );
+    }
+    if (!user.staffDeviceKeyId) {
+      await this.bindStaffDevice(user, provenDeviceKeyId as string, context);
     }
 
     return this.openCodeSession(
@@ -589,6 +595,87 @@ export class AuthService {
       context,
       provenDeviceKeyId,
     );
+  }
+
+  /**
+   * A staff account signs in from one phone only.
+   *
+   * The phone is its device key: an Ed25519 key made on the handset, which
+   * signs every sign-in request and never leaves it. Until the account is bound
+   * any proven key may continue (the first full sign-in binds it); after that
+   * only the bound one. Moving to a new phone, or reinstalling the app, needs
+   * `scripts/staff-access.mjs unbind` on the server.
+   */
+  private async assertStaffDevice(
+    user: User,
+    provenDeviceKeyId: string | undefined,
+    context: RequestContext,
+  ): Promise<void> {
+    if (!provenDeviceKeyId) {
+      await this.recordLoginAttempt(
+        user.id,
+        user.phone ?? '',
+        false,
+        'staff_device_proof_missing',
+        context,
+        AuditSeverity.WARNING,
+      );
+      throw this.authException(
+        HttpStatus.FORBIDDEN,
+        'STAFF_DEVICE_REQUIRED',
+        'حدّثي تطبيق الإدارة لتقدري تسجّلي الدخول.',
+      );
+    }
+    if (user.staffDeviceKeyId && user.staffDeviceKeyId !== provenDeviceKeyId) {
+      await this.recordLoginAttempt(
+        user.id,
+        user.phone ?? '',
+        false,
+        'staff_device_mismatch',
+        context,
+        AuditSeverity.CRITICAL,
+      );
+      await this.prisma.securityEvent.create({
+        data: {
+          actorId: user.id,
+          type: SecurityEventType.SUSPICIOUS_LOGIN,
+          riskLevel: RiskLevel.HIGH,
+          resource: 'staff_device',
+          ipAddress: context.ipAddress,
+          userAgent: context.userAgent,
+        },
+      });
+      throw this.authException(
+        HttpStatus.FORBIDDEN,
+        'STAFF_DEVICE_MISMATCH',
+        'حساب الإدارة هذا مربوط بجوال تاني.',
+      );
+    }
+  }
+
+  /**
+   * Binds the account to this phone, and signs every other session out: from
+   * here on, nothing but this handset holds a staff session.
+   */
+  private async bindStaffDevice(
+    user: User,
+    deviceKeyId: string,
+    context: RequestContext,
+  ): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { staffDeviceKeyId: deviceKeyId },
+    });
+    user.staffDeviceKeyId = deviceKeyId;
+    await this.tokens.revokeAll(user.id);
+    await this.audit.record({
+      actorId: user.id,
+      action: 'staff_device_bound',
+      category: 'auth',
+      outcome: 'success',
+      context,
+      metadata: { device_key_id: deviceKeyId },
+    });
   }
 
   /**
@@ -604,7 +691,7 @@ export class AuthService {
     throw this.authException(
       HttpStatus.FORBIDDEN,
       'TOTP_NOT_ENROLLED',
-      'This staff account has no authenticator. Contact an administrator.',
+      'حساب الإدارة هذا ما عليه تطبيق مصادقة. تواصلي مع المسؤول.',
     );
   }
 

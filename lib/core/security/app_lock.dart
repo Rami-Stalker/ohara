@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:local_auth/local_auth.dart';
 
+import 'package:ohara/core/config/app_edition.dart';
 import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/core/storage/secure_storage_service.dart';
 
@@ -92,10 +93,16 @@ class AppLockController extends StateNotifier<AppLockState> {
     required SecureStorageService storage,
     required DeviceAuthenticator authenticator,
     DateTime Function()? clock,
+    this.alwaysOn = false,
   }) : _storage = storage,
        _auth = authenticator,
        _now = clock ?? DateTime.now,
        super(const AppLockState());
+
+  /// The staff app: the lock is on whenever the phone can lock at all, and
+  /// cannot be switched off. A staff session reaches every woman's orders and
+  /// messages, so a phone picked up unlocked must not be enough to open it.
+  final bool alwaysOn;
 
   /// Long enough to answer a message in another app and come back without
   /// being asked again; short enough that a phone left on a table is locked.
@@ -118,8 +125,10 @@ class AppLockController extends StateNotifier<AppLockState> {
     final supported = await _auth.isSupported();
     var enabled = false;
     try {
-      enabled = await _storage.read(_key) == 'true';
-    } catch (_) {}
+      enabled = alwaysOn || await _storage.read(_key) == 'true';
+    } catch (_) {
+      enabled = alwaysOn;
+    }
     if (!mounted) return;
     state = AppLockState(
       ready: true,
@@ -158,6 +167,7 @@ class AppLockController extends StateNotifier<AppLockState> {
   /// switch it off, and she cannot switch on a lock she cannot open.
   Future<bool> setEnabled(bool enabled, String reason) async {
     if (enabled && !state.supported) return false;
+    if (!enabled && alwaysOn) return false;
     if (!await _confirm(reason)) return false;
     try {
       if (enabled) {
@@ -179,7 +189,9 @@ class AppLockController extends StateNotifier<AppLockState> {
       await _storage.delete(_key);
     } catch (_) {}
     _leftAt = null;
-    if (mounted) state = state.copyWith(enabled: false, locked: false);
+    if (mounted) {
+      state = state.copyWith(enabled: alwaysOn && state.supported, locked: false);
+    }
   }
 
   Future<bool> _confirm(String reason) async {
@@ -202,5 +214,6 @@ final appLockProvider = StateNotifierProvider<AppLockController, AppLockState>(
   (ref) => AppLockController(
     storage: ref.watch(secureStorageProvider),
     authenticator: ref.watch(deviceAuthenticatorProvider),
+    alwaysOn: AppEdition.current == AppEdition.admin,
   )..load(),
 );

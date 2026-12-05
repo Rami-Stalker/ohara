@@ -31,6 +31,8 @@ class DeviceProofInterceptor extends Interceptor {
     ApiEndpoints.authRefresh,
     ApiEndpoints.authOtpVerify,
     ApiEndpoints.authOtpLoginVerify,
+    // A staff sign-in's last step: the session it opens is bound to the phone.
+    ApiEndpoints.authLoginTotp,
 
     // Everything the server guards with step-up.
     ApiEndpoints.authLogoutAll,

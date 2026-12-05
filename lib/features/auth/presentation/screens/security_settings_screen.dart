@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ohara/core/config/app_edition.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/errors/failure_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
@@ -887,7 +888,9 @@ class _AppLockTray extends ConsumerWidget {
           trailing: PearlSwitch(
             value: lock.enabled,
             semanticLabel: l10n.appLockTitle,
-            onChanged: !lock.supported
+            // Always on in the staff app; see `AppLockController.alwaysOn`.
+            onChanged:
+                !lock.supported || AppEdition.current == AppEdition.admin
                 ? null
                 : (value) async {
                     final ok = await ref
