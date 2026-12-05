@@ -10,6 +10,7 @@ import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/salons/domain/entities/appointment.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/appointment_card.dart';
+import 'package:ohara/features/salons/presentation/widgets/paged_list_view.dart';
 
 /// «المواعيد» — the salon's own queue.
 ///
@@ -89,68 +90,47 @@ class _Queue extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (salonId: salonId, filter: filter);
-    final async = ref.watch(salonQueueProvider(key));
+    final state = ref.watch(salonQueueProvider(key));
+    final notifier = ref.read(salonQueueProvider(key).notifier);
 
-    return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(salonQueueProvider(key)),
-      child: async.when(
-        loading: () => const Center(child: DsLoadingIndicator()),
-        error: (_, _) => DsErrorState(
-          message: context.l10n.salonQueueLoadError,
-          onRetry: () => ref.invalidate(salonQueueProvider(key)),
-        ),
-        data: (page) => page.items.isEmpty
-            ? ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  const SizedBox(height: DsSpacing.xxxl),
-                  DsEmptyState(
-                    icon: switch (filter) {
-                      'pending' => Icons.done_all_rounded,
-                      'upcoming' => Icons.event_available_outlined,
-                      _ => Icons.history_rounded,
-                    },
-                    title: switch (filter) {
-                      'pending' => context.l10n.salonNothingPending,
-                      'upcoming' => context.l10n.salonNoUpcoming,
-                      _ => context.l10n.salonNoPastAppointments,
-                    },
-                    message: switch (filter) {
-                      'pending' => context.l10n.salonAllConfirmed,
-                      'upcoming' => context.l10n.salonFirstBookingHere,
-                      _ => context.l10n.salonPastHere,
-                    },
-                  ),
-                ],
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(DsSpacing.lg),
-                itemCount: page.items.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: DsSpacing.md),
-                itemBuilder: (context, index) {
-                  final appointment = page.items[index];
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppointmentCard(
-                        appointment: appointment,
-                        showCustomer: true,
-                        onTap: () => unawaited(
-                          context.push(
-                            RoutePaths.appointmentOf(appointment.id),
-                          ),
-                        ),
-                      ),
-                      // The one action the tab is about, on the card itself.
-                      // Opening a booking to confirm it is a step too many
-                      // when there are eleven of them waiting.
-                      if (appointment.status == AppointmentStatus.pending)
-                        _QuickConfirm(appointmentId: appointment.id),
-                    ],
-                  );
-                },
-              ),
+    return PagedListView<Appointment>(
+      state: state,
+      onRefresh: notifier.refresh,
+      onLoadMore: notifier.loadMore,
+      errorMessage: context.l10n.salonQueueLoadError,
+      empty: DsEmptyState(
+        icon: switch (filter) {
+          'pending' => Icons.done_all_rounded,
+          'upcoming' => Icons.event_available_outlined,
+          _ => Icons.history_rounded,
+        },
+        title: switch (filter) {
+          'pending' => context.l10n.salonNothingPending,
+          'upcoming' => context.l10n.salonNoUpcoming,
+          _ => context.l10n.salonNoPastAppointments,
+        },
+        message: switch (filter) {
+          'pending' => context.l10n.salonAllConfirmed,
+          'upcoming' => context.l10n.salonFirstBookingHere,
+          _ => context.l10n.salonPastHere,
+        },
+      ),
+      itemBuilder: (context, appointment) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppointmentCard(
+            appointment: appointment,
+            showCustomer: true,
+            onTap: () => unawaited(
+              context.push(RoutePaths.appointmentOf(appointment.id)),
+            ),
+          ),
+          // The one action the tab is about, on the card itself. Opening a
+          // booking to confirm it is a step too many when there are eleven
+          // of them waiting.
+          if (appointment.status == AppointmentStatus.pending)
+            _QuickConfirm(appointmentId: appointment.id),
+        ],
       ),
     );
   }

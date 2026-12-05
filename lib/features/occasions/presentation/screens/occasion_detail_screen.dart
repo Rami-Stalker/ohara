@@ -188,17 +188,22 @@ class _Countdown extends ConsumerWidget {
           ],
           if (!occasion.isPast) ...[
             DsGaps.vSm,
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              value: occasion.remindersEnabled,
-              onChanged: (value) => _run(
-                context,
-                () => ref
-                    .read(occasionActionsProvider)
-                    .setRemindersEnabled(occasion.id, value),
+            // Its own transparent `Material`: the card behind it paints a
+            // background, which would otherwise hide the tile's ripple.
+            Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: occasion.remindersEnabled,
+                onChanged: (value) => _run(
+                  context,
+                  () => ref
+                      .read(occasionActionsProvider)
+                      .setRemindersEnabled(occasion.id, value),
+                ),
+                title: Text(l10n.occasionReminders, style: context.dsText.body),
               ),
-              title: Text(l10n.occasionReminders, style: context.dsText.body),
             ),
           ],
         ],

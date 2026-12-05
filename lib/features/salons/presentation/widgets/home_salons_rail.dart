@@ -29,14 +29,17 @@ class HomeSalonsRail extends ConsumerWidget {
   static const double _railHeight = 268;
   static const int _max = 8;
 
+  /// A card and a half on a phone, so the shelf visibly scrolls.
+  static const double _cardWidth = 232;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The directory's own top page, sorted by the server. No second query and
-    // no second notion of "featured": what leads the section here is what
-    // leads «الصالونات والجمال» when she opens it, so tapping «الكل» does not
-    // reshuffle the shelf she just looked at.
-    final state = ref.watch(salonDirectoryProvider);
-    final salons = state.salons.take(_max).toList(growable: false);
+    // The directory's unfiltered top page, in the server's order — so what
+    // leads the shelf here is what leads «الصالونات والجمال» when she opens
+    // it. Its own read, so her filters in the directory never reach home.
+    final salons = (ref.watch(homeSalonsProvider).asData?.value ?? const [])
+        .take(_max)
+        .toList(growable: false);
 
     if (salons.isEmpty) return const SizedBox.shrink();
 
@@ -57,7 +60,7 @@ class HomeSalonsRail extends ConsumerWidget {
             itemCount: salons.length,
             separatorBuilder: (_, _) => const SizedBox(width: DsSpacing.md),
             itemBuilder: (context, index) => SizedBox(
-              width: 232,
+              width: _cardWidth,
               child: _RailCard(salon: salons[index]),
             ),
           ),

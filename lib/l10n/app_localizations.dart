@@ -22373,7 +22373,7 @@ abstract class AppLocalizations {
   /// Salons
   ///
   /// In en, this message translates to:
-  /// **'{day} break: the end must be after the start.'**
+  /// **'{day} break: it must end after it starts and fall within opening hours.'**
   String salonBreakEndAfterStart(String day);
 
   /// Salons
@@ -29844,6 +29844,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usually replies within a day'**
   String get chatRepliesWithinDay;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book your own salon.'**
+  String get salonCannotBookOwn;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'No times'**
+  String get salonNoTimes;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'This service comes to your home'**
+  String get salonHomeOnlyService;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'{price} + {fee} travel'**
+  String salonPriceWithTravel(String price, String fee);
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get salonEditorSectionPhotos;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get salonEditorCover;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'The first thing a customer sees in the directory. A wide, clear photo of the salon inside.'**
+  String get salonEditorCoverHelp;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get salonEditorLogo;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get salonDiscardChangesTitle;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to the opening hours haven\'t been saved and will be lost.'**
+  String get salonDiscardChangesBody;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get salonDiscard;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get salonWhatsapp;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to review'**
+  String get salonReplyToReview;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get salonEditReply;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Thank her, or clarify something… your reply is shown to every customer.'**
+  String get salonReplyHint;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Reply saved'**
+  String get salonReplySent;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open that on your device.'**
+  String get salonLinkOpenFailed;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Service photo'**
+  String get salonServicePhoto;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Must be higher than the price'**
+  String get salonCompareAtTooLow;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'To offer this at home, turn on home visits in the salon\'s details first.'**
+  String get salonHomeVisitsOffHint;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'See what customers wrote and reply'**
+  String get salonReviewsDoorSubtitle;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get salonSortBy;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get salonSortRecommended;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Most reviewed'**
+  String get salonSortMostReviewed;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get salonSortNewest;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get salonMarkCompleted;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this visit as completed?'**
+  String get salonMarkCompletedTitle;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'She\'ll be asked to review the visit. This can\'t be undone.'**
+  String get salonMarkCompletedBody;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Record a no-show?'**
+  String get salonMarkNoShowTitle;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'She\'ll be notified that she didn\'t show up. Be sure — this can\'t be undone.'**
+  String get salonMarkNoShowBody;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for cancelling'**
+  String get salonCancelReasonTitle;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — sent to the other side with the notification'**
+  String get salonCancelReasonHint;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Travel fee'**
+  String get salonTravelFee;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be booked right now: home visits are off for your salon, so customers don\'t see this service.'**
+  String get salonServiceHiddenHomeOff;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get salonSortPriceLow;
+
+  /// Salons
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get salonSortPriceHigh;
 
   /// No description provided for @wrongAppStaffTitle.
   ///

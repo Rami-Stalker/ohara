@@ -12,7 +12,9 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ExchangeRateService } from '../pricing/exchange-rate.service';
 import { AppointmentsService } from './appointments.service';
+import { SalonsService } from './salons.service';
 import { SalonAvailabilityService } from './salon-availability.service';
 
 /**
@@ -624,6 +626,207 @@ dbTest('a reminder is sent once, however many times the sweep runs', async () =>
 
     const row = await prisma.appointment.findUnique({ where: { id: booked.id } });
     assert.ok(row?.reminderSentAt);
+  } finally {
+    await w.cleanup();
+  }
+});
+
+// ── Ownership ───────────────────────────────────────────────────────────────
+
+/** Every price in these fixtures is already in pounds. */
+const rates = {
+  toSyp: async (money: unknown) => money,
+} as unknown as ExchangeRateService;
+
+dbTest('a salon cannot rewrite, or take, another salon’s service', async () => {
+  const mine = await world();
+  const theirs = await world();
+  const salons = new SalonsService(prisma as unknown as PrismaService, rates);
+
+  try {
+    await assert.rejects(
+      salons.upsertService(
+        asUser(mine.owner.id, UserRole.SELLER),
+        theirs.service.id,
+        {
+          name: 'مسروقة',
+          category: 'HAIR',
+          price: 1,
+          duration_minutes: 30,
+        } as never,
+      ),
+      /Service not found/,
+    );
+
+    const untouched = await prisma.salonService.findUniqueOrThrow({
+      where: { id: theirs.service.id },
+    });
+    assert.equal(untouched.salonId, theirs.salon.id);
+    assert.equal(untouched.name, 'قص وتصفيف');
+  } finally {
+    await mine.cleanup();
+    await theirs.cleanup();
+  }
+});
+
+dbTest('a salon cannot book itself', async () => {
+  const w = await world();
+  const { appointments } = build();
+  try {
+    await assert.rejects(
+      appointments.book(asUser(w.owner.id, UserRole.SELLER), w.salon.id, {
+        service_id: w.service.id,
+        starts_at: tomorrowAt(11).toISOString(),
+      }),
+      /own salon/,
+    );
+    assert.equal(
+      await prisma.appointment.count({ where: { salonId: w.salon.id } }),
+      0,
+    );
+  } finally {
+    await w.cleanup();
+  }
+});
+
+dbTest('her booking carries who to message and how much notice to give', async () => {
+  const w = await world();
+  const { appointments } = build();
+  try {
+    const booked = await appointments.book(asUser(w.first.id), w.salon.id, {
+      service_id: w.service.id,
+      starts_at: tomorrowAt(12).toISOString(),
+    });
+    const salon = booked.salon as Record<string, unknown> | null;
+    assert.ok(salon);
+    // Without these the «راسلي الصالون» button had nobody to address, and
+    // the late-cancel warning guessed four hours for every salon.
+    assert.equal((salon.owner as { id: string } | null)?.id, w.owner.id);
+    assert.equal(salon.cancellation_hours, 4);
+    // Her copy still names nobody but the salon.
+    assert.equal(booked.customer, null);
+  } finally {
+    await w.cleanup();
+  }
+});
+
+// ── Price order, frozen travel fee, unbookable home services ────────────────
+
+/** A plain query object, as the validation pipe would hand one over. */
+const directoryQuery = (sort: string) =>
+  ({ sort, page: 1, limit: 100, skip: 0 }) as never;
+
+dbTest('the directory sorts by the cheapest service, cheapest first', async () => {
+  const dear = await world();
+  const cheap = await world();
+  const salons = new SalonsService(prisma as unknown as PrismaService, rates);
+  const priced = (owner: string, price: number) =>
+    salons.upsertService(asUser(owner, UserRole.SELLER), null, {
+      name: 'خدمة',
+      category: 'HAIR',
+      price,
+      duration_minutes: 30,
+    } as never);
+
+  try {
+    await priced(dear.owner.id, 900_000);
+    await priced(cheap.owner.id, 20_000);
+
+    const ids = (await salons.list(directoryQuery('price_asc'))).data.map(
+      (salon) => salon.id,
+    );
+    assert.ok(ids.indexOf(cheap.salon.id) < ids.indexOf(dear.salon.id));
+
+    const reversed = (await salons.list(directoryQuery('price_desc'))).data.map(
+      (salon) => salon.id,
+    );
+    assert.ok(reversed.indexOf(dear.salon.id) < reversed.indexOf(cheap.salon.id));
+  } finally {
+    await dear.cleanup();
+    await cheap.cleanup();
+  }
+});
+
+dbTest('a home visit keeps the travel fee it was booked with', async () => {
+  const w = await world();
+  const { appointments } = build();
+  await prisma.salon.update({
+    where: { id: w.salon.id },
+    data: { homeService: true, homeServiceFee: '20000' },
+  });
+  await prisma.salonService.update({
+    where: { id: w.service.id },
+    data: { location: SalonServiceLocation.BOTH },
+  });
+  const address = await prisma.address.create({
+    data: {
+      userId: w.first.id,
+      label: 'البيت',
+      recipientName: 'ليلى',
+      recipientPhone: '+963900000001',
+      governorate: 'دمشق',
+      city: 'دمشق',
+      addressLine: 'المزة',
+    },
+  });
+
+  try {
+    const booked = await appointments.book(asUser(w.first.id), w.salon.id, {
+      service_id: w.service.id,
+      starts_at: tomorrowAt(15).toISOString(),
+      at_home: true,
+      address_id: address.id,
+    });
+    // The salon raises its fee afterwards; her booking does not move.
+    await prisma.salon.update({
+      where: { id: w.salon.id },
+      data: { homeServiceFee: '50000' },
+    });
+    const again = await appointments.detail(asUser(w.first.id), booked.id);
+    assert.equal(Number((again.travel_fee as { amount: string }).amount), 20000);
+  } finally {
+    await w.cleanup();
+    await prisma.address.deleteMany({ where: { id: address.id } });
+  }
+});
+
+dbTest('a home-only service leaves the page when the salon stops travelling', async () => {
+  const w = await world();
+  const salons = new SalonsService(prisma as unknown as PrismaService, rates);
+  const owner = asUser(w.owner.id, UserRole.SELLER);
+
+  try {
+    await prisma.salon.update({
+      where: { id: w.salon.id },
+      data: { homeService: true },
+    });
+    await salons.upsertService(owner, null, {
+      name: 'مكياج بالبيت',
+      category: 'MAKEUP',
+      price: 300_000,
+      duration_minutes: 60,
+      location: SalonServiceLocation.AT_HOME,
+    } as never);
+    assert.equal((await salons.detail(w.salon.id)).services.length, 2);
+
+    // She turns home visits off through her own form.
+    await salons.upsert(owner, {
+      name: w.salon.name,
+      governorate: w.salon.governorate,
+      city: w.salon.city,
+      address_line: w.salon.addressLine,
+      home_service: false,
+    } as never);
+
+    const page = await salons.detail(w.salon.id);
+    assert.deepEqual(
+      page.services.map((service) => service.id),
+      [w.service.id],
+    );
+    const row = await prisma.salon.findUniqueOrThrow({
+      where: { id: w.salon.id },
+    });
+    assert.equal(row.servicesCount, 1);
   } finally {
     await w.cleanup();
   }

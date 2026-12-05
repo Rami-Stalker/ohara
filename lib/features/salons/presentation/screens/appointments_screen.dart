@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/features/salons/domain/entities/appointment.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/appointment_card.dart';
+import 'package:ohara/features/salons/presentation/widgets/paged_list_view.dart';
 
 /// «حجوزاتي».
 ///
@@ -62,32 +64,18 @@ class _AppointmentList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(myAppointmentsProvider(filter));
+    final state = ref.watch(myAppointmentsProvider(filter));
+    final notifier = ref.read(myAppointmentsProvider(filter).notifier);
 
-    return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(myAppointmentsProvider(filter)),
-      child: async.when(
-        loading: () => const Center(child: DsLoadingIndicator()),
-        error: (_, _) => DsErrorState(
-          message: context.l10n.salonBookingsLoadError,
-          onRetry: () => ref.invalidate(myAppointmentsProvider(filter)),
-        ),
-        data: (page) => page.items.isEmpty
-            ? _Empty(filter: filter)
-            : ListView.separated(
-                padding: const EdgeInsets.all(DsSpacing.lg),
-                itemCount: page.items.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: DsSpacing.md),
-                itemBuilder: (context, index) {
-                  final appointment = page.items[index];
-                  return AppointmentCard(
-                    appointment: appointment,
-                    onTap: () =>
-                        context.push(RoutePaths.appointmentOf(appointment.id)),
-                  );
-                },
-              ),
+    return PagedListView<Appointment>(
+      state: state,
+      onRefresh: notifier.refresh,
+      onLoadMore: notifier.loadMore,
+      errorMessage: context.l10n.salonBookingsLoadError,
+      empty: _Empty(filter: filter),
+      itemBuilder: (context, appointment) => AppointmentCard(
+        appointment: appointment,
+        onTap: () => context.push(RoutePaths.appointmentOf(appointment.id)),
       ),
     );
   }
@@ -100,29 +88,22 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A scroll view, so pull-to-refresh still works on an empty list.
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        const SizedBox(height: DsSpacing.xxxl),
-        DsEmptyState(
-          icon: filter == 'upcoming'
-              ? Icons.event_available_outlined
-              : Icons.history_rounded,
-          title: filter == 'upcoming'
-              ? context.l10n.salonNoAppointmentsYou
-              : context.l10n.salonNoPastAppointments,
-          message: filter == 'upcoming'
-              ? context.l10n.salonFindAndBook
-              : context.l10n.salonPastHere,
-          actionLabel: filter == 'upcoming'
-              ? context.l10n.salonBrowseSalons
-              : null,
-          onAction: filter == 'upcoming'
-              ? () => context.push(RoutePaths.salons)
-              : null,
-        ),
-      ],
+    // Placed inside a scroll view by `PagedListView`, so pull-to-refresh
+    // still works on an empty list.
+    return DsEmptyState(
+      icon: filter == 'upcoming'
+          ? Icons.event_available_outlined
+          : Icons.history_rounded,
+      title: filter == 'upcoming'
+          ? context.l10n.salonNoAppointmentsYou
+          : context.l10n.salonNoPastAppointments,
+      message: filter == 'upcoming'
+          ? context.l10n.salonFindAndBook
+          : context.l10n.salonPastHere,
+      actionLabel: filter == 'upcoming' ? context.l10n.salonBrowseSalons : null,
+      onAction: filter == 'upcoming'
+          ? () => context.push(RoutePaths.salons)
+          : null,
     );
   }
 }

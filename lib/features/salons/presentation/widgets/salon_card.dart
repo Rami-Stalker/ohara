@@ -20,88 +20,92 @@ class SalonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dsColors;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: DsRadius.borderCard,
-          border: Border.all(color: c.border.withValues(alpha: 0.5)),
-          boxShadow: context.shadowSoft,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _Cover(salon: salon),
-            Padding(
-              padding: const EdgeInsets.all(DsSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    salon.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dsText.cardTitle.tint(c.onSurface),
-                  ),
-                  DsGaps.vXxxs,
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.place_outlined,
-                        size: 14,
-                        color: c.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: DsSpacing.xxxs),
-                      Expanded(
-                        child: Text(
-                          salon.area,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.dsText.caption.tint(
-                            c.onSurfaceVariant,
+    return Semantics(
+      button: onTap != null,
+      label: salon.name,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          decoration: BoxDecoration(
+            color: c.card,
+            borderRadius: DsRadius.borderCard,
+            border: Border.all(color: c.border.withValues(alpha: 0.5)),
+            boxShadow: context.shadowSoft,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _Cover(salon: salon),
+              Padding(
+                padding: const EdgeInsets.all(DsSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      salon.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.dsText.cardTitle.tint(c.onSurface),
+                    ),
+                    DsGaps.vXxxs,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.place_outlined,
+                          size: 14,
+                          color: c.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: DsSpacing.xxxs),
+                        Expanded(
+                          child: Text(
+                            salon.area,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.dsText.caption.tint(
+                              c.onSurfaceVariant,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  DsGaps.vXs,
-                  Row(
-                    children: [
-                      if (salon.priceFrom != null) ...[
-                        Text(
-                          context.l10n.salonPriceFrom(
-                            salon.priceFrom!.format(),
+                      ],
+                    ),
+                    DsGaps.vXs,
+                    Row(
+                      children: [
+                        if (salon.priceFrom != null) ...[
+                          Text(
+                            context.l10n.salonPriceFrom(
+                              salon.priceFrom!.format(),
+                            ),
+                            style: DsTypography.price(
+                              c.price,
+                              size: DsTypography.bodySmall,
+                            ),
                           ),
-                          style: DsTypography.price(
-                            c.price,
-                            size: DsTypography.bodySmall,
+                          const Spacer(),
+                        ] else
+                          const Spacer(),
+                        // A salon nobody has reviewed says so, rather than
+                        // showing a hollow 0.0 that reads as a bad rating.
+                        if (salon.hasBeenReviewed)
+                          _Rating(salon: salon)
+                        else
+                          Text(
+                            context.l10n.salonNew,
+                            style: context.dsText.caption.semibold.tint(
+                              c.primary,
+                            ),
                           ),
-                        ),
-                        const Spacer(),
-                      ] else
-                        const Spacer(),
-                      // A salon nobody has reviewed says so, rather than
-                      // showing a hollow 0.0 that reads as a bad rating.
-                      if (salon.hasBeenReviewed)
-                        _Rating(salon: salon)
-                      else
-                        Text(
-                          context.l10n.salonNew,
-                          style: context.dsText.caption.semibold.tint(
-                            c.primary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

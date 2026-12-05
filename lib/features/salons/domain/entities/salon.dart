@@ -9,6 +9,10 @@ import 'package:ohara/core/shared/value_objects/money.dart';
 /// the facts the screens reason about, and the JSON they arrive as is the data
 /// layer's problem.
 
+/// The salons' wall clock when the server does not say: Damascus, +03:00 all
+/// year since 2022.
+const defaultSalonUtcOffsetMinutes = 180;
+
 /// What a salon does. A closed vocabulary, because «تصفية حسب نوع الخدمة» is
 /// only answerable when two salons spell "manicure" the same way. Mirrors
 /// `SalonServiceCategory` on the server.
@@ -129,6 +133,12 @@ class SalonService extends Equatable {
   final bool isActive;
   final int sortOrder;
 
+  /// Whether a customer can book it at a salon that does or does not travel.
+  /// A home-only service on a salon that has stopped making home visits
+  /// cannot be — the server hides it from the page and refuses the booking.
+  bool bookableAt({required bool salonTravels}) =>
+      isActive && (location != ServiceLocation.atHome || salonTravels);
+
   @override
   List<Object?> get props => [id, name, price, durationMinutes, isActive];
 }
@@ -211,6 +221,7 @@ class Salon extends Equatable {
     this.homeService = false,
     this.homeServiceFee,
     this.isFeatured = false,
+    this.utcOffsetMinutes = defaultSalonUtcOffsetMinutes,
     this.priceFrom,
     this.owner,
     this.slotMinutes = 30,
@@ -256,6 +267,10 @@ class Salon extends Equatable {
   final bool homeService;
   final Money? homeServiceFee;
   final bool isFeatured;
+
+  /// The salon's clock, minutes east of UTC. Every time on its page and in
+  /// its calendar is printed in this, never in the phone's own zone.
+  final int utcOffsetMinutes;
 
   /// The cheapest live service — «من ٢٥٬٠٠٠ ل.س» on a card.
   final Money? priceFrom;
@@ -373,7 +388,10 @@ class SalonReview extends Equatable {
 /// The filter sheet's vocabulary, with live counts — so a filter that would
 /// return nothing is not offered.
 class SalonCategoryCount extends Equatable {
-  const SalonCategoryCount({required this.category, required this.servicesCount});
+  const SalonCategoryCount({
+    required this.category,
+    required this.servicesCount,
+  });
 
   final SalonCategory category;
   final int servicesCount;
@@ -457,6 +475,7 @@ class SalonFilters extends Equatable {
     bool clearCategory = false,
     bool clearPrice = false,
     bool clearRating = false,
+    bool clearSort = false,
   }) {
     return SalonFilters(
       query: clearQuery ? null : (query ?? this.query),
@@ -467,7 +486,7 @@ class SalonFilters extends Equatable {
       maxPrice: clearPrice ? null : (maxPrice ?? this.maxPrice),
       minRating: clearRating ? null : (minRating ?? this.minRating),
       homeServiceOnly: homeServiceOnly ?? this.homeServiceOnly,
-      sort: sort ?? this.sort,
+      sort: clearSort ? null : (sort ?? this.sort),
     );
   }
 

@@ -40,7 +40,7 @@ import {
 
 /** What a customer may see on her own booking's salon card. */
 const SALON_CARD_INCLUDE = {
-  salon: true,
+  salon: { include: { owner: true } },
   address: true,
   review: true,
 } satisfies Prisma.AppointmentInclude;
@@ -110,10 +110,17 @@ export class AppointmentsService {
         horizonDays: true,
         concurrentCapacity: true,
         homeService: true,
+        homeServiceFee: true,
+        currency: true,
       },
     });
     if (!salon || salon.status !== SalonStatus.ACTIVE) {
       throw new NotFoundException('Salon not found');
+    }
+    // A salon booking itself is not a customer: it would hold a real slot,
+    // count as a booking and could then review its own visit.
+    if (salon.ownerId === user.id) {
+      throw new ForbiddenException('You cannot book your own salon');
     }
 
     const service = await this.prisma.salonService.findFirst({
@@ -211,6 +218,13 @@ export class AppointmentsService {
           currency: service.currency,
           atHome,
           addressId,
+          // The fee she was shown, frozen with the price.
+          ...(atHome && salon.homeServiceFee && salon.homeServiceFee.gt(0)
+            ? {
+                travelFee: salon.homeServiceFee,
+                travelFeeCurrency: salon.currency,
+              }
+            : {}),
           customerNote: dto.note?.trim() || null,
         },
         include: SALON_CARD_INCLUDE,

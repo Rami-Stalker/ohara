@@ -8,9 +8,12 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/location/picked_place.dart';
 import 'package:ohara/core/location/presentation/map_location_field.dart';
+import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_switch.dart';
 
 /// «بيانات الصالون» — the same form whether she is opening a salon or fixing
 /// a typo in its address.
@@ -50,6 +53,12 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
   /// The salon's pin. Replaces the two coordinate boxes she was asked to
   /// type — nobody knows their own latitude, but everybody knows their door.
   PickedPlace? _pin;
+
+  /// Her photographs. Kept and sent back on every save: the endpoint replaces
+  /// the whole salon, and a form that forgot them would erase them.
+  String? _logoUrl;
+  String? _coverUrl;
+  bool _uploading = false;
 
   /// Filled once from the loaded salon. Without the latch, every rebuild of a
   /// `FutureProvider` would overwrite what she is in the middle of typing.
@@ -95,6 +104,8 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
         road: salon.addressLine,
       );
     }
+    _logoUrl = salon.logoUrl;
+    _coverUrl = salon.coverUrl;
     _phone.text = salon.phone ?? '';
     _whatsapp.text = salon.whatsapp ?? '';
     _homeFee.text = salon.homeServiceFee?.raw ?? '';
@@ -157,6 +168,31 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
             maxLines: 5,
             minLines: 3,
             maxLength: 1000,
+          ),
+
+          DsGaps.vLg,
+          _Section(title: context.l10n.salonEditorSectionPhotos),
+          // The cover is the first thing a woman sees on every card in the
+          // directory. A salon without one is drawn as a coloured box.
+          DsMediaField(
+            label: context.l10n.salonEditorCover,
+            helperText: context.l10n.salonEditorCoverHelp,
+            purpose: MediaPurpose.storeLogo,
+            maxItems: 1,
+            initialUrls: [?_coverUrl],
+            enabled: !_saving,
+            onUploadingChanged: (busy) => setState(() => _uploading = busy),
+            onChanged: (urls) => setState(() => _coverUrl = urls.firstOrNull),
+          ),
+          DsGaps.vMd,
+          DsMediaField(
+            label: context.l10n.salonEditorLogo,
+            purpose: MediaPurpose.storeLogo,
+            maxItems: 1,
+            initialUrls: [?_logoUrl],
+            enabled: !_saving,
+            onUploadingChanged: (busy) => setState(() => _uploading = busy),
+            onChanged: (urls) => setState(() => _logoUrl = urls.firstOrNull),
           ),
 
           DsGaps.vLg,
@@ -241,6 +277,9 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
             min: 0,
             max: 1440,
             help: context.l10n.salonEditorLeadTimeHelp,
+            display: (value) => value == 0
+                ? context.l10n.salonNone
+                : SalonLabels.duration(context.l10n, value),
             onChanged: (value) => setState(() => _leadMinutes = value),
           ),
           _Stepper(
@@ -289,7 +328,7 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
                     style: context.dsText.body.tint(context.dsColors.onSurface),
                   ),
                 ),
-                Switch(
+                SalonSwitch(
                   value: _homeService,
                   onChanged: (value) => setState(() => _homeService = value),
                 ),
@@ -315,7 +354,9 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
                 ? context.l10n.salonEditorCreate
                 : context.l10n.salonSave,
             isLoading: _saving,
-            onPressed: () => unawaited(_save(publish: null)),
+            onPressed: _uploading
+                ? null
+                : () => unawaited(_save(publish: null)),
           ),
           if (salon != null && !salon.status.isLive) ...[
             DsGaps.vSm,
@@ -323,7 +364,9 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
               label: context.l10n.salonEditorSavePublish,
               variant: DsButtonVariant.tonal,
               isLoading: _saving,
-              onPressed: () => unawaited(_save(publish: true)),
+              onPressed: _uploading
+                  ? null
+                  : () => unawaited(_save(publish: true)),
             ),
           ],
           if (salon != null && salon.status.isLive) ...[
@@ -382,7 +425,7 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
   }
 
   Future<void> _save({required bool? publish}) async {
-    if (_saving) return;
+    if (_saving || _uploading) return;
     if (!(_form.currentState?.validate() ?? false)) return;
 
     setState(() => _saving = true);
@@ -403,6 +446,10 @@ class _SalonEditorScreenState extends ConsumerState<SalonEditorScreen> {
               longitude: _pin?.longitude,
               phone: _text(_phone),
               whatsapp: _text(_whatsapp),
+              // Empty rather than null when removed: null is "not sent", and
+              // the server clears what is not sent — but say so explicitly.
+              logoUrl: _logoUrl ?? '',
+              coverUrl: _coverUrl ?? '',
               slotMinutes: _slotMinutes,
               leadMinutes: _leadMinutes,
               horizonDays: _horizonDays,
@@ -461,7 +508,12 @@ class _Stepper extends StatelessWidget {
     required this.max,
     required this.help,
     required this.onChanged,
+    this.display,
   });
+
+  /// How to say the value, when a number and a unit is not the best way —
+  /// lead time reads better as «ساعتين» than as «١٢٠ دقيقة».
+  final String Function(int value)? display;
 
   final String label;
   final int value;
@@ -499,12 +551,19 @@ class _Stepper extends StatelessWidget {
                   icon: const Icon(Icons.remove_circle_outline_rounded),
                   color: c.primary,
                 ),
+                // Wide enough for «١٤٤٠ دقيقة», and scaled down rather than
+                // wrapped onto two lines if a larger text size needs more.
                 SizedBox(
-                  width: 56,
-                  child: Text(
-                    suffix.isEmpty ? '$value' : '$value $suffix',
-                    textAlign: TextAlign.center,
-                    style: context.dsText.body.semibold.tint(c.onSurface),
+                  width: 84,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      display?.call(value) ??
+                          (suffix.isEmpty ? '$value' : '$value $suffix'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: context.dsText.body.semibold.tint(c.onSurface),
+                    ),
                   ),
                 ),
                 IconButton(

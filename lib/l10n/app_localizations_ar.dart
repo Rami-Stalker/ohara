@@ -13086,7 +13086,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String salonBreakEndAfterStart(String day) {
-    return 'استراحة $day: وقت النهاية لازم يكون بعد البداية.';
+    return 'استراحة $day: لازم تنتهي بعد ما تبلّش، وتكون ضمن أوقات الدوام.';
   }
 
   @override
@@ -17732,6 +17732,123 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
+
+  @override
+  String get salonCannotBookOwn => 'ما فيكِ تحجزي بصالونك.';
+
+  @override
+  String get salonNoTimes => 'ما في مواعيد';
+
+  @override
+  String get salonHomeOnlyService => 'هالخدمة بتجي لعندكِ عالبيت';
+
+  @override
+  String salonPriceWithTravel(String price, String fee) {
+    return '$price + $fee مواصلات';
+  }
+
+  @override
+  String get salonEditorSectionPhotos => 'الصور';
+
+  @override
+  String get salonEditorCover => 'صورة الغلاف';
+
+  @override
+  String get salonEditorCoverHelp =>
+      'أول شي بتشوفه الزبونة بقائمة الصالونات. صورة عريضة وواضحة للصالون من جوّا.';
+
+  @override
+  String get salonEditorLogo => 'الشعار';
+
+  @override
+  String get salonDiscardChangesTitle => 'تطلعي بدون حفظ؟';
+
+  @override
+  String get salonDiscardChangesBody =>
+      'في تعديلات على أوقات الدوام ما انحفظت، ورح تروح إذا طلعتي.';
+
+  @override
+  String get salonDiscard => 'تجاهل التعديلات';
+
+  @override
+  String get salonWhatsapp => 'واتساب';
+
+  @override
+  String get salonReplyToReview => 'ردّي على التقييم';
+
+  @override
+  String get salonEditReply => 'عدّلي الرد';
+
+  @override
+  String get salonReplyHint =>
+      'اشكريها، أو وضّحي شي إذا لزم… ردّك بيبيّن لكل الزبونات.';
+
+  @override
+  String get salonReplySent => 'انحفظ الرد';
+
+  @override
+  String get salonLinkOpenFailed => 'ما قدرنا نفتح هالرابط على موبايلكِ.';
+
+  @override
+  String get salonServicePhoto => 'صورة الخدمة';
+
+  @override
+  String get salonCompareAtTooLow => 'لازم يكون أعلى من السعر';
+
+  @override
+  String get salonHomeVisitsOffHint =>
+      'لتقدّمي الخدمة بالبيت، فعّلي «زيارات منزلية» من بيانات الصالون أول.';
+
+  @override
+  String get salonReviewsDoorSubtitle => 'شوفي شو كتبوا الزبونات وردّي عليهن';
+
+  @override
+  String get salonSortBy => 'الترتيب';
+
+  @override
+  String get salonSortRecommended => 'المقترح';
+
+  @override
+  String get salonSortMostReviewed => 'الأكثر تقييماً';
+
+  @override
+  String get salonSortNewest => 'الأحدث';
+
+  @override
+  String get salonMarkCompleted => 'تمّت الزيارة';
+
+  @override
+  String get salonMarkCompletedTitle => 'تسجيل الزيارة كمكتملة؟';
+
+  @override
+  String get salonMarkCompletedBody =>
+      'رح ينطلب منها تقيّم الزيارة، وما فيكِ ترجعي عن هالخطوة.';
+
+  @override
+  String get salonMarkNoShowTitle => 'تسجيلها كغياب؟';
+
+  @override
+  String get salonMarkNoShowBody =>
+      'رح يوصلها إشعار إنها ما إجت. تأكدي قبل، لأنه ما فيكِ ترجعي عنه.';
+
+  @override
+  String get salonCancelReasonTitle => 'سبب الإلغاء';
+
+  @override
+  String get salonCancelReasonHint => 'اختياري — بيوصل للطرف التاني مع الإشعار';
+
+  @override
+  String get salonTravelFee => 'أجرة المواصلات';
+
+  @override
+  String get salonServiceHiddenHomeOff =>
+      'ما بتنحجز حالياً: الزيارات المنزلية مطفأة بالصالون، فهالخدمة مخفية عن الزبونات.';
+
+  @override
+  String get salonSortPriceLow => 'الأرخص أولاً';
+
+  @override
+  String get salonSortPriceHigh => 'الأغلى أولاً';
 
   @override
   String get wrongAppStaffTitle => 'هذا التطبيق لفريق أوهارا';
