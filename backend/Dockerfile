@@ -64,6 +64,7 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --from=build --chown=node:node /app/scripts/migrate-pooled.mjs ./scripts/migrate-pooled.mjs
 COPY --from=build --chown=node:node /app/scripts/fixed-login.mjs ./scripts/fixed-login.mjs
+COPY --from=build --chown=node:node /app/scripts/staff-access.mjs ./scripts/staff-access.mjs
 COPY --chown=node:node package.json ./
 
 USER node

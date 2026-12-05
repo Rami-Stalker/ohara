@@ -20,6 +20,7 @@ abstract final class ApiEndpoints {
 
   /// Step two on the reverse rail. Takes no code — she sent one instead.
   static const authOtpLoginReverse = '/auth/otp/login/reverse';
+  static const authLoginTotp = '/auth/login/totp';
 
   /// Polled while she is away in her messaging app. Spends no attempt.
   static const authOtpReverseStatus = '/auth/otp/reverse/status';

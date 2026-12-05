@@ -4,14 +4,14 @@
 //   node scripts/fixed-login.mjs add 30 +9639... +9639...
 //       testers: creates a missing customer account, sets a new code and
 //       password, and prints them once
-//   node scripts/fixed-login.mjs admin 14 +9639...   existing admin, code only
+//   node scripts/fixed-login.mjs admin 90 +9639...   existing admin, code only (also needs the bound phone and the authenticator)
 //   node scripts/fixed-login.mjs off +9639...        stops a code
 //   node scripts/fixed-login.mjs list
 import { createHmac, randomInt } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import argon2 from 'argon2';
 
-const ADMIN_MAX_DAYS = 14;
+const ADMIN_MAX_DAYS = 90;
 const MAX_DAYS = 180;
 const PLAIN_ROLES = ['CUSTOMER', 'SELLER'];
 const [command, ...args] = process.argv.slice(2);

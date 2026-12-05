@@ -18556,4 +18556,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wrongAppStoreBody =>
       'Open Ohara Admin with this account, or sign out to use another one.';
+
+  @override
+  String get totpSignInHint =>
+      'Open your authenticator app and enter the 6-digit code.';
 }

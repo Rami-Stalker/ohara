@@ -41,6 +41,13 @@ abstract interface class AuthRemoteDataSource {
   ///
   /// No code, because there is none — the proof is an inbound SMS whose sender
   /// the provider matched against the number she claimed.
+  /// A staff account's authenticator step, after `totp_required`.
+  Future<OtpLoginResponse> completeTotpLogin({
+    required String ticket,
+    required String code,
+    String? platform,
+  });
+
   Future<OtpLoginResponse> completeReverseOtpLogin({
     required String phone,
     String? clientNonce,

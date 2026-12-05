@@ -37,7 +37,7 @@ import { DeviceService } from './device.service';
 import { DeviceRegistryService } from './device/device-registry.service';
 import { StepUpService } from './step-up/step-up.service';
 import { RecoveryService } from './recovery/recovery.service';
-import { TotpService } from './totp/totp.service';
+import { PRIVILEGED_ROLES, TotpService } from './totp/totp.service';
 import { RegisterDeviceKeyDto } from './dto/device-key.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MediaService } from '../media/media.service';
@@ -53,11 +53,14 @@ import { SubmitRecoveryCaseDto } from './dto/account-recovery.dto';
 import {
   CompleteOtpLoginDto,
   CompleteReverseOtpLoginDto,
+  CompleteTotpLoginDto,
+  DeviceDescriptorDto,
   ReverseOtpStatusDto,
   StartOtpLoginDto,
 } from './dto/otp-login.dto';
 import { SetPasswordDto } from './dto/password-credential.dto';
 import { RegistrationTicketService } from './login/registration-ticket.service';
+import { LoginTotpTicketService } from './login/login-totp-ticket.service';
 import { PhoneChangeService } from './phone-change/phone-change.service';
 import { AccountRecoveryService } from './recovery/account-recovery.service';
 import { maskDestination } from './otp/otp-transport';
@@ -89,6 +92,7 @@ export class AuthService {
     private readonly accountRecovery: AccountRecoveryService,
     private readonly media: MediaService,
     private readonly policies: PoliciesService,
+    private readonly loginTotpTickets: LoginTotpTicketService,
   ) {}
 
   /**
@@ -316,7 +320,13 @@ export class AuthService {
     // sign-in; it is a request for one. It falls through to the same OTP the
     // passwordless path uses, so the outcome for an attacker holding leaked
     // credentials is identical to holding nothing at all.
-    if (!(await this.isEnrolledDevice(user.id, provenDeviceKeyId))) {
+    //
+    // A staff account never signs in on a password alone, trusted handset or
+    // not: it takes the code path, which is where the authenticator is asked.
+    if (
+      !(await this.isEnrolledDevice(user.id, provenDeviceKeyId)) ||
+      (await this.needsLoginTotp(user))
+    ) {
       return this.refuseNewDeviceWithChallenge(user, context);
     }
 
@@ -493,6 +503,205 @@ export class AuthService {
       );
     }
 
+    // Staff: the phone code was right, and is spent. The authenticator is next,
+    // and only on the phone this account is bound to.
+    if (await this.needsLoginTotp(user)) {
+      await this.assertStaffDevice(user, provenDeviceKeyId, context);
+      await this.recordLoginAttempt(
+        user.id,
+        dto.phone,
+        false,
+        'totp_required',
+        context,
+      );
+      return {
+        status: 'totp_required',
+        ...(await this.loginTotpTickets.issue(user.id)),
+      };
+    }
+
+    return this.openCodeSession(user, dto, context, provenDeviceKeyId);
+  }
+
+  /**
+   * The authenticator step of a staff sign-in.
+   *
+   * A wrong code counts toward the same lock as a wrong password, so the
+   * ticket cannot be used to guess: five misses lock the account for fifteen
+   * minutes, and the authenticator never accepts the same code twice.
+   */
+  async completeTotpLogin(
+    dto: CompleteTotpLoginDto,
+    context: RequestContext,
+    provenDeviceKeyId?: string,
+  ) {
+    const userId = await this.loginTotpTickets.verify(dto.totp_ticket);
+    const user = userId
+      ? await this.prisma.user.findUnique({ where: { id: userId } })
+      : null;
+    if (!user) {
+      throw this.authException(
+        HttpStatus.UNAUTHORIZED,
+        'TOTP_TICKET_INVALID',
+        'انتهت مهلة تسجيل الدخول. ابدئي من جديد.',
+      );
+    }
+    const identifier = user.phone ?? '';
+
+    if (user.disabledAt) {
+      await this.recordLoginAttempt(
+        user.id,
+        identifier,
+        false,
+        'disabled',
+        context,
+      );
+      throw this.authException(
+        HttpStatus.FORBIDDEN,
+        'ACCOUNT_SUSPENDED',
+        'Account suspended',
+      );
+    }
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      await this.recordLoginAttempt(
+        user.id,
+        identifier,
+        false,
+        'locked',
+        context,
+      );
+      throw this.authException(
+        HttpStatus.TOO_MANY_REQUESTS,
+        'TOO_MANY_ATTEMPTS',
+        'Too many attempts',
+      );
+    }
+    await this.assertStaffDevice(user, provenDeviceKeyId, context);
+    if (!(await this.totp.verify(user.id, dto.code))) {
+      await this.handleFailedLogin(user, identifier, context);
+      throw this.authException(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_TOTP',
+        'رمز تطبيق المصادقة غير صحيح.',
+      );
+    }
+    if (!user.staffDeviceKeyId) {
+      await this.bindStaffDevice(user, provenDeviceKeyId as string, context);
+    }
+
+    return this.openCodeSession(
+      user,
+      { ...dto, phone: identifier },
+      context,
+      provenDeviceKeyId,
+    );
+  }
+
+  /**
+   * A staff account signs in from one phone only.
+   *
+   * The phone is its device key: an Ed25519 key made on the handset, which
+   * signs every sign-in request and never leaves it. Until the account is bound
+   * any proven key may continue (the first full sign-in binds it); after that
+   * only the bound one. Moving to a new phone, or reinstalling the app, needs
+   * `scripts/staff-access.mjs unbind` on the server.
+   */
+  private async assertStaffDevice(
+    user: User,
+    provenDeviceKeyId: string | undefined,
+    context: RequestContext,
+  ): Promise<void> {
+    if (!provenDeviceKeyId) {
+      await this.recordLoginAttempt(
+        user.id,
+        user.phone ?? '',
+        false,
+        'staff_device_proof_missing',
+        context,
+        AuditSeverity.WARNING,
+      );
+      throw this.authException(
+        HttpStatus.FORBIDDEN,
+        'STAFF_DEVICE_REQUIRED',
+        'حدّثي تطبيق الإدارة لتقدري تسجّلي الدخول.',
+      );
+    }
+    if (user.staffDeviceKeyId && user.staffDeviceKeyId !== provenDeviceKeyId) {
+      await this.recordLoginAttempt(
+        user.id,
+        user.phone ?? '',
+        false,
+        'staff_device_mismatch',
+        context,
+        AuditSeverity.CRITICAL,
+      );
+      await this.prisma.securityEvent.create({
+        data: {
+          actorId: user.id,
+          type: SecurityEventType.SUSPICIOUS_LOGIN,
+          riskLevel: RiskLevel.HIGH,
+          resource: 'staff_device',
+          ipAddress: context.ipAddress,
+          userAgent: context.userAgent,
+        },
+      });
+      throw this.authException(
+        HttpStatus.FORBIDDEN,
+        'STAFF_DEVICE_MISMATCH',
+        'حساب الإدارة هذا مربوط بجوال تاني.',
+      );
+    }
+  }
+
+  /**
+   * Binds the account to this phone, and signs every other session out: from
+   * here on, nothing but this handset holds a staff session.
+   */
+  private async bindStaffDevice(
+    user: User,
+    deviceKeyId: string,
+    context: RequestContext,
+  ): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { staffDeviceKeyId: deviceKeyId },
+    });
+    user.staffDeviceKeyId = deviceKeyId;
+    await this.tokens.revokeAll(user.id);
+    await this.audit.record({
+      actorId: user.id,
+      action: 'staff_device_bound',
+      category: 'auth',
+      outcome: 'success',
+      context,
+      metadata: { device_key_id: deviceKeyId },
+    });
+  }
+
+  /**
+   * Whether this account must also give an authenticator code to sign in.
+   *
+   * Every staff role. One without a confirmed authenticator is refused in
+   * production rather than let through on the phone code alone.
+   */
+  private async needsLoginTotp(user: User): Promise<boolean> {
+    if (!PRIVILEGED_ROLES.includes(user.role)) return false;
+    if (await this.totp.isConfirmed(user.id)) return true;
+    if (!this.loginTotpTickets.enforcesEnrolment) return false;
+    throw this.authException(
+      HttpStatus.FORBIDDEN,
+      'TOTP_NOT_ENROLLED',
+      'حساب الإدارة هذا ما عليه تطبيق مصادقة. تواصلي مع المسؤول.',
+    );
+  }
+
+  /** The session at the end of a code sign-in, once every factor is in. */
+  private async openCodeSession(
+    user: User,
+    dto: DeviceDescriptorDto & { phone: string },
+    context: RequestContext,
+    provenDeviceKeyId?: string,
+  ) {
     const device = await this.devices.resolveDevice(user.id, {
       ...context,
       deviceName: dto.device_name ?? context.deviceName,

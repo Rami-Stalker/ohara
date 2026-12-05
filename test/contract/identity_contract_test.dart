@@ -62,6 +62,20 @@ void main() {
       expect(response.tokens, isNull);
     });
 
+    test('a staff account is asked for its authenticator, with no session', () {
+      final response = OtpLoginResponse.fromJson({
+        'status': 'totp_required',
+        'totp_ticket': 'ticket',
+        'expires_in': 300,
+      });
+      final result = response.result;
+      expect(result, isA<OtpLoginTotpRequired>());
+      result as OtpLoginTotpRequired;
+      expect(result.ticket, 'ticket');
+      expect(result.expiresIn, 300);
+      expect(response.tokens, isNull);
+    });
+
     test('a passwordless account is created verified, with real tokens', () {
       final json = _map('register_passwordless.json');
       final user = json['user'] as Map<String, dynamic>;

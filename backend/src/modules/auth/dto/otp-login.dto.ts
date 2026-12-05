@@ -85,6 +85,26 @@ export class CompleteOtpLoginDto extends DeviceDescriptorDto {
 }
 
 /**
+ * The authenticator step a staff account takes after its phone code.
+ *
+ * `totp_ticket` is what the code step returned with `status: totp_required`.
+ */
+export class CompleteTotpLoginDto extends DeviceDescriptorDto {
+  @IsString()
+  @MinLength(16)
+  @MaxLength(2048)
+  totp_ticket!: string;
+
+  @Transform(({ value }) =>
+    typeof value === 'string' ? foldDigits(value).trim() : value,
+  )
+  @IsString()
+  @MinLength(6)
+  @MaxLength(8)
+  code!: string;
+}
+
+/**
  * Step two on the reverse rail. Deliberately has no `code` field.
  *
  * There is nothing for her to type: she sent `VERIFY …` from her own handset
