@@ -1,3 +1,4 @@
+import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
 import { ModestyLevel, OutfitSlot, StylePersona } from '@prisma/client';
 import {
@@ -18,6 +19,8 @@ export interface AnthropicVisionConfig {
   maxOutputTokens: number;
   /** Whether to ask for garment boxes as well as a brief. */
   detectItems: boolean;
+  /** Test seam: replaces the HTTP transport the SDK uses. */
+  fetch?: typeof fetch;
 }
 
 /**
@@ -44,7 +47,19 @@ export interface AnthropicVisionConfig {
 export class AnthropicVisionAnalyzer implements VisionAnalyzer {
   private readonly logger = new Logger(AnthropicVisionAnalyzer.name);
 
-  constructor(private readonly config: AnthropicVisionConfig) {}
+  private readonly client: Anthropic;
+
+  constructor(private readonly config: AnthropicVisionConfig) {
+    this.client = new Anthropic({
+      apiKey: config.apiKey || 'unset',
+      baseURL: config.baseUrl.replace(/\/+$/, ''),
+      timeout: config.timeoutMs,
+      // One attempt inside one deadline: a search request is waiting, and the
+      // measured reading is already in hand.
+      maxRetries: 0,
+      ...(config.fetch ? { fetch: config.fetch } : {}),
+    });
+  }
 
   get name(): string {
     return this.config.model;
@@ -93,72 +108,65 @@ export class AnthropicVisionAnalyzer implements VisionAnalyzer {
     mimeType: string;
     instruction: string;
   }): Promise<string | null> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
-
     try {
-      const response = await fetch(
-        `${this.config.baseUrl.replace(/\/+$/, '')}/v1/messages`,
-        {
-          method: 'POST',
-          signal: controller.signal,
-          headers: {
-            'content-type': 'application/json',
-            'x-api-key': this.config.apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: this.config.model,
-            max_tokens: this.config.maxOutputTokens,
-            // No sampling parameters: current Claude models reject them.
-            system: request.system,
-            messages: [
+      // No sampling parameters: current Claude models reject `temperature`,
+      // `top_p` and `top_k` with a 400. Consistency comes from the system
+      // prompt's closed vocabularies and the caller's sanitiser instead.
+      const response = await this.client.messages.create({
+        model: this.config.model,
+        max_tokens: this.config.maxOutputTokens,
+        system: request.system,
+        messages: [
+          {
+            role: 'user',
+            content: [
               {
-                role: 'user',
-                content: [
-                  {
-                    type: 'image',
-                    source: {
-                      type: 'base64',
-                      media_type: request.mimeType,
-                      data: request.image.toString('base64'),
-                    },
-                  },
-                  { type: 'text', text: request.instruction },
-                ],
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: request.mimeType as Anthropic.Base64ImageSource['media_type'],
+                  data: request.image.toString('base64'),
+                },
               },
+              { type: 'text', text: request.instruction },
             ],
-          }),
-        },
-      );
+          },
+        ],
+      });
 
-      if (!response.ok) {
+      // A reading cut off mid-object, or one the model declined to give, is
+      // worse than the measured reading alone.
+      if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
         this.logger.warn(
-          `Vision model returned ${response.status}; using the measured reading.`,
+          `Vision model stopped (${response.stop_reason}); using the measured reading.`,
         );
         return null;
       }
 
-      const body = (await response.json()) as {
-        content?: Array<{ type?: string; text?: string }>;
-      };
-      const text = (body.content ?? [])
-        .filter((block) => block.type === 'text' && typeof block.text === 'string')
-        .map((block) => block.text as string)
+      const text = response.content
+        .filter((block): block is Anthropic.TextBlock => block.type === 'text')
+        .map((block) => block.text)
         .join('\n')
         .trim();
 
       return text || null;
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
       this.logger.warn(
-        `Vision model unavailable (${reason}); using the measured reading.`,
+        `Vision model unavailable (${describeError(error)}); using the measured reading.`,
       );
       return null;
-    } finally {
-      clearTimeout(timer);
     }
   }
+}
+
+/** One log-friendly line per SDK failure class; the caller's fallback is the same for all. */
+function describeError(error: unknown): string {
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return 'timeout';
+  if (error instanceof Anthropic.APIConnectionError) return `connection: ${error.message}`;
+  if (error instanceof Anthropic.APIError) {
+    return `${error.status ?? 'error'} ${error.type ?? ''}: ${error.message}`.trim();
+  }
+  return error instanceof Error ? error.message : String(error);
 }
 
 /** Pulls the first balanced `{...}` out of a reply. */

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ohara/core/design_system/design_system.dart';
+import 'package:ohara/core/errors/app_exception.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/platform/app_haptics.dart';
 import 'package:ohara/core/router/route_paths.dart';
@@ -12,6 +13,7 @@ import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_switch.dart';
 import 'package:ohara/features/settings/domain/entities/address_entity.dart';
 import 'package:ohara/features/settings/presentation/providers/address_book_provider.dart';
 
@@ -135,7 +137,9 @@ class _SalonBookingScreenState extends ConsumerState<SalonBookingScreen> {
     );
     if (!signedIn || !mounted) return;
 
-    if (_atHome && _addressId == null) {
+    // A home-only service is always at home; the switch is not even shown.
+    final atHome = _atHome || service.location == ServiceLocation.atHome;
+    if (atHome && _addressId == null) {
       DsSnackbar.error(context, context.l10n.salonPickAddress);
       return;
     }
@@ -149,8 +153,8 @@ class _SalonBookingScreenState extends ConsumerState<SalonBookingScreen> {
             BookingRequest(
               serviceId: service.id,
               startsAt: slot.startsAt,
-              atHome: _atHome,
-              addressId: _atHome ? _addressId : null,
+              atHome: atHome,
+              addressId: atHome ? _addressId : null,
               note: _note.text,
             ),
           );
@@ -163,10 +167,25 @@ class _SalonBookingScreenState extends ConsumerState<SalonBookingScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      // Somebody took it between the day view and her tap. A busy salon, not a
-      // broken app — so the day is reloaded and she picks again.
-      DsSnackbar.error(context, context.l10n.salonBookingFailed);
+      // Only a conflict means somebody took the time between the day view and
+      // her tap — a busy salon, so the day is reloaded and she picks again.
+      // A dropped connection or a refusal is said as what it is: telling her
+      // the slot was taken when her signal dropped sends her hunting for a
+      // time that was free all along.
+      final slotTaken = error is ConflictException;
+      DsSnackbar.error(context, switch (error) {
+        ConflictException() => context.l10n.salonBookingFailed,
+        NetworkException() => context.l10n.noConnection,
+        ForbiddenException() => context.l10n.salonCannotBookOwn,
+        _ => context.l10n.salonActionFailed,
+      });
+      if (!slotTaken) return;
       setState(() => _slot = null);
+      ref.invalidate(
+        salonOpenDaysProvider(
+          OpenDaysQuery(salonId: salon.id, serviceId: service.id),
+        ),
+      );
       if (_date != null) {
         ref.invalidate(
           salonAvailabilityProvider(
@@ -284,7 +303,9 @@ class _Form extends ConsumerWidget {
                 DsGaps.vLg,
                 _HomeServiceSection(
                   salon: salon,
-                  atHome: atHome,
+                  // A home-only service has no choice to make: it comes to her.
+                  homeOnly: service.location == ServiceLocation.atHome,
+                  atHome: atHome || service.location == ServiceLocation.atHome,
                   addressId: addressId,
                   onSetAtHome: onSetAtHome,
                   onSelectAddress: onSelectAddress,
@@ -304,6 +325,8 @@ class _Form extends ConsumerWidget {
         ),
         _BookBar(
           salon: salon,
+          service: service,
+          atHome: atHome || service.location == ServiceLocation.atHome,
           slot: slot,
           submitting: submitting,
           onBook: onBook,
@@ -383,8 +406,19 @@ class _DayStrip extends StatelessWidget {
       );
     }
 
+    // The first free day is chosen for her. An empty time grid under a strip
+    // of dates reads as "nothing available" until she thinks to tap one.
+    if (selected == null) {
+      final first = days.where((day) => day.isOpen).firstOrNull;
+      if (first != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => onSelect(first.date),
+        );
+      }
+    }
+
     return SizedBox(
-      height: 84,
+      height: 96,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: days.length,
@@ -417,6 +451,8 @@ class _DayStrip extends StatelessWidget {
                   children: [
                     Text(
                       SalonLabels.weekday(context.l10n, date.weekday % 7),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: context.dsText.caption.tint(
                         isSelected ? c.onPrimary : c.onSurfaceVariant,
                       ),
@@ -430,9 +466,13 @@ class _DayStrip extends StatelessWidget {
                     ),
                     DsGaps.vXxxs,
                     Text(
+                      // Zero is "closed" *or* "fully booked" — the count
+                      // cannot tell which, so the label does not pretend to.
                       day.isOpen
                           ? context.l10n.salonSlotsCount(day.slots)
-                          : context.l10n.salonClosed,
+                          : context.l10n.salonNoTimes,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: context.dsText.micro.tint(
                         isSelected ? c.onPrimary : c.onSurfaceVariant,
                       ),
@@ -495,7 +535,10 @@ class _Slots extends ConsumerWidget {
                   DsChip(
                     label: SalonLabels.time(
                       context.l10n,
-                      slot.startsAt.toLocal(),
+                      SalonLabels.salonClock(
+                        slot.startsAt,
+                        salon.utcOffsetMinutes,
+                      ),
                     ),
                     selected: selected?.startsAt == slot.startsAt,
                     onTap: () {
@@ -512,6 +555,7 @@ class _Slots extends ConsumerWidget {
 class _HomeServiceSection extends ConsumerWidget {
   const _HomeServiceSection({
     required this.salon,
+    required this.homeOnly,
     required this.atHome,
     required this.addressId,
     required this.onSetAtHome,
@@ -519,6 +563,7 @@ class _HomeServiceSection extends ConsumerWidget {
   });
 
   final Salon salon;
+  final bool homeOnly;
   final bool atHome;
   final String? addressId;
   final ValueChanged<bool> onSetAtHome;
@@ -542,7 +587,9 @@ class _HomeServiceSection extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    context.l10n.salonWantHomeService,
+                    homeOnly
+                        ? context.l10n.salonHomeOnlyService
+                        : context.l10n.salonWantHomeService,
                     style: context.dsText.tileTitle.semibold.tint(c.onSurface),
                   ),
                   if (salon.homeServiceFee != null) ...[
@@ -559,15 +606,7 @@ class _HomeServiceSection extends ConsumerWidget {
                 ],
               ),
             ),
-            Switch(
-              value: atHome,
-              onChanged: onSetAtHome,
-              activeThumbColor: c.onPrimary,
-              activeTrackColor: c.primary,
-              inactiveThumbColor: c.surface,
-              inactiveTrackColor: c.surfaceVariant,
-              trackOutlineColor: WidgetStatePropertyAll(c.border),
-            ),
+            if (!homeOnly) SalonSwitch(value: atHome, onChanged: onSetAtHome),
           ],
         ),
         if (atHome) ...[
@@ -603,12 +642,16 @@ class _HomeServiceSection extends ConsumerWidget {
 class _BookBar extends StatelessWidget {
   const _BookBar({
     required this.salon,
+    required this.service,
+    required this.atHome,
     required this.slot,
     required this.submitting,
     required this.onBook,
   });
 
   final Salon salon;
+  final SalonService service;
+  final bool atHome;
   final SalonSlot? slot;
   final bool submitting;
   final VoidCallback onBook;
@@ -618,6 +661,10 @@ class _BookBar extends StatelessWidget {
     final c = context.dsColors;
     // Promoted to a local: a field cannot be narrowed by a null check.
     final chosen = slot;
+    final travelFee = salon.homeServiceFee;
+    final fee = atHome && travelFee != null && !travelFee.isZero
+        ? travelFee
+        : null;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -634,9 +681,37 @@ class _BookBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (chosen != null) ...[
-            Text(
-              SalonLabels.dateTime(context.l10n, chosen.startsAt.toLocal()),
-              style: context.dsText.body.semibold.tint(c.onSurface),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    SalonLabels.dateTime(
+                      context.l10n,
+                      SalonLabels.salonClock(
+                        chosen.startsAt,
+                        salon.utcOffsetMinutes,
+                      ),
+                    ),
+                    style: context.dsText.body.semibold.tint(c.onSurface),
+                  ),
+                ),
+                const SizedBox(width: DsSpacing.sm),
+                // What she will hand over at the end, said before she commits
+                // — including the travel fee, which is otherwise a surprise at
+                // her own front door.
+                Text(
+                  fee == null
+                      ? service.price.format()
+                      : context.l10n.salonPriceWithTravel(
+                          service.price.format(),
+                          fee.format(),
+                        ),
+                  style: DsTypography.price(
+                    c.price,
+                    size: DsTypography.bodySmall,
+                  ),
+                ),
+              ],
             ),
             DsGaps.vXs,
           ],

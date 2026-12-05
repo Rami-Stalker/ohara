@@ -245,8 +245,9 @@ write queue that keeps a tap taken on a dead connection: see
 
 ## Release builds
 
-The app ships as `shop.reem.app` on every platform — Play Store identity is the
-applicationId and cannot be changed after the first upload.
+On Android the app ships as `app.ohara` — Play Store identity is the
+applicationId and cannot be changed after the first upload. The Apple
+platforms still use the bundle id `shop.reem.app`.
 
 Release signing reads `android/key.properties`, which is git-ignored along with
 the keystore it names. Without it the build falls back to the debug key and

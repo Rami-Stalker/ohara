@@ -6,6 +6,7 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
 import 'package:ohara/features/salons/presentation/providers/salons_providers.dart';
 import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
+import 'package:ohara/features/salons/presentation/widgets/salon_switch.dart';
 
 /// «البحث والتصفية حسب المنطقة، نوع الخدمة، السعر والتقييم».
 ///
@@ -145,6 +146,28 @@ class _SalonFiltersSheetState extends ConsumerState<_SalonFiltersSheet> {
               ),
           ]),
 
+          // The order, last because it is the least often changed. Only the
+          // orders the server actually implements are offered.
+          _section(context.l10n.salonSortBy),
+          _wrap([
+            for (final (sort, label) in [
+              (null, context.l10n.salonSortRecommended),
+              ('reviews', context.l10n.salonSortMostReviewed),
+              ('newest', context.l10n.salonSortNewest),
+              ('price_asc', context.l10n.salonSortPriceLow),
+              ('price_desc', context.l10n.salonSortPriceHigh),
+            ])
+              _chip(
+                label,
+                _draft.sort == sort,
+                () => setState(
+                  () => _draft = sort == null
+                      ? _draft.copyWith(clearSort: true)
+                      : _draft.copyWith(sort: sort),
+                ),
+              ),
+          ]),
+
           DsGaps.vMd,
           _HomeServiceToggle(
             value: _draft.homeServiceOnly,
@@ -160,8 +183,12 @@ class _SalonFiltersSheetState extends ConsumerState<_SalonFiltersSheet> {
                 child: DsButton(
                   label: context.l10n.salonClearAll,
                   variant: DsButtonVariant.tonal,
-                  onPressed: () =>
-                      Navigator.of(context).pop(const SalonFilters()),
+                  // Her search words stay: they live in the box above the
+                  // sheet, and clearing filters should not empty that box's
+                  // meaning while leaving its text behind.
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).pop(SalonFilters(query: _draft.query)),
                 ),
               ),
               const SizedBox(width: DsSpacing.sm),
@@ -240,15 +267,7 @@ class _HomeServiceToggle extends StatelessWidget {
           ),
         ),
         const SizedBox(width: DsSpacing.sm),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: c.onPrimary,
-          activeTrackColor: c.primary,
-          inactiveThumbColor: c.surface,
-          inactiveTrackColor: c.surfaceVariant,
-          trackOutlineColor: WidgetStatePropertyAll(c.border),
-        ),
+        SalonSwitch(value: value, onChanged: onChanged),
       ],
     );
   }

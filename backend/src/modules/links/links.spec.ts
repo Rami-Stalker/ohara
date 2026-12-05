@@ -261,7 +261,7 @@ test('a store link is offered when one is configured, and not invented when none
     preview: preview(),
     canonicalUrl: 'https://links.example.com/product/abc',
     schemeUrl: 'reem://product-details?id=abc',
-    androidStoreUrl: 'https://play.google.com/store/apps/details?id=shop.reem.app',
+    androidStoreUrl: 'https://play.google.com/store/apps/details?id=app.ohara',
     nonce: 'n',
   });
   assert.ok(withStore.includes('Google Play'));
@@ -301,7 +301,7 @@ test('the site root is indexable and needs no call to action', () => {
 test('assetlinks.json is empty rather than wrong until a fingerprint exists', () => {
   const service = new AppLinksService(
     config({
-      'links.android.packageName': 'shop.reem.app',
+      'links.android.packageName': 'app.ohara',
       'links.android.fingerprints': [],
     }),
   );
@@ -311,14 +311,14 @@ test('assetlinks.json is empty rather than wrong until a fingerprint exists', ()
 test('assetlinks.json names the package and every fingerprint it was given', () => {
   const service = new AppLinksService(
     config({
-      'links.android.packageName': 'shop.reem.app',
+      'links.android.packageName': 'app.ohara',
       'links.android.fingerprints': ['AA:BB', 'CC:DD'],
     }),
   );
   const [entry] = service.assetLinks() as any[];
   assert.deepEqual(entry.relation, ['delegate_permission/common.handle_all_urls']);
   assert.equal(entry.target.namespace, 'android_app');
-  assert.equal(entry.target.package_name, 'shop.reem.app');
+  assert.equal(entry.target.package_name, 'app.ohara');
   // Both the upload key and Play's app-signing key, or store installs fail to
   // verify while the locally-built APK works.
   assert.deepEqual(entry.target.sha256_cert_fingerprints, ['AA:BB', 'CC:DD']);

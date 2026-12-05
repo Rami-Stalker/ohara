@@ -181,18 +181,18 @@ untouched. See [SALONS.md](SALONS.md) for the booking invariant.
 
 | Method | Path | Notes |
 |--------|------|-------|
-| GET | `/salons` | Directory. `q`, `governorate`, `city`, `category`, `min_price`, `max_price`, `min_rating`, `home_service`, `sort` |
+| GET | `/salons` | Directory. `q`, `governorate`, `city`, `category`, `min_price`, `max_price`, `min_rating`, `home_service`, `sort` (`rating` default, `reviews`, `newest`, `price_asc`, `price_desc` — price is the cheapest bookable service, in SYP) |
 | GET | `/salons/categories` | Service categories with live counts |
 | GET | `/salons/areas` | Localities that actually have salons |
 | GET | `/salons/mine` | The caller's own salon, or `null` |
-| GET | `/salons/:id` | By id **or slug** |
+| GET | `/salons/:id` | By id **or slug**. Lists only bookable services: a home-only service is hidden while the salon has home visits off |
 | GET | `/salons/:id/reviews` | Paginated |
 | GET | `/salons/:id/availability` | `service_id`, `date` (`YYYY-MM-DD`) → free slots |
 | GET | `/salons/:id/open-days` | `service_id`, `days` → slot counts per day |
-| POST | `/salons/:id/appointments` | `{ service_id, starts_at, at_home?, address_id?, note? }` |
-| PUT | `/salons` | Upsert the caller's salon. `status` moves between `DRAFT` and `ACTIVE` only |
+| POST | `/salons/:id/appointments` | `{ service_id, starts_at, at_home?, address_id?, note? }`. Refused (403) for the salon's own owner |
+| PUT | `/salons` | Upsert the caller's salon. Replaces the row: send every field. `status` moves between `DRAFT` and `ACTIVE` only |
 | POST | `/salons/services` | Add a service |
-| PATCH | `/salons/services/:serviceId` | Edit one |
+| PATCH | `/salons/services/:serviceId` | Edit one of **her own** services (another salon's is 404). Replaces the row: send every field |
 | DELETE | `/salons/services/:serviceId` | Soft-close it — never deleted, because appointments reference it |
 | PUT | `/salons/hours` | Replaces the whole week at once |
 | POST/DELETE | `/salons/closures[/:date]` | Single closed dates |
@@ -207,7 +207,13 @@ untouched. See [SALONS.md](SALONS.md) for the booking invariant.
 | POST | `/appointments/:id/no-show` | Salon only |
 
 Every appointment payload carries `can_cancel` and `can_review`, decided by the
-server, so a client can never offer a button the API would refuse.
+server, so a client can never offer a button the API would refuse. It also
+carries `travel_fee` (frozen at booking, like `price`) and its salon's owner,
+contact details and `cancellation_hours`.
+
+Salons and appointments carry `utc_offset_minutes` (from
+`SALON_UTC_OFFSET_MINUTES`, default `180`): clients print every time on the
+salon's clock, not the device's.
 
 ## Fit reviews (`/fit-profile`, `/reputation/products/:id/…`)
 

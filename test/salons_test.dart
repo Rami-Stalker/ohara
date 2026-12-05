@@ -14,12 +14,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ohara/core/domain/pagination/paginated_data.dart';
 import 'package:ohara/core/router/app_router_provider.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/features/salons/data/datasources/salons_remote_datasource.dart';
 import 'package:ohara/features/salons/data/models/salon_models.dart';
 import 'package:ohara/features/salons/domain/entities/appointment.dart';
 import 'package:ohara/features/salons/domain/entities/salon.dart';
+import 'package:ohara/features/salons/presentation/providers/paged_list.dart';
 import 'package:ohara/features/salons/presentation/widgets/salon_labels.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
@@ -331,6 +333,197 @@ void main() {
       expect(RoutePaths.salonWorkspace, '/salon');
       expect(RoutePaths.salon, '/salons/:id');
       expect(RoutePaths.salonWorkspace, isNot(RoutePaths.salons));
+    });
+  });
+
+  // Both owner endpoints replace the whole row: a field left out of the body
+  // is cleared. Publishing from the hub and pausing a service once sent only
+  // a handful of fields, and wiped the phone, the photographs and the pin.
+  group('a write that changes one thing keeps everything else', () {
+    test('publishing sends the salon back whole', () {
+      final salon = salonFromJson({
+        'id': 's-1',
+        'slug': 'lamsa',
+        'name': 'لمسة',
+        'governorate': 'دمشق',
+        'city': 'دمشق',
+        'district': 'المزة',
+        'address_line': 'شارع الجلاء',
+        'landmark': 'جنب الصيدلية',
+        'tagline': 'أظافر وشعر',
+        'about': 'من ٢٠١٥',
+        'latitude': 33.5,
+        'longitude': 36.27,
+        'phone': '0944000000',
+        'whatsapp': '0944000001',
+        'logo_url': 'https://cdn/logo.jpg',
+        'cover_url': 'https://cdn/cover.jpg',
+        'home_service': true,
+        'home_service_fee': {'amount': '15000.0000', 'currency': 'SYP'},
+        'slot_minutes': 15,
+        'cancellation_hours': 6,
+      });
+
+      final body = SalonDraft.fromSalon(salon, publish: true).toJson();
+
+      expect(body['status'], 'ACTIVE');
+      for (final key in [
+        'tagline',
+        'about',
+        'district',
+        'landmark',
+        'latitude',
+        'longitude',
+        'phone',
+        'whatsapp',
+        'logo_url',
+        'cover_url',
+      ]) {
+        expect(body[key], isNotNull, reason: '$key would be wiped');
+      }
+      expect(body['home_service'], isTrue);
+      expect(body['slot_minutes'], 15);
+      expect(body['cancellation_hours'], 6);
+    });
+
+    test('resuming a service keeps its photograph, text and offer', () {
+      final service = salonServiceFromJson({
+        'id': 'svc-1',
+        'salon_id': 's-1',
+        'name': 'مانيكير',
+        'description': 'مع طلاء جل',
+        'category': 'NAILS',
+        'price': {'amount': '50000.0000', 'currency': 'SYP'},
+        'compare_at_price': {'amount': '65000.0000', 'currency': 'SYP'},
+        'duration_minutes': 45,
+        'buffer_minutes': 10,
+        'location': 'BOTH',
+        'image_url': 'https://cdn/nails.jpg',
+        'sort_order': 3,
+        'is_active': false,
+      });
+
+      final body = ServiceDraft.fromService(service, isActive: true).toJson();
+
+      expect(body['is_active'], isTrue);
+      expect(body['description'], 'مع طلاء جل');
+      expect(body['image_url'], 'https://cdn/nails.jpg');
+      expect(body['location'], 'BOTH');
+      expect(body['buffer_minutes'], 10);
+      expect(body['compare_at_price'], 65000);
+      expect(body['sort_order'], 3);
+    });
+
+    test('the sort can be cleared back to the recommended order', () {
+      const filters = SalonFilters(sort: 'newest');
+      expect(filters.copyWith(clearSort: true).sort, isNull);
+      // Sorting is not filtering: it does not light the badge.
+      expect(filters.activeCount, 0);
+    });
+  });
+
+  group('the salon keeps its own clock', () {
+    test('an appointment prints in the salon\'s time, not the phone\'s', () {
+      final appointment = appointmentFromJson({
+        'id': 'a-1',
+        'reference': 'RM-1',
+        'status': 'CONFIRMED',
+        'salon_id': 's-1',
+        'service_id': 'svc-1',
+        'service_name': 'قص',
+        'duration_minutes': 60,
+        'price': {'amount': '50000', 'currency': 'SYP'},
+        // 15:30 UTC is 18:30 in Damascus.
+        'starts_at': '2026-12-02T15:30:00.000Z',
+        'ends_at': '2026-12-02T16:30:00.000Z',
+        'created_at': '2026-11-30T10:00:00.000Z',
+        'utc_offset_minutes': 180,
+        'at_home': true,
+        'travel_fee': {'amount': '20000', 'currency': 'SYP'},
+      });
+
+      expect(SalonLabels.time(_ar, appointment.startsAtSalonTime), '6:30 م');
+      expect(appointment.travelFee?.approximateValue, 20000);
+    });
+
+    test('an older server that sends no offset means Damascus', () {
+      final salon = salonFromJson({
+        'id': 's-1',
+        'slug': 'x',
+        'name': 'x',
+        'governorate': 'دمشق',
+        'city': 'دمشق',
+      });
+      expect(salon.utcOffsetMinutes, 180);
+    });
+
+    test('"today" is the salon\'s today', () {
+      // 22:30 UTC on the 1st is already 01:30 on the 2nd in Damascus.
+      final when = SalonLabels.salonClock(
+        DateTime.utc(2026, 12, 1, 22, 30),
+        180,
+      );
+      final now = SalonLabels.salonClock(DateTime.utc(2026, 12, 1, 22), 180);
+      expect(when.day, 2);
+      expect(SalonLabels.relativeDay(_ar, when, now: now), _ar.salonToday);
+    });
+  });
+
+  group('a home-only service', () {
+    final homeOnly = salonServiceFromJson({
+      'id': 'svc',
+      'salon_id': 's',
+      'name': 'مكياج',
+      'category': 'MAKEUP',
+      'price': {'amount': '1', 'currency': 'SYP'},
+      'duration_minutes': 30,
+      'location': 'AT_HOME',
+    });
+
+    test('cannot be booked once the salon stops travelling', () {
+      expect(homeOnly.bookableAt(salonTravels: true), isTrue);
+      expect(homeOnly.bookableAt(salonTravels: false), isFalse);
+    });
+  });
+
+  group('a list that pages', () {
+    PaginatedData<int> page(List<int> items, {required bool more}) =>
+        PaginatedData(
+          items: items,
+          pageInfo: PageInfo(page: 1, hasNextPage: more),
+        );
+
+    test('keeps every page, not only the first', () async {
+      final requested = <int>[];
+      final notifier = PagedListNotifier<int>((n) async {
+        requested.add(n);
+        return n == 1 ? page([1, 2], more: true) : page([3], more: false);
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(notifier.state.items, [1, 2]);
+      expect(notifier.state.hasMore, isTrue);
+
+      await notifier.loadMore();
+      expect(notifier.state.items, [1, 2, 3]);
+      expect(notifier.state.hasMore, isFalse);
+
+      // Nothing further to fetch: the end is the end.
+      await notifier.loadMore();
+      expect(requested, [1, 2]);
+      notifier.dispose();
+    });
+
+    test('a failed later page keeps what she already has', () async {
+      final notifier = PagedListNotifier<int>((n) async {
+        if (n == 2) throw Exception('offline');
+        return page([1], more: true);
+      });
+      await Future<void>.delayed(Duration.zero);
+      await notifier.loadMore();
+      expect(notifier.state.items, [1]);
+      expect(notifier.state.hasError, isFalse);
+      expect(notifier.state.isLoadingMore, isFalse);
+      notifier.dispose();
     });
   });
 }

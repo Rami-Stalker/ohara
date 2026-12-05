@@ -62,6 +62,37 @@ class SalonDraft {
     this.publish,
   });
 
+  /// Everything the salon already says about itself, sent back unchanged.
+  ///
+  /// The endpoint is a full replace: a field left out of the body is cleared,
+  /// not kept. Any write that changes one thing — publishing, hiding — must
+  /// start from this, or it silently wipes the phone number, the photographs
+  /// and the pin.
+  factory SalonDraft.fromSalon(Salon salon, {bool? publish}) => SalonDraft(
+    name: salon.name,
+    governorate: salon.governorate,
+    city: salon.city,
+    addressLine: salon.addressLine ?? '',
+    tagline: salon.tagline,
+    about: salon.about,
+    district: salon.district,
+    landmark: salon.landmark,
+    latitude: salon.latitude,
+    longitude: salon.longitude,
+    phone: salon.phone,
+    whatsapp: salon.whatsapp,
+    logoUrl: salon.logoUrl,
+    coverUrl: salon.coverUrl,
+    slotMinutes: salon.slotMinutes,
+    leadMinutes: salon.leadMinutes,
+    horizonDays: salon.horizonDays,
+    concurrentCapacity: salon.concurrentCapacity,
+    cancellationHours: salon.cancellationHours,
+    homeService: salon.homeService,
+    homeServiceFee: salon.homeServiceFee?.approximateValue,
+    publish: publish,
+  );
+
   final String name;
   final String governorate;
   final String city;
@@ -131,6 +162,27 @@ class ServiceDraft {
     this.isActive,
     this.sortOrder,
   });
+
+  /// The service as it stands, for a write that changes one thing.
+  ///
+  /// Like the salon's, the service endpoint replaces the row: description,
+  /// image, location, buffer and offer price all fall back to their defaults
+  /// when absent. Pausing and resuming must not cost her the photograph.
+  factory ServiceDraft.fromService(SalonService service, {bool? isActive}) =>
+      ServiceDraft(
+        name: service.name,
+        category: service.category,
+        price: service.price.approximateValue,
+        durationMinutes: service.durationMinutes,
+        description: service.description,
+        compareAtPrice: service.compareAtPrice?.approximateValue ?? 0,
+        bufferMinutes: service.bufferMinutes,
+        location: service.location,
+        imageUrl: service.imageUrl,
+        isPackage: service.isPackage,
+        isActive: isActive ?? service.isActive,
+        sortOrder: service.sortOrder,
+      );
 
   final String name;
   final SalonCategory category;
@@ -384,7 +436,10 @@ final class SalonsRemoteDataSourceImpl extends BaseRemoteDataSource
       salonFromJson(await putJson(ApiEndpoints.salons, body: draft.toJson()));
 
   @override
-  Future<SalonService> saveService(String? serviceId, ServiceDraft draft) async {
+  Future<SalonService> saveService(
+    String? serviceId,
+    ServiceDraft draft,
+  ) async {
     final json = serviceId == null
         ? await postJson(ApiEndpoints.salonServices, body: draft.toJson())
         : await patchJson(
@@ -442,12 +497,7 @@ final class SalonsRemoteDataSourceImpl extends BaseRemoteDataSource
   }) {
     return getPaginated<Appointment>(
       ApiEndpoints.salonQueue(salonId),
-      query: {
-        'filter': ?filter,
-        'date': ?date,
-        'page': page,
-        'limit': 20,
-      },
+      query: {'filter': ?filter, 'date': ?date, 'page': page, 'limit': 20},
       itemFromJson: appointmentFromJson,
     );
   }

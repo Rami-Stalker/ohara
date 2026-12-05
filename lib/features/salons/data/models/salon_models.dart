@@ -98,6 +98,7 @@ Salon salonFromJson(Map<String, dynamic> json) => Salon(
   homeService: _bool(json['home_service']),
   homeServiceFee: Money.tryFromJson(json['home_service_fee']),
   isFeatured: _bool(json['is_featured']),
+  utcOffsetMinutes: _offset(json['utc_offset_minutes']),
   priceFrom: Money.tryFromJson(json['price_from']),
   owner: json['owner'] == null
       ? null
@@ -189,6 +190,8 @@ Appointment appointmentFromJson(Map<String, dynamic> json) => Appointment(
   startsAt: _date(json['starts_at']) ?? DateTime.now(),
   endsAt: _date(json['ends_at']) ?? DateTime.now(),
   atHome: _bool(json['at_home']),
+  travelFee: Money.tryFromJson(json['travel_fee']),
+  utcOffsetMinutes: _offset(json['utc_offset_minutes']),
   address: json['address'] == null
       ? null
       : appointmentAddressFromJson(_map(json['address'])),
@@ -209,3 +212,8 @@ Appointment appointmentFromJson(Map<String, dynamic> json) => Appointment(
       : salonReviewFromJson(_map(json['review'])),
   createdAt: _date(json['created_at']) ?? DateTime.now(),
 );
+
+/// The salon's clock, minutes east of UTC. Damascus when the server is older
+/// than the field: Syria has kept +03:00 all year since 2022.
+int _offset(Object? value) =>
+    value is num ? value.toInt() : defaultSalonUtcOffsetMinutes;

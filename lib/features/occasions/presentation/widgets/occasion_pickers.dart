@@ -72,43 +72,53 @@ class OccasionAppointmentPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(myAppointmentsProvider('upcoming'));
-    return async.when(
-      loading: () => const Padding(
+    final state = ref.watch(myAppointmentsProvider('upcoming'));
+    final notifier = ref.read(myAppointmentsProvider('upcoming').notifier);
+    if (state.isLoading && state.items.isEmpty) {
+      return const Padding(
         padding: EdgeInsets.all(DsSpacing.xl),
         child: Center(child: DsLoadingIndicator()),
-      ),
-      error: (_, _) => DsErrorState(
+      );
+    }
+    if (state.hasError && state.items.isEmpty) {
+      return DsErrorState(
         message: context.l10n.salonBookingsLoadError,
-        onRetry: () => ref.invalidate(myAppointmentsProvider('upcoming')),
-      ),
-      data: (page) {
-        final live = page.items.where((item) => item.status.isLive).toList();
-        if (live.isEmpty) {
-          return DsEmptyState(
-            icon: Icons.event_available_outlined,
-            title: context.l10n.salonNoAppointmentsYou,
-            message: context.l10n.salonFindAndBook,
-            actionLabel: context.l10n.salonBrowseSalons,
-            onAction: () {
-              Navigator.of(context).pop();
-              context.push(RoutePaths.salons);
-            },
-          );
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final appointment in live) ...[
-              AppointmentCard(
-                appointment: appointment,
-                onTap: () => Navigator.of(context).pop(appointment.id),
-              ),
-              DsGaps.vSm,
-            ],
-          ],
-        );
-      },
+        onRetry: notifier.refresh,
+      );
+    }
+    final live = state.items.where((item) => item.status.isLive).toList();
+    if (live.isEmpty) {
+      return DsEmptyState(
+        icon: Icons.event_available_outlined,
+        title: context.l10n.salonNoAppointmentsYou,
+        message: context.l10n.salonFindAndBook,
+        actionLabel: context.l10n.salonBrowseSalons,
+        onAction: () {
+          Navigator.of(context).pop();
+          context.push(RoutePaths.salons);
+        },
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final appointment in live) ...[
+          AppointmentCard(
+            appointment: appointment,
+            onTap: () => Navigator.of(context).pop(appointment.id),
+          ),
+          DsGaps.vSm,
+        ],
+        // Beyond the first page, on request: a picker in a sheet does
+        // not scroll itself to the end.
+        if (state.hasMore)
+          DsButton(
+            label: context.l10n.showMore,
+            variant: DsButtonVariant.ghost,
+            isLoading: state.isLoadingMore,
+            onPressed: notifier.loadMore,
+          ),
+      ],
     );
   }
 }

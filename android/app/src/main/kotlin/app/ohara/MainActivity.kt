@@ -1,4 +1,4 @@
-package shop.reem.app
+package app.ohara
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

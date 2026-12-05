@@ -347,7 +347,7 @@ export default () => ({
      */
     scheme: process.env.APP_LINK_SCHEME ?? 'reem',
     android: {
-      packageName: process.env.ANDROID_PACKAGE_NAME ?? 'shop.reem.app',
+      packageName: process.env.ANDROID_PACKAGE_NAME ?? 'app.ohara',
       /**
        * SHA-256 signing-certificate fingerprints, comma-separated, colon-
        * separated hex — exactly as `keytool`/Play Console prints them. Both the

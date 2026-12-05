@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ConfigService } from '@nestjs/config';
@@ -127,4 +128,31 @@ test('parsing refuses anything but dated, well-formed entries', () => {
   assert.throws(() => parseOtpTestAccounts('+963911111111:123456', undefined), /requires OTP_TEST_ACCOUNTS_UNTIL/);
   assert.equal(testAccountsActive(parseOtpTestAccounts('', undefined)), false);
   assert.equal(testAccountsActive(parseOtpTestAccounts('+963911111111:123456', until)), true);
+});
+
+test('a database code signs in undelivered; stopped or expired it does not', async (t) => {
+  if (!reachable) return t.skip('no database reachable');
+  const owner = await prisma.user.findFirstOrThrow({ where: { phone: unlisted } });
+  const otp = service(new Date(Date.now() - 1000));
+  const codeHash = createHmac('sha256', 'test-pepper-for-fixed-otp-specs-000000')
+    .update('333333')
+    .digest('hex');
+  const ask = async () => {
+    await prisma.otpRequest.deleteMany({ where: { destination: unlisted } });
+    await otp.request({ phone: unlisted, purpose: OtpPurpose.LOGIN, userId: owner.id });
+  };
+
+  await prisma.fixedLoginCode.create({
+    data: { userId: owner.id, codeHash, expiresAt: new Date(Date.now() + 60 * 60_000) },
+  });
+  await ask();
+  assert.equal(await outboxFor(unlisted), null);
+  await assert.doesNotReject(otp.consume(unlisted, OtpPurpose.LOGIN, '333333'));
+
+  for (const data of [{ enabled: false }, { enabled: true, expiresAt: new Date(0) }]) {
+    await prisma.fixedLoginCode.update({ where: { userId: owner.id }, data });
+    await ask();
+    assert.ok(await outboxFor(unlisted));
+    await assert.rejects(otp.consume(unlisted, OtpPurpose.LOGIN, '333333'));
+  }
 });

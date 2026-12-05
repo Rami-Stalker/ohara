@@ -96,6 +96,8 @@ class Appointment extends Equatable {
     this.salon,
     this.customer,
     this.atHome = false,
+    this.travelFee,
+    this.utcOffsetMinutes = defaultSalonUtcOffsetMinutes,
     this.address,
     this.customerNote,
     this.salonNote,
@@ -136,6 +138,19 @@ class Appointment extends Equatable {
   final DateTime endsAt;
 
   final bool atHome;
+
+  /// What the salon charges to come to her door, frozen at booking like the
+  /// price. Null for a visit in the chair, or a salon that charges nothing.
+  final Money? travelFee;
+
+  /// The salon's clock, minutes east of UTC — see [Salon.utcOffsetMinutes].
+  final int utcOffsetMinutes;
+
+  /// When it starts, on the salon's wall clock: the hour she is expected,
+  /// whatever zone her phone happens to be in.
+  DateTime get startsAtSalonTime =>
+      startsAt.toUtc().add(Duration(minutes: utcOffsetMinutes));
+
   final AppointmentAddress? address;
 
   final String? customerNote;

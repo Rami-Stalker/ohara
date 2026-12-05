@@ -980,7 +980,23 @@ enum CommerceContentAnalyticsEventType {
 
 // ───────────────────────────── Identity ─────────────────────────────
 
+/// A fixed LOGIN code for one existing account, until a date. Written only by
+/// `scripts/fixed-login.mjs`; the code itself is never stored.
+model FixedLoginCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash")
+  enabled   Boolean  @default(true)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("fixed_login_codes")
+}
+
 model User {
+  fixedLoginCode FixedLoginCode?
+
   id            String    @id @default(uuid()) @db.Uuid
   name          String
   username      String    @unique
@@ -11214,6 +11230,10 @@ model Salon {
   reviewsCount      Int   @default(0) @map("reviews_count")
   appointmentsCount Int   @default(0) @map("appointments_count")
   servicesCount     Int   @default(0) @map("services_count")
+  /// The cheapest live service, in pounds. Kept beside `servicesCount` and
+  /// refreshed with it, so the directory can sort by price without scanning
+  /// every menu; null for a salon with nothing on offer.
+  priceFromSyp      Decimal? @map("price_from_syp") @db.Decimal(18, 4)
 
   isFeatured Boolean @default(false) @map("is_featured")
 
@@ -11230,6 +11250,7 @@ model Salon {
   /// The directory's own query: live salons in a locality, best first.
   @@index([status, governorate, city])
   @@index([status, rating])
+  @@index([status, priceFromSyp])
   @@index([ownerId])
   @@map("salons")
 }
@@ -11391,6 +11412,10 @@ model Appointment {
   /// pretending otherwise in the schema would invite a later reader to assume
   /// money moved.
   atHome    Boolean  @default(false) @map("at_home")
+  /// The salon's travel fee for a home visit, frozen at booking like the
+  /// price — and in the salon's own currency, which need not be the service's.
+  travelFee         Decimal?  @map("travel_fee") @db.Decimal(18, 4)
+  travelFeeCurrency Currency? @map("travel_fee_currency")
   addressId String?  @map("address_id") @db.Uuid
   address   Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
 

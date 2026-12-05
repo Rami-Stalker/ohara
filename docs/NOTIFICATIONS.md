@@ -224,7 +224,7 @@ itself**. Each inbox row carries `deep_link` — the same link its push carries
 
 Create one (or three — local, staging, production). In it:
 
-- Register an **Android** app with applicationId `shop.reem.app`. Download
+- Register an **Android** app with applicationId `app.ohara`. Download
   `google-services.json` into `android/app/`.
 - Register an **iOS** app with the same bundle id. Download
   `GoogleService-Info.plist` into `ios/Runner/` and add it to the Runner target
@@ -291,7 +291,7 @@ registered — check that she granted the permission and that
 
 Code is complete; these are the four switches only the project owner can flip.
 
-1. **Firebase project** with an Android app `shop.reem.app` (and iOS, same id).
+1. **Firebase project** with an Android app `app.ohara` (iOS keeps `shop.reem.app`).
 2. **GitHub secret** `GOOGLE_SERVICES_JSON_BASE64` = base64 of
    `google-services.json`. The *Android APK* workflow writes it into the build;
    without it the step is skipped and the APK has no push at all.

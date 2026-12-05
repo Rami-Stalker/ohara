@@ -15185,7 +15185,7 @@
       }
     }
   },
-  "salonBreakEndAfterStart": "{day} break: the end must be after the start.",
+  "salonBreakEndAfterStart": "{day} break: it must end after it starts and fall within opening hours.",
   "@salonBreakEndAfterStart": {
     "description": "Salons",
     "placeholders": {
@@ -19431,5 +19431,161 @@
   "liveCreateNow": "Set up the stream",
   "@liveCreateNow": {"description": "Live shopping"},
   "liveCreateLater": "Schedule it",
-  "@liveCreateLater": {"description": "Live shopping"}
+  "@liveCreateLater": {"description": "Live shopping"},
+  "salonCannotBookOwn": "You can't book your own salon.",
+  "@salonCannotBookOwn": {
+    "description": "Salons"
+  },
+  "salonNoTimes": "No times",
+  "@salonNoTimes": {
+    "description": "Salons"
+  },
+  "salonHomeOnlyService": "This service comes to your home",
+  "@salonHomeOnlyService": {
+    "description": "Salons"
+  },
+  "salonPriceWithTravel": "{price} + {fee} travel",
+  "@salonPriceWithTravel": {
+    "description": "Salons",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "salonEditorSectionPhotos": "Photos",
+  "@salonEditorSectionPhotos": {
+    "description": "Salons"
+  },
+  "salonEditorCover": "Cover photo",
+  "@salonEditorCover": {
+    "description": "Salons"
+  },
+  "salonEditorCoverHelp": "The first thing a customer sees in the directory. A wide, clear photo of the salon inside.",
+  "@salonEditorCoverHelp": {
+    "description": "Salons"
+  },
+  "salonEditorLogo": "Logo",
+  "@salonEditorLogo": {
+    "description": "Salons"
+  },
+  "salonDiscardChangesTitle": "Leave without saving?",
+  "@salonDiscardChangesTitle": {
+    "description": "Salons"
+  },
+  "salonDiscardChangesBody": "Your changes to the opening hours haven't been saved and will be lost.",
+  "@salonDiscardChangesBody": {
+    "description": "Salons"
+  },
+  "salonDiscard": "Discard changes",
+  "@salonDiscard": {
+    "description": "Salons"
+  },
+  "salonWhatsapp": "WhatsApp",
+  "@salonWhatsapp": {
+    "description": "Salons"
+  },
+  "salonReplyToReview": "Reply to review",
+  "@salonReplyToReview": {
+    "description": "Salons"
+  },
+  "salonEditReply": "Edit reply",
+  "@salonEditReply": {
+    "description": "Salons"
+  },
+  "salonReplyHint": "Thank her, or clarify something… your reply is shown to every customer.",
+  "@salonReplyHint": {
+    "description": "Salons"
+  },
+  "salonReplySent": "Reply saved",
+  "@salonReplySent": {
+    "description": "Salons"
+  },
+  "salonLinkOpenFailed": "We couldn't open that on your device.",
+  "@salonLinkOpenFailed": {
+    "description": "Salons"
+  },
+  "salonServicePhoto": "Service photo",
+  "@salonServicePhoto": {
+    "description": "Salons"
+  },
+  "salonCompareAtTooLow": "Must be higher than the price",
+  "@salonCompareAtTooLow": {
+    "description": "Salons"
+  },
+  "salonHomeVisitsOffHint": "To offer this at home, turn on home visits in the salon's details first.",
+  "@salonHomeVisitsOffHint": {
+    "description": "Salons"
+  },
+  "salonReviewsDoorSubtitle": "See what customers wrote and reply",
+  "@salonReviewsDoorSubtitle": {
+    "description": "Salons"
+  },
+  "salonSortBy": "Sort by",
+  "@salonSortBy": {
+    "description": "Salons"
+  },
+  "salonSortRecommended": "Recommended",
+  "@salonSortRecommended": {
+    "description": "Salons"
+  },
+  "salonSortMostReviewed": "Most reviewed",
+  "@salonSortMostReviewed": {
+    "description": "Salons"
+  },
+  "salonSortNewest": "Newest",
+  "@salonSortNewest": {
+    "description": "Salons"
+  },
+  "salonMarkCompleted": "Mark as completed",
+  "@salonMarkCompleted": {
+    "description": "Salons"
+  },
+  "salonMarkCompletedTitle": "Mark this visit as completed?",
+  "@salonMarkCompletedTitle": {
+    "description": "Salons"
+  },
+  "salonMarkCompletedBody": "She'll be asked to review the visit. This can't be undone.",
+  "@salonMarkCompletedBody": {
+    "description": "Salons"
+  },
+  "salonMarkNoShowTitle": "Record a no-show?",
+  "@salonMarkNoShowTitle": {
+    "description": "Salons"
+  },
+  "salonMarkNoShowBody": "She'll be notified that she didn't show up. Be sure — this can't be undone.",
+  "@salonMarkNoShowBody": {
+    "description": "Salons"
+  },
+  "salonCancelReasonTitle": "Reason for cancelling",
+  "@salonCancelReasonTitle": {
+    "description": "Salons"
+  },
+  "salonCancelReasonHint": "Optional — sent to the other side with the notification",
+  "@salonCancelReasonHint": {
+    "description": "Salons"
+  },
+  "salonTravelFee": "Travel fee",
+  "@salonTravelFee": {
+    "description": "Salons"
+  },
+  "salonServiceHiddenHomeOff": "Can't be booked right now: home visits are off for your salon, so customers don't see this service.",
+  "@salonServiceHiddenHomeOff": {
+    "description": "Salons"
+  },
+  "salonSortPriceLow": "Price: low to high",
+  "@salonSortPriceLow": {
+    "description": "Salons"
+  },
+  "salonSortPriceHigh": "Price: high to low",
+  "@salonSortPriceHigh": {
+    "description": "Salons"
+  },
+  "wrongAppStaffTitle": "This app is for Ohara staff",
+  "wrongAppStaffBody": "Your account is not a staff account. Sign out and use the Ohara app to shop and sell.",
+  "wrongAppStoreTitle": "Staff accounts have their own app",
+  "wrongAppStoreBody": "Open Ohara Admin with this account, or sign out to use another one."
 }

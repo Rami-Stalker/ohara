@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ohara/app/bootstrap.dart';
 
+import 'package:ohara/core/config/app_edition.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/platform/store_review.dart';
@@ -243,13 +244,14 @@ class SettingsScreen extends ConsumerWidget {
                         l10n.signInToInteract,
                       ),
                     ),
-                    SettingsItemData(
-                      icon: Icons.admin_panel_settings_outlined,
-                      title: l10n.adminPanel,
-                      onTap: auth.user?.isAdmin == true
-                          ? () => context.pushNamed(RouteNames.adminDashboard)
-                          : null,
-                    ),
+                    if (AppEdition.includesConsole)
+                      SettingsItemData(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: l10n.adminPanel,
+                        onTap: auth.user?.isAdmin == true
+                            ? () => context.pushNamed(RouteNames.adminDashboard)
+                            : null,
+                      ),
                     // A rider's own round. The only door to it used to be inside
                     // the seller menu, so a courier — an ordinary account with a
                     // `Courier` row, never a seller — could not reach the screen
