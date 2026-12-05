@@ -147,9 +147,7 @@ export class AnthropicTrendLlm implements TrendLlm {
         body: JSON.stringify({
           model: this.config.model,
           max_tokens: request.maxTokens,
-          // Low, not zero: these are short business sentences, and the job is
-          // clarity rather than variety.
-          temperature: 0.3,
+          // No sampling parameters: current Claude models reject them.
           system: request.system,
           messages: request.messages,
         }),

@@ -110,7 +110,7 @@ export class AnthropicVisionAnalyzer implements VisionAnalyzer {
           body: JSON.stringify({
             model: this.config.model,
             max_tokens: this.config.maxOutputTokens,
-            temperature: 0,
+            // No sampling parameters: current Claude models reject them.
             system: request.system,
             messages: [
               {
