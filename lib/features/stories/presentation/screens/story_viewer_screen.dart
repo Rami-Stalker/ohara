@@ -12,6 +12,7 @@ import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/router/route_paths.dart';
 import 'package:ohara/core/shared/entities/media.dart';
 import 'package:ohara/core/shared/entities/story.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 import 'package:ohara/core/shared/services/share_service.dart';
 import 'package:ohara/core/utils/relative_time.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
@@ -21,6 +22,8 @@ import 'package:ohara/features/social/presentation/widgets/content_audience_shee
 import 'package:ohara/features/social/presentation/widgets/report_sheet.dart';
 import 'package:ohara/features/social/presentation/widgets/tagged_pieces_sheet.dart';
 import 'package:ohara/features/stories/presentation/providers/stories_providers.dart';
+import 'package:ohara/features/stories/presentation/widgets/sticker_results_sheet.dart';
+import 'package:ohara/features/stories/presentation/widgets/story_sticker_views.dart';
 
 /// Arguments for the story viewer route (passed via GoRouter `extra`).
 class StoryViewerArgs {
@@ -104,6 +107,47 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
 
   final Map<String, String?> _myReactions = {};
   final Set<String> _viewed = {};
+
+  /// Stickers as the server last answered for them — a vote reveals the
+  /// tally, a reminder flips the bell — keyed by story.
+  final Map<String, List<StorySticker>> _stickers = {};
+
+  List<StorySticker> _stickersOf(Story story) =>
+      _stickers[story.id] ?? story.stickers;
+
+  /// One answer to one sticker. Replaces the sticker with the server's
+  /// version on success; null on failure, which the sticker reports.
+  Future<StorySticker?> _respond(
+    Story story,
+    String stickerId,
+    Map<String, dynamic> body,
+  ) async {
+    if (!await _signedIn() || !mounted) return null;
+    try {
+      final updated = await ref
+          .read(storiesRemoteDataSourceProvider)
+          .respondToSticker(story.id, stickerId, body);
+      if (!mounted) return updated;
+      setState(() {
+        _stickers[story.id] = [
+          for (final sticker in _stickersOf(story))
+            sticker.id == stickerId ? updated : sticker,
+        ];
+      });
+      return updated;
+    } catch (_) {
+      if (mounted) DsSnackbar.error(context, context.l10n.storyStickerFailed);
+      return null;
+    }
+  }
+
+  Future<void> _stickerResults(Story story) => _heldWhile(
+    () => DsBottomSheet.showTitled<void>(
+      context,
+      title: context.l10n.storyStickerResults,
+      child: StickerResultsSheet(storyId: story.id),
+    ),
+  );
 
   @override
   void initState() {
@@ -578,6 +622,29 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
               decoration: BoxDecoration(gradient: DsGradients.imageScrimTop),
             ),
           ),
+          if (_stickersOf(story).isNotEmpty)
+            SafeArea(
+              child: AnimatedOpacity(
+                opacity: held ? 0 : 1,
+                duration: DsMotion.fast,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpacing.lg,
+                    DsSpacing.xxxl,
+                    DsSpacing.lg,
+                    DsSpacing.xxxl * 2,
+                  ),
+                  child: StoryStickerLayer(
+                    stickers: _stickersOf(story),
+                    interactive: !mine,
+                    onRespond: (stickerId, body) =>
+                        _respond(story, stickerId, body),
+                    onHold: () => _hold('sticker'),
+                    onRelease: () => _release('sticker'),
+                  ),
+                ),
+              ),
+            ),
           SafeArea(
             child: AnimatedOpacity(
               // Pressing to hold also clears the chrome, so she can look at
@@ -627,6 +694,14 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
                         icon: Icons.shopping_bag_outlined,
                         label: context.l10n.storyShopThis,
                         onTap: () => _openProduct(productId),
+                      ),
+                      DsGaps.vSm,
+                    ],
+                    if (mine && story.stickers.isNotEmpty) ...[
+                      _Pill(
+                        icon: Icons.poll_outlined,
+                        label: context.l10n.storyStickerResults,
+                        onTap: () => _stickerResults(story),
                       ),
                       DsGaps.vSm,
                     ],
@@ -741,9 +816,19 @@ class _Header extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.dsText.labelStrong.tint(DsColors.onMedia),
                 ),
-                Text(
-                  formatRelativeTime(context.l10n, story.createdAt),
-                  style: context.dsText.caption.tint(DsColors.onMediaMuted),
+                Row(
+                  children: [
+                    Text(
+                      formatRelativeTime(context.l10n, story.createdAt),
+                      style: context.dsText.caption.tint(DsColors.onMediaMuted),
+                    ),
+                    // «المقرّبات» — she is seeing this because she is on the
+                    // author's list. The same green as the ring in the rail.
+                    if (story.isCloseFriends) ...[
+                      DsGaps.hXs,
+                      const CloseFriendsBadge(),
+                    ],
+                  ],
                 ),
               ],
             ),

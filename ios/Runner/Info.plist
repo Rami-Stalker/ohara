@@ -62,11 +62,11 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>لقفل التطبيق بوجهكِ، حتى ما حدا يفتح طلباتكِ ومحفظتكِ غيركِ.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>لالتقاط صور لمنتجاتكِ وقصصكِ مباشرةً من التطبيق.</string>
+	<string>لالتقاط صور لمنتجاتكِ وقصصكِ، وللبث المباشر من متجركِ.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>لتحديد موقعكِ على الخريطة وتعبئة عنوان التوصيل بضغطة.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>لتسجيل ملاحظة صوتية وإرسالها في المحادثة.</string>
+	<string>لتسجيل ملاحظة صوتية في المحادثة، ولصوتكِ أثناء البث المباشر.</string>
 	<!-- With limited photo access, iOS would otherwise re-offer its "select more
 	     photos" alert by itself each launch; the chat's recent-photo suggestion
 	     reads the gallery quietly and must not cause it. -->

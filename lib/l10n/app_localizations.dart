@@ -29845,6 +29845,1488 @@ abstract class AppLocalizations {
   /// **'Usually replies within a day'**
   String get chatRepliesWithinDay;
 
+  /// Checkout: no instalments
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in full'**
+  String get installmentsPayInFull;
+
+  /// Checkout: instalment option title
+  ///
+  /// In en, this message translates to:
+  /// **'Split it'**
+  String get installmentsSplit;
+
+  /// Checkout: instalment option subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A down payment today, the rest monthly — no interest, no fees'**
+  String get installmentsSplitSubtitle;
+
+  /// Checkout: instalment count chip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 instalment} other{{count} instalments}}'**
+  String installmentsCountOption(int count);
+
+  /// Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment today: {amount}'**
+  String installmentsDownPaymentToday(String amount);
+
+  /// Monthly instalment
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String installmentsMonthly(String amount);
+
+  /// Checkout note
+  ///
+  /// In en, this message translates to:
+  /// **'The order ships once the down payment arrives; we remind you before each instalment.'**
+  String get installmentsShipsAfterDown;
+
+  /// Checkout note
+  ///
+  /// In en, this message translates to:
+  /// **'The down payment is paid from the wallet or by transfer — not on delivery.'**
+  String get installmentsNeedsPrepaid;
+
+  /// Checkout summary row
+  ///
+  /// In en, this message translates to:
+  /// **'You pay now'**
+  String get installmentsPayNow;
+
+  /// Checkout summary row
+  ///
+  /// In en, this message translates to:
+  /// **'In instalments'**
+  String get installmentsLater;
+
+  /// Product page teaser
+  ///
+  /// In en, this message translates to:
+  /// **'Or split it: {amount} a month, interest-free'**
+  String installmentsTeaser(String amount);
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'My instalments'**
+  String get installmentsTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No instalments'**
+  String get installmentsEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'When you split an order, its due dates appear here and you pay each with a tap.'**
+  String get installmentsEmptyBody;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your instalments'**
+  String get installmentsLoadError;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String installmentsOrder(String number);
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Left to pay'**
+  String get installmentsOutstanding;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get installmentsPaidSoFar;
+
+  /// Plan detail
+  ///
+  /// In en, this message translates to:
+  /// **'Order total'**
+  String get installmentsOrderTotal;
+
+  /// Plan card
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment: {date}'**
+  String installmentsNextDue(String date);
+
+  /// Plan card progress
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count}'**
+  String installmentsProgress(int paid, int count);
+
+  /// Plan card warning
+  ///
+  /// In en, this message translates to:
+  /// **'You have an overdue instalment'**
+  String get installmentsHasOverdue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get installmentStatusDue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get installmentStatusOverdue;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get installmentStatusSubmitted;
+
+  /// Instalment status
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get installmentStatusPaid;
+
+  /// Instalment status: forgiven by a return
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get installmentStatusWaived;
+
+  /// Row title
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number}'**
+  String installmentNumber(int number);
+
+  /// Row title
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get installmentDownPayment;
+
+  /// Row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String installmentDueOn(String date);
+
+  /// Row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String installmentPaidOn(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Pay instalment'**
+  String get installmentPay;
+
+  /// Sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Pay instalment {number}'**
+  String installmentPayTitle(int number);
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'From wallet'**
+  String get installmentPayFromWallet;
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get installmentPayByTransfer;
+
+  /// Pay sheet method
+  ///
+  /// In en, this message translates to:
+  /// **'Hawala'**
+  String get installmentPayByHawala;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get installmentReferenceHint;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the transfer receipt number'**
+  String get installmentReferenceNeeded;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment paid'**
+  String get installmentPaidSnack;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt sent — we\'ll confirm it shortly'**
+  String get installmentSubmittedSnack;
+
+  /// Row note
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t match the transfer: {reason}'**
+  String installmentRejected(String reason);
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting down payment'**
+  String get installmentPlanAwaiting;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get installmentPlanActive;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get installmentPlanCompleted;
+
+  /// Plan status: defaulted
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get installmentPlanDefaulted;
+
+  /// Plan status
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get installmentPlanCancelled;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get installmentsViewOrder;
+
+  /// Checkout: instalments for a guest
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to split your order into instalments.'**
+  String get installmentsSignInToSplit;
+
+  /// Close friends list title
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends'**
+  String get closeFriendsTitle;
+
+  /// Close friends explainer
+  ///
+  /// In en, this message translates to:
+  /// **'Your private list. Nobody is told when they\'re added or removed.'**
+  String get closeFriendsSubtitle;
+
+  /// Empty
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is empty — add people from the suggestions.'**
+  String get closeFriendsEmpty;
+
+  /// Search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name or username'**
+  String get closeFriendsSearch;
+
+  /// Section
+  ///
+  /// In en, this message translates to:
+  /// **'On your list'**
+  String get closeFriendsOnList;
+
+  /// Section
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get closeFriendsSuggested;
+
+  /// Suggestion hint
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get closeFriendsMutual;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get closeFriendsAdd;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get closeFriendsRemove;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the list'**
+  String get closeFriendsLoadError;
+
+  /// List size
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody} =1{1 person} other{{count} people}}'**
+  String closeFriendsCount(int count);
+
+  /// Story audience
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get storyAudienceEveryone;
+
+  /// Story audience
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends only'**
+  String get storyAudienceCloseFriends;
+
+  /// Story audience header
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this story?'**
+  String get storyAudienceTitle;
+
+  /// Link to close friends
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get storyAudienceEditList;
+
+  /// Viewer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Close friends'**
+  String get storyCloseFriendsBadge;
+
+  /// Composer section
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive stickers'**
+  String get storyStickersTitle;
+
+  /// Composer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 stickers: a poll, a question box or a countdown.'**
+  String get storyStickersHint;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get storyStickerPoll;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get storyStickerQuestion;
+
+  /// Sticker kind
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get storyStickerCountdown;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Poll question'**
+  String get storyStickerPollQuestion;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String storyStickerOption(int number);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get storyStickerAddOption;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to ask?'**
+  String get storyStickerPrompt;
+
+  /// Default question prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me anything'**
+  String get storyStickerPromptDefault;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Event name'**
+  String get storyStickerCountdownTitle;
+
+  /// Countdown date
+  ///
+  /// In en, this message translates to:
+  /// **'Ends: {date}'**
+  String storyStickerCountdownEnds(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the date'**
+  String get storyStickerPickDate;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add sticker'**
+  String get storyStickerAdd;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the sticker before adding it'**
+  String get storyStickerIncomplete;
+
+  /// Poll total
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No votes} =1{1 vote} other{{count} votes}}'**
+  String storyStickerVotes(int count);
+
+  /// Question box field
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer…'**
+  String get storyStickerAnswerHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get storyStickerSend;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Your question was sent'**
+  String get storyStickerSent;
+
+  /// Question box state
+  ///
+  /// In en, this message translates to:
+  /// **'You sent a question'**
+  String get storyStickerAnswered;
+
+  /// Countdown button
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get storyStickerRemindMe;
+
+  /// Countdown state
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get storyStickerReminded;
+
+  /// Countdown over
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s time'**
+  String get storyStickerEnded;
+
+  /// Countdown unit
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String storyStickerDays(int days);
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker results'**
+  String get storyStickerResults;
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet'**
+  String get storyStickerNoAnswers;
+
+  /// Author sheet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reminders} =1{1 reminder} other{{count} reminders}}'**
+  String storyStickerRemindersCount(int count);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sticker'**
+  String get storyStickerRemove;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get storyStickerFailed;
+
+  /// Question sticker, author view
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No questions} =1{1 question} other{{count} questions}}'**
+  String storyStickerAnswersCount(int count);
+
+  /// Checkout gift option
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know the address — she\'ll add it'**
+  String get giftLinkToggle;
+
+  /// Checkout gift link explainer
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get a link to send her; she adds her own address within 7 days. You won\'t see it.'**
+  String get giftLinkHint;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient\'s name'**
+  String get giftLinkRecipientName;
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Her mobile number'**
+  String get giftLinkRecipientPhone;
+
+  /// Field helper
+  ///
+  /// In en, this message translates to:
+  /// **'She\'ll type it to confirm she\'s the recipient.'**
+  String get giftLinkPhoneHelp;
+
+  /// Field helper
+  ///
+  /// In en, this message translates to:
+  /// **'The governorate it will be delivered in — it sets the delivery price.'**
+  String get giftLinkGovernorateHelp;
+
+  /// Order card title
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link'**
+  String get giftLinkTitle;
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}\'s address. Send her the link.'**
+  String giftLinkPending(String name);
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added her address — it\'s on its way.'**
+  String giftLinkClaimed(String name);
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'The link expired and the order was cancelled.'**
+  String get giftLinkExpired;
+
+  /// Order card
+  ///
+  /// In en, this message translates to:
+  /// **'Link valid until {date}'**
+  String giftLinkExpires(String date);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get giftLinkShare;
+
+  /// Share message
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, you have a gift from Ohara 🎁 Add your address here:'**
+  String giftLinkShareText(String name);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recipient\'s name and number and choose the governorate'**
+  String get giftLinkNeedRecipient;
+
+  /// Product page card
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get priceHistoryTitle;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest in 30 days'**
+  String get priceHistoryLowest;
+
+  /// Chart caption
+  ///
+  /// In en, this message translates to:
+  /// **'Low: {price}'**
+  String priceHistoryLow(String price);
+
+  /// Chart caption
+  ///
+  /// In en, this message translates to:
+  /// **'High: {price}'**
+  String priceHistoryHigh(String price);
+
+  /// Chart accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'The price ranged from {low} to {high}'**
+  String priceHistoryRange(String low, String high);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me if the price drops'**
+  String get priceAlertSet;
+
+  /// Button with an active alert
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at {price}'**
+  String priceAlertActive(String price);
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'Current price: {price}'**
+  String priceAlertCurrent(String price);
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at: {price}'**
+  String priceAlertTarget(String price);
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your price (SYP)'**
+  String get priceAlertCustom;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alert'**
+  String get priceAlertSave;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove alert'**
+  String get priceAlertRemove;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you when it reaches {price}'**
+  String priceAlertSaved(String price);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a price below the current one'**
+  String get priceAlertBelowCurrent;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to set a price alert'**
+  String get priceAlertSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the alert — try again'**
+  String get priceAlertFailed;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get priceAlertReached;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Price alerts'**
+  String get priceAlertsTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No price alerts'**
+  String get priceAlertsEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'On any product, tap «Alert me if the price drops».'**
+  String get priceAlertsEmptyBody;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get savedSearchesTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No saved searches'**
+  String get savedSearchesEmptyTitle;
+
+  /// Empty state
+  ///
+  /// In en, this message translates to:
+  /// **'Search for something and tap «Save search» — we\'ll tell you when new pieces match.'**
+  String get savedSearchesEmptyBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save search'**
+  String get savedSearchSave;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved — we\'ll tell you what\'s new'**
+  String get savedSearchSaved;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get savedSearchFailed;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String savedSearchNew(int count);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Mute alerts'**
+  String get savedSearchMute;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alerts'**
+  String get savedSearchUnmute;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete search'**
+  String get savedSearchRemove;
+
+  /// Name when no words
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered search'**
+  String get savedSearchUnnamed;
+
+  /// Filter summary
+  ///
+  /// In en, this message translates to:
+  /// **'Price {min}–{max}'**
+  String savedSearchPrice(String min, String max);
+
+  /// Filter summary
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}★ and up'**
+  String savedSearchRating(int stars);
+
+  /// Team buy card title
+  ///
+  /// In en, this message translates to:
+  /// **'Buy with friends'**
+  String get teamTitle;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String teamSaving(int percent);
+
+  /// Card body
+  ///
+  /// In en, this message translates to:
+  /// **'Get {size} friends together and each pays {price}.'**
+  String teamPitch(int size, String price);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Start a team and share it'**
+  String get teamStart;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Join the team'**
+  String get teamJoin;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get teamBuyInvite;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the team'**
+  String get teamJoined;
+
+  /// Unlocked note
+  ///
+  /// In en, this message translates to:
+  /// **'The team is complete — the team price is yours and applies at checkout for 48 hours.'**
+  String get teamUnlocked;
+
+  /// Expired note
+  ///
+  /// In en, this message translates to:
+  /// **'This team expired. Start a new one from the product page.'**
+  String get teamExpired;
+
+  /// Seats line
+  ///
+  /// In en, this message translates to:
+  /// **'{left} to go — ends in {hours}h'**
+  String teamSeatsLeft(int left, int hours);
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join a team'**
+  String get teamSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get teamFailed;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Team not found'**
+  String get teamNotFound;
+
+  /// Team screen
+  ///
+  /// In en, this message translates to:
+  /// **'Team price {team} instead of {regular}'**
+  String teamPriceLine(String team, String regular);
+
+  /// Share message
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s buy «{title}» together for {price} 👯‍♀️'**
+  String teamShareText(String title, String price);
+
+  /// Seller sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Team price'**
+  String get teamTermsTitle;
+
+  /// Seller sheet subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Regular price: {price}'**
+  String teamTermsRegular(String price);
+
+  /// Field
+  ///
+  /// In en, this message translates to:
+  /// **'Team price per piece (SYP)'**
+  String get teamTermsPrice;
+
+  /// Label
+  ///
+  /// In en, this message translates to:
+  /// **'How many in a team?'**
+  String get teamTermsSize;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save team price'**
+  String get teamTermsSave;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off team price'**
+  String get teamTermsTurnOff;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Team price saved'**
+  String get teamTermsSaved;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Team price turned off'**
+  String get teamTermsOff;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the team price'**
+  String get teamTermsNeedPrice;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & answers'**
+  String get qaTitle;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & answers ({count})'**
+  String qaTitleCount(int count);
+
+  /// Empty
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet — be the first to ask.'**
+  String get qaEmpty;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this piece'**
+  String get qaAsk;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Is the fabric see-through? Does it run true to size?'**
+  String get qaAskHint;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Question sent — we\'ll tell you when it\'s answered'**
+  String get qaAsked;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'All questions ({count})'**
+  String qaSeeAll(int count);
+
+  /// Question line
+  ///
+  /// In en, this message translates to:
+  /// **'Q: {text}'**
+  String qaQuestion(String text);
+
+  /// Answer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get qaBySeller;
+
+  /// Answer badge
+  ///
+  /// In en, this message translates to:
+  /// **'Bought it'**
+  String get qaByBuyer;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful ({count})'**
+  String qaHelpful(int count);
+
+  /// Question state
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting an answer'**
+  String get qaNoAnswerYet;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get qaAnswer;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Answer from your experience with the piece'**
+  String get qaAnswerHint;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was added — thank you!'**
+  String get qaAnswered;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to take part'**
+  String get qaSignIn;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work — try again'**
+  String get qaFailed;
+
+  /// Hint
+  ///
+  /// In en, this message translates to:
+  /// **'No numbers or links — buying inside Ohara protects you.'**
+  String get qaNoContacts;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get qaSend;
+
+  /// Review summary title
+  ///
+  /// In en, this message translates to:
+  /// **'What buyers say'**
+  String get reviewSummaryTitle;
+
+  /// Review summary basis
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} reviews'**
+  String reviewSummaryBasis(int count);
+
+  /// AI disclosure
+  ///
+  /// In en, this message translates to:
+  /// **'Summary written automatically from the reviews'**
+  String get reviewSummaryByAi;
+
+  /// Rail title
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the look'**
+  String get completeTheLookTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live shopping'**
+  String get liveTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load live streams. Try again.'**
+  String get liveLoadFailed;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing live right now'**
+  String get liveEmptyTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'When a boutique goes live or schedules a stream, it shows up here.'**
+  String get liveEmptyMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get liveNowSection;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get liveSoonSection;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveBadge;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off during the stream'**
+  String liveOfferBadge(int percent);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get liveReminded;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get liveRemindMe;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first.'**
+  String get liveSignIn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you when it starts.'**
+  String get liveReminderOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder removed.'**
+  String get liveReminderOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get liveActionFailed;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'End the stream?'**
+  String get liveEndConfirmTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Viewers will leave and the discount code stops immediately.'**
+  String get liveEndConfirmMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'End stream'**
+  String get liveEnd;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this comment?'**
+  String get liveHideCommentTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get liveHideComment;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get liveCommentTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied — use it at checkout.'**
+  String get liveCodeCopied;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces ({count})'**
+  String liveProductsTitle(int count);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off · {code}'**
+  String liveCodeChip(int percent, String code);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'The stream has ended. The pieces are still here.'**
+  String get liveEnded;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Video isn\'t available right now, but you can shop the pieces and comment.'**
+  String get liveVideoUnavailable;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Ready? Tap “Go live” to turn on the camera.'**
+  String get liveHostReady;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting you to the stream…'**
+  String get liveConnecting;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String liveStartsAt(String time);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get liveStartsSoon;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'{count} watching'**
+  String liveAudience(int count);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get liveSoldOut;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get liveShopNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin stream'**
+  String get liveRejoin;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Go live'**
+  String get liveGoLive;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Mute microphone'**
+  String get liveMicOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute microphone'**
+  String get liveMicOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera off'**
+  String get liveCameraOff;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera on'**
+  String get liveCameraOn;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Flip camera'**
+  String get liveFlipCamera;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment…'**
+  String get liveCommentHint;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pin piece'**
+  String get livePin;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live streams'**
+  String get liveStudioTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'New stream'**
+  String get liveNew;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'No streams yet'**
+  String get liveStudioEmptyTitle;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Show your pieces live, pin them one by one, and give viewers a code that only works while you\'re on air.'**
+  String get liveStudioEmptyMessage;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Give the stream a title (at least 3 characters).'**
+  String get liveTitleTooShort;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one piece.'**
+  String get livePickProducts;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time in the future.'**
+  String get liveScheduleInPast;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stream title'**
+  String get liveTitleLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. The new winter collection'**
+  String get liveTitleHint;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get liveWhenLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get liveWhenNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get liveWhenLater;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Live-only discount'**
+  String get liveDiscountLabel;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'A code that works only while you\'re on air, on your shop\'s pieces, funded by you.'**
+  String get liveDiscountExplainer;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces picked: {count} of {max}'**
+  String livePickedCount(int count, int max);
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'You have no active listings to show.'**
+  String get liveNoListings;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the stream'**
+  String get liveCreateNow;
+
+  /// Live shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule it'**
+  String get liveCreateLater;
+
   /// Salons
   ///
   /// In en, this message translates to:

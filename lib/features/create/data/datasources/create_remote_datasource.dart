@@ -1,4 +1,5 @@
 import 'package:ohara/core/shared/entities/media.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 import 'package:ohara/core/shared/models/post_model.dart';
 import 'package:ohara/core/shared/models/story_model.dart';
 
@@ -12,5 +13,7 @@ abstract interface class CreateRemoteDataSource {
     required String mediaUrl,
     MediaType type = MediaType.image,
     String? link,
+    bool closeFriendsOnly = false,
+    List<StoryStickerDraft> stickers = const [],
   });
 }

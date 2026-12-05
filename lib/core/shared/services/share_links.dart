@@ -31,6 +31,9 @@ enum ShareLinkKind {
   /// الصالونات والجمال. Carries the salon's *slug*, so a link
   /// forwarded on WhatsApp reads as a name rather than as a UUID.
   salon,
+
+  /// «اشتري مع صديقاتك» — a team a friend is filling.
+  team,
 }
 
 /// Path patterns, in the `:param` spelling both GoRouter and Nest use.
@@ -43,6 +46,7 @@ const Map<ShareLinkKind, String> _paths = {
   ShareLinkKind.roomInvite: '/rooms/join/:slug',
   ShareLinkKind.referral: '/invite/:code',
   ShareLinkKind.salon: '/salons/:id',
+  ShareLinkKind.team: '/team/:code',
 };
 
 abstract final class ShareLinks {
@@ -70,6 +74,7 @@ abstract final class ShareLinks {
   /// Takes a slug in preference to an id — `…/salons/salwn-lma` rather than
   /// `…/salons/3f2504e0-…`. The server resolves either.
   static String salon(String idOrSlug) => url(ShareLinkKind.salon, idOrSlug);
+  static String team(String code) => url(ShareLinkKind.team, code);
 
   /// The in-app route a share path opens, or null when [location] is not one.
   ///
@@ -114,7 +119,8 @@ abstract final class ShareLinks {
         (head == 'user' && segments.length == 3 && segments[2] == 'products') ||
         (head == 'content' && segments.length == 2) ||
         (head == 'collection' && segments.length == 2) ||
-        (head == 'rooms' && segments.length == 3 && segments[1] == 'join');
+        (head == 'rooms' && segments.length == 3 && segments[1] == 'join') ||
+        (head == 'team' && segments.length == 2);
 
     return passthrough ? '${uri.path}$query' : null;
   }

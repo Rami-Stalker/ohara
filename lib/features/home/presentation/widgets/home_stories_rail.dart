@@ -76,6 +76,9 @@ class HomeStoriesRail extends ConsumerWidget {
                         label: _boutiqueName(story),
                         imageUrl: story.user.imageUrl,
                         seen: shop.every((frame) => frame.isViewed),
+                        closeFriends: shop.any(
+                          (frame) => frame.isCloseFriends && !frame.isViewed,
+                        ),
                         isVerified: story.user.isVerified,
                         size: 68,
                         width: 80,

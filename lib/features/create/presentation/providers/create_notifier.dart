@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/media.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 
 import 'package:ohara/features/create/domain/usecases/create_post_usecase.dart';
 import 'package:ohara/features/create/domain/usecases/create_story_usecase.dart';
@@ -44,12 +45,16 @@ class CreateNotifier extends StateNotifier<CreateState> {
     required String mediaUrl,
     MediaType type = MediaType.image,
     String? link,
+    bool closeFriendsOnly = false,
+    List<StoryStickerDraft> stickers = const [],
   }) async {
     state = state.copyWith(isLoading: true, clearError: true, clearSuccess: true);
     final result = await _createStory(
       mediaUrl: mediaUrl,
       type: type,
       link: link,
+      closeFriendsOnly: closeFriendsOnly,
+      stickers: stickers,
     );
     return switch (result) {
       Success(:final data) => () {

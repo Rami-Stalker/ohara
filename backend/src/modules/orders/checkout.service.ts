@@ -8,6 +8,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import {
+  GiftClaim,
   CodAssurance,
   CodAssuranceState,
   Currency,
@@ -30,6 +31,10 @@ import { DropsService } from '../market/drops/drops.service';
 import { DeliveryService } from '../delivery/delivery.service';
 import { fulfilmentModeFor } from '../delivery/fulfilment-routing';
 import { ShipmentsService } from '../delivery/shipments.service';
+import { InstallmentsService } from '../installments/installments.service';
+import { TeamBuysService } from '../team-buys/team-buys.service';
+import { GIFT_PENDING_ADDRESS } from './gifts/gift-claim';
+import { GiftClaimsService } from './gifts/gift-claims.service';
 import { PaymentsService } from '../payments/payments.service';
 import { CouponsService } from '../rewards/coupons.service';
 import { ScopedLine, eligibleBySeller } from '../rewards/coupon-scope';
@@ -96,6 +101,9 @@ export class CheckoutService {
     private readonly codTrust: CodTrustService,
     private readonly drops: DropsService,
     private readonly reservations: InventoryReservationService,
+    private readonly installments: InstallmentsService,
+    private readonly gifts: GiftClaimsService,
+    private readonly teamBuys: TeamBuysService,
   ) {}
 
   /**
@@ -165,8 +173,22 @@ export class CheckoutService {
     //    order — including refunds computed months later — agrees (Q46 P2).
     const frozen = await this.rates.current(Currency.USD, orderCurrency);
 
+    // «اشتري مع صديقاتك»: prices her completed teams have unlocked. Applied
+    // like a flash-sale price, and only where it is the lower one.
+    const teamPrices = await this.teamBuys.unlockedPrices(
+      userId,
+      items.map((item) => item.offerId),
+    );
+    const usedTeamSeats: string[] = [];
+
     // 2. Validate each line and convert it into the order currency.
-    const groups = await this.groupBySeller(items, orderCurrency, frozen);
+    const groups = await this.groupBySeller(
+      items,
+      orderCurrency,
+      frozen,
+      teamPrices,
+      usedTeamSeats,
+    );
     const itemsSubtotal = Money.sum(
       groups.map((group) => group.itemsSubtotal),
       orderCurrency,
@@ -254,8 +276,21 @@ export class CheckoutService {
     // she cannot afford is refused before it takes stock off the shelf, burns
     // her coupon and empties her cart — the debit itself still re-checks
     // under the wallet's row lock, so this is a courtesy, not the guard.
+    // «قسّطيها»: the plan is re-derived from her record and this total, and
+    // what she pays now on the chosen rail is the down payment alone. The
+    // rest is advanced when that payment clears (see `confirm`).
+    const installmentQuote = dto.installment_count
+      ? await this.installments.prepareForCheckout({
+          userId,
+          total: grandTotal,
+          count: dto.installment_count,
+          method: dto.payment_method,
+        })
+      : null;
+    const payNow = installmentQuote?.downPayment ?? grandTotal;
+
     if (dto.payment_method === PaymentMethodType.PLATFORM_WALLET) {
-      await this.assertWalletCovers(userId, grandTotal);
+      await this.assertWalletCovers(userId, payNow);
     }
 
     // 5. Cash going out on the road is assessed before anything is written.
@@ -302,6 +337,7 @@ export class CheckoutService {
     // and the units it is holding expire together.
     const expiresAt = expiryFor(dto.payment_method, placedAt);
 
+    let giftClaim: GiftClaim | null = null;
     const order = await this.prisma.$transaction(async (tx) => {
       const created = await tx.order.create({
         data: {
@@ -494,6 +530,26 @@ export class CheckoutService {
         );
       }
 
+      // The seats whose price this order used are spent with it, or the order
+      // does not happen: a race for one seat must not give the price twice.
+      await this.teamBuys.markUsed(tx, usedTeamSeats, created.id);
+
+      if (dto.gift?.recipient_fills_address) {
+        giftClaim = await this.gifts.createInCheckout(tx, {
+          orderId: created.id,
+          recipientName: dto.gift.recipient_name!,
+          recipientPhone: dto.gift.recipient_phone!,
+        });
+      }
+
+      if (installmentQuote && userId) {
+        await this.installments.createPlan(tx, {
+          orderId: created.id,
+          userId,
+          quote: installmentQuote,
+        });
+      }
+
       if (options.clearCart) {
         // Whichever basket she was actually shopping from. Emptying
         // `cart_items` for a guest cleared nothing, which would have left her
@@ -515,7 +571,7 @@ export class CheckoutService {
       await this.payments.initiateForOrder(
         order.id,
         order.number,
-        grandTotal,
+        payNow,
         dto.payment_method,
         userId,
       );
@@ -588,6 +644,8 @@ export class CheckoutService {
     const detail = await this.ordersRepo.findDetailById(order.id);
     return {
       order: serializeOrderDetail(detail!),
+      // The link she sends; null for any other order.
+      gift_link: giftClaim ? this.gifts.serializeForBuyer(giftClaim) : null,
       redirect_url: redirectUrl,
       requires_online_confirmation: requiresOnlineConfirmation,
       cod_assurance: codAssurance,
@@ -725,6 +783,11 @@ export class CheckoutService {
       // back on the shelf underneath her. Only a cancellation can, and that
       // goes through `restock`.
       await this.reservations.commit(tx, orderId);
+
+      // An instalment order's down payment has just cleared: the platform
+      // advances the rest now, in this transaction, so the order settles as
+      // fully prepaid and no seller ever waits on an instalment.
+      await this.installments.activate(tx, orderId);
 
       await this.openShipments(tx, orderId);
     };
@@ -969,6 +1032,8 @@ export class CheckoutService {
     items: PurchasableLine[],
     orderCurrency: Currency,
     frozen: FrozenRate,
+    teamPrices: ReadonlyMap<string, { memberId: string; price: Money }> = new Map(),
+    usedTeamSeats: string[] = [],
   ): Promise<SellerGroup[]> {
     const bySeller = new Map<string, SellerGroup>();
     // One rate per currency for the whole basket, starting from the one the
@@ -979,7 +1044,15 @@ export class CheckoutService {
     for (const item of items) {
       this.assertPurchasable(item);
 
-      const listed = unitPriceOf(item);
+      const regular = unitPriceOf(item);
+      const team = teamPrices.get(item.offerId);
+      const useTeam =
+        team !== undefined &&
+        team.price.currency === regular.currency &&
+        team.price.lessThan(regular) &&
+        !usedTeamSeats.includes(team.memberId);
+      if (useTeam) usedTeamSeats.push(team.memberId);
+      const listed = useTeam ? team.price : regular;
       const rate =
         rates.get(listed.currency) ??
         (await this.rates.current(listed.currency, orderCurrency));
@@ -1081,6 +1154,31 @@ export class CheckoutService {
         // before. That is worth something to the risk score, and it is knowledge
         // only this branch has.
         fromAddressBook: true,
+      };
+    }
+
+    // «هدية برابط»: the recipient writes her own address later. The order is
+    // priced on the governorate the buyer chose, and carries a placeholder
+    // address until the claim replaces it.
+    const gift = dto.gift;
+    if (gift?.recipient_fills_address) {
+      if (!userId) {
+        throw new BadRequestException({
+          code: 'GIFT_LINK_REQUIRES_ACCOUNT',
+          message: 'سجّلي الدخول حتى تبعتي هدية برابط.',
+        });
+      }
+      return {
+        shipping: {
+          recipient_name: gift.recipient_name!.trim(),
+          recipient_phone: gift.recipient_phone!,
+          governorate: gift.governorate!,
+          district: gift.district,
+          is_rural: gift.is_rural ?? false,
+          city: gift.governorate!,
+          address_line: GIFT_PENDING_ADDRESS,
+        },
+        fromAddressBook: false,
       };
     }
 

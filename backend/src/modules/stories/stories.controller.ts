@@ -13,7 +13,8 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { SelfScoped } from '../../common/decorators/self-scoped.decorator';
 import { OptionalAuth } from '../../common/decorators/optional-auth.decorator';
 import { StoriesService } from './stories.service';
-import { ReactStoryDto } from './dto/react-story.dto';
+import { ReactStoryDto, StickerResponseDto } from './dto/react-story.dto';
+import { StoryStickersService } from './story-stickers.service';
 
 /**
  * Customer-facing story consumption + reactions.
@@ -28,7 +29,10 @@ import { ReactStoryDto } from './dto/react-story.dto';
 )
 @Controller('stories')
 export class StoriesController {
-  constructor(private readonly stories: StoriesService) {}
+  constructor(
+    private readonly stories: StoriesService,
+    private readonly stickers: StoryStickersService,
+  ) {}
 
   @OptionalAuth()
   @Get()
@@ -62,5 +66,17 @@ export class StoriesController {
     @CurrentUser('id') userId: string,
   ) {
     return this.stories.unreact(userId, id);
+  }
+
+  /** Vote, ask, or ask to be reminded — see `StoryStickersService.respond`. */
+  @Post(':id/stickers/:stickerId')
+  @HttpCode(HttpStatus.OK)
+  respond(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('stickerId') stickerId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: StickerResponseDto,
+  ) {
+    return this.stickers.respond(userId, id, stickerId, dto);
   }
 }

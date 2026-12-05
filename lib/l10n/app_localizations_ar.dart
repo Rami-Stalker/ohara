@@ -17734,6 +17734,908 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatRepliesWithinDay => 'تردّ عادةً خلال يوم';
 
   @override
+  String get installmentsPayInFull => 'ادفعي المبلغ كامل';
+
+  @override
+  String get installmentsSplit => 'قسّطيها';
+
+  @override
+  String get installmentsSplitSubtitle =>
+      'دفعة أولى اليوم والباقي على أشهر — بلا فوائد ولا رسوم';
+
+  @override
+  String installmentsCountOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قسط',
+      few: '$count أقساط',
+      two: 'قسطين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String installmentsDownPaymentToday(String amount) {
+    return 'الدفعة الأولى اليوم: $amount';
+  }
+
+  @override
+  String installmentsMonthly(String amount) {
+    return '$amount شهرياً';
+  }
+
+  @override
+  String get installmentsShipsAfterDown =>
+      'يُشحن الطلب بعد وصول الدفعة الأولى، وبتوصلكِ تذكيرات قبل كل قسط.';
+
+  @override
+  String get installmentsNeedsPrepaid =>
+      'الدفعة الأولى بتندفع من المحفظة أو بحوالة — مو عند الاستلام.';
+
+  @override
+  String get installmentsPayNow => 'تدفعين الآن';
+
+  @override
+  String get installmentsLater => 'على أقساط';
+
+  @override
+  String installmentsTeaser(String amount) {
+    return 'أو قسّطيها: $amount شهرياً بلا فوائد';
+  }
+
+  @override
+  String get installmentsTitle => 'أقساطي';
+
+  @override
+  String get installmentsEmptyTitle => 'ما عندكِ أقساط';
+
+  @override
+  String get installmentsEmptyBody =>
+      'لما تقسّطي طلب، بتلاقي هون مواعيد الأقساط وبتدفعيها بضغطة.';
+
+  @override
+  String get installmentsLoadError => 'ما قدرنا نجيب الأقساط';
+
+  @override
+  String installmentsOrder(String number) {
+    return 'الطلب $number';
+  }
+
+  @override
+  String get installmentsOutstanding => 'المتبقي';
+
+  @override
+  String get installmentsPaidSoFar => 'المدفوع';
+
+  @override
+  String get installmentsOrderTotal => 'قيمة الطلب';
+
+  @override
+  String installmentsNextDue(String date) {
+    return 'القسط الجاي: $date';
+  }
+
+  @override
+  String installmentsProgress(int paid, int count) {
+    return '$paid من $count';
+  }
+
+  @override
+  String get installmentsHasOverdue => 'عندكِ قسط متأخر';
+
+  @override
+  String get installmentStatusDue => 'مستحق';
+
+  @override
+  String get installmentStatusOverdue => 'متأخر';
+
+  @override
+  String get installmentStatusSubmitted => 'قيد المراجعة';
+
+  @override
+  String get installmentStatusPaid => 'مدفوع';
+
+  @override
+  String get installmentStatusWaived => 'أُلغي';
+
+  @override
+  String installmentNumber(int number) {
+    return 'القسط $number';
+  }
+
+  @override
+  String get installmentDownPayment => 'الدفعة الأولى';
+
+  @override
+  String installmentDueOn(String date) {
+    return 'يستحق $date';
+  }
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'دُفع $date';
+  }
+
+  @override
+  String get installmentPay => 'ادفعي القسط';
+
+  @override
+  String installmentPayTitle(int number) {
+    return 'دفع القسط $number';
+  }
+
+  @override
+  String get installmentPayFromWallet => 'من المحفظة';
+
+  @override
+  String get installmentPayByTransfer => 'حوالة بنكية';
+
+  @override
+  String get installmentPayByHawala => 'حوالة مالية';
+
+  @override
+  String get installmentReferenceHint => 'رقم الإيصال';
+
+  @override
+  String get installmentReferenceNeeded => 'اكتبي رقم إيصال الحوالة';
+
+  @override
+  String get installmentPaidSnack => 'تم دفع القسط 💳';
+
+  @override
+  String get installmentSubmittedSnack => 'وصلنا رقم الحوالة، رح نأكدها قريباً';
+
+  @override
+  String installmentRejected(String reason) {
+    return 'ما قدرنا نطابق الحوالة: $reason';
+  }
+
+  @override
+  String get installmentPlanAwaiting => 'بانتظار الدفعة الأولى';
+
+  @override
+  String get installmentPlanActive => 'جارية';
+
+  @override
+  String get installmentPlanCompleted => 'مكتملة';
+
+  @override
+  String get installmentPlanDefaulted => 'متوقفة';
+
+  @override
+  String get installmentPlanCancelled => 'ملغاة';
+
+  @override
+  String get installmentsViewOrder => 'عرض الطلب';
+
+  @override
+  String get installmentsSignInToSplit =>
+      'سجّلي الدخول حتى تقدري تقسّطي طلبكِ.';
+
+  @override
+  String get closeFriendsTitle => 'المقرّبات';
+
+  @override
+  String get closeFriendsSubtitle =>
+      'قائمة خاصة فيكِ. ما حدا بيعرف إنه انضاف أو انشال منها.';
+
+  @override
+  String get closeFriendsEmpty => 'قائمتكِ فاضية — ضيفي ناس من الاقتراحات.';
+
+  @override
+  String get closeFriendsSearch => 'دوّري على اسم أو حساب';
+
+  @override
+  String get closeFriendsOnList => 'على القائمة';
+
+  @override
+  String get closeFriendsSuggested => 'اقتراحات';
+
+  @override
+  String get closeFriendsMutual => 'بتتابعكِ';
+
+  @override
+  String get closeFriendsAdd => 'ضيفي';
+
+  @override
+  String get closeFriendsRemove => 'شيلي';
+
+  @override
+  String get closeFriendsLoadError => 'ما قدرنا نجيب القائمة';
+
+  @override
+  String closeFriendsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      few: '$count أشخاص',
+      two: 'شخصين',
+      one: 'شخص واحد',
+      zero: 'ما في حدا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyAudienceEveryone => 'الكل';
+
+  @override
+  String get storyAudienceCloseFriends => 'المقرّبات فقط';
+
+  @override
+  String get storyAudienceTitle => 'مين بيشوف القصة؟';
+
+  @override
+  String get storyAudienceEditList => 'تعديل القائمة';
+
+  @override
+  String get storyCloseFriendsBadge => 'المقرّبات';
+
+  @override
+  String get storyStickersTitle => 'ملصقات تفاعلية';
+
+  @override
+  String get storyStickersHint => 'حتى 3 ملصقات: تصويت، سؤال، أو عدّ تنازلي.';
+
+  @override
+  String get storyStickerPoll => 'تصويت';
+
+  @override
+  String get storyStickerQuestion => 'اسأليني';
+
+  @override
+  String get storyStickerCountdown => 'عدّ تنازلي';
+
+  @override
+  String get storyStickerPollQuestion => 'سؤال التصويت';
+
+  @override
+  String storyStickerOption(int number) {
+    return 'الخيار $number';
+  }
+
+  @override
+  String get storyStickerAddOption => 'ضيفي خيار';
+
+  @override
+  String get storyStickerPrompt => 'شو بدّكِ تسألي متابعاتكِ؟';
+
+  @override
+  String get storyStickerPromptDefault => 'اسأليني أي شي';
+
+  @override
+  String get storyStickerCountdownTitle => 'اسم الحدث';
+
+  @override
+  String storyStickerCountdownEnds(String date) {
+    return 'بينتهي: $date';
+  }
+
+  @override
+  String get storyStickerPickDate => 'اختاري الموعد';
+
+  @override
+  String get storyStickerAdd => 'ضيفي الملصق';
+
+  @override
+  String get storyStickerIncomplete => 'كمّلي الملصق قبل ما تضيفيه';
+
+  @override
+  String storyStickerVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صوت',
+      few: '$count أصوات',
+      two: 'صوتين',
+      one: 'صوت واحد',
+      zero: 'ما في أصوات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerAnswerHint => 'اكتبي جوابكِ…';
+
+  @override
+  String get storyStickerSend => 'إرسال';
+
+  @override
+  String get storyStickerSent => 'وصلها سؤالكِ';
+
+  @override
+  String get storyStickerAnswered => 'بعتيلها سؤال';
+
+  @override
+  String get storyStickerRemindMe => 'ذكّريني';
+
+  @override
+  String get storyStickerReminded => 'رح نذكّركِ';
+
+  @override
+  String get storyStickerEnded => 'انتهى العدّ';
+
+  @override
+  String storyStickerDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get storyStickerResults => 'نتائج الملصقات';
+
+  @override
+  String get storyStickerNoAnswers => 'ما وصل أسئلة لهلّق';
+
+  @override
+  String storyStickerRemindersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص طلبوا تذكير',
+      few: '$count أشخاص طلبوا تذكير',
+      two: 'شخصين طلبوا تذكير',
+      one: 'شخص طلب تذكير',
+      zero: 'ما حدا طلب تذكير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerRemove => 'شيلي الملصق';
+
+  @override
+  String get storyStickerFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String storyStickerAnswersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال',
+      few: '$count أسئلة',
+      two: 'سؤالين',
+      one: 'سؤال واحد',
+      zero: 'ما وصل أسئلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftLinkToggle => 'ما بعرف عنوانها — هي بتعبّيه';
+
+  @override
+  String get giftLinkHint =>
+      'بنعطيكِ رابط تبعتيه إلها، بتعبّي عنوانها بنفسها خلال 7 أيام. انتِ ما بتشوفي العنوان.';
+
+  @override
+  String get giftLinkRecipientName => 'اسم المستلمة';
+
+  @override
+  String get giftLinkRecipientPhone => 'رقم موبايلها';
+
+  @override
+  String get giftLinkPhoneHelp => 'رح تكتبه هي لتأكيد إنها المستلمة.';
+
+  @override
+  String get giftLinkGovernorateHelp =>
+      'المحافظة اللي رح توصل عليها الهدية — بتحدد سعر التوصيل.';
+
+  @override
+  String get giftLinkTitle => 'رابط الهدية';
+
+  @override
+  String giftLinkPending(String name) {
+    return 'بانتظار عنوان $name. ابعتيلها الرابط.';
+  }
+
+  @override
+  String giftLinkClaimed(String name) {
+    return '$name عبّت عنوانها — الهدية بالطريق.';
+  }
+
+  @override
+  String get giftLinkExpired => 'انتهت مدة الرابط وانلغى الطلب.';
+
+  @override
+  String giftLinkExpires(String date) {
+    return 'الرابط صالح لـ $date';
+  }
+
+  @override
+  String get giftLinkShare => 'ابعتي الرابط';
+
+  @override
+  String giftLinkShareText(String name) {
+    return '$name، وصلتكِ هدية من أوهارا 🎁 عبّي عنوانكِ هون:';
+  }
+
+  @override
+  String get giftLinkNeedRecipient =>
+      'اكتبي اسم المستلمة ورقمها واختاري المحافظة';
+
+  @override
+  String get priceHistoryTitle => 'سجل السعر';
+
+  @override
+  String get priceHistoryLowest => 'أقل سعر خلال 30 يوم';
+
+  @override
+  String priceHistoryLow(String price) {
+    return 'الأدنى: $price';
+  }
+
+  @override
+  String priceHistoryHigh(String price) {
+    return 'الأعلى: $price';
+  }
+
+  @override
+  String priceHistoryRange(String low, String high) {
+    return 'السعر تراوح بين $low و $high';
+  }
+
+  @override
+  String get priceAlertSet => 'نبّهيني إذا نزل السعر';
+
+  @override
+  String priceAlertActive(String price) {
+    return 'رح نبّهكِ عند $price';
+  }
+
+  @override
+  String priceAlertCurrent(String price) {
+    return 'السعر الحالي: $price';
+  }
+
+  @override
+  String priceAlertTarget(String price) {
+    return 'التنبيه عند: $price';
+  }
+
+  @override
+  String get priceAlertCustom => 'أو اكتبي السعر اللي بدّكِ ياه (ل.س)';
+
+  @override
+  String get priceAlertSave => 'فعّلي التنبيه';
+
+  @override
+  String get priceAlertRemove => 'احذفي التنبيه';
+
+  @override
+  String priceAlertSaved(String price) {
+    return 'رح نبعتلكِ لما يوصل السعر لـ $price';
+  }
+
+  @override
+  String get priceAlertBelowCurrent => 'اختاري سعر أقل من السعر الحالي';
+
+  @override
+  String get priceAlertSignIn => 'سجّلي الدخول لتفعّلي تنبيه السعر';
+
+  @override
+  String get priceAlertFailed => 'ما زبط التنبيه، جرّبي مرة تانية';
+
+  @override
+  String get priceAlertReached => 'وصل السعر';
+
+  @override
+  String get priceAlertsTitle => 'تنبيهات الأسعار';
+
+  @override
+  String get priceAlertsEmptyTitle => 'ما عندكِ تنبيهات';
+
+  @override
+  String get priceAlertsEmptyBody =>
+      'من صفحة أي قطعة اضغطي «نبّهيني إذا نزل السعر».';
+
+  @override
+  String get savedSearchesTitle => 'عمليات البحث المحفوظة';
+
+  @override
+  String get savedSearchesEmptyTitle => 'ما في بحث محفوظ';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'ابحثي عن شي، واضغطي «احفظي البحث» — رح نخبركِ لما تنزل قطع جديدة بتطابقه.';
+
+  @override
+  String get savedSearchSave => 'احفظي البحث';
+
+  @override
+  String get savedSearchSaved => 'انحفظ البحث — رح نخبركِ بالجديد';
+
+  @override
+  String get savedSearchFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String savedSearchNew(int count) {
+    return '$count جديد';
+  }
+
+  @override
+  String get savedSearchMute => 'أوقفي التنبيهات';
+
+  @override
+  String get savedSearchUnmute => 'فعّلي التنبيهات';
+
+  @override
+  String get savedSearchRemove => 'احذفي البحث';
+
+  @override
+  String get savedSearchUnnamed => 'بحث بالفلاتر';
+
+  @override
+  String savedSearchPrice(String min, String max) {
+    return 'السعر $min–$max';
+  }
+
+  @override
+  String savedSearchRating(int stars) {
+    return '$stars★ وأكثر';
+  }
+
+  @override
+  String get teamTitle => 'اشتري مع صديقاتك';
+
+  @override
+  String teamSaving(int percent) {
+    return 'وفّري $percent%';
+  }
+
+  @override
+  String teamPitch(int size, String price) {
+    return 'إذا اجتمعتوا $size بنات، كل وحدة بتاخدها بـ $price.';
+  }
+
+  @override
+  String get teamStart => 'ابدئي فريق وابعتيه';
+
+  @override
+  String get teamJoin => 'انضمّي للفريق';
+
+  @override
+  String get teamBuyInvite => 'ادعي صاحباتك';
+
+  @override
+  String get teamJoined => 'انضمّيتِ للفريق 🎉';
+
+  @override
+  String get teamUnlocked =>
+      'اكتمل الفريق — سعر الفريق صار إلكِ وبينطبق تلقائياً عند الدفع خلال 48 ساعة.';
+
+  @override
+  String get teamExpired =>
+      'انتهت مدة هالفريق. ابدئي فريق جديد من صفحة القطعة.';
+
+  @override
+  String teamSeatsLeft(int left, int hours) {
+    return 'باقي $left — ينتهي خلال $hours ساعة';
+  }
+
+  @override
+  String get teamSignIn => 'سجّلي الدخول حتى تشاركي بفريق';
+
+  @override
+  String get teamFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String get teamNotFound => 'ما لقينا هالفريق';
+
+  @override
+  String teamPriceLine(String team, String regular) {
+    return 'سعر الفريق $team بدل $regular';
+  }
+
+  @override
+  String teamShareText(String title, String price) {
+    return 'تعالي نشتري «$title» مع بعض بـ $price بدل السعر العادي 👯‍♀️';
+  }
+
+  @override
+  String get teamTermsTitle => 'سعر الفريق';
+
+  @override
+  String teamTermsRegular(String price) {
+    return 'السعر العادي: $price';
+  }
+
+  @override
+  String get teamTermsPrice => 'سعر القطعة للفريق (ل.س)';
+
+  @override
+  String get teamTermsSize => 'كم بنت بالفريق؟';
+
+  @override
+  String get teamTermsSave => 'احفظي سعر الفريق';
+
+  @override
+  String get teamTermsTurnOff => 'أوقفي سعر الفريق';
+
+  @override
+  String get teamTermsSaved => 'انحفظ سعر الفريق';
+
+  @override
+  String get teamTermsOff => 'توقّف سعر الفريق';
+
+  @override
+  String get teamTermsNeedPrice => 'اكتبي سعر الفريق';
+
+  @override
+  String get qaTitle => 'أسئلة وأجوبة';
+
+  @override
+  String qaTitleCount(int count) {
+    return 'أسئلة وأجوبة ($count)';
+  }
+
+  @override
+  String get qaEmpty => 'ما في أسئلة لهلّق — كوني أول وحدة بتسأل.';
+
+  @override
+  String get qaAsk => 'اسألي عن القطعة';
+
+  @override
+  String get qaAskHint => 'مثلاً: هل القماش شفاف؟ هل المقاس مضبوط؟';
+
+  @override
+  String get qaAsked => 'وصل سؤالكِ — رح نخبركِ لما ينجاوب';
+
+  @override
+  String qaSeeAll(int count) {
+    return 'كل الأسئلة ($count)';
+  }
+
+  @override
+  String qaQuestion(String text) {
+    return 'س: $text';
+  }
+
+  @override
+  String get qaBySeller => 'البائعة';
+
+  @override
+  String get qaByBuyer => 'اشترتها';
+
+  @override
+  String qaHelpful(int count) {
+    return 'مفيد ($count)';
+  }
+
+  @override
+  String get qaNoAnswerYet => 'بانتظار جواب';
+
+  @override
+  String get qaAnswer => 'جاوبي';
+
+  @override
+  String get qaAnswerHint => 'جاوبي من تجربتكِ مع القطعة';
+
+  @override
+  String get qaAnswered => 'انضاف جوابكِ، شكراً!';
+
+  @override
+  String get qaSignIn => 'سجّلي الدخول لتشاركي بالأسئلة';
+
+  @override
+  String get qaFailed => 'ما زبط، جرّبي مرة تانية';
+
+  @override
+  String get qaNoContacts => 'بلا أرقام أو روابط — البيع داخل أوهارا بيحميكِ.';
+
+  @override
+  String get qaSend => 'إرسال';
+
+  @override
+  String get reviewSummaryTitle => 'شو بيحكوا عنها';
+
+  @override
+  String reviewSummaryBasis(int count) {
+    return 'من $count تقييم';
+  }
+
+  @override
+  String get reviewSummaryByAi => 'ملخّص مكتوب آلياً من التقييمات';
+
+  @override
+  String get completeTheLookTitle => 'أكملي الإطلالة';
+
+  @override
+  String get liveTitle => 'بث مباشر';
+
+  @override
+  String get liveLoadFailed => 'ما قدرنا نجيب البثوث. جرّبي كمان مرة.';
+
+  @override
+  String get liveEmptyTitle => 'ما في بث هلّق';
+
+  @override
+  String get liveEmptyMessage =>
+      'لما تبدأ بوتيك بث مباشر أو تحدد موعد بث، بيطلع هون.';
+
+  @override
+  String get liveNowSection => 'مباشر هلّق';
+
+  @override
+  String get liveSoonSection => 'قريباً';
+
+  @override
+  String get liveBadge => 'مباشر';
+
+  @override
+  String liveOfferBadge(int percent) {
+    return 'خصم $percent٪ خلال البث';
+  }
+
+  @override
+  String get liveReminded => 'رح نذكّركِ';
+
+  @override
+  String get liveRemindMe => 'ذكّريني';
+
+  @override
+  String get liveSignIn => 'سجّلي دخولكِ أولاً.';
+
+  @override
+  String get liveReminderOn => 'رح نبعتلكِ إشعار لما يبدأ البث.';
+
+  @override
+  String get liveReminderOff => 'ألغينا التذكير.';
+
+  @override
+  String get liveActionFailed => 'ما زبطت. جرّبي كمان مرة.';
+
+  @override
+  String get liveEndConfirmTitle => 'تنهي البث؟';
+
+  @override
+  String get liveEndConfirmMessage =>
+      'المشاهدات رح يطلعوا، وكود الخصم بيوقف فوراً.';
+
+  @override
+  String get liveEnd => 'إنهاء البث';
+
+  @override
+  String get liveHideCommentTitle => 'تخفي هالتعليق؟';
+
+  @override
+  String get liveHideComment => 'إخفاء';
+
+  @override
+  String get liveCommentTitle => 'تعليق';
+
+  @override
+  String get liveCodeCopied => 'نسخنا الكود — استعمليه بالدفع.';
+
+  @override
+  String liveProductsTitle(int count) {
+    return 'القطع ($count)';
+  }
+
+  @override
+  String liveCodeChip(int percent, String code) {
+    return 'خصم $percent٪ · $code';
+  }
+
+  @override
+  String get liveEnded => 'انتهى البث. القطع لسا موجودة.';
+
+  @override
+  String get liveVideoUnavailable =>
+      'الفيديو مو متاح هلّق، بس فيكِ تتسوقي القطع وتعلّقي.';
+
+  @override
+  String get liveHostReady => 'جاهزة؟ اضغطي «ابدئي البث» لتشغّلي الكاميرا.';
+
+  @override
+  String get liveConnecting => 'عم نوصلكِ بالبث…';
+
+  @override
+  String liveStartsAt(String time) {
+    return 'بيبدأ $time';
+  }
+
+  @override
+  String get liveStartsSoon => 'بيبدأ قريباً';
+
+  @override
+  String liveAudience(int count) {
+    return '$count مشاهدة';
+  }
+
+  @override
+  String get liveSoldOut => 'خلصت الكمية';
+
+  @override
+  String get liveShopNow => 'شوفيها';
+
+  @override
+  String get liveRejoin => 'رجعي للبث';
+
+  @override
+  String get liveGoLive => 'ابدئي البث';
+
+  @override
+  String get liveMicOff => 'اكتمي المايك';
+
+  @override
+  String get liveMicOn => 'شغّلي المايك';
+
+  @override
+  String get liveCameraOff => 'طفّي الكاميرا';
+
+  @override
+  String get liveCameraOn => 'شغّلي الكاميرا';
+
+  @override
+  String get liveFlipCamera => 'اقلبي الكاميرا';
+
+  @override
+  String get liveCommentHint => 'اكتبي تعليق…';
+
+  @override
+  String get livePin => 'ثبّتي القطعة';
+
+  @override
+  String get liveStudioTitle => 'البث المباشر';
+
+  @override
+  String get liveNew => 'بث جديد';
+
+  @override
+  String get liveStudioEmptyTitle => 'ما عملتِ بث لسا';
+
+  @override
+  String get liveStudioEmptyMessage =>
+      'اعرضي قطعكِ مباشرة، ثبّتي وحدة وحدة، واعطي المشاهدات كود خصم بس خلال البث.';
+
+  @override
+  String get liveTitleTooShort => 'اكتبي عنوان للبث (٣ أحرف على الأقل).';
+
+  @override
+  String get livePickProducts => 'اختاري قطعة وحدة على الأقل.';
+
+  @override
+  String get liveScheduleInPast => 'اختاري وقت جاي، مو وقت مضى.';
+
+  @override
+  String get liveTitleLabel => 'عنوان البث';
+
+  @override
+  String get liveTitleHint => 'مثلاً: تشكيلة الشتاء الجديدة';
+
+  @override
+  String get liveWhenLabel => 'إمتى؟';
+
+  @override
+  String get liveWhenNow => 'هلّق';
+
+  @override
+  String get liveWhenLater => 'حددي موعد';
+
+  @override
+  String get liveDiscountLabel => 'خصم خاص بالبث';
+
+  @override
+  String get liveDiscountExplainer =>
+      'كود بيشتغل بس وأنتِ عالهوا، على قطع متجركِ، ومن حسابكِ.';
+
+  @override
+  String livePickedCount(int count, int max) {
+    return 'القطع المختارة: $count من $max';
+  }
+
+  @override
+  String get liveNoListings => 'ما عندكِ قطع فعّالة لتعرضيها.';
+
+  @override
+  String get liveCreateNow => 'جهّزي البث';
+
+  @override
+  String get liveCreateLater => 'حددي الموعد';
+
+  @override
   String get salonCannotBookOwn => 'ما فيكِ تحجزي بصالونك.';
 
   @override

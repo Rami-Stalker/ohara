@@ -47,11 +47,13 @@
       required: `required="false"` keeps the app installable on a device
       without one, where she picks from the gallery instead.
 
-      No CAMERA permission is declared on purpose. image_picker hands the job
-      to the system camera app through ACTION_IMAGE_CAPTURE, which needs none —
-      and declaring it would oblige the app to ask for a runtime permission it
-      never uses.
+      Photos still go through the system camera app (ACTION_IMAGE_CAPTURE,
+      which needs no permission). CAMERA is declared for one thing only: a
+      boutique going live («بث مباشر») streams from the camera inside the app.
+      It is asked for when she taps «ابدئي البث», never before — and never for
+      a shopper, who only watches.
     -->
+    <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
@@ -62,6 +64,8 @@
       the moment she first holds the button.
     -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Live video (WebRTC) adjusts routing between speaker and headset. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
 
     <!--
@@ -188,6 +192,7 @@
                 <data android:pathPrefix="/collection/"/>
                 <data android:pathPrefix="/salons/"/>
                 <data android:pathPrefix="/rooms/join/"/>
+                <data android:pathPrefix="/team/"/>
             </intent-filter>
         </activity>
         <!--

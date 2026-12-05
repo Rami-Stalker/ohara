@@ -245,6 +245,157 @@ her own `review` uploads) and `share_fit`. See [FIT_REVIEWS.md](FIT_REVIEWS.md).
 `steps`, `progress`, `next_step` and `days_left` are the server's. See
 [OCCASIONS.md](OCCASIONS.md).
 
+## Review summary and complete the look
+
+«ملخص المراجعات»: from three approved reviews, a summary computed by rules —
+average, the fit-vote split («المقاس صغير شوي» at 40%+), and aspects (quality,
+size, colour, delivery, price, comfort, scent) praised or criticised by at
+least two agreeing reviews. Cached per product and recomputed when the review
+count changes. When `REVIEW_SUMMARY_PROVIDER=anthropic` and a key are set, a
+nightly job asks Claude (`claude-opus-5-5`, low effort, server-side refusal
+fallback) to rephrase it; the sentence is kept only if it is Arabic and quotes
+no number the digest did not contain, and the app labels it «ملخّص آلي».
+
+«أكملي الإطلالة»: the commerce graph's complements and bought-together pairs,
+then live co-purchases from the last 180 days, then the same boutique's best
+sellers — never the same department.
+
+«خلص عندكِ؟»: one reminder 45–75 days after a beauty product is delivered,
+unless she has bought it again (MARKETING category).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/review-summary` | Public. `{ summary: null \| { summary, generated_by, reviews_count, average, fit, praised[], criticised[] } }` |
+| GET | `/products/:id/complete-the-look` | Public. `limit` ≤ 20. `{ products[] }` |
+
+## Product Q&A «أسئلة وأجوبة»
+
+Public questions on a product. Anyone signed in may ask (10 a day). Only a
+boutique that lists the piece (`seller`) or a woman who received it
+(`buyer`) may answer, and the badge says which; the boutique's answer is
+shown first, then the most helpful. Phone numbers, messenger handles and
+links are refused (`CONTACT_DETAILS_NOT_ALLOWED`). Listing boutiques are
+told of a new question; the asker is told of each answer.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/questions` | Public. `page`, `limit` ≤ 30. `{ total, can_answer, questions[] }` |
+| POST | `/products/:id/questions` | `{ text }` 5–300 characters |
+| POST | `/questions/:id/answers` | `{ text }` 2–600 characters; `NOT_ALLOWED_TO_ANSWER` |
+| POST | `/answers/:id/helpful` | Toggles «مفيد»; not on her own answer |
+| DELETE | `/questions/:id` | Withdraw her own question |
+| DELETE | `/admin/questions/:id`, `/admin/answers/:id` | Moderators: hide |
+
+## Team prices «اشتري مع صديقاتك»
+
+A boutique sets a team price and size (2–5, at least 5% off) on an offer. A
+shopper starts a team and shares `/team/:code`; when the last seat fills,
+every member may buy at the team price for 48 hours. Joining costs nothing,
+so an unfilled team (24 h) needs no refund. Checkout applies the price like a
+flash-sale price and spends the seat in the order's transaction (a race for
+one seat fails the second order); a cancelled order gives the seat back
+while the window is open.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/teams` | Public. The team offers, open teams, and hers |
+| GET | `/teams/:code` | Public. One team — members by first name only |
+| GET | `/teams/mine` | |
+| POST | `/offers/:id/teams` | Start (returns her existing one if any) |
+| POST | `/teams/:code/join` | `TEAM_FULL`, `TEAM_EXPIRED`, `ALREADY_IN_A_TEAM` |
+| PUT | `/seller/offers/:id/team` | `{ team_price \| null, team_size? }` — her own offer |
+| GET | `/team/:code` | Share landing page (app link) |
+
+## Saved searches «بحث محفوظ»
+
+A saved search is the search endpoint's own parameters (`q` plus `category`,
+`min_price`, `max_price`, `rating`), so opening one replays it exactly. A
+daily digest — at most one per search per 20 hours, MARKETING category so it
+respects quiet hours — counts what was listed or relisted since the last one,
+asked through `SearchService.newMatchesSince`, the search screen's own
+matching and early-access gate.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/saved-searches` | With `new_count` since she last opened each |
+| POST | `/saved-searches` | `{ q?, filters?, name?, notify? }` — words or filters required; the same search is not saved twice; max 20 |
+| PATCH | `/saved-searches/:id` | `{ name?, notify? }` |
+| POST | `/saved-searches/:id/opened` | Resets the badge |
+| DELETE | `/saved-searches/:id` | |
+
+## Price history and alerts
+
+«سجل السعر»: one row per product per Damascus day with the lowest and highest
+price of any live, in-stock offer, in SYP — sampled hourly and on every price
+cut. «نبّهيني إذا نزل السعر»: rings once when the cheapest offer reaches her
+target, then is spent until set again.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/products/:id/price-history` | Public. `days` 7–180 (default 30). `{ current, lowest, highest, is_lowest, below_high_percent, days_tracked, suggested_targets[], points[] }` |
+| GET | `/price-alerts` | Her alerts with the current price |
+| PUT | `/price-alerts/:productId` | `{ target_price }` in SYP, below the current price; re-arms a spent alert |
+| DELETE | `/price-alerts/:productId` | |
+
+## Gift links «هدية برابط»
+
+A gift sent without knowing the address. Checkout takes `gift: {
+recipient_fills_address: true, recipient_name, recipient_phone, governorate,
+district?, is_rural? }` and no `shipping`; the order is priced on that
+governorate and must be prepaid. The response carries `gift_link: { url,
+status, recipient_name, expires_at }`. The recipient claims within 7 days,
+proving it is her with the phone the buyer gave; until then the parcel can be
+prepared but `SellerOrderWorkflowService.move` refuses `READY_TO_SHIP` and
+later. Unclaimed links are cancelled and refunded by `GiftClaimsScheduler`.
+The buyer never sees the address.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/orders/:id/gift-link` | The buyer's link and its status |
+| GET | `/gifts/:token` | Public. Who it is from, the card and the items — never prices |
+| POST | `/gifts/:token/claim` | Public. `{ phone, city, address_line, district?, landmark?, latitude?, longitude? }` |
+| GET / POST | `/gift/:token` | Public HTML page with a plain form, for a recipient without the app; no script, `form-action 'self'`, never cached |
+
+## Close friends and story stickers
+
+«المقرّبات» is a private list; a story published to it (`audience:
+close_friends` on `POST /seller/stories`) is visible to the author and the
+people on the list only — enforced by the content platform's one visibility
+rule (`CLOSE_FRIENDS` in `content-feed.service.ts`). Nobody is told they were
+added. A close-friends story is not announced to followers.
+
+`POST /seller/stories` also takes `stickers[]` (at most 3): `{ kind: poll,
+question, options[2..4] }`, `{ kind: question, prompt }`, `{ kind: countdown,
+title, ends_at }`, each with optional `x`, `y` in 0–1. `GET /stories` returns
+`audience` and `stickers` with the viewer's state.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/close-friends` | Her list |
+| GET | `/close-friends/suggestions` | `q?` — people she follows, mutual first; a search reaches everyone |
+| PUT | `/close-friends/:userId` | Add |
+| DELETE | `/close-friends/:userId` | Remove |
+| POST | `/stories/:id/stickers/:stickerId` | `{ option_index }` \| `{ text }` \| `{ remind }` — returns the sticker as she now sees it; a poll's tally appears once she has voted, and a vote stands |
+| GET | `/seller/stories/:id/stickers` | Author only: tallies, who voted what, every question, reminder count |
+
+## Instalments (`/installments`)
+
+«قسّطيها» — a down payment at checkout, the rest in monthly instalments, no
+interest or fees. Checkout takes `installment_count` (2, 3 or 4) beside
+`payment_method`; the method pays the down payment and must not be cash at the
+door. See [INSTALLMENTS.md](INSTALLMENTS.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/installments/quote` | `amount`, `currency`. Open to a guest. `{ eligible, reason, reason_code, tier, max_total, plans[] }` |
+| GET | `/installments` | Her plans |
+| GET | `/installments/:id` | One plan with its schedule |
+| POST | `/installments/installment/:id/pay` | `{ method: PLATFORM_WALLET \| BANK_TRANSFER \| HAWALA, reference? }` |
+| GET | `/installments/admin/transfers` | Finance: instalment transfers waiting to be matched |
+| POST | `/installments/admin/transfers/:id/confirm` | `{ note? }` |
+| POST | `/installments/admin/transfers/:id/reject` | `{ reason }` — shown to her |
+| GET | `/installments/admin/plans` | `status?` |
+
 ## Ohara AI Stylist (`/ai/stylist`)
 
 The conversational shopping assistant. Every route is authenticated: a stylist

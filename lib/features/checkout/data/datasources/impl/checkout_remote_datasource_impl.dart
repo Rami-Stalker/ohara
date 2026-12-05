@@ -66,6 +66,7 @@ final class CheckoutRemoteDataSourceImpl extends BaseRemoteDataSource
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   }) async {
     final json = await postJson(
       ApiEndpoints.ordersCheckout,
@@ -102,6 +103,8 @@ final class CheckoutRemoteDataSourceImpl extends BaseRemoteDataSource
         if (privacyMask) 'privacy_mask': true,
         // «إرسال كهدية»: the card, the wrapping, the signature.
         if (gift != null) 'gift': gift.toJson(),
+        // «قسّطيها» — the split is decided on the server from her record.
+        'installment_count': ?installmentCount,
         if (notes != null && notes.isNotEmpty) 'notes': notes,
       },
     );

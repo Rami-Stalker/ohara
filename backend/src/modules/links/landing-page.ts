@@ -588,3 +588,116 @@ h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.35; font-weight: 700; }
 }
 `;
 }
+
+export interface GiftClaimPageOptions {
+  canonicalUrl: string;
+  /** Where the form posts — the page's own path. */
+  action: string;
+  preview: {
+    status: string;
+    recipient_first_name: string | null;
+    from_name: string | null;
+    message: string | null;
+    governorate: string;
+    expires_at: string;
+    items: { title: string; image: string | null; variant: string | null; quantity: number }[];
+  };
+  /** A refusal from the last submit, already in Arabic. */
+  error: string | null;
+  /** What she typed, kept across a refusal. */
+  values: Record<string, string>;
+}
+
+/**
+ * «هدية برابط» in a browser — for the recipient who has never installed
+ * Ohara, which is most of them.
+ *
+ * No script at all: a plain form that posts to the same address, so it works
+ * in every messenger's in-app browser. It shows who the gift is from and what
+ * is inside, never what it cost.
+ */
+export function renderGiftClaimPage(options: GiftClaimPageOptions): string {
+  const { preview } = options;
+  const value = (key: string) => escapeHtml(options.values[key] ?? '');
+  const from = preview.from_name
+    ? `هدية من ${escapeHtml(preview.from_name)}`
+    : 'وصلتكِ هدية';
+  const greeting = preview.recipient_first_name
+    ? `يا ${escapeHtml(preview.recipient_first_name)}، ${from} 🎁`
+    : `${from} 🎁`;
+  const items = preview.items
+    .map(
+      (item) => `<li class="gift-item">
+        ${
+          item.image && safeUrl(item.image)
+            ? `<img src="${escapeHtml(item.image)}" alt="" width="56" height="56">`
+            : ''
+        }
+        <span>${escapeHtml(item.title)}${
+          item.variant ? ` — ${escapeHtml(item.variant)}` : ''
+        }${item.quantity > 1 ? ` × ${item.quantity}` : ''}</span>
+      </li>`,
+    )
+    .join('');
+
+  const closed = preview.status !== 'pending';
+  const form = closed
+    ? `<p class="body">${
+        preview.status === 'claimed'
+          ? 'وصلنا عنوانكِ، والهدية بالطريق.'
+          : 'انتهت مدة هالرابط. تواصلي مع اللي بعتتلك الهدية.'
+      }</p>`
+    : `<form class="gift-form" method="post" action="${escapeHtml(options.action)}">
+        ${options.error ? `<p class="gift-error" role="alert">${escapeHtml(options.error)}</p>` : ''}
+        <label>رقم موبايلكِ<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="${value('phone')}" placeholder="09xxxxxxxx"></label>
+        <p class="gift-note">المحافظة: ${escapeHtml(preview.governorate)}</p>
+        <label>المنطقة / الحي<input name="district" value="${value('district')}"></label>
+        <label>المدينة<input name="city" required value="${value('city')}"></label>
+        <label>العنوان بالتفصيل<textarea name="address_line" required rows="3">${value('address_line')}</textarea></label>
+        <label>علامة مميزة (اختياري)<input name="landmark" value="${value('landmark')}"></label>
+        <button class="cta" type="submit">أرسلي العنوان</button>
+        <p class="gift-note">عنوانكِ ما بيشوفه غير المتجر والمندوب — اللي بعتتلك الهدية ما بتعرفه.</p>
+      </form>`;
+
+  return `<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="${BRAND.rose}">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="${FAVICON}">
+    <title>هدية لكِ — أوهارا</title>
+    <style>${styles()}${GIFT_STYLES}</style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="/">أوهارا</a>
+      <span class="tagline">سوق نسائي للأزياء والجمال</span>
+    </header>
+    <main class="card card-plain">
+      <div class="detail">
+        <p class="label">هدية</p>
+        <h1>${greeting}</h1>
+        ${preview.message ? `<blockquote class="gift-message">${escapeHtml(preview.message)}</blockquote>` : ''}
+        <ul class="gift-items">${items}</ul>
+        ${form}
+      </div>
+    </main>
+    <footer class="footer"><span>© أوهارا</span></footer>
+  </body>
+</html>`;
+}
+
+const GIFT_STYLES = `
+.gift-message { margin: 12px 0; padding: 12px 16px; border-inline-start: 3px solid var(--rose); background: var(--blush); border-radius: 12px; }
+.gift-items { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.gift-item { display: flex; align-items: center; gap: 12px; }
+.gift-item img { border-radius: 12px; object-fit: cover; }
+.gift-form { display: grid; gap: 12px; margin-top: 16px; }
+.gift-form label { display: grid; gap: 6px; font-weight: 600; }
+.gift-form input, .gift-form textarea { font: inherit; padding: 12px; border: 1px solid #E6D8DF; border-radius: 12px; }
+.gift-form button { border: 0; cursor: pointer; font: inherit; }
+.gift-error { color: #B3261E; font-weight: 600; }
+.gift-note { color: var(--ink-soft, #695761); font-size: 14px; margin: 0; }
+`;

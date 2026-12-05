@@ -1,3 +1,4 @@
+import { InstallmentsModule } from '../installments/installments.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { Module, forwardRef } from '@nestjs/common';
 
@@ -45,6 +46,7 @@ import { SellerReportsService } from './seller-reports.service';
     NotificationsModule,
     PrismaModule,
     LedgerModule,
+    InstallmentsModule,
     PricingModule,
     OrderWorkflowModule,
     forwardRef(() => AuthModule),

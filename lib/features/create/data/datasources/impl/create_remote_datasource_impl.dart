@@ -1,6 +1,7 @@
 import 'package:ohara/core/network/api_endpoints.dart';
 import 'package:ohara/core/network/base_remote_datasource.dart';
 import 'package:ohara/core/shared/entities/media.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 import 'package:ohara/core/shared/models/post_model.dart';
 import 'package:ohara/core/shared/models/story_model.dart';
 import 'package:ohara/features/create/data/datasources/create_remote_datasource.dart';
@@ -29,12 +30,20 @@ final class CreateRemoteDataSourceImpl extends BaseRemoteDataSource
     required String mediaUrl,
     MediaType type = MediaType.image,
     String? link,
+    bool closeFriendsOnly = false,
+    List<StoryStickerDraft> stickers = const [],
   }) async {
     final body = <String, dynamic>{
       'media_url': mediaUrl,
       'type': type.wire,
     };
     if (link != null) body['link'] = link;
+    // «المقرّبات» and the interactive stickers; both omitted when unused so
+    // an older server reads the request it always did.
+    if (closeFriendsOnly) body['audience'] = 'close_friends';
+    if (stickers.isNotEmpty) {
+      body['stickers'] = [for (final sticker in stickers) sticker.toJson()];
+    }
 
     final json = await postJson(ApiEndpoints.sellerStories, body: body);
     final storyJson = json['story'] is Map<String, dynamic>

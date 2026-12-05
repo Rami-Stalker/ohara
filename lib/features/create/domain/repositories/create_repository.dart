@@ -2,6 +2,7 @@ import 'package:ohara/core/result/result.dart';
 import 'package:ohara/core/shared/entities/media.dart';
 import 'package:ohara/core/shared/entities/post.dart';
 import 'package:ohara/core/shared/entities/story.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 
 abstract interface class CreateRepository {
   Future<Result<Post>> createPost({
@@ -13,5 +14,7 @@ abstract interface class CreateRepository {
     required String mediaUrl,
     MediaType type = MediaType.image,
     String? link,
+    bool closeFriendsOnly = false,
+    List<StoryStickerDraft> stickers = const [],
   });
 }

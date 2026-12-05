@@ -15,6 +15,7 @@ import {
   WalletTransactionSource,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../installments/installments.service';
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LedgerService } from '../ledger/ledger.service';
@@ -53,6 +54,7 @@ const disputes = new DisputesService(
   ledger,
   wallets,
   audit,
+  new InstallmentsService(prisma as unknown as PrismaService, ledger, wallets, {} as never, {} as never),
 );
 const loyalty = new LoyaltyService(
   prisma as unknown as PrismaService,

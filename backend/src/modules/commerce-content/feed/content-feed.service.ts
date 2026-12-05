@@ -32,9 +32,9 @@ interface TimelineRow {
  *
  * ## Visibility is composed, once
  *
- * Three facts decide whether a viewer may see a piece: the content's own
- * `visibility`, whether the author's page is open, and whether the viewer
- * follows her. The repository used to hard-filter `visibility: PUBLIC`, which
+ * Four facts decide whether a viewer may see a piece: the content's own
+ * `visibility`, whether the author's page is open, whether the viewer
+ * follows her, and whether she is on the author's close-friends list. The repository used to hard-filter `visibility: PUBLIC`, which
  * meant `FOLLOWERS` was an enum value nothing honoured — content marked
  * followers-only was invisible to everyone including her followers.
  *
@@ -87,6 +87,12 @@ export function contentVisibilityWhere(
             authorIsPublic: true,
             author: { followers: { some: { followerId: viewerId } } },
           },
+          // «المقرّبات»: the author chose these people by name, so her page
+          // being private does not hide it from them.
+          {
+            visibility: CommerceContentVisibility.CLOSE_FRIENDS,
+            author: { closeFriends: { some: { friendId: viewerId } } },
+          },
         ],
       },
     ],
@@ -113,6 +119,10 @@ export function contentVisibilitySql(alias: string, viewerId?: string): Prisma.S
           AND EXISTS (SELECT 1 FROM "follows" f
                       WHERE f."follower_id" = ${viewerId}::uuid
                         AND f."following_id" = ${a}."author_id"))
+      OR (${a}."visibility" = 'CLOSE_FRIENDS'
+          AND EXISTS (SELECT 1 FROM "close_friends" cf
+                      WHERE cf."owner_id" = ${a}."author_id"
+                        AND cf."friend_id" = ${viewerId}::uuid))
     )`;
 }
 

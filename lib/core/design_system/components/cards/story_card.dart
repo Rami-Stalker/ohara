@@ -15,6 +15,7 @@ class DsStoryCard extends StatelessWidget {
     required this.label,
     this.imageUrl,
     this.seen = false,
+    this.closeFriends = false,
     this.isVerified = false,
     this.onTap,
     this.size = 64,
@@ -24,6 +25,13 @@ class DsStoryCard extends StatelessWidget {
   final String label;
   final String? imageUrl;
   final bool seen;
+
+  /// «المقرّبات» — something unseen here was shared with close friends only,
+  /// so the ring is green instead of the brand gradient.
+  final bool closeFriends;
+
+  /// The close-friends green, the same in both themes.
+  static const Color closeFriendsGreen = Color(0xFF1FAE5B);
 
   /// Shows a verified tick beside the label — a boutique rail needs to say
   /// which shops the platform has vetted.
@@ -46,6 +54,7 @@ class DsStoryCard extends StatelessWidget {
             size: size,
             hasRing: true,
             ringSeen: seen,
+            ringColor: closeFriends ? closeFriendsGreen : null,
           ),
           const SizedBox(height: DsSpacing.xs),
           Row(

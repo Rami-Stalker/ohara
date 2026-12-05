@@ -74,6 +74,15 @@ import { SupportModule } from './modules/support/support.module';
 import { PoliciesModule } from './modules/policies/policies.module';
 import { SalonsModule } from './modules/salons/salons.module';
 import { OccasionsModule } from './modules/occasions/occasions.module';
+import { InstallmentsModule } from './modules/installments/installments.module';
+import { CloseFriendsModule } from './modules/close-friends/close-friends.module';
+import { PriceWatchModule } from './modules/price-watch/price-watch.module';
+import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
+import { TeamBuysModule } from './modules/team-buys/team-buys.module';
+import { LiveModule } from './modules/live/live.module';
+import { ProductQuestionsModule } from './modules/product-questions/product-questions.module';
+import { ReviewSummaryModule } from './modules/review-summary/review-summary.module';
+import { SmartShoppingModule } from './modules/smart-shopping/smart-shopping.module';
 import { SellerCommerceModule } from './modules/seller-commerce/seller-commerce.module';
 import { ExperienceModule } from './modules/experience/experience.module';
 import { HealthModule } from './modules/health/health.module';
@@ -179,6 +188,15 @@ import { AppVersionGuard } from './common/versioning/app-version';
     // PricingModule, which it imports; nothing above it knows it exists.
     SalonsModule,
     OccasionsModule,
+    InstallmentsModule,
+    CloseFriendsModule,
+    PriceWatchModule,
+    SavedSearchesModule,
+    TeamBuysModule,
+    ProductQuestionsModule,
+    LiveModule,
+    ReviewSummaryModule,
+    SmartShoppingModule,
     SellerCommerceModule,
     ExperienceModule,
     HealthModule,

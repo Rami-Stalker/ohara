@@ -5,9 +5,11 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/core/shared/entities/media.dart';
+import 'package:ohara/core/shared/entities/story_sticker.dart';
 import 'package:ohara/features/create/presentation/providers/create_provider.dart';
 import 'package:ohara/features/create/presentation/providers/create_state.dart';
 import 'package:ohara/features/create/presentation/widgets/create_header.dart';
+import 'package:ohara/features/create/presentation/widgets/story_extras.dart';
 
 class AddStoryScreen extends ConsumerStatefulWidget {
   const AddStoryScreen({super.key});
@@ -22,6 +24,10 @@ class _AddStoryScreenState extends ConsumerState<AddStoryScreen> {
 
   String? _mediaUrl;
   bool _mediaUploading = false;
+
+  /// «المقرّبات» — shared with her close-friends list only.
+  bool _closeFriendsOnly = false;
+  List<StoryStickerDraft> _stickers = const [];
 
   /// Rebuilds the picker from scratch when she switches between image and
   /// video. Without it the tile would keep a still she had already uploaded
@@ -49,6 +55,8 @@ class _AddStoryScreenState extends ConsumerState<AddStoryScreen> {
         setState(() {
           _mediaUrl = null;
           _pickerKey = UniqueKey();
+          _stickers = const [];
+          _closeFriendsOnly = false;
         });
         _linkController.clear();
         DsSnackbar.show(
@@ -115,6 +123,19 @@ class _AddStoryScreenState extends ConsumerState<AddStoryScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: DsSpacing.lg),
+              StoryAudienceCard(
+                closeFriendsOnly: _closeFriendsOnly,
+                enabled: !state.isLoading,
+                onChanged: (value) =>
+                    setState(() => _closeFriendsOnly = value),
+              ),
+              const SizedBox(height: DsSpacing.lg),
+              StoryStickerComposer(
+                stickers: _stickers,
+                enabled: !state.isLoading,
+                onChanged: (value) => setState(() => _stickers = value),
+              ),
               const SizedBox(height: DsSpacing.xl),
               PrimaryButton(
                 label: context.l10n.createStoryAction,
@@ -162,6 +183,8 @@ class _AddStoryScreenState extends ConsumerState<AddStoryScreen> {
           mediaUrl: mediaUrl,
           type: _type,
           link: link.isEmpty ? null : link,
+          closeFriendsOnly: _closeFriendsOnly,
+          stickers: _stickers,
         );
   }
 

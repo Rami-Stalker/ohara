@@ -8,6 +8,7 @@ import 'package:ohara/core/location/picked_place.dart';
 import 'package:ohara/core/location/presentation/map_location_field.dart';
 import 'package:ohara/core/location/syria_governorates.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/core/shared/services/share_service.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
@@ -19,6 +20,8 @@ import 'package:ohara/features/checkout/presentation/providers/checkout_controll
 import 'package:ohara/features/checkout/presentation/providers/checkout_providers.dart';
 import 'package:ohara/features/checkout/presentation/providers/saved_addresses_provider.dart';
 import 'package:ohara/features/checkout/presentation/widgets/cod_confirmation_sheet.dart';
+import 'package:ohara/features/installments/domain/entities/installment.dart';
+import 'package:ohara/features/installments/presentation/widgets/installment_choice_card.dart';
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
 import 'package:ohara/features/settings/domain/entities/address_entity.dart';
 import 'package:ohara/features/settings/presentation/widgets/push_ask_sheet.dart';
@@ -53,6 +56,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _saveAddress = true;
   String? _paymentMethod;
 
+  /// «قسّطيها» — the split she picked, or null to pay in full. Only the
+  /// count is sent; the server re-derives the split from the final total.
+  InstallmentOption? _installment;
+
   /// Q44 — whether the boutique sees her full name.
   bool _privacyMask = false;
 
@@ -64,6 +71,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _giftAnonymous = false;
   bool _giftWrap = true;
   bool _giftHidePrices = true;
+
+  /// «هدية برابط» — she does not know the address; the recipient writes it.
+  bool _giftLink = false;
+  final _giftRecipientName = TextEditingController();
+  final _giftRecipientPhone = TextEditingController();
+
+  bool get _linkGift => _isGift && _giftLink;
 
   /// Null means "a new address" — the form. Anything else is a saved one.
   String? _selectedAddressId;
@@ -141,6 +155,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     for (final controller in [
       _name,
       _phone,
+      _giftRecipientName,
+      _giftRecipientPhone,
       _city,
       _address,
       _giftMessage,
@@ -263,8 +279,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _place() async {
     final l10n = context.l10n;
 
-    // A saved address is already complete; only the typed one is validated.
-    if (_selectedAddressId == null) {
+    if (_linkGift) {
+      if (!_formKey.currentState!.validate() || _governorate == null) {
+        DsSnackbar.show(
+          context,
+          message: l10n.giftLinkNeedRecipient,
+          type: DsSnackbarType.error,
+        );
+        return;
+      }
+    } else if (_selectedAddressId == null) {
+      // A saved address is already complete; only the typed one is validated.
       if (!_formKey.currentState!.validate()) return;
       if (_governorate == null) {
         DsSnackbar.show(
@@ -296,10 +321,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       );
       return;
     }
-    final total = _payableTotal(
-      ref.read(cartNotifierProvider).cart.summary.subtotal,
-      state,
-    );
+    if (_installment != null && (chosen?.isCashAtDoor ?? false)) {
+      DsSnackbar.show(
+        context,
+        message: l10n.installmentsNeedsPrepaid,
+        type: DsSnackbarType.error,
+      );
+      return;
+    }
+    // With instalments, what she pays now is the down payment alone.
+    final total =
+        _installment?.downPayment ??
+        _payableTotal(
+          ref.read(cartNotifierProvider).cart.summary.subtotal,
+          state,
+        );
     if (chosen != null && !chosen.canCover(total)) {
       DsSnackbar.show(
         context,
@@ -312,8 +348,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final placed = await ref
         .read(checkoutControllerProvider.notifier)
         .place(
-          addressId: _selectedAddressId,
-          shipping: _selectedAddressId != null
+          addressId: _linkGift ? null : _selectedAddressId,
+          shipping: _linkGift || _selectedAddressId != null
               ? null
               : ShippingInput(
                   recipientName: _name.text.trim(),
@@ -331,6 +367,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
           saveAddress: _selectedAddressId == null && _saveAddress,
           paymentMethod: _paymentMethod!,
+          installmentCount: _installment?.count,
           privacyMask: _privacyMask,
           gift: _isGift
               ? OrderGift(
@@ -338,6 +375,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   fromName: _giftAnonymous ? null : _giftFrom.text.trim(),
                   wrap: _giftWrap,
                   hidePrices: _giftHidePrices,
+                  link: _linkGift
+                      ? GiftLinkRecipient(
+                          name: _giftRecipientName.text,
+                          phone: _giftRecipientPhone.text,
+                          governorate: _governorate!,
+                          district: _district,
+                          isRural: _isRural,
+                        )
+                      : null,
                 )
               : null,
           couponCode: _coupon.text.trim().isEmpty ? null : _coupon.text.trim(),
@@ -383,6 +429,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         message: context.l10n.checkoutPlacedSuccess(placed.order.number),
         type: DsSnackbarType.success,
       );
+      // «هدية برابط»: the link goes out now, while she is thinking of it.
+      final giftLink = placed.giftLink;
+      if (giftLink != null) {
+        await ShareService.link(
+          context: context,
+          url: giftLink.url,
+          text: context.l10n.giftLinkShareText(giftLink.recipientName),
+        );
+        if (!mounted) return;
+      }
       // She is about to wait for this parcel: the one moment asking for
       // phone notifications makes obvious sense to her.
       await maybeAskForPush(context, ref, PushAskMoment.order);
@@ -493,6 +549,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       onWrap: (value) => setState(() => _giftWrap = value),
                       onHidePrices: (value) =>
                           setState(() => _giftHidePrices = value),
+                      link: _giftLink,
+                      onLink: (value) => setState(() => _giftLink = value),
                     ),
                     DsGaps.vLg,
                     JourneyStep(
@@ -501,7 +559,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           ? l10n.giftRecipientAddress
                           : l10n.checkoutDeliveryAddress,
                       complete: addressDone,
-                      child: Column(
+                      child: _linkGift
+                          ? _giftLinkFields(context, state)
+                          : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_isGift) ...[
@@ -563,19 +623,37 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             DsGaps.vSm,
                           ],
                           for (final method in state.paymentMethods.where(
-                            (m) => !(_isGift && m.isCashAtDoor),
+                            (m) =>
+                                !((_isGift || _installment != null) &&
+                                    m.isCashAtDoor),
                           ))
                             _PaymentTile(
                               option: method,
                               selected: _paymentMethod == method.method,
-                              total: _payableTotal(
-                                cart.summary.subtotal,
-                                state,
-                              ),
+                              total:
+                                  _installment?.downPayment ??
+                                  _payableTotal(cart.summary.subtotal, state),
                               onTap: () => setState(
                                 () => _paymentMethod = method.method,
                               ),
                             ),
+                          DsGaps.vSm,
+                          InstallmentChoiceCard(
+                            total: _payableTotal(cart.summary.subtotal, state),
+                            selectedCount: _installment?.count,
+                            onChanged: (option) => setState(() {
+                              _installment = option;
+                              // A down payment is paid before shipping, so a
+                              // cash choice made before is let go.
+                              final chosen = state.paymentMethods
+                                  .where((m) => m.method == _paymentMethod)
+                                  .firstOrNull;
+                              if (option != null &&
+                                  (chosen?.isCashAtDoor ?? false)) {
+                                _paymentMethod = null;
+                              }
+                            }),
+                          ),
                         ],
                       ),
                     ),
@@ -626,6 +704,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     _appliedDiscount,
                                     minus: true,
                                   ),
+                                if (_installment != null) ...[
+                                  _summaryRow(
+                                    context,
+                                    l10n.installmentsPayNow,
+                                    _installment!.downPayment,
+                                  ),
+                                  _summaryRow(
+                                    context,
+                                    l10n.installmentsLater,
+                                    _installment!.financed,
+                                  ),
+                                ],
                                 DsGaps.vSm,
                                 const DashedRule(),
                                 DsGaps.vSm,
@@ -671,6 +761,60 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ),
           ),
+      ],
+    );
+  }
+
+  /// «هدية برابط»: who it is for and where — the governorate only.
+  Widget _giftLinkFields(BuildContext context, CheckoutState state) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _GiftNote(text: l10n.giftLinkHint),
+        DsGaps.vMd,
+        DsInputField(
+          controller: _giftRecipientName,
+          label: l10n.giftLinkRecipientName,
+          validator: (value) =>
+              (value ?? '').trim().length < 2 ? l10n.giftLinkNeedRecipient : null,
+        ),
+        DsGaps.vMd,
+        DsInputField(
+          controller: _giftRecipientPhone,
+          label: l10n.giftLinkRecipientPhone,
+          helperText: l10n.giftLinkPhoneHelp,
+          keyboardType: TextInputType.phone,
+          validator: (value) =>
+              (value ?? '').replaceAll(RegExp(r'\D'), '').length < 9
+              ? l10n.giftLinkNeedRecipient
+              : null,
+        ),
+        DsGaps.vMd,
+        DropdownButtonFormField<String>(
+          key: ValueKey((#giftGovernorate, _governorate)),
+          initialValue: _governorate,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l10n.checkoutGovernorate,
+            helperText: l10n.giftLinkGovernorateHelp,
+          ),
+          items: [
+            for (final option in state.governorates)
+              DropdownMenuItem(
+                value: option.name,
+                child: Text('${option.name} · ${option.fee.format()}'),
+              ),
+          ],
+          onChanged: (value) {
+            setState(() {
+              _governorate = value;
+              _district = null;
+              _isRural = false;
+            });
+            _requote();
+          },
+        ),
       ],
     );
   }
@@ -1437,9 +1581,13 @@ class _GiftCard extends StatelessWidget {
     required this.onAnonymous,
     required this.onWrap,
     required this.onHidePrices,
+    required this.link,
+    required this.onLink,
   });
 
   final bool enabled;
+  final bool link;
+  final ValueChanged<bool> onLink;
   final TextEditingController message;
   final TextEditingController fromName;
   final bool anonymous;
@@ -1561,6 +1709,12 @@ class _GiftCard extends StatelessWidget {
                           label: l10n.giftHidePrices,
                           value: hidePrices,
                           onChanged: onHidePrices,
+                        ),
+                        _GiftSwitch(
+                          icon: Icons.link_rounded,
+                          label: l10n.giftLinkToggle,
+                          value: link,
+                          onChanged: onLink,
                         ),
                       ],
                     ),

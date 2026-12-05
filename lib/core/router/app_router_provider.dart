@@ -52,6 +52,7 @@ import 'package:ohara/features/checkout/presentation/providers/orders_notifier.d
 import 'package:ohara/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ohara/features/checkout/presentation/screens/order_detail_screen.dart';
 import 'package:ohara/features/checkout/presentation/screens/orders_screen.dart';
+import 'package:ohara/features/close_friends/presentation/screens/close_friends_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/add_personal_item_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/closet_compartment_screen.dart';
 import 'package:ohara/features/closet/presentation/screens/closet_gap_screen.dart';
@@ -71,8 +72,13 @@ import 'package:ohara/features/experience/presentation/screens/experience_surfac
 import 'package:ohara/features/home/presentation/screens/categories_screen.dart';
 import 'package:ohara/features/home/presentation/screens/category_screen.dart';
 import 'package:ohara/features/home/presentation/screens/home_screen.dart';
+import 'package:ohara/features/installments/presentation/screens/installment_plan_screen.dart';
+import 'package:ohara/features/installments/presentation/screens/installments_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/invoice_screen.dart';
 import 'package:ohara/features/invoices/presentation/screens/order_invoices_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_feed_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_stream_screen.dart';
+import 'package:ohara/features/live/presentation/screens/live_studio_screen.dart';
 import 'package:ohara/features/market/presentation/screens/bundle_screen.dart';
 import 'package:ohara/features/market/presentation/screens/bundles_screen.dart';
 import 'package:ohara/features/market/presentation/screens/drops_screen.dart';
@@ -87,6 +93,7 @@ import 'package:ohara/features/onboarding/presentation/screens/onboarding_screen
 import 'package:ohara/features/policies/presentation/screens/admin_policies_screen.dart';
 import 'package:ohara/features/policies/presentation/screens/policy_centre_screen.dart';
 import 'package:ohara/features/policies/presentation/screens/policy_detail_screen.dart';
+import 'package:ohara/features/price_watch/presentation/screens/price_alerts_screen.dart';
 import 'package:ohara/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/favorites_screen.dart';
 import 'package:ohara/features/profile/presentation/screens/profile_screen.dart';
@@ -108,6 +115,7 @@ import 'package:ohara/features/salons/presentation/screens/salon_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_services_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salon_workspace_screen.dart';
 import 'package:ohara/features/salons/presentation/screens/salons_screen.dart';
+import 'package:ohara/features/saved_searches/presentation/saved_searches_screen.dart';
 import 'package:ohara/features/search/presentation/screens/discover_screen.dart';
 import 'package:ohara/features/search/presentation/screens/search_screen.dart';
 import 'package:ohara/features/seller_analytics/presentation/screens/seller_analytics_screen.dart';
@@ -165,6 +173,7 @@ import 'package:ohara/features/support/domain/entities/support_ticket.dart';
 import 'package:ohara/features/support/presentation/screens/support_center_screen.dart';
 import 'package:ohara/features/support/presentation/screens/support_new_ticket_screen.dart';
 import 'package:ohara/features/support/presentation/screens/support_ticket_screen.dart';
+import 'package:ohara/features/team_buys/presentation/widgets/team_buy_card.dart';
 import 'package:ohara/features/trends/presentation/screens/admin_trends_screen.dart';
 import 'package:ohara/features/trends/presentation/screens/seller_trends_screen.dart';
 import 'package:ohara/features/user_profile/presentation/screens/edit_profile_screen.dart';
@@ -562,16 +571,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.occasionDetail,
         name: RouteNames.occasionDetail,
-        builder: (context, state) => OccasionDetailScreen(
-          occasionId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            OccasionDetailScreen(occasionId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: RoutePaths.occasionEdit,
         name: RouteNames.occasionEdit,
-        builder: (context, state) => OccasionEditorScreen(
-          occasionId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            OccasionEditorScreen(occasionId: state.pathParameters['id'] ?? ''),
       ),
 
       // The owner's side. Declared before `/salon/:id` would ever match it —
@@ -609,9 +616,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.stylist,
         name: RouteNames.stylist,
-        builder: (context, state) => AiStylistScreen(
-          initialQuestion: state.uri.queryParameters['q'],
-        ),
+        builder: (context, state) =>
+            AiStylistScreen(initialQuestion: state.uri.queryParameters['q']),
       ),
       GoRoute(
         path: RoutePaths.stylistConversation,
@@ -938,6 +944,61 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WalletScreen(),
       ),
       GoRoute(
+        path: RoutePaths.team,
+        name: RouteNames.team,
+        builder: (context, state) =>
+            TeamScreen(code: state.pathParameters['code'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.live,
+        name: RouteNames.live,
+        builder: (context, state) => const LiveFeedScreen(),
+      ),
+      // Before `/live/:id`, which would otherwise take «studio» for an id.
+      GoRoute(
+        path: RoutePaths.liveStudio,
+        name: RouteNames.liveStudio,
+        builder: (context, state) => const LiveStudioScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.liveStream,
+        name: RouteNames.liveStream,
+        builder: (context, state) =>
+            LiveStreamScreen(streamId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.savedSearches,
+        name: RouteNames.savedSearches,
+        builder: (context, state) => const SavedSearchesScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.savedSearchDetail,
+        name: RouteNames.savedSearchDetail,
+        builder: (context, state) =>
+            SavedSearchesScreen(openId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RoutePaths.priceAlerts,
+        name: RouteNames.priceAlerts,
+        builder: (context, state) => const PriceAlertsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.closeFriends,
+        name: RouteNames.closeFriends,
+        builder: (context, state) => const CloseFriendsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.installments,
+        name: RouteNames.installments,
+        builder: (context, state) => const InstallmentsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.installmentDetail,
+        name: RouteNames.installmentDetail,
+        builder: (context, state) =>
+            InstallmentPlanScreen(planId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
         path: RoutePaths.sellerEarnings,
         name: RouteNames.sellerEarnings,
         builder: (context, state) => const SellerEarningsScreen(),
@@ -999,9 +1060,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         // start without it has nothing to open and goes back to the list.
         redirect: (context, state) =>
             state.extra is StoreMembership ? null : RoutePaths.storeMemberships,
-        builder: (context, state) => StoreWorkspaceScreen(
-          membership: state.extra! as StoreMembership,
-        ),
+        builder: (context, state) =>
+            StoreWorkspaceScreen(membership: state.extra! as StoreMembership),
       ),
       GoRoute(
         path: RoutePaths.storeWorkspaceOrders,
@@ -1200,9 +1260,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.activity,
         name: RouteNames.activity,
-        builder: (context, state) => const ExperienceSurfaceScreen(
-          surface: ExperienceSurface.activity,
-        ),
+        builder: (context, state) =>
+            const ExperienceSurfaceScreen(surface: ExperienceSurface.activity),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

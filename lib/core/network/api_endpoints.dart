@@ -127,6 +127,15 @@ abstract final class ApiEndpoints {
       '/highlights/$id/items/$contentId';
   static String storyView(String id) => '/stories/$id/view';
   static String storyReact(String id) => '/stories/$id/react';
+  static String storySticker(String storyId, String stickerId) =>
+      '/stories/$storyId/stickers/$stickerId';
+  static String sellerStoryStickers(String id) =>
+      '/seller/stories/$id/stickers';
+
+  // «المقرّبات»
+  static const closeFriends = '/close-friends';
+  static const closeFriendSuggestions = '/close-friends/suggestions';
+  static String closeFriend(String userId) => '/close-friends/$userId';
 
   // Seller — stories authoring + analytics
   static const sellerStories = '/seller/stories';
@@ -1045,8 +1054,63 @@ abstract final class ApiEndpoints {
   static String appointmentNoShow(String id) => '/appointments/$id/no-show';
 
   // «مناسباتي». Every route is hers alone.
+  // «ملخص المراجعات» and «أكملي الإطلالة»
+  static String productReviewSummary(String productId) =>
+      '/products/$productId/review-summary';
+  static String productCompleteTheLook(String productId) =>
+      '/products/$productId/complete-the-look';
+
+  // «أسئلة وأجوبة»
+  static String productQuestions(String productId) =>
+      '/products/$productId/questions';
+  static String questionAnswers(String questionId) =>
+      '/questions/$questionId/answers';
+  static String answerHelpful(String answerId) => '/answers/$answerId/helpful';
+
+  // «اشتري مع صديقاتك»
+  static String productTeams(String productId) => '/products/$productId/teams';
+  static String team(String code) => '/teams/$code';
+  static String teamJoin(String code) => '/teams/$code/join';
+  static String offerTeams(String offerId) => '/offers/$offerId/teams';
+  static String sellerOfferTeam(String offerId) =>
+      '/seller/offers/$offerId/team';
+
+  // «بحث محفوظ»
+  static const savedSearches = '/saved-searches';
+  static String savedSearch(String id) => '/saved-searches/$id';
+  static String savedSearchOpened(String id) => '/saved-searches/$id/opened';
+
+  // «سجل السعر» and price alerts.
+  static String productPriceHistory(String productId) =>
+      '/products/$productId/price-history';
+  static const priceAlerts = '/price-alerts';
+  static String priceAlert(String productId) => '/price-alerts/$productId';
+
+  /// «هدية برابط» — the buyer's link for a gift the recipient addresses.
+  static String orderGiftLink(String orderId) => '/orders/$orderId/gift-link';
+
+  // «قسّطيها» — instalment plans.
+  static const installments = '/installments';
+  static const installmentsQuote = '/installments/quote';
+  static String installmentPlan(String id) => '/installments/$id';
+  static String installmentPay(String installmentId) =>
+      '/installments/installment/$installmentId/pay';
+
   static const occasions = '/occasions';
   static String occasion(String id) => '/occasions/$id';
   static String occasionStep(String id, String key) =>
       '/occasions/$id/steps/$key';
+
+  // ── «بث مباشر» ──────────────────────────────────────────────────────────
+  static const live = '/live';
+  static const liveMine = '/live/mine';
+  static String liveStream(String id) => '/live/$id';
+  static String liveStart(String id) => '/live/$id/start';
+  static String liveEnd(String id) => '/live/$id/end';
+  static String livePin(String id) => '/live/$id/pin';
+  static String liveWatch(String id) => '/live/$id/watch';
+  static String liveComments(String id) => '/live/$id/comments';
+  static String liveComment(String id, String commentId) =>
+      '/live/$id/comments/$commentId';
+  static String liveRemind(String id) => '/live/$id/remind';
 }

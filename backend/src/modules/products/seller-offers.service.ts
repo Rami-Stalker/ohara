@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Currency, OfferStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -14,6 +15,7 @@ import { Money } from '../../common/money';
 import { serializeOffer, serializeProduct } from '../../common/serializers';
 import { PRODUCT_CARD_INCLUDE } from '../../common/catalog/product-include';
 import { CatalogRollupService } from './catalog-rollup.service';
+import { PriceWatchService } from '../price-watch/price-watch.service';
 import { FavoritesService } from '../favorites/favorites.service';
 import {
   AdjustOfferStockDto,
@@ -40,6 +42,7 @@ export class SellerOffersService {
     private readonly prisma: PrismaService,
     private readonly rollup: CatalogRollupService,
     private readonly favorites: FavoritesService,
+    @Optional() private readonly priceWatch?: PriceWatchService,
   ) {}
 
   async create(user: AuthUser, dto: CreateOfferDto) {
@@ -506,6 +509,9 @@ export class SellerOffersService {
         before.price,
         after.price,
       );
+      // «سجل السعر» and price alerts hear of a cut at once, not at the next
+      // hourly sample. A failure here must never fail the seller's edit.
+      await this.priceWatch?.record([before.productId]).catch(() => undefined);
     }
     if (before.stock === 0 && after.stock > 0) {
       await this.favorites.notifyBackInStock(before.productId);

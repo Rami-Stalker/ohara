@@ -466,9 +466,15 @@ class OrderGift extends Equatable {
     this.fromName,
     this.wrap = true,
     this.hidePrices = true,
+    this.link,
   });
 
   final String? message;
+
+  /// «هدية برابط» — she does not know the address; the recipient writes it.
+  /// Only sent when placing an order; an order read back carries its link
+  /// through `GET /orders/:id/gift-link` instead.
+  final GiftLinkRecipient? link;
 
   /// How the card is signed; null when it goes anonymously.
   final String? fromName;
@@ -495,6 +501,7 @@ class OrderGift extends Equatable {
     'anonymous': isAnonymous,
     'wrap': wrap,
     'hide_prices': hidePrices,
+    if (link != null) ...link!.toJson(),
   };
 
   @override
@@ -605,4 +612,74 @@ class DeliveryWindow {
       late: json['late'] == true,
     );
   }
+}
+
+/// Who a link gift is for, and the governorate that prices its delivery.
+class GiftLinkRecipient extends Equatable {
+  const GiftLinkRecipient({
+    required this.name,
+    required this.phone,
+    required this.governorate,
+    this.district,
+    this.isRural = false,
+  });
+
+  final String name;
+  final String phone;
+  final String governorate;
+  final String? district;
+  final bool isRural;
+
+  Map<String, dynamic> toJson() => {
+    'recipient_fills_address': true,
+    'recipient_name': name.trim(),
+    'recipient_phone': phone.trim(),
+    'governorate': governorate,
+    if (district != null && district!.isNotEmpty) 'district': district,
+    'is_rural': isRural,
+  };
+
+  @override
+  List<Object?> get props => [name, phone, governorate, district, isRural];
+}
+
+/// «هدية برابط» as the buyer sees it: the link to send, and whether the
+/// recipient has written her address yet.
+class GiftLink extends Equatable {
+  const GiftLink({
+    required this.status,
+    required this.url,
+    required this.recipientName,
+    required this.expiresAt,
+    this.claimedAt,
+  });
+
+  /// `pending`, `claimed` or `expired`.
+  final String status;
+  final String url;
+  final String recipientName;
+  final DateTime expiresAt;
+  final DateTime? claimedAt;
+
+  bool get isPending => status == 'pending';
+  bool get isClaimed => status == 'claimed';
+
+  static GiftLink? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final url = json['url'];
+    if (url is! String || url.isEmpty) return null;
+    return GiftLink(
+      status: json['status'] as String? ?? 'pending',
+      url: url,
+      recipientName: json['recipient_name'] as String? ?? '',
+      expiresAt:
+          DateTime.tryParse(json['expires_at'] as String? ?? '')?.toLocal() ??
+          DateTime.now(),
+      claimedAt: DateTime.tryParse(json['claimed_at'] as String? ?? '')
+          ?.toLocal(),
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, url, claimedAt];
 }

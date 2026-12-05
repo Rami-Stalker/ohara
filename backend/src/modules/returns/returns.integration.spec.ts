@@ -16,6 +16,7 @@ import {
   UserRole,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../installments/installments.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -131,6 +132,7 @@ function build(tx: Tx): World {
     wallets,
     workflow,
     audit,
+    new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
   );
   const refunds = new ReturnRefundsService(
     db,
@@ -139,8 +141,16 @@ function build(tx: Tx): World {
     commissions,
     audit,
     customerRefunds,
+    new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
   );
-  const disputes = new DisputesService(db, ledger, wallets, audit);
+  const installments = new InstallmentsService(
+    db,
+    ledger,
+    wallets,
+    {} as never,
+    {} as never,
+  );
+  const disputes = new DisputesService(db, ledger, wallets, audit, installments);
   // Ohara Value is not the subject of these cases, and a customer with no
   // standing has no extra return days — so the benefit lookup is stubbed to the
   // Q56 default rather than wired to a real profile.

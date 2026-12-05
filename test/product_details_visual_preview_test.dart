@@ -20,10 +20,18 @@ import 'package:ohara/core/shared/entities/product_variant.dart';
 import 'package:ohara/core/shared/entities/seller_offer.dart';
 import 'package:ohara/core/shared/entities/user.dart';
 import 'package:ohara/core/shared/value_objects/money.dart';
+import 'package:ohara/features/installments/domain/entities/installment.dart';
+import 'package:ohara/features/installments/presentation/providers/installments_providers.dart';
+import 'package:ohara/features/price_watch/data/price_watch_remote_datasource.dart';
+import 'package:ohara/features/price_watch/presentation/price_watch_providers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_detail_body.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_price_block.dart';
+import 'package:ohara/features/product_questions/data/product_questions_remote_datasource.dart';
+import 'package:ohara/features/product_questions/presentation/product_questions_providers.dart';
+import 'package:ohara/features/team_buys/data/team_buys_remote_datasource.dart';
+import 'package:ohara/features/team_buys/presentation/team_buys_providers.dart';
 import 'package:ohara/l10n/app_localizations.dart' as gen;
 
 final _captureKey = GlobalKey();
@@ -80,7 +88,59 @@ class _PreviewState extends State<_Preview> {
   Widget build(BuildContext context) {
     // The headline reads her bookmark from the shared engagement store, so
     // the page body needs the app's provider scope, as it has in the app.
-    return ProviderScope(child: _app(context));
+    //
+    // «أو قسّطيها» asks the server; the preview answers for it, as a woman
+    // who qualifies would be answered.
+    return ProviderScope(
+      overrides: [
+        productQuestionsProvider.overrideWith(
+          (ref, key) async => const QuestionsPage(),
+        ),
+        productTeamsProvider.overrideWith(
+          (ref, id) async => const ProductTeams(),
+        ),
+        // «سجل السعر» — a fortnight drifting down to today's lowest.
+        priceHistoryProvider.overrideWith(
+          (ref, id) async => PriceHistory(
+            points: [
+              for (var day = 0; day < 14; day++)
+                PricePoint(
+                  day: DateTime(2026, 11, 1 + day),
+                  low: Money(
+                    raw: '${320000 - day * 5000}',
+                    currency: Currency.syp,
+                  ),
+                ),
+            ],
+            current: const Money(raw: '250000', currency: Currency.syp),
+            lowest: const Money(raw: '250000', currency: Currency.syp),
+            highest: const Money(raw: '320000', currency: Currency.syp),
+            isLowest: true,
+            belowHighPercent: 22,
+            daysTracked: 14,
+            suggestedTargets: const [],
+          ),
+        ),
+        installmentQuoteProvider.overrideWith(
+          (ref, total) async => InstallmentQuote(
+            eligible: true,
+            options: [
+              InstallmentOption(
+                count: 3,
+                intervalDays: 30,
+                total: total,
+                downPayment: total,
+                financed: total,
+                installments: const [
+                  Money(raw: '150000', currency: Currency.syp),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: _app(context),
+    );
   }
 
   Widget _app(BuildContext context) {

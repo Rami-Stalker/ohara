@@ -26,7 +26,9 @@ class ProfileMenu extends ConsumerWidget {
       profileOverviewNotifierProvider.select((s) => s.overview?.averageRating),
     );
     final reviews = ref.watch(
-      profileOverviewNotifierProvider.select((s) => s.overview?.reviewsCount ?? 0),
+      profileOverviewNotifierProvider.select(
+        (s) => s.overview?.reviewsCount ?? 0,
+      ),
     );
     final cartCount = ref.watch(cartCountProvider);
 
@@ -55,6 +57,14 @@ class ProfileMenu extends ConsumerWidget {
               label: context.l10n.paymentMethods,
               onTap: () => context.push(RoutePaths.paymentMethods),
             ),
+            // «أقساطي» beside how she pays: the instalments are money she
+            // still owes, and the page with the pay button must be one tap
+            // from her profile, not only from a reminder.
+            _MenuRow(
+              icon: Icons.calendar_month_outlined,
+              label: context.l10n.installmentsTitle,
+              onTap: () => context.push(RoutePaths.installments),
+            ),
             _MenuRow(
               icon: Icons.reviews_outlined,
               label: context.l10n.reviewsAndRatings,
@@ -69,6 +79,30 @@ class ProfileMenu extends ConsumerWidget {
               icon: Icons.straighten_rounded,
               label: context.l10n.fitProfileTitle,
               onTap: () => context.push(RoutePaths.fitProfile),
+            ),
+            // «بث مباشر» — boutiques on air now, and the ones she asked
+            // to be reminded of.
+            _MenuRow(
+              icon: Icons.live_tv_rounded,
+              label: context.l10n.liveTitle,
+              onTap: () => context.push(RoutePaths.live),
+            ),
+            _MenuRow(
+              icon: Icons.bookmark_border_rounded,
+              label: context.l10n.savedSearchesTitle,
+              onTap: () => context.push(RoutePaths.savedSearches),
+            ),
+            // «تنبيهات الأسعار» — the prices she is waiting for.
+            _MenuRow(
+              icon: Icons.notifications_active_outlined,
+              label: context.l10n.priceAlertsTitle,
+              onTap: () => context.push(RoutePaths.priceAlerts),
+            ),
+            // «المقرّبات» — who her close-friends stories reach.
+            _MenuRow(
+              icon: Icons.stars_outlined,
+              label: context.l10n.closeFriendsTitle,
+              onTap: () => context.push(RoutePaths.closeFriends),
             ),
             _MenuRow(
               icon: Icons.notifications_none_rounded,
@@ -246,9 +280,16 @@ class _Group extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(DsSpacing.xs, DsSpacing.xxxs, DsSpacing.xxxs, DsSpacing.xs),
-            child: Text(label.toUpperCase(),
-                style: DsTypography.overline(c.onSurfaceVariant)),
+            padding: const EdgeInsets.fromLTRB(
+              DsSpacing.xs,
+              DsSpacing.xxxs,
+              DsSpacing.xxxs,
+              DsSpacing.xs,
+            ),
+            child: Text(
+              label.toUpperCase(),
+              style: DsTypography.overline(c.onSurfaceVariant),
+            ),
           ),
           SurfaceCard(
             padding: EdgeInsets.zero,
@@ -288,7 +329,9 @@ class _MenuRow extends StatelessWidget {
       borderRadius: DsRadius.borderCard,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: DsSpacing.md, vertical: DsSpacing.sm + DsSpacing.xxxs),
+          horizontal: DsSpacing.md,
+          vertical: DsSpacing.sm + DsSpacing.xxxs,
+        ),
         child: Row(
           children: [
             Container(
@@ -303,17 +346,25 @@ class _MenuRow extends StatelessWidget {
             ),
             const SizedBox(width: DsSpacing.md),
             Expanded(
-              child: Text(label,
-                  style: context.dsText.tileTitle
-                      .copyWith(fontWeight: DsTypography.medium)),
+              child: Text(
+                label,
+                style: context.dsText.tileTitle.copyWith(
+                  fontWeight: DsTypography.medium,
+                ),
+              ),
             ),
             if (trailing != null) ...[
-              Text(trailing!,
-                  style: context.dsText.label
-                      .copyWith(color: c.onSurfaceVariant)),
+              Text(
+                trailing!,
+                style: context.dsText.label.copyWith(color: c.onSurfaceVariant),
+              ),
               const SizedBox(width: DsSpacing.xs),
             ],
-            Icon(Icons.chevron_right_rounded, color: c.onSurfaceVariant, size: 20),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: c.onSurfaceVariant,
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -338,7 +389,9 @@ class _LogoutCard extends StatelessWidget {
           borderRadius: DsRadius.borderCard,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: DsSpacing.md, vertical: DsSpacing.sm + DsSpacing.xxxs),
+              horizontal: DsSpacing.md,
+              vertical: DsSpacing.sm + DsSpacing.xxxs,
+            ),
             child: Row(
               children: [
                 Container(
@@ -353,11 +406,13 @@ class _LogoutCard extends StatelessWidget {
                 ),
                 const SizedBox(width: DsSpacing.md),
                 Expanded(
-                  child: Text(context.l10n.signOut,
-                      style: context.dsText.tileTitle.copyWith(
-                            fontWeight: DsTypography.semiBold,
-                            color: c.errorInk,
-                          )),
+                  child: Text(
+                    context.l10n.signOut,
+                    style: context.dsText.tileTitle.copyWith(
+                      fontWeight: DsTypography.semiBold,
+                      color: c.errorInk,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -397,13 +452,16 @@ class _ContactRow extends StatelessWidget {
         ),
         child: Icon(icon, color: c.primary, size: 20),
       ),
-      title: Text(label,
-          style: context.dsText.tileTitle
-              .copyWith(fontWeight: DsTypography.semiBold)),
-      subtitle: Text(value,
-          style: context.dsText.cardSubtitle
-              .copyWith(color: c.onSurfaceVariant)),
+      title: Text(
+        label,
+        style: context.dsText.tileTitle.copyWith(
+          fontWeight: DsTypography.semiBold,
+        ),
+      ),
+      subtitle: Text(
+        value,
+        style: context.dsText.cardSubtitle.copyWith(color: c.onSurfaceVariant),
+      ),
     );
   }
 }
-

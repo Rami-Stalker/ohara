@@ -15,6 +15,7 @@ import {
   WebhookAuthScheme,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../../installments/installments.service';
 import { Money } from '../../../common/money';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { CommissionsService } from '../../commissions/commissions.service';
@@ -117,6 +118,7 @@ function build(tx: Tx): World {
     wallets,
     workflow,
     audit,
+    new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
   );
   const codTrust = new CodTrustService(
     db,

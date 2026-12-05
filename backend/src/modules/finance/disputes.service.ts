@@ -20,6 +20,7 @@ import {
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
+import { InstallmentsService } from '../installments/installments.service';
 import { LedgerService, PostingLine } from '../ledger/ledger.service';
 import { WalletService } from '../ledger/wallet.service';
 import {
@@ -84,6 +85,7 @@ export class DisputesService {
     private readonly ledger: LedgerService,
     private readonly wallets: WalletService,
     private readonly financialAudit: FinancialAuditService,
+    private readonly installments: InstallmentsService,
   ) {}
 
   // ── Opening ───────────────────────────────────────────────────────────
@@ -369,6 +371,17 @@ export class DisputesService {
         });
       }
 
+      // An award on an instalment order first cancels what she still owes.
+      const diverted = toCustomer.isZero()
+        ? { lines, walletCredit: toCustomer }
+        : await this.installments.divertRefund(inner, {
+            orderId: dispute.sellerOrder.orderId,
+            customerId: customerId!,
+            reference: `dispute-release:${dispute.id}`,
+            refund: toCustomer,
+            lines,
+          });
+
       const entry = await this.ledger.post(
         {
           type: JournalEntryType.DISPUTE_RELEASED,
@@ -377,7 +390,7 @@ export class DisputesService {
           orderId: dispute.sellerOrder.orderId,
           sellerOrderId: dispute.sellerOrder.id,
           createdById: decidedById,
-          lines,
+          lines: diverted.lines,
           metadata: {
             dispute_id: dispute.id,
             to_customer: toCustomer.toJSON(),
@@ -390,11 +403,11 @@ export class DisputesService {
       // Mirror the customer's share into her wallet statement. The ledger
       // above already moved it; this writes the row she reads (Q41), so the
       // two stay in step because they share one transaction.
-      if (!toCustomer.isZero()) {
+      if (!diverted.walletCredit.isZero()) {
         await this.recordWalletStatementRow(
           inner,
           customerId!,
-          toCustomer,
+          diverted.walletCredit,
           dispute,
           entry.id,
         );

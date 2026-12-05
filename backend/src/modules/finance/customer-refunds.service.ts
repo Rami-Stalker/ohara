@@ -14,6 +14,7 @@ import {
 
 import { CANCELLED_STATUSES, Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
+import { InstallmentsService } from '../installments/installments.service';
 import { LedgerService, PostingLine } from '../ledger/ledger.service';
 import { WalletService } from '../ledger/wallet.service';
 import {
@@ -114,6 +115,7 @@ export class CustomerRefundsService {
     private readonly wallets: WalletService,
     private readonly workflow: SellerOrderWorkflowService,
     private readonly financialAudit: FinancialAuditService,
+    private readonly installments: InstallmentsService,
   ) {}
 
   /**
@@ -257,6 +259,23 @@ export class CustomerRefundsService {
     }
 
     await this.prisma.$transaction(async (tx) => {
+      // On an instalment order, what she has not paid yet is forgiven first
+      // and only the rest comes back to her wallet.
+      const { lines, walletCredit } = await this.installments.divertRefund(tx, {
+        orderId: parcel.orderId,
+        customerId,
+        reference: `cancellation-refund:${sellerOrderId}`,
+        refund,
+        lines: this.cancellationLines(
+          funding,
+          parcel.sellerId,
+          customerId,
+          refund,
+          Money.of(parcel.sellerNet, currency),
+          Money.of(parcel.commissionBase, currency),
+          goods,
+        ),
+      });
       const entry = await this.ledger.post(
         {
           type: JournalEntryType.REFUND_ISSUED,
@@ -265,15 +284,7 @@ export class CustomerRefundsService {
           orderId: parcel.orderId,
           sellerOrderId,
           createdById: actorId,
-          lines: this.cancellationLines(
-            funding,
-            parcel.sellerId,
-            customerId,
-            refund,
-            Money.of(parcel.sellerNet, currency),
-            Money.of(parcel.commissionBase, currency),
-            goods,
-          ),
+          lines,
           metadata: {
             seller_order_id: sellerOrderId,
             funding: funding.kind,
@@ -284,10 +295,10 @@ export class CustomerRefundsService {
         tx,
       );
 
-      await this.wallets.recordPostedCredit(
+      if (!walletCredit.isZero()) await this.wallets.recordPostedCredit(
         {
           userId: customerId,
-          amount: refund,
+          amount: walletCredit,
           source: WalletTransactionSource.ORDER_REVERSAL,
           reason: `إلغاء الطلب ${parcel.number}`,
           reference: `cancellation-refund:${sellerOrderId}`,

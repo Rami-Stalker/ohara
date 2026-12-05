@@ -20,6 +20,7 @@ import {
   UserRole,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../installments/installments.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { Money } from '../../common/money';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -97,6 +98,7 @@ function build(tx: Tx) {
     wallets,
     workflow,
     audit,
+    new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
   );
   const refunds = new ReturnRefundsService(
     db,
@@ -105,8 +107,16 @@ function build(tx: Tx) {
     commissions,
     audit,
     customerRefunds,
+    new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
   );
-  const disputes = new DisputesService(db, ledger, wallets, audit);
+  const installments = new InstallmentsService(
+    db,
+    ledger,
+    wallets,
+    {} as never,
+    {} as never,
+  );
+  const disputes = new DisputesService(db, ledger, wallets, audit, installments);
   const payoutAccounts = {
     get: async () => ({ method: 'sham_cash', masked: '••12' }),
     destinationFor: async () => ({

@@ -27,6 +27,7 @@ abstract interface class CheckoutRepository {
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   });
   Future<Result<OrderPayment>> verifyPayment(String paymentId);
 

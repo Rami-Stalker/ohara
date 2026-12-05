@@ -126,6 +126,13 @@ class SellerProfileMenu extends ConsumerWidget {
             color: tint(7),
             onTap: () => context.push(RoutePaths.contentStudio),
           ),
+          // «بث مباشر» — show the pieces live, with a code for viewers.
+          _Row(
+            icon: Icons.live_tv_rounded,
+            label: l10n.liveStudioTitle,
+            color: tint(1),
+            onTap: () => context.push(RoutePaths.liveStudio),
+          ),
           _Row(
             icon: Icons.workspace_premium_outlined,
             label: l10n.sellerSubscriptionPlan,
@@ -343,11 +350,7 @@ class _Row extends StatelessWidget {
                 style: context.dsText.tileTitle.tint(palette.ink),
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: palette.muted,
-              size: 20,
-            ),
+            Icon(Icons.chevron_right_rounded, color: palette.muted, size: 20),
           ],
         ),
       ),
@@ -400,7 +403,9 @@ class _LogoutCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     context.l10n.signOut,
-                    style: context.dsText.tileTitle.semibold.tint(palette.criticalInk),
+                    style: context.dsText.tileTitle.semibold.tint(
+                      palette.criticalInk,
+                    ),
                   ),
                 ),
               ],

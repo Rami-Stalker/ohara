@@ -437,6 +437,32 @@ export default () => ({
    * So a missing key is not a degraded mode to apologise for. It is the
    * deterministic mode, and it is the one the tests run in.
    */
+  /**
+   * «بث مباشر» video. `none` (default) lets boutiques schedule and stock a
+   * stream but not start it; `livekit` needs the three values below.
+   */
+  live: {
+    provider: process.env.LIVE_VIDEO_PROVIDER ?? 'none',
+    url: process.env.LIVEKIT_URL ?? '',
+    apiKey: process.env.LIVEKIT_API_KEY ?? '',
+    apiSecret: process.env.LIVEKIT_API_SECRET ?? '',
+    tokenTtlSeconds: parseInt(process.env.LIVEKIT_TOKEN_TTL_SECONDS ?? '14400', 10),
+  },
+
+  /**
+   * «ملخص المراجعات» phrasing. Off by default: the rules-written summary is
+   * complete on its own, and a model only rewrites it, nightly, when a key is
+   * set. See `ReviewPhraser`.
+   */
+  reviewSummary: {
+    /** `none` (default) or `anthropic`. */
+    provider: process.env.REVIEW_SUMMARY_PROVIDER ?? 'none',
+    apiKey: process.env.REVIEW_SUMMARY_API_KEY ?? '',
+    baseUrl: process.env.REVIEW_SUMMARY_BASE_URL ?? 'https://api.anthropic.com',
+    model: process.env.REVIEW_SUMMARY_MODEL ?? 'claude-opus-5-5',
+    timeoutMs: parseInt(process.env.REVIEW_SUMMARY_TIMEOUT_MS ?? '30000', 10),
+  },
+
   stylist: {
     /** `none` (default) or `anthropic`. */
     provider: process.env.AI_STYLIST_PROVIDER ?? 'none',

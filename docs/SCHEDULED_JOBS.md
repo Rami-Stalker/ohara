@@ -116,6 +116,14 @@ environment switch is on (all such switches default off).
 | `ProductIndexerService.scheduled` | hourly | `VISUAL_SEARCH_INDEXER_ENABLED` | Embeds catalogue photographs. CPU-heavy — see §Growth. |
 | `SalonsScheduler.remindUpcoming` | every 10 min | — | Reminds a woman of her appointment `SALONS_REMINDER_LEAD_MINUTES` (12h) ahead. Claims its work by setting `reminder_sent_at` first, so two overlapping passes cannot both send. |
 | `OccasionsScheduler.remindUpcoming` | :07 hourly | — | «مناسباتي» countdown at 7, 3 and 1 days before, 10:00–21:00 Damascus only. Claims each mark through `last_reminder_stage` before sending, so overlapping passes ring once. See [OCCASIONS.md](OCCASIONS.md). |
+| `StoriesScheduler.countdownReminders` | every 5 min | — | «ذكّريني» on a story countdown: notifies everyone who asked once the countdown ends, even after the story expired. Each row is claimed through `notified_at` before sending. |
+| `ReviewSummaryScheduler.rephrase` | 03:40 | `REVIEW_SUMMARY_PROVIDER` | Rewrites rules-written review summaries with the model when one is configured; a no-op otherwise. Writes only if no review arrived meanwhile. |
+| `SmartShoppingScheduler.replenish` | 08:20 | — | «خلص عندكِ؟» for beauty products delivered 45–75 days ago; each line claimed once through `replenish_reminded_at`. |
+| `TeamBuysScheduler.expire` | every 10 min | — | «اشتري مع صديقاتك»: moves teams past their window to EXPIRED (compare-and-set) and tells their members. |
+| `SavedSearchesScheduler.digest` | :33 hourly | — | «بحث محفوظ»: one notification per saved search per 20 hours when new pieces match. Claims each search by moving `last_notified_at` (compare-and-set) before sending. |
+| `PriceWatchScheduler.sample` | :17 hourly | — | «سجل السعر»: writes today's low/high for every product with a live offer (LEAST/GREATEST upsert) and rings any price alert met. A seller's price cut also records and checks at once. |
+| `GiftClaimsScheduler.sweep` | :41 hourly | — | «هدية برابط»: nudges the buyer two days before an unclaimed link expires, and at expiry cancels the order through the ordinary customer cancellation (which refunds it). Claims are moved out of `PENDING` before acting, so passes cannot double up. |
+| `InstallmentsScheduler.sweep` | :23 hourly | — | «قسّطيها»: reminders 2 days before, on the day, 3 and 7 days late; a plan 14 days late defaults; plans whose order was cancelled before the down payment are closed. Each mark is claimed through `last_reminder_day` before sending. See [INSTALLMENTS.md](INSTALLMENTS.md). |
 | `SalonsScheduler.closeStale` | every 30 min | — | Auto-completes confirmed appointments 24h past their end and cancels pending ones nobody confirmed. Auto-completion is what eventually makes `can_review` true — without it a review would depend on the owner pressing a button. |
 
 **Merge considered:** the five analytics nightlies form one pipeline ordered by

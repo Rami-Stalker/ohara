@@ -111,6 +111,13 @@ abstract final class RouteNames {
   static const fitProfile = 'fit-profile';
   static const rewards = 'rewards';
   static const wallet = 'wallet';
+  static const installments = 'installments';
+  static const closeFriends = 'close-friends';
+  static const priceAlerts = 'price-alerts';
+  static const savedSearches = 'saved-searches';
+  static const team = 'team';
+  static const savedSearchDetail = 'saved-search-detail';
+  static const installmentDetail = 'installment-detail';
   static const sellerEarnings = 'seller-earnings';
   static const sellerPayoutSettings = 'seller-payout-settings';
   static const sellerWithdrawals = 'seller-withdrawals';
@@ -183,4 +190,7 @@ abstract final class RouteNames {
   static const chatDetails = 'chat-details';
   static const calls = 'calls';
   static const chatMediaGallery = 'chat-media-gallery';
+  static const live = 'live';
+  static const liveStudio = 'live-studio';
+  static const liveStream = 'live-stream';
 }

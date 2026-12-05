@@ -1,6 +1,7 @@
 import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/checkout/data/models/order_models.dart';
 import 'package:ohara/features/checkout/domain/entities/checkout.dart';
+import 'package:ohara/features/checkout/domain/entities/order.dart';
 
 class GovernorateDistrictModel extends GovernorateDistrict {
   const GovernorateDistrictModel({
@@ -126,6 +127,7 @@ class PlacedOrderModel extends PlacedOrder {
     super.redirectUrl,
     required super.requiresOnlineConfirmation,
     super.codAssurance,
+    super.giftLink,
   });
 
   factory PlacedOrderModel.fromJson(Map<String, dynamic> json) {
@@ -138,6 +140,7 @@ class PlacedOrderModel extends PlacedOrder {
       codAssurance: assurance is Map<String, dynamic>
           ? CodAssuranceModel.fromJson(assurance)
           : null,
+      giftLink: GiftLink.fromJson(json['gift_link']),
     );
   }
 }

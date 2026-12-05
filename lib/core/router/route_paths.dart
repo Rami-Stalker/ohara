@@ -287,6 +287,27 @@ abstract final class RoutePaths {
   static const myReviews = '/my-reviews';
   static const rewards = '/rewards';
   static const wallet = '/wallet';
+
+  /// «أقساطي» — her instalment plans. The detail path is what an instalment
+  /// reminder's deep link (`reem://installments/<id>`) opens.
+  /// «اشتري مع صديقاتك» — a team, opened from its share link.
+  static const team = '/team/:code';
+  static String teamOf(String code) => '/team/$code';
+
+  /// «عمليات البحث المحفوظة». The detail path is what a digest opens; it
+  /// replays that search.
+  static const savedSearches = '/saved-searches';
+  static const savedSearchDetail = '/saved-searches/:id';
+
+  /// «تنبيهات الأسعار» — every price she is waiting for.
+  static const priceAlerts = '/price-alerts';
+
+  /// «المقرّبات» — her private story audience.
+  static const closeFriends = '/close-friends';
+
+  static const installments = '/installments';
+  static const installmentDetail = '/installments/:id';
+  static String installmentOf(String id) => '/installments/$id';
   static const sellerEarnings = '/seller/earnings';
 
   /// «إعدادات الدفع» — where her withdrawals are sent: Sham Cash or Visa.
@@ -427,14 +448,20 @@ abstract final class RoutePaths {
 
   /// The new-conversation form, opened about one order: the topic is set to
   /// «طلب» and the subject to its number.
-  static String supportNewAboutOrder(String orderNumber) =>
-      Uri(
-        path: supportNew,
-        queryParameters: {'category': 'order', 'order': orderNumber},
-      ).toString();
+  static String supportNewAboutOrder(String orderNumber) => Uri(
+    path: supportNew,
+    queryParameters: {'category': 'order', 'order': orderNumber},
+  ).toString();
 
   static const chats = '/chats';
   static const chatDetails = '/chat-details';
   static const calls = '/calls';
   static const chatMediaGallery = '/chat-media-gallery';
+
+  /// «بث مباشر». The stream path is what a «مباشر هلّق» notification
+  /// (`reem://live/<id>`) opens.
+  static const live = '/live';
+  static const liveStudio = '/live/studio';
+  static const liveStream = '/live/:id';
+  static String liveStreamOf(String id) => '/live/$id';
 }

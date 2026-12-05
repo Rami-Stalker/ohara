@@ -8,6 +8,7 @@ import {
   UserRole,
 } from '@prisma/client';
 
+import { InstallmentsService } from '../installments/installments.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../auth/audit.service';
 import { CustomerRefundsService } from '../finance/customer-refunds.service';
@@ -83,6 +84,7 @@ function dbTest(name: string, body: (world: World) => Promise<void>): void {
               wallets,
               workflow,
               new FinancialAuditService(new AuditService(db)),
+              new InstallmentsService(db, ledger, wallets, {} as never, {} as never),
             );
             const told: string[] = [];
             const actor = await tx.user.create({

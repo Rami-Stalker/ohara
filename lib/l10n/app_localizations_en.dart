@@ -17525,6 +17525,907 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatRepliesWithinDay => 'Usually replies within a day';
 
   @override
+  String get installmentsPayInFull => 'Pay in full';
+
+  @override
+  String get installmentsSplit => 'Split it';
+
+  @override
+  String get installmentsSplitSubtitle =>
+      'A down payment today, the rest monthly — no interest, no fees';
+
+  @override
+  String installmentsCountOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instalments',
+      one: '1 instalment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String installmentsDownPaymentToday(String amount) {
+    return 'Down payment today: $amount';
+  }
+
+  @override
+  String installmentsMonthly(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get installmentsShipsAfterDown =>
+      'The order ships once the down payment arrives; we remind you before each instalment.';
+
+  @override
+  String get installmentsNeedsPrepaid =>
+      'The down payment is paid from the wallet or by transfer — not on delivery.';
+
+  @override
+  String get installmentsPayNow => 'You pay now';
+
+  @override
+  String get installmentsLater => 'In instalments';
+
+  @override
+  String installmentsTeaser(String amount) {
+    return 'Or split it: $amount a month, interest-free';
+  }
+
+  @override
+  String get installmentsTitle => 'My instalments';
+
+  @override
+  String get installmentsEmptyTitle => 'No instalments';
+
+  @override
+  String get installmentsEmptyBody =>
+      'When you split an order, its due dates appear here and you pay each with a tap.';
+
+  @override
+  String get installmentsLoadError => 'Couldn\'t load your instalments';
+
+  @override
+  String installmentsOrder(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get installmentsOutstanding => 'Left to pay';
+
+  @override
+  String get installmentsPaidSoFar => 'Paid';
+
+  @override
+  String get installmentsOrderTotal => 'Order total';
+
+  @override
+  String installmentsNextDue(String date) {
+    return 'Next instalment: $date';
+  }
+
+  @override
+  String installmentsProgress(int paid, int count) {
+    return '$paid of $count';
+  }
+
+  @override
+  String get installmentsHasOverdue => 'You have an overdue instalment';
+
+  @override
+  String get installmentStatusDue => 'Due';
+
+  @override
+  String get installmentStatusOverdue => 'Overdue';
+
+  @override
+  String get installmentStatusSubmitted => 'Under review';
+
+  @override
+  String get installmentStatusPaid => 'Paid';
+
+  @override
+  String get installmentStatusWaived => 'Cancelled';
+
+  @override
+  String installmentNumber(int number) {
+    return 'Instalment $number';
+  }
+
+  @override
+  String get installmentDownPayment => 'Down payment';
+
+  @override
+  String installmentDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get installmentPay => 'Pay instalment';
+
+  @override
+  String installmentPayTitle(int number) {
+    return 'Pay instalment $number';
+  }
+
+  @override
+  String get installmentPayFromWallet => 'From wallet';
+
+  @override
+  String get installmentPayByTransfer => 'Bank transfer';
+
+  @override
+  String get installmentPayByHawala => 'Hawala';
+
+  @override
+  String get installmentReferenceHint => 'Receipt number';
+
+  @override
+  String get installmentReferenceNeeded => 'Enter the transfer receipt number';
+
+  @override
+  String get installmentPaidSnack => 'Instalment paid';
+
+  @override
+  String get installmentSubmittedSnack =>
+      'Receipt sent — we\'ll confirm it shortly';
+
+  @override
+  String installmentRejected(String reason) {
+    return 'We couldn\'t match the transfer: $reason';
+  }
+
+  @override
+  String get installmentPlanAwaiting => 'Awaiting down payment';
+
+  @override
+  String get installmentPlanActive => 'Active';
+
+  @override
+  String get installmentPlanCompleted => 'Completed';
+
+  @override
+  String get installmentPlanDefaulted => 'Paused';
+
+  @override
+  String get installmentPlanCancelled => 'Cancelled';
+
+  @override
+  String get installmentsViewOrder => 'View order';
+
+  @override
+  String get installmentsSignInToSplit =>
+      'Sign in to split your order into instalments.';
+
+  @override
+  String get closeFriendsTitle => 'Close friends';
+
+  @override
+  String get closeFriendsSubtitle =>
+      'Your private list. Nobody is told when they\'re added or removed.';
+
+  @override
+  String get closeFriendsEmpty =>
+      'Your list is empty — add people from the suggestions.';
+
+  @override
+  String get closeFriendsSearch => 'Search a name or username';
+
+  @override
+  String get closeFriendsOnList => 'On your list';
+
+  @override
+  String get closeFriendsSuggested => 'Suggestions';
+
+  @override
+  String get closeFriendsMutual => 'Follows you';
+
+  @override
+  String get closeFriendsAdd => 'Add';
+
+  @override
+  String get closeFriendsRemove => 'Remove';
+
+  @override
+  String get closeFriendsLoadError => 'Couldn\'t load the list';
+
+  @override
+  String closeFriendsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyAudienceEveryone => 'Everyone';
+
+  @override
+  String get storyAudienceCloseFriends => 'Close friends only';
+
+  @override
+  String get storyAudienceTitle => 'Who can see this story?';
+
+  @override
+  String get storyAudienceEditList => 'Edit list';
+
+  @override
+  String get storyCloseFriendsBadge => 'Close friends';
+
+  @override
+  String get storyStickersTitle => 'Interactive stickers';
+
+  @override
+  String get storyStickersHint =>
+      'Up to 3 stickers: a poll, a question box or a countdown.';
+
+  @override
+  String get storyStickerPoll => 'Poll';
+
+  @override
+  String get storyStickerQuestion => 'Ask me';
+
+  @override
+  String get storyStickerCountdown => 'Countdown';
+
+  @override
+  String get storyStickerPollQuestion => 'Poll question';
+
+  @override
+  String storyStickerOption(int number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get storyStickerAddOption => 'Add option';
+
+  @override
+  String get storyStickerPrompt => 'What do you want to ask?';
+
+  @override
+  String get storyStickerPromptDefault => 'Ask me anything';
+
+  @override
+  String get storyStickerCountdownTitle => 'Event name';
+
+  @override
+  String storyStickerCountdownEnds(String date) {
+    return 'Ends: $date';
+  }
+
+  @override
+  String get storyStickerPickDate => 'Pick the date';
+
+  @override
+  String get storyStickerAdd => 'Add sticker';
+
+  @override
+  String get storyStickerIncomplete => 'Finish the sticker before adding it';
+
+  @override
+  String storyStickerVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+      zero: 'No votes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerAnswerHint => 'Type your answer…';
+
+  @override
+  String get storyStickerSend => 'Send';
+
+  @override
+  String get storyStickerSent => 'Your question was sent';
+
+  @override
+  String get storyStickerAnswered => 'You sent a question';
+
+  @override
+  String get storyStickerRemindMe => 'Remind me';
+
+  @override
+  String get storyStickerReminded => 'Reminder set';
+
+  @override
+  String get storyStickerEnded => 'It\'s time';
+
+  @override
+  String storyStickerDays(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get storyStickerResults => 'Sticker results';
+
+  @override
+  String get storyStickerNoAnswers => 'No questions yet';
+
+  @override
+  String storyStickerRemindersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders',
+      one: '1 reminder',
+      zero: 'No reminders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyStickerRemove => 'Remove sticker';
+
+  @override
+  String get storyStickerFailed => 'That didn\'t work — try again';
+
+  @override
+  String storyStickerAnswersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+      zero: 'No questions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftLinkToggle => 'I don\'t know the address — she\'ll add it';
+
+  @override
+  String get giftLinkHint =>
+      'You\'ll get a link to send her; she adds her own address within 7 days. You won\'t see it.';
+
+  @override
+  String get giftLinkRecipientName => 'Recipient\'s name';
+
+  @override
+  String get giftLinkRecipientPhone => 'Her mobile number';
+
+  @override
+  String get giftLinkPhoneHelp =>
+      'She\'ll type it to confirm she\'s the recipient.';
+
+  @override
+  String get giftLinkGovernorateHelp =>
+      'The governorate it will be delivered in — it sets the delivery price.';
+
+  @override
+  String get giftLinkTitle => 'Gift link';
+
+  @override
+  String giftLinkPending(String name) {
+    return 'Waiting for $name\'s address. Send her the link.';
+  }
+
+  @override
+  String giftLinkClaimed(String name) {
+    return '$name added her address — it\'s on its way.';
+  }
+
+  @override
+  String get giftLinkExpired => 'The link expired and the order was cancelled.';
+
+  @override
+  String giftLinkExpires(String date) {
+    return 'Link valid until $date';
+  }
+
+  @override
+  String get giftLinkShare => 'Send the link';
+
+  @override
+  String giftLinkShareText(String name) {
+    return '$name, you have a gift from Ohara 🎁 Add your address here:';
+  }
+
+  @override
+  String get giftLinkNeedRecipient =>
+      'Enter the recipient\'s name and number and choose the governorate';
+
+  @override
+  String get priceHistoryTitle => 'Price history';
+
+  @override
+  String get priceHistoryLowest => 'Lowest in 30 days';
+
+  @override
+  String priceHistoryLow(String price) {
+    return 'Low: $price';
+  }
+
+  @override
+  String priceHistoryHigh(String price) {
+    return 'High: $price';
+  }
+
+  @override
+  String priceHistoryRange(String low, String high) {
+    return 'The price ranged from $low to $high';
+  }
+
+  @override
+  String get priceAlertSet => 'Alert me if the price drops';
+
+  @override
+  String priceAlertActive(String price) {
+    return 'Alert at $price';
+  }
+
+  @override
+  String priceAlertCurrent(String price) {
+    return 'Current price: $price';
+  }
+
+  @override
+  String priceAlertTarget(String price) {
+    return 'Alert at: $price';
+  }
+
+  @override
+  String get priceAlertCustom => 'Or type your price (SYP)';
+
+  @override
+  String get priceAlertSave => 'Turn on alert';
+
+  @override
+  String get priceAlertRemove => 'Remove alert';
+
+  @override
+  String priceAlertSaved(String price) {
+    return 'We\'ll tell you when it reaches $price';
+  }
+
+  @override
+  String get priceAlertBelowCurrent => 'Choose a price below the current one';
+
+  @override
+  String get priceAlertSignIn => 'Sign in to set a price alert';
+
+  @override
+  String get priceAlertFailed => 'Couldn\'t save the alert — try again';
+
+  @override
+  String get priceAlertReached => 'Reached';
+
+  @override
+  String get priceAlertsTitle => 'Price alerts';
+
+  @override
+  String get priceAlertsEmptyTitle => 'No price alerts';
+
+  @override
+  String get priceAlertsEmptyBody =>
+      'On any product, tap «Alert me if the price drops».';
+
+  @override
+  String get savedSearchesTitle => 'Saved searches';
+
+  @override
+  String get savedSearchesEmptyTitle => 'No saved searches';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'Search for something and tap «Save search» — we\'ll tell you when new pieces match.';
+
+  @override
+  String get savedSearchSave => 'Save search';
+
+  @override
+  String get savedSearchSaved => 'Search saved — we\'ll tell you what\'s new';
+
+  @override
+  String get savedSearchFailed => 'That didn\'t work — try again';
+
+  @override
+  String savedSearchNew(int count) {
+    return '$count new';
+  }
+
+  @override
+  String get savedSearchMute => 'Mute alerts';
+
+  @override
+  String get savedSearchUnmute => 'Turn on alerts';
+
+  @override
+  String get savedSearchRemove => 'Delete search';
+
+  @override
+  String get savedSearchUnnamed => 'Filtered search';
+
+  @override
+  String savedSearchPrice(String min, String max) {
+    return 'Price $min–$max';
+  }
+
+  @override
+  String savedSearchRating(int stars) {
+    return '$stars★ and up';
+  }
+
+  @override
+  String get teamTitle => 'Buy with friends';
+
+  @override
+  String teamSaving(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String teamPitch(int size, String price) {
+    return 'Get $size friends together and each pays $price.';
+  }
+
+  @override
+  String get teamStart => 'Start a team and share it';
+
+  @override
+  String get teamJoin => 'Join the team';
+
+  @override
+  String get teamBuyInvite => 'Invite friends';
+
+  @override
+  String get teamJoined => 'You joined the team';
+
+  @override
+  String get teamUnlocked =>
+      'The team is complete — the team price is yours and applies at checkout for 48 hours.';
+
+  @override
+  String get teamExpired =>
+      'This team expired. Start a new one from the product page.';
+
+  @override
+  String teamSeatsLeft(int left, int hours) {
+    return '$left to go — ends in ${hours}h';
+  }
+
+  @override
+  String get teamSignIn => 'Sign in to join a team';
+
+  @override
+  String get teamFailed => 'That didn\'t work — try again';
+
+  @override
+  String get teamNotFound => 'Team not found';
+
+  @override
+  String teamPriceLine(String team, String regular) {
+    return 'Team price $team instead of $regular';
+  }
+
+  @override
+  String teamShareText(String title, String price) {
+    return 'Let\'s buy «$title» together for $price 👯‍♀️';
+  }
+
+  @override
+  String get teamTermsTitle => 'Team price';
+
+  @override
+  String teamTermsRegular(String price) {
+    return 'Regular price: $price';
+  }
+
+  @override
+  String get teamTermsPrice => 'Team price per piece (SYP)';
+
+  @override
+  String get teamTermsSize => 'How many in a team?';
+
+  @override
+  String get teamTermsSave => 'Save team price';
+
+  @override
+  String get teamTermsTurnOff => 'Turn off team price';
+
+  @override
+  String get teamTermsSaved => 'Team price saved';
+
+  @override
+  String get teamTermsOff => 'Team price turned off';
+
+  @override
+  String get teamTermsNeedPrice => 'Enter the team price';
+
+  @override
+  String get qaTitle => 'Questions & answers';
+
+  @override
+  String qaTitleCount(int count) {
+    return 'Questions & answers ($count)';
+  }
+
+  @override
+  String get qaEmpty => 'No questions yet — be the first to ask.';
+
+  @override
+  String get qaAsk => 'Ask about this piece';
+
+  @override
+  String get qaAskHint =>
+      'E.g. Is the fabric see-through? Does it run true to size?';
+
+  @override
+  String get qaAsked => 'Question sent — we\'ll tell you when it\'s answered';
+
+  @override
+  String qaSeeAll(int count) {
+    return 'All questions ($count)';
+  }
+
+  @override
+  String qaQuestion(String text) {
+    return 'Q: $text';
+  }
+
+  @override
+  String get qaBySeller => 'Seller';
+
+  @override
+  String get qaByBuyer => 'Bought it';
+
+  @override
+  String qaHelpful(int count) {
+    return 'Helpful ($count)';
+  }
+
+  @override
+  String get qaNoAnswerYet => 'Awaiting an answer';
+
+  @override
+  String get qaAnswer => 'Answer';
+
+  @override
+  String get qaAnswerHint => 'Answer from your experience with the piece';
+
+  @override
+  String get qaAnswered => 'Your answer was added — thank you!';
+
+  @override
+  String get qaSignIn => 'Sign in to take part';
+
+  @override
+  String get qaFailed => 'That didn\'t work — try again';
+
+  @override
+  String get qaNoContacts =>
+      'No numbers or links — buying inside Ohara protects you.';
+
+  @override
+  String get qaSend => 'Send';
+
+  @override
+  String get reviewSummaryTitle => 'What buyers say';
+
+  @override
+  String reviewSummaryBasis(int count) {
+    return 'From $count reviews';
+  }
+
+  @override
+  String get reviewSummaryByAi =>
+      'Summary written automatically from the reviews';
+
+  @override
+  String get completeTheLookTitle => 'Complete the look';
+
+  @override
+  String get liveTitle => 'Live shopping';
+
+  @override
+  String get liveLoadFailed => 'Couldn\'t load live streams. Try again.';
+
+  @override
+  String get liveEmptyTitle => 'Nothing live right now';
+
+  @override
+  String get liveEmptyMessage =>
+      'When a boutique goes live or schedules a stream, it shows up here.';
+
+  @override
+  String get liveNowSection => 'Live now';
+
+  @override
+  String get liveSoonSection => 'Coming up';
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String liveOfferBadge(int percent) {
+    return '$percent% off during the stream';
+  }
+
+  @override
+  String get liveReminded => 'Reminder set';
+
+  @override
+  String get liveRemindMe => 'Remind me';
+
+  @override
+  String get liveSignIn => 'Sign in first.';
+
+  @override
+  String get liveReminderOn => 'We\'ll notify you when it starts.';
+
+  @override
+  String get liveReminderOff => 'Reminder removed.';
+
+  @override
+  String get liveActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String get liveEndConfirmTitle => 'End the stream?';
+
+  @override
+  String get liveEndConfirmMessage =>
+      'Viewers will leave and the discount code stops immediately.';
+
+  @override
+  String get liveEnd => 'End stream';
+
+  @override
+  String get liveHideCommentTitle => 'Hide this comment?';
+
+  @override
+  String get liveHideComment => 'Hide';
+
+  @override
+  String get liveCommentTitle => 'Comment';
+
+  @override
+  String get liveCodeCopied => 'Code copied — use it at checkout.';
+
+  @override
+  String liveProductsTitle(int count) {
+    return 'Pieces ($count)';
+  }
+
+  @override
+  String liveCodeChip(int percent, String code) {
+    return '$percent% off · $code';
+  }
+
+  @override
+  String get liveEnded => 'The stream has ended. The pieces are still here.';
+
+  @override
+  String get liveVideoUnavailable =>
+      'Video isn\'t available right now, but you can shop the pieces and comment.';
+
+  @override
+  String get liveHostReady => 'Ready? Tap “Go live” to turn on the camera.';
+
+  @override
+  String get liveConnecting => 'Connecting you to the stream…';
+
+  @override
+  String liveStartsAt(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get liveStartsSoon => 'Starting soon';
+
+  @override
+  String liveAudience(int count) {
+    return '$count watching';
+  }
+
+  @override
+  String get liveSoldOut => 'Sold out';
+
+  @override
+  String get liveShopNow => 'View';
+
+  @override
+  String get liveRejoin => 'Rejoin stream';
+
+  @override
+  String get liveGoLive => 'Go live';
+
+  @override
+  String get liveMicOff => 'Mute microphone';
+
+  @override
+  String get liveMicOn => 'Unmute microphone';
+
+  @override
+  String get liveCameraOff => 'Turn camera off';
+
+  @override
+  String get liveCameraOn => 'Turn camera on';
+
+  @override
+  String get liveFlipCamera => 'Flip camera';
+
+  @override
+  String get liveCommentHint => 'Write a comment…';
+
+  @override
+  String get livePin => 'Pin piece';
+
+  @override
+  String get liveStudioTitle => 'Live streams';
+
+  @override
+  String get liveNew => 'New stream';
+
+  @override
+  String get liveStudioEmptyTitle => 'No streams yet';
+
+  @override
+  String get liveStudioEmptyMessage =>
+      'Show your pieces live, pin them one by one, and give viewers a code that only works while you\'re on air.';
+
+  @override
+  String get liveTitleTooShort =>
+      'Give the stream a title (at least 3 characters).';
+
+  @override
+  String get livePickProducts => 'Pick at least one piece.';
+
+  @override
+  String get liveScheduleInPast => 'Pick a time in the future.';
+
+  @override
+  String get liveTitleLabel => 'Stream title';
+
+  @override
+  String get liveTitleHint => 'e.g. The new winter collection';
+
+  @override
+  String get liveWhenLabel => 'When?';
+
+  @override
+  String get liveWhenNow => 'Now';
+
+  @override
+  String get liveWhenLater => 'Schedule';
+
+  @override
+  String get liveDiscountLabel => 'Live-only discount';
+
+  @override
+  String get liveDiscountExplainer =>
+      'A code that works only while you\'re on air, on your shop\'s pieces, funded by you.';
+
+  @override
+  String livePickedCount(int count, int max) {
+    return 'Pieces picked: $count of $max';
+  }
+
+  @override
+  String get liveNoListings => 'You have no active listings to show.';
+
+  @override
+  String get liveCreateNow => 'Set up the stream';
+
+  @override
+  String get liveCreateLater => 'Schedule it';
+
+  @override
   String get salonCannotBookOwn => 'You can\'t book your own salon.';
 
   @override

@@ -23,6 +23,7 @@ import 'package:ohara/features/checkout/presentation/providers/checkout_provider
 import 'package:ohara/features/checkout/presentation/providers/order_detail_notifier.dart';
 import 'package:ohara/features/checkout/presentation/widgets/cod_confirmation_sheet.dart';
 import 'package:ohara/features/checkout/presentation/widgets/gift_details_card.dart';
+import 'package:ohara/features/checkout/presentation/widgets/gift_link_card.dart';
 import 'package:ohara/features/checkout/presentation/widgets/order_status_chip.dart';
 import 'package:ohara/features/checkout/presentation/widgets/payment_action_card.dart';
 import 'package:ohara/features/policies/presentation/widgets/policy_link.dart';
@@ -276,6 +277,7 @@ class _Body extends StatelessWidget {
           ],
           const SizedBox(height: DsSpacing.lg),
 
+          if (order.gift != null) GiftLinkCard(orderId: order.id),
           if (order.gift case final gift?) ...[
             GiftDetailsCard(
               gift: gift,

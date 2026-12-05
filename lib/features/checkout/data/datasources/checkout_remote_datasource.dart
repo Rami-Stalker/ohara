@@ -23,6 +23,7 @@ abstract interface class CheckoutRemoteDataSource {
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   });
   Future<OrderPaymentModel> verifyPayment(String paymentId);
 

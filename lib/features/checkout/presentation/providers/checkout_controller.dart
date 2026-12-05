@@ -133,6 +133,7 @@ class CheckoutController extends StateNotifier<CheckoutState> {
     String? notes,
     bool privacyMask = false,
     OrderGift? gift,
+    int? installmentCount,
   }) async {
     state = state.copyWith(isPlacing: true, clearError: true);
 
@@ -161,6 +162,7 @@ class CheckoutController extends StateNotifier<CheckoutState> {
       notes: notes,
       privacyMask: privacyMask,
       gift: gift,
+      installmentCount: installmentCount,
     );
 
     if (result case Error(:final failure)) {
