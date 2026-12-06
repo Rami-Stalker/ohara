@@ -117,10 +117,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         // Permanent once the first build reaches the Play Store: an app's
         // identity there is its applicationId, and it cannot be changed.
@@ -205,4 +201,10 @@ dependencies {
     // Android 8 and below under a framework theme. API 29+ keeps its own
     // styles under values-v29 / values-v31.
     implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
