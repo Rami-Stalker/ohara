@@ -21,6 +21,11 @@ analyzer:
     # into a second copy of itself. Fail the build instead of accruing them.
     unused_import: error
     unnecessary_import: error
+    # Flutter 3.47+ deprecates importing package:flutter/material.dart and
+    # cupertino.dart in favour of material_ui / cupertino_ui. Every widget file
+    # imports them, so until that migration lands this is 800+ infos that
+    # would fail `flutter analyze`. Remove once the imports are migrated.
+    deprecated_member_use: ignore
     duplicate_import: error
     directives_ordering: warning
 

@@ -30,7 +30,7 @@ plugins {
  * — has run. Without the file there is nothing for it to read.
  *
  * Download it from the Firebase console (Project settings → Your apps →
- * Android app with applicationId `app.ohara`) and drop it in
+ * Android app with applicationId `shop.reem.app`) and drop it in
  * `android/app/`.
  */
 val googleServicesFile = file("google-services.json")
@@ -52,7 +52,7 @@ val dartDefines: Map<String, String> =
  * it. The same define decides which screens are compiled in (`AppEdition`).
  */
 val isAdminEdition = dartDefines["APP_EDITION"] == "admin"
-val editionApplicationId = if (isAdminEdition) "app.ohara.admin" else "app.ohara"
+val editionApplicationId = if (isAdminEdition) "app.ohara.admin" else "shop.reem.app"
 
 // The google-services plugin fails a build whose applicationId the file does
 // not list, so an edition not yet registered in Firebase builds without push.
@@ -115,10 +115,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -205,4 +201,10 @@ dependencies {
     // Android 8 and below under a framework theme. API 29+ keeps its own
     // styles under values-v29 / values-v31.
     implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
