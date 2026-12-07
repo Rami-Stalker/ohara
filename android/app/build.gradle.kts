@@ -30,7 +30,7 @@ plugins {
  * — has run. Without the file there is nothing for it to read.
  *
  * Download it from the Firebase console (Project settings → Your apps →
- * Android app with applicationId `app.ohara`) and drop it in
+ * Android app with applicationId `shop.reem.app`) and drop it in
  * `android/app/`.
  */
 val googleServicesFile = file("google-services.json")
@@ -52,7 +52,7 @@ val dartDefines: Map<String, String> =
  * it. The same define decides which screens are compiled in (`AppEdition`).
  */
 val isAdminEdition = dartDefines["APP_EDITION"] == "admin"
-val editionApplicationId = if (isAdminEdition) "app.ohara.admin" else "app.ohara"
+val editionApplicationId = if (isAdminEdition) "app.ohara.admin" else "shop.reem.app"
 
 // The google-services plugin fails a build whose applicationId the file does
 // not list, so an edition not yet registered in Firebase builds without push.
