@@ -18560,4 +18560,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get totpSignInHint =>
       'Open your authenticator app and enter the 6-digit code.';
+
+  @override
+  String get sellerMyContentTitle => 'My content';
+
+  @override
+  String get sellerContentRemoved => 'Removed';
 }

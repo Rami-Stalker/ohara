@@ -143,6 +143,7 @@ final class SocialRemoteDataSourceImpl extends BaseRemoteDataSource
     int page = 1,
     int limit = 20,
     String? status,
+    String? contentType,
   }) {
     return getPaginated<Content>(
       ApiEndpoints.contentMine,
@@ -150,6 +151,7 @@ final class SocialRemoteDataSourceImpl extends BaseRemoteDataSource
         'page': page,
         'limit': limit,
         'status': ?status,
+        'content_type': ?contentType,
       },
       itemFromJson: ContentModel.fromJson,
     );

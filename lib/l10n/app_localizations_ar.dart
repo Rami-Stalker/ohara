@@ -12029,7 +12029,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get financeCarrierPayablesEmpty =>
-      'ما في رسوم توصيل مستحقة لأي شركة هلق.';
+      'ما في رسوم توصيل مستحقة لأي شركة هلأ.';
 
   @override
   String get financeCarrierPayablesError =>
@@ -15498,7 +15498,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payoutBlockedOffset =>
-      'أرباحكِ المتاحة مقابلها مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلق.';
+      'أرباحكِ المتاحة مقابلها مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلأ.';
 
   @override
   String payoutSendTo(Object destination) {
@@ -15954,7 +15954,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offersSaleTitle => 'قطع عليها خصم';
 
   @override
-  String get offersSaleEmpty => 'ما في قطع عليها خصم هلق';
+  String get offersSaleEmpty => 'ما في قطع عليها خصم هلأ';
 
   @override
   String get offersSaleEmptyBody =>
@@ -18769,4 +18769,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get totpSignInHint =>
       'افتحي تطبيق المصادقة واكتبي الرمز اللي فيه، 6 أرقام.';
+
+  @override
+  String get sellerMyContentTitle => 'محتواي';
+
+  @override
+  String get sellerContentRemoved => 'انشال';
 }

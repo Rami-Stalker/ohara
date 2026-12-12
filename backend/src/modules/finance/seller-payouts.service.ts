@@ -159,7 +159,7 @@ export class SellerPayoutsService {
         });
         if (open) {
           throw new BadRequestException(
-            'عندكِ طلب سحب قيد المراجعة، وهو يشمل كل الأرباح المتاحة لهلق.',
+            'عندكِ طلب سحب قيد المراجعة، وهو يشمل كل الأرباح المتاحة لهلأ.',
           );
         }
 
@@ -184,7 +184,7 @@ export class SellerPayoutsService {
           throw new BadRequestException({
             code: 'NOTHING_PAYABLE',
             message:
-              'أرباحكِ المتاحة مقابلها حالياً مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلق.',
+              'أرباحكِ المتاحة مقابلها حالياً مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلأ.',
           });
         }
 

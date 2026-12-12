@@ -11,8 +11,12 @@ import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_decode.dart';
 import 'package:ohara/core/media/media_variants.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_store_info.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/social/domain/repositories/social_repository.dart';
+import 'package:ohara/features/social/presentation/open_stories.dart';
+import 'package:ohara/features/social/presentation/providers/social_providers.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
 /// Cover image + logo + store name + verification + description + edit CTA.
@@ -117,35 +121,7 @@ class _StoreHeaderBody extends StatelessWidget {
           top: SellerStoreHeader._coverHeight + topPad - 44,
           left: 0,
           right: 0,
-          child: Center(
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: palette.goldGradient,
-                boxShadow: palette.shadow,
-              ),
-              padding: const EdgeInsets.all(DsSpacing.xxs),
-              child: ClipOval(
-                child: CachedNetworkImage(
-                  imageUrl: MediaVariants.thumb(store.logoUrl),
-                  memCacheWidth: MediaDecode.widthFor(context, 88),
-                  fit: BoxFit.cover,
-                  placeholder: (_, _) =>
-                      ColoredBox(color: context.dsColors.shimmerBase),
-                  errorWidget: (_, _, _) => ColoredBox(
-                    color: palette.primarySoft,
-                    child: Icon(
-                      Icons.storefront_rounded,
-                      color: palette.primary,
-                      size: 38,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          child: Center(child: _StoreLogo(logoUrl: store.logoUrl)),
         ),
 
         // Content below logo.
@@ -325,3 +301,61 @@ String _planLabel(AppLocalizations l10n, String plan) =>
       'PREMIUM' => l10n.sellerPlanPremium,
       _ => l10n.sellerPlanBadge(plan),
     };
+
+/// The boutique's logo, ringed and tappable while she has a live story.
+///
+/// Her own page used to draw the logo as a plain picture: she posted a story,
+/// tapped her portrait, and nothing opened.
+class _StoreLogo extends ConsumerWidget {
+  const _StoreLogo({required this.logoUrl});
+
+  final String logoUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.atelier;
+    final me = ref.watch(authNotifierProvider.select((s) => s.user?.id));
+    final groups = me == null
+        ? const <StoryGroup>[]
+        : ref.watch(userStoriesProvider(me)).value ?? const [];
+    final hasStory = groups.isNotEmpty;
+
+    final logo = Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: hasStory ? context.storyRingGradient : palette.goldGradient,
+        boxShadow: palette.shadow,
+      ),
+      padding: EdgeInsets.all(hasStory ? DsSpacing.xs : DsSpacing.xxs),
+      child: ClipOval(
+        child: CachedNetworkImage(
+          imageUrl: MediaVariants.thumb(logoUrl),
+          memCacheWidth: MediaDecode.widthFor(context, 88),
+          fit: BoxFit.cover,
+          placeholder: (_, _) =>
+              ColoredBox(color: context.dsColors.shimmerBase),
+          errorWidget: (_, _, _) => ColoredBox(
+            color: palette.primarySoft,
+            child: Icon(
+              Icons.storefront_rounded,
+              color: palette.primary,
+              size: 38,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (!hasStory) return logo;
+    return Semantics(
+      button: true,
+      label: context.l10n.createStory,
+      child: GestureDetector(
+        onTap: () => openStoryGroups(context, groups),
+        child: logo,
+      ),
+    );
+  }
+}

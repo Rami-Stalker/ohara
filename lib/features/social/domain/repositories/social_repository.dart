@@ -86,7 +86,12 @@ abstract interface class SocialRepository {
 
   /// Her own content, in every state — including what is under review and what
   /// was taken down, which is the only place she can see either.
-  Future<Result<PaginatedData<Content>>> mine({int page, int limit, String? status});
+  Future<Result<PaginatedData<Content>>> mine({
+    int page,
+    int limit,
+    String? status,
+    String? contentType,
+  });
 
   // ── Writing ───────────────────────────────────────────────────────────────
 

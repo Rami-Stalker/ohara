@@ -208,15 +208,23 @@ final userStoriesProvider = FutureProvider.autoDispose
 
 /// Her own content, in every state — including what is under review and what
 /// was taken down. The only place either is visible to her.
-final myContentProvider = StateNotifierProvider.autoDispose<
-  PaginatedNotifier<Content>,
-  PaginatedState<Content>
->((ref) {
-  final repository = ref.watch(socialRepositoryProvider);
-  return PaginatedNotifier<Content>(
-    (request) => repository.mine(page: request.page, limit: request.limit),
-  )..load();
-});
+///
+/// Keyed by the server's content type (`product_post`, `reel`, …) so each
+/// list pages on its own; null asks for every type.
+final myContentProvider = StateNotifierProvider.autoDispose
+    .family<PaginatedNotifier<Content>, PaginatedState<Content>, String?>((
+      ref,
+      contentType,
+    ) {
+      final repository = ref.watch(socialRepositoryProvider);
+      return PaginatedNotifier<Content>(
+        (request) => repository.mine(
+          page: request.page,
+          limit: request.limit,
+          contentType: contentType,
+        ),
+      )..load();
+    });
 
 /// The live story tray.
 final storiesTrayProvider = FutureProvider.autoDispose<List<StoryGroup>>((

@@ -3565,7 +3565,7 @@
   "financeTransferNoReference": "لسّا ما انبعت رقم",
   "financeTransferExpires": "المخزون محجوز لـ {date}",
   "financeCarrierPayables": "مستحقات شركات التوصيل",
-  "financeCarrierPayablesEmpty": "ما في رسوم توصيل مستحقة لأي شركة هلق.",
+  "financeCarrierPayablesEmpty": "ما في رسوم توصيل مستحقة لأي شركة هلأ.",
   "financeCarrierPayablesError": "ما قدرنا نحمّل مستحقات شركات التوصيل. حدّثي الصفحة لتجرّبي مرة تانية.",
   "financeCarrierFeesOwed": "رسوم مستحقة",
   "financeCarrierCashHeld": "نقد إلنا معها",
@@ -4581,7 +4581,7 @@
   "payoutErrorVisa": "رقم البطاقة غير صحيح — لازم تكون بطاقة فيزا (بتبلّش بـ4)",
   "payoutBlockedNoAccount": "حدّدي وين بدكِ تستلمي أرباحكِ — شام كاش أو فيزا — لتقدري تطلبي سحب.",
   "payoutSetAccountAction": "تحديد طريقة الاستلام",
-  "payoutBlockedOffset": "أرباحكِ المتاحة مقابلها مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلق.",
+  "payoutBlockedOffset": "أرباحكِ المتاحة مقابلها مرتجعات أو نزاعات، لهيك ما في مبلغ للسحب هلأ.",
   "payoutSendTo": "رح ينحوّل على: {destination}",
   "withdrawalSubtitle": "اطلبي أرباحكِ وتابعي التحويلات",
   "withdrawalHistory": "سجلّ السحوبات",
@@ -4714,7 +4714,7 @@
   "actGeneric": "تعديل على المتجر",
   "myOffersSubtitle": "خصومات على قطعكِ وأكواد خصم لزبوناتكِ",
   "offersSaleTitle": "قطع عليها خصم",
-  "offersSaleEmpty": "ما في قطع عليها خصم هلق",
+  "offersSaleEmpty": "ما في قطع عليها خصم هلأ",
   "offersSaleEmptyBody": "حطّي خصم على أي قطعة وبيظهر سعرها القديم مشطوب.",
   "offersAddSale": "خصم على قطعة",
   "offersSalePercent": "نسبة الخصم",
@@ -5514,5 +5514,7 @@
   "wrongAppStaffBody": "حسابكِ ليس حساب إدارة. سجّلي الخروج، وافتحي تطبيق أوهارا للتسوّق والبيع.",
   "wrongAppStoreTitle": "حساب الإدارة له تطبيق خاص",
   "wrongAppStoreBody": "افتحي تطبيق «إدارة أوهارا» بهذا الحساب، أو سجّلي الخروج للدخول بحساب آخر.",
-  "totpSignInHint": "افتحي تطبيق المصادقة واكتبي الرمز اللي فيه، 6 أرقام."
+  "totpSignInHint": "افتحي تطبيق المصادقة واكتبي الرمز اللي فيه، 6 أرقام.",
+  "sellerMyContentTitle": "محتواي",
+  "sellerContentRemoved": "انشال"
 }

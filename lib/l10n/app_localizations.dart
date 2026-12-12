@@ -31572,6 +31572,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open your authenticator app and enter the 6-digit code.'**
   String get totpSignInHint;
+
+  /// No description provided for @sellerMyContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My content'**
+  String get sellerMyContentTitle;
+
+  /// No description provided for @sellerContentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get sellerContentRemoved;
 }
 
 class _AppLocalizationsDelegate

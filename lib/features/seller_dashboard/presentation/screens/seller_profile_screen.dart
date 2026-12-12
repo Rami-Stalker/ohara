@@ -4,15 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/highlights/presentation/widgets/highlights_rail.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_ai_insights_widget.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_financial_widget.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_goals_widget.dart';
+import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_my_content.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_profile_menu.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_store_header.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_store_score_widget.dart';
 import 'package:ohara/features/seller_dashboard/presentation/widgets/seller_store_stats.dart';
+import 'package:ohara/features/social/presentation/providers/social_providers.dart';
 
 /// The seller's store profile — who the shop is, what it has earned, how it is
 /// performing, and every setting that governs it.
@@ -24,6 +27,10 @@ class SellerProfileScreen extends ConsumerWidget {
   const SellerProfileScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
+    // The logo's story ring reads her live stories; a fresh one shows on pull.
+    final me = ref.read(authNotifierProvider).user?.id;
+    if (me != null) ref.invalidate(userStoriesProvider(me));
+    ref.invalidate(myContentProvider);
     await ref.read(sellerDashboardNotifierProvider.notifier).refresh();
   }
 
@@ -41,6 +48,10 @@ class SellerProfileScreen extends ConsumerWidget {
         // header, because it is part of what the storefront *is*: the size
         // guide, the fabric close-ups, the deliveries that went well.
         const SliverToBoxAdapter(child: HighlightsRail()),
+
+        // «محتواي» — her posts and reels, including what is under review.
+        _box(const SellerMyContent()),
+        _gap(DsSpacing.xl),
 
         // Store stats (revenue, orders, products, followers).
         _box(const SellerStoreStats()),

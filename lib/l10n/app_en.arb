@@ -19588,5 +19588,7 @@
   "wrongAppStaffBody": "Your account is not a staff account. Sign out and use the Ohara app to shop and sell.",
   "wrongAppStoreTitle": "Staff accounts have their own app",
   "wrongAppStoreBody": "Open Ohara Admin with this account, or sign out to use another one.",
-  "totpSignInHint": "Open your authenticator app and enter the 6-digit code."
+  "totpSignInHint": "Open your authenticator app and enter the 6-digit code.",
+  "sellerMyContentTitle": "My content",
+  "sellerContentRemoved": "Removed"
 }
