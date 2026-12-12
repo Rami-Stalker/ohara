@@ -1,12 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/authorized_media_image.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// A voice note, with a way to hear it.
 ///
@@ -76,8 +78,10 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
     _stateSub = player.playerStateStream.listen((state) {
       if (!mounted) return;
       setState(() {
-        _playing = state.playing && state.processingState != ProcessingState.completed;
-        _loading = state.processingState == ProcessingState.loading ||
+        _playing =
+            state.playing && state.processingState != ProcessingState.completed;
+        _loading =
+            state.processingState == ProcessingState.loading ||
             state.processingState == ProcessingState.buffering;
       });
     });
@@ -90,15 +94,17 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
       // same bearer token the image loader does — and for the same reason:
       // neither goes through Dio.
       // Only to our own API: see [AuthorizedMediaImage.isPrivate].
-      final headers = AuthorizedMediaImage.isPrivate(widget.url)
-          ? await ref.read(mediaAuthHeadersProvider.future)
-          : const <String, String>{};
-      await player.setAudioSource(
-        AudioSource.uri(
-          Uri.parse(widget.url),
-          headers: headers.isEmpty ? null : headers,
-        ),
-      );
+      if (AuthorizedMediaImage.isPrivate(widget.url)) {
+        // Not `AudioSource.uri(headers:)`: with headers just_audio streams
+        // through its own proxy on http://127.0.0.1, which Android (cleartext
+        // off) and iOS (no local-network exception) both refuse — every voice
+        // note came out "unavailable". A note is a few hundred KB at most, so
+        // fetch it once with the token and play the local copy.
+        final headers = await ref.read(mediaAuthHeadersProvider.future);
+        await player.setFilePath(await _download(widget.url, headers));
+      } else {
+        await player.setUrl(widget.url);
+      }
       await player.play();
     } catch (_) {
       if (!mounted) return;
@@ -107,6 +113,22 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
         _loading = false;
       });
     }
+  }
+
+  /// The note on disk, keyed by its URL so a second play costs nothing.
+  static Future<String> _download(
+    String url,
+    Map<String, String> headers,
+  ) async {
+    final dir = await getTemporaryDirectory();
+    final file = File(
+      '${dir.path}/voice_${url.hashCode.toUnsigned(32).toRadixString(16)}.m4a',
+    );
+    if (file.existsSync() && file.lengthSync() > 0) return file.path;
+    final partial = File('${file.path}.part');
+    await Dio().download(url, partial.path, options: Options(headers: headers));
+    await partial.rename(file.path);
+    return file.path;
   }
 
   @override
@@ -133,7 +155,9 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
         child: _failed
             ? Text(
                 context.l10n.voiceUnavailable,
-                style: context.dsText.body.tint(onBubble.withValues(alpha: 0.8)),
+                style: context.dsText.body.tint(
+                  onBubble.withValues(alpha: 0.8),
+                ),
               )
             : Row(
                 children: [
@@ -159,10 +183,18 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
                           // Counts up while playing, shows the length at rest —
                           // the two things she wants at the two moments she
                           // wants them.
-                          _format(_playing || _position > Duration.zero
-                              ? _position
-                              : total),
-                          style: context.dsText.caption.tint(onBubble.withValues(alpha: 0.85)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                          _format(
+                            _playing || _position > Duration.zero
+                                ? _position
+                                : total,
+                          ),
+                          style: context.dsText.caption
+                              .tint(onBubble.withValues(alpha: 0.85))
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ],
                     ),

@@ -331,7 +331,7 @@ class _FollowButton extends StatelessWidget {
             ),
             DsGaps.hXxs,
             Text(
-              following ? context.l10n.following : context.l10n.follow,
+              following ? context.l10n.followingState : context.l10n.follow,
               style: context.dsText.labelMedium.bold.tint(
                 following ? c.onSurface : c.onPrimary,
               ),

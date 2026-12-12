@@ -11,6 +11,7 @@ import 'package:ohara/features/rooms/data/datasources/rooms_remote_datasource.da
 import 'package:ohara/features/rooms/domain/entities/room.dart';
 import 'package:ohara/features/rooms/presentation/l10n/room_labels.dart';
 import 'package:ohara/features/rooms/presentation/providers/rooms_providers.dart';
+import 'package:ohara/features/rooms/presentation/screens/room_screen.dart';
 
 /// غرفي — the intents she is shopping inside.
 ///
@@ -83,6 +84,9 @@ class RoomsScreen extends ConsumerWidget {
     final room = await ref.read(roomActionsProvider).create(draft);
     if (!context.mounted) return;
     unawaited(context.push(RoutePaths.roomOf(room.id)));
+    // Straight to inviting her friends: the next thing every new room needs,
+    // and the step that used to hide behind an icon in the corner.
+    await RoomScreen.invite(context, ref, room);
   }
 }
 

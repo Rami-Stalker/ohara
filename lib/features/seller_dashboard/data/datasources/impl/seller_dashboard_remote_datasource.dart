@@ -46,63 +46,56 @@ final class _SellerDashboardMapper {
   }
 
   SellerStoreInfo _storeInfo(Map<String, dynamic> json) => SellerStoreInfo(
-        id: _string(json['id']),
-        name: _string(json['name'], fallback: 'Seller'),
-        tagline: _string(json['tagline']),
-        description: _string(json['description']),
-        logoUrl: _string(json['logo_url']),
-        coverUrl: _string(json['cover_url']),
-        isVerified: _bool(json['is_verified']),
-        rating: _double(json['rating']),
-        reviewsCount: _int(json['reviews_count']),
-        totalRevenue: _double(json['total_revenue']),
-        totalOrders: _int(json['total_orders']),
-        productsCount: _int(json['products_count']),
-        followersCount: _int(json['followers_count']),
-        storeScore: _int(json['store_score']),
-        memberSince: _date(json['member_since']),
-        subscriptionPlan: _string(json['subscription_plan'], fallback: 'Basic'),
-        withdrawableBalance: _double(json['withdrawable_balance']),
-      );
+    id: _string(json['id']),
+    name: _string(json['name'], fallback: 'Seller'),
+    tagline: _string(json['tagline']),
+    description: _string(json['description']),
+    logoUrl: _string(json['logo_url']),
+    coverUrl: _string(json['cover_url']),
+    isVerified: _bool(json['is_verified']),
+    rating: _double(json['rating']),
+    reviewsCount: _int(json['reviews_count']),
+    totalRevenue: _double(json['total_revenue']),
+    totalOrders: _int(json['total_orders']),
+    productsCount: _int(json['products_count']),
+    followersCount: _int(json['followers_count']),
+    storeScore: _int(json['store_score']),
+    memberSince: _date(json['member_since']),
+    subscriptionPlan: _string(json['subscription_plan'], fallback: 'Basic'),
+    withdrawableBalance: _double(json['withdrawable_balance']),
+  );
 
   SellerRevenueData _revenue(Map<String, dynamic> json) => SellerRevenueData(
-        today: _double(json['today']),
-        thisWeek: _double(json['this_week']),
-        thisMonth: _double(json['this_month']),
-        thisYear: _double(json['this_year']),
-        todayTrend: _double(json['today_trend']),
-        weekTrend: _double(json['week_trend']),
-        monthTrend: _double(json['month_trend']),
-        yearTrend: _double(json['year_trend']),
-        totalProfit: _double(json['total_profit']),
-        profitMargin: _double(json['profit_margin']),
-        totalOrders: _int(json['total_orders']),
-      );
+    today: _double(json['today']),
+    thisWeek: _double(json['this_week']),
+    thisMonth: _double(json['this_month']),
+    thisYear: _double(json['this_year']),
+    todayTrend: _double(json['today_trend']),
+    weekTrend: _double(json['week_trend']),
+    monthTrend: _double(json['month_trend']),
+    yearTrend: _double(json['year_trend']),
+    totalProfit: _double(json['total_profit']),
+    profitMargin: _double(json['profit_margin']),
+    totalOrders: _int(json['total_orders']),
+  );
 
   SellerOrdersSummary _orders(Map<String, dynamic> json) => SellerOrdersSummary(
-        newOrders: _int(json['new_orders']),
-        processing: _int(json['processing']),
-        readyForShipment: _int(json['ready_for_shipment']),
-        delivered: _int(json['delivered']),
-        cancelled: _int(json['cancelled']),
-        returned: _int(json['returned']),
-      );
+    newOrders: _int(json['new_orders']),
+    processing: _int(json['processing']),
+    readyForShipment: _int(json['ready_for_shipment']),
+    delivered: _int(json['delivered']),
+    cancelled: _int(json['cancelled']),
+    returned: _int(json['returned']),
+  );
 
   Map<ChartPeriod, SellerChartDataset> _charts(Map<String, dynamic> json) => {
-        ChartPeriod.daily:
-            _dataset(ChartPeriod.daily, _map(json['daily'])),
-        ChartPeriod.weekly:
-            _dataset(ChartPeriod.weekly, _map(json['weekly'])),
-        ChartPeriod.monthly:
-            _dataset(ChartPeriod.monthly, _map(json['monthly'])),
-        ChartPeriod.yearly:
-            _dataset(ChartPeriod.yearly, _map(json['yearly'])),
-      };
+    ChartPeriod.daily: _dataset(ChartPeriod.daily, _map(json['daily'])),
+    ChartPeriod.weekly: _dataset(ChartPeriod.weekly, _map(json['weekly'])),
+    ChartPeriod.monthly: _dataset(ChartPeriod.monthly, _map(json['monthly'])),
+    ChartPeriod.yearly: _dataset(ChartPeriod.yearly, _map(json['yearly'])),
+  };
 
-  SellerChartDataset _dataset(
-    ChartPeriod period,
-    Map<String, dynamic> json,
-  ) {
+  SellerChartDataset _dataset(ChartPeriod period, Map<String, dynamic> json) {
     return SellerChartDataset(
       period: period,
       revenuePoints: _list(json['revenue_points']).map(_chartPoint).toList(),
@@ -111,45 +104,44 @@ final class _SellerDashboardMapper {
   }
 
   SellerChartPoint _chartPoint(Map<String, dynamic> json) => SellerChartPoint(
-        label: _string(json['label']),
-        value: _double(json['value']),
-      );
+    label: _string(json['label']),
+    value: _double(json['value']),
+  );
 
   SellerTopProduct _topProduct(Map<String, dynamic> json) => SellerTopProduct(
-        id: _string(json['id']),
-        title: _string(json['title']),
-        imageUrl: _string(json['image_url']),
-        revenue: _double(json['revenue']),
-        unitsSold: _int(json['units_sold']),
-        rating: _double(json['rating']),
-        reviewsCount: _int(json['reviews_count']),
-        stock: _int(json['stock']),
-        revenueChange: json.containsKey('revenue_change')
-            ? _nullableDouble(json['revenue_change'])
-            : null,
-      );
+    id: _string(json['id']),
+    title: _string(json['title']),
+    imageUrl: _string(json['image_url']),
+    revenue: _double(json['revenue']),
+    unitsSold: _int(json['units_sold']),
+    rating: _double(json['rating']),
+    reviewsCount: _int(json['reviews_count']),
+    stock: _int(json['stock']),
+    revenueChange: json.containsKey('revenue_change')
+        ? _nullableDouble(json['revenue_change'])
+        : null,
+  );
 
-  SellerLowStockItem _lowStock(Map<String, dynamic> json) =>
-      SellerLowStockItem(
-        id: _string(json['id']),
-        title: _string(json['title']),
-        imageUrl: _string(json['image_url']),
-        stock: _int(json['stock']),
-        threshold: _int(json['threshold'], fallback: 10),
-        price: _double(json['price']),
-        daysLeft: _nullableDouble(json['days_left']),
-      );
+  SellerLowStockItem _lowStock(Map<String, dynamic> json) => SellerLowStockItem(
+    id: _string(json['id']),
+    title: _string(json['title']),
+    imageUrl: _string(json['image_url']),
+    stock: _int(json['stock']),
+    threshold: _int(json['threshold'], fallback: 10),
+    price: _double(json['price']),
+    daysLeft: _nullableDouble(json['days_left']),
+  );
 
   SellerStoreScore _storeScore(Map<String, dynamic> json) => SellerStoreScore(
-        overall: _int(json['overall']),
-        fulfillment: _int(json['fulfillment']),
-        // Null stays null — see `SellerStoreScore.responsiveness`.
-        responsiveness: json['responsiveness'] == null
-            ? null
-            : _int(json['responsiveness']),
-        productQuality: _int(json['product_quality']),
-        rating: _double(json['rating']),
-      );
+    overall: _int(json['overall']),
+    fulfillment: _int(json['fulfillment']),
+    // Null stays null — see `SellerStoreScore.responsiveness`.
+    responsiveness: json['responsiveness'] == null
+        ? null
+        : _int(json['responsiveness']),
+    productQuality: _int(json['product_quality']),
+    rating: _double(json['rating']),
+  );
 
   SellerConversionMetrics _conversion(Map<String, dynamic> json) =>
       SellerConversionMetrics(
@@ -165,12 +157,12 @@ final class _SellerDashboardMapper {
       );
 
   SellerAiInsight _aiInsight(Map<String, dynamic> json) => SellerAiInsight(
-        id: _string(json['id']),
-        kind: _aiKind(_string(json['kind'])),
-        title: _string(json['title']),
-        body: _string(json['body']),
-        action: _string(json['action']),
-      );
+    id: _string(json['id']),
+    kind: _aiKind(_string(json['kind'])),
+    title: _string(json['title']),
+    body: _string(json['body']),
+    action: _string(json['action']),
+  );
 
   SellerTask _task(Map<String, dynamic> json) {
     final kind = _string(json['kind']);
@@ -198,57 +190,57 @@ final class _SellerDashboardMapper {
   }
 
   SellerRecentReview _review(Map<String, dynamic> json) => SellerRecentReview(
-        id: _string(json['id']),
-        customerName: _string(json['customer_name'], fallback: 'Customer'),
-        customerAvatarUrl: _string(json['customer_avatar_url']),
-        productTitle: _string(json['product_title']),
-        rating: _double(json['rating']),
-        body: _string(json['body']),
-        timeAgo: _string(json['time_ago']),
-      );
+    id: _string(json['id']),
+    customerName: _string(json['customer_name'], fallback: 'Customer'),
+    customerAvatarUrl: _string(json['customer_avatar_url']),
+    productTitle: _string(json['product_title']),
+    rating: _double(json['rating']),
+    body: _string(json['body']),
+    timeAgo: _string(json['time_ago']),
+  );
 
   SellerCampaignStat _campaign(Map<String, dynamic> json) => SellerCampaignStat(
-        id: _string(json['id']),
-        name: _string(json['name']),
-        kind: _string(json['kind']),
-        uses: _int(json['uses']),
-        revenue: _double(json['revenue']),
-        endsAt: _nullableDate(json['ends_at']),
-        isActive: _bool(json['is_active']),
-      );
+    id: _string(json['id']),
+    name: _string(json['name']),
+    kind: _string(json['kind']),
+    uses: _int(json['uses']),
+    revenue: _double(json['revenue']),
+    endsAt: _nullableDate(json['ends_at']),
+    isActive: _bool(json['is_active']),
+  );
 
   AiInsightKind _aiKind(String value) => switch (value) {
-        'revenue' => AiInsightKind.revenue,
-        'product' => AiInsightKind.product,
-        'inventory' => AiInsightKind.inventory,
-        'customer' => AiInsightKind.customer,
-        _ => AiInsightKind.warning,
-      };
+    'revenue' => AiInsightKind.revenue,
+    'product' => AiInsightKind.product,
+    'inventory' => AiInsightKind.inventory,
+    'customer' => AiInsightKind.customer,
+    _ => AiInsightKind.warning,
+  };
 
   TaskPriority _priority(String value) => switch (value) {
-        'high' => TaskPriority.high,
-        'medium' => TaskPriority.medium,
-        _ => TaskPriority.low,
-      };
+    'high' => TaskPriority.high,
+    'medium' => TaskPriority.medium,
+    _ => TaskPriority.low,
+  };
 
   IconData _taskIcon(String kind) => switch (kind) {
-        'fulfillment' => Icons.local_shipping_outlined,
-        'inventory' => Icons.inventory_2_outlined,
-        'products' => Icons.inventory_outlined,
-        'content' => Icons.dynamic_feed_outlined,
-        'verification' => Icons.verified_outlined,
-        'messages' => Icons.chat_bubble_outline_rounded,
-        _ => Icons.task_alt_rounded,
-      };
+    'fulfillment' => Icons.local_shipping_outlined,
+    'inventory' => Icons.inventory_2_outlined,
+    'products' => Icons.inventory_outlined,
+    'content' => Icons.dynamic_feed_outlined,
+    'verification' => Icons.verified_outlined,
+    'messages' => Icons.chat_bubble_outline_rounded,
+    _ => Icons.task_alt_rounded,
+  };
 
   IconData _goalIcon(String kind) => switch (kind) {
-        'revenue' => Icons.attach_money_rounded,
-        'orders' => Icons.shopping_bag_outlined,
-        'products' => Icons.inventory_2_outlined,
-        'rating' => Icons.star_outline_rounded,
-        'followers' => Icons.people_outline_rounded,
-        _ => Icons.flag_outlined,
-      };
+    'revenue' => Icons.attach_money_rounded,
+    'orders' => Icons.shopping_bag_outlined,
+    'products' => Icons.inventory_2_outlined,
+    'rating' => Icons.star_outline_rounded,
+    'followers' => Icons.people_outline_rounded,
+    _ => Icons.flag_outlined,
+  };
 
   Map<String, dynamic> _map(dynamic value) {
     if (value is Map<String, dynamic>) return value;

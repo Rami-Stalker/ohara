@@ -32,7 +32,10 @@ class ProductTagPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.composerTagProducts, style: context.dsText.labelLarge),
+        Text(
+          context.l10n.composerTagProducts,
+          style: context.dsText.labelLarge,
+        ),
         DsGaps.vXxs,
         Text(
           context.l10n.composerTagProductsHelp,

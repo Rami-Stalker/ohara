@@ -8,7 +8,11 @@ import {
   User,
 } from '@prisma/client';
 import { serializePublicUser } from './user.serializer';
-import { ProductRecord, serializeProduct } from './product.serializer';
+import {
+  isShoppableProduct,
+  ProductRecord,
+  serializeProduct,
+} from './product.serializer';
 
 /**
  * The legacy `/posts/*` and `/stories/*` contract, spoken by the content
@@ -72,8 +76,9 @@ export function serializeLegacyPost(
   // A legacy post carried at most one product. The platform allows many, so
   // the first tag is the one this contract can express — sorted, so "first"
   // means the same thing on every read rather than whatever the join returned.
+  // Sold-out pieces are left out: the post stays, the dead link does not.
   const tags = (content.productTags ?? [])
-    .slice()
+    .filter((t) => isShoppableProduct(t.product))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const tag = tags[0];
 

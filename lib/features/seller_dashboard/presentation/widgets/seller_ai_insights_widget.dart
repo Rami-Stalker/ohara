@@ -20,7 +20,8 @@ class SellerAiInsightsWidget extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 220, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 220, borderRadius: DsRadius.xxl),
+        ),
       );
     }
 
@@ -40,14 +41,18 @@ class SellerAiInsightsWidget extends ConsumerWidget {
                   gradient: context.primaryGradient,
                   borderRadius: DsRadius.borderSm,
                 ),
-                child: const Icon(DsIcons.lotus,
-                    size: 14, color: DsColors.onMedia),
+                child: const Icon(
+                  DsIcons.lotus,
+                  size: 14,
+                  color: DsColors.onMedia,
+                ),
               ),
               const SizedBox(width: DsSpacing.xs),
               Text(
                 context.l10n.sellerInsights,
-                style: context.dsText.cardTitle
-                    .copyWith(fontWeight: DsTypography.bold),
+                style: context.dsText.cardTitle.copyWith(
+                  fontWeight: DsTypography.bold,
+                ),
               ),
             ],
           ),
@@ -55,7 +60,10 @@ class SellerAiInsightsWidget extends ConsumerWidget {
           ...insights.asMap().entries.map((e) {
             return Padding(
               padding: EdgeInsets.only(
-                  bottom: e.key < insights.length - DsSpacing.xxxs ? DsSpacing.sm : DsSpacing.xxxs),
+                bottom: e.key < insights.length - DsSpacing.xxxs
+                    ? DsSpacing.sm
+                    : DsSpacing.xxxs,
+              ),
               child: _InsightCard(insight: e.value)
                   .animate(delay: (e.key * 80).ms)
                   .fadeIn(duration: 320.ms)
@@ -132,13 +140,15 @@ class _InsightCardState extends State<_InsightCard> {
                           insight.body,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.dsText.cardSubtitle
-                              .copyWith(color: c.onSurfaceVariant),
+                          style: context.dsText.cardSubtitle.copyWith(
+                            color: c.onSurfaceVariant,
+                          ),
                         ),
                         secondChild: Text(
                           insight.body,
-                          style: context.dsText.cardSubtitle
-                              .copyWith(color: c.onSurfaceVariant),
+                          style: context.dsText.cardSubtitle.copyWith(
+                            color: c.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -166,7 +176,9 @@ class _InsightCardState extends State<_InsightCard> {
                 style: TextButton.styleFrom(
                   foregroundColor: color,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: DsSpacing.sm, vertical: DsSpacing.xxs),
+                    horizontal: DsSpacing.sm,
+                    vertical: DsSpacing.xxs,
+                  ),
                   textStyle: context.dsText.caption.bold,
                 ),
               ),

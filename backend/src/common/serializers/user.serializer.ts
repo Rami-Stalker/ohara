@@ -137,6 +137,8 @@ export function serializeUserProfile(user: UserPublic, extras: ProfileExtras = {
     // Public by nature: a closed page has to be able to say it is closed,
     // or a stranger reads an empty page as a woman who never posted.
     profile_is_public: user.profileIsPublic ?? false,
+    // A boutique's cover. Read loosely: not every query selects it.
+    cover_url: (user as { coverUrl?: string | null }).coverUrl ?? null,
     ad_tier: extras.adTier ?? null,
     seller_stats: extras.sellerStats
       ? {

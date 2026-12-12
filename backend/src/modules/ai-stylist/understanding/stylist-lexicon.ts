@@ -1005,7 +1005,7 @@ export function detectDeadlineDays(text: string): number | null {
   const hay = normaliseArabic(text);
 
   if (/(?:بكرا|بكره|غدا|غدًا|tomorrow)/.test(hay)) return 1;
-  if (/(?:اليوم|هلق|حالا|today|now)/.test(hay)) return 0;
+  if (/(?:اليوم|هلق|هلأ|حالا|today|now)/.test(hay)) return 0;
 
   // The dual is a whole grammatical number in Arabic, not a plural of two:
   // "بعد يومين" carries its count in the ending, with no digit to read.

@@ -34,7 +34,12 @@ abstract interface class SocialRemoteDataSource {
   });
   Future<List<StoryGroup>> storiesTray();
   Future<List<StoryGroup>> storiesOf(String userId);
-  Future<PaginatedData<Content>> mine({int page, int limit, String? status});
+  Future<PaginatedData<Content>> mine({
+    int page,
+    int limit,
+    String? status,
+    String? contentType,
+  });
 
   Future<List<ContentTypeOptionModel>> contentTypes({required bool isSeller});
   Future<List<TaggableProductModel>> taggableProducts({int page, int limit});

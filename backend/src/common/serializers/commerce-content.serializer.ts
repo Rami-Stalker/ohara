@@ -9,6 +9,7 @@ import {
 } from '@prisma/client';
 import {
   ProductRecord,
+  isShoppableProduct,
   serializeProduct,
   serializeVariant,
 } from './product.serializer';
@@ -158,6 +159,9 @@ export function serializeCommerceContent(content: CommerceContentWithRelations) 
         metadata: tag.metadata,
         sort_order: tag.sortOrder,
         product: serializeProduct(tag.product),
+        // False while the piece is sold out. Viewers hide the tag; the
+        // author's editor keeps it, so saving never drops it for good.
+        available: isShoppableProduct(tag.product),
         variant: tag.variant ? serializeVariant(tag.variant) : null,
       })),
     analytics: serializeCommerceContentAnalytics(content),

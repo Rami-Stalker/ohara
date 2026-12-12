@@ -108,5 +108,11 @@ class ContentDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [contentType, caption, media, productTags, visibility];
+  List<Object?> get props => [
+    contentType,
+    caption,
+    media,
+    productTags,
+    visibility,
+  ];
 }

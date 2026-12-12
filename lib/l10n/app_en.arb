@@ -19588,5 +19588,22 @@
   "wrongAppStaffBody": "Your account is not a staff account. Sign out and use the Ohara app to shop and sell.",
   "wrongAppStoreTitle": "Staff accounts have their own app",
   "wrongAppStoreBody": "Open Ohara Admin with this account, or sign out to use another one.",
-  "totpSignInHint": "Open your authenticator app and enter the 6-digit code."
+  "totpSignInHint": "Open your authenticator app and enter the 6-digit code.",
+  "sellerMyContentTitle": "My content",
+  "sellerContentRemoved": "Removed",
+  "sellerOrderPrivateOffer": "Private chat offer",
+  "sellerOrderPrivateOfferNote": "The customer paid with the private offer you sent her in chat (code {code}).",
+  "@sellerOrderPrivateOfferNote": {"placeholders": {"code": {"type": "String"}}},
+  "productPrivateOfferTitle": "You have a private offer on this piece",
+  "productPrivateOfferBody": "{percent}% off just for you — {price}, applied automatically at checkout.",
+  "@productPrivateOfferBody": {"placeholders": {"percent": {"type": "String"}, "price": {"type": "String"}}},
+  "productPrivateOfferEnds": "Valid until {time}",
+  "@productPrivateOfferEnds": {"placeholders": {"time": {"type": "String"}}},
+  "sellerCoverAdd": "Add cover photo",
+  "sellerCoverChange": "Change cover",
+  "sellerCoverUpdated": "Cover photo saved",
+  "sellerCoverFailed": "Couldn't save the cover, try again",
+  "sellerPreviewAsCustomer": "See your store as customers see it",
+  "chatsRoomsEntryTitle": "Shopping rooms with friends",
+  "chatsRoomsEntryBody": "Open a room, send friends the link, and decide together what to buy."
 }

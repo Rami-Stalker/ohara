@@ -651,7 +651,12 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
                       : null,
                   onSend: (text) => unawaited(_sendText(text)),
                   onSchedule: widget.chatId.isEmpty ? null : _schedule,
-                  initialText: _draftAtOpen,
+                  // The draft as it is now, not as it was at open: the field
+                  // is rebuilt after a recording or a send, and the copy
+                  // taken at open brought a sent quick reply back into it.
+                  initialText: widget.chatId.isEmpty
+                      ? null
+                      : ref.read(chatDraftsProvider)[widget.chatId],
                   onChanged: widget.chatId.isEmpty
                       ? null
                       : (text) => ref

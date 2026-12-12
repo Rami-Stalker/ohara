@@ -15,7 +15,7 @@ import 'package:ohara/features/rooms/presentation/providers/rooms_providers.dart
 ///
 ///  - **Every line says what it answers.** "الفستان — فستان كحلي" rather than a
 ///    product floating in a list, because a plan is a record of decisions.
-///  - **Lines can wait.** "هلق" and "بعدين" are the plan's own idea; a cart
+///  - **Lines can wait.** "هلأ" and "بعدين" are the plan's own idea; a cart
 ///    forces "the shoes next month" to be a deletion she has to remember.
 class PurchasePlanScreen extends ConsumerWidget {
   const PurchasePlanScreen({super.key, required this.roomId});

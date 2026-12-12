@@ -23,7 +23,8 @@ class SellerRecentReviewsWidget extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 200, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 200, borderRadius: DsRadius.xxl),
+        ),
       );
     }
 
@@ -42,8 +43,9 @@ class SellerRecentReviewsWidget extends ConsumerWidget {
               Expanded(
                 child: Text(
                   context.l10n.sellerRecentReviews,
-                  style: context.dsText.cardTitle
-                      .copyWith(fontWeight: DsTypography.bold),
+                  style: context.dsText.cardTitle.copyWith(
+                    fontWeight: DsTypography.bold,
+                  ),
                 ),
               ),
               TextButton(
@@ -56,10 +58,13 @@ class SellerRecentReviewsWidget extends ConsumerWidget {
           ...reviews.asMap().entries.map((e) {
             return Padding(
               padding: EdgeInsets.only(
-                  bottom: e.key < reviews.length - DsSpacing.xxxs ? DsSpacing.sm : DsSpacing.xxxs),
-              child: _ReviewCard(review: e.value)
-                  .animate(delay: (e.key * 70).ms)
-                  .fadeIn(duration: 300.ms),
+                bottom: e.key < reviews.length - DsSpacing.xxxs
+                    ? DsSpacing.sm
+                    : DsSpacing.xxxs,
+              ),
+              child: _ReviewCard(
+                review: e.value,
+              ).animate(delay: (e.key * 70).ms).fadeIn(duration: 300.ms),
             );
           }),
         ],
@@ -99,8 +104,11 @@ class _ReviewCard extends StatelessWidget {
                   placeholder: (_, _) => ColoredBox(color: c.shimmerBase),
                   errorWidget: (_, _, _) => Container(
                     color: c.primaryContainer,
-                    child: Icon(Icons.person_rounded,
-                        color: c.primary, size: 18),
+                    child: Icon(
+                      Icons.person_rounded,
+                      color: c.primary,
+                      size: 18,
+                    ),
                   ),
                 ),
               ),
@@ -111,15 +119,18 @@ class _ReviewCard extends StatelessWidget {
                   children: [
                     Text(
                       review.customerName,
-                      style: context.dsText.tileTitle
-                          .copyWith(fontWeight: DsTypography.semiBold),
+                      style: context.dsText.tileTitle.copyWith(
+                        fontWeight: DsTypography.semiBold,
+                      ),
                     ),
                     Text(
                       review.productTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.dsText.caption
-                          .copyWith(color: c.onSurfaceVariant, fontSize: DsTypography.labelMicro),
+                      style: context.dsText.caption.copyWith(
+                        color: c.onSurfaceVariant,
+                        fontSize: DsTypography.labelMicro,
+                      ),
                     ),
                   ],
                 ),
@@ -155,8 +166,9 @@ class _ReviewCard extends StatelessWidget {
             review.body,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: context.dsText.cardSubtitle
-                .copyWith(color: c.onSurfaceVariant),
+            style: context.dsText.cardSubtitle.copyWith(
+              color: c.onSurfaceVariant,
+            ),
           ),
         ],
       ),

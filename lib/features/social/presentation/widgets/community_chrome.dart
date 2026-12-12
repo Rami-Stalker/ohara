@@ -317,10 +317,7 @@ class CommunitySectionHeading extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (live) ...[
-                const _LiveDot(),
-                DsGaps.hXs,
-              ],
+              if (live) ...[const _LiveDot(), DsGaps.hXs],
               Text(
                 eyebrow,
                 maxLines: 1,
@@ -488,17 +485,9 @@ class CommunityInviteCard extends StatelessWidget {
               style: text.screenTitle.displayFamily.tint(p.ink),
             ),
             DsGaps.vXs,
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: text.bodyMuted,
-            ),
+            Text(message, textAlign: TextAlign.center, style: text.bodyMuted),
             DsGaps.vXl,
-            DsButton(
-              label: actionLabel,
-              icon: actionIcon,
-              onPressed: onAction,
-            ),
+            DsButton(label: actionLabel, icon: actionIcon, onPressed: onAction),
             if (secondaryLabel != null && onSecondary != null) ...[
               DsGaps.vXs,
               DsButton(

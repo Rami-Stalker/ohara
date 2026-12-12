@@ -52,6 +52,7 @@ class ProfilePageHeader extends ConsumerWidget {
         ProfileHero(
           name: user.name,
           imageUrl: user.imageUrl,
+          coverUrl: profile.isSeller ? profile.coverUrl : null,
           tone: tone,
           hasStory: hasStory,
           onPortraitTap: hasStory ? () => _openStories(context, ref) : null,

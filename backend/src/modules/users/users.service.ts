@@ -41,6 +41,7 @@ export class UsersService {
       ...(dto.name !== undefined && { name: dto.name.trim() }),
       ...(dto.bio !== undefined && { bio: dto.bio }),
       ...(dto.image_url !== undefined && { imageUrl: dto.image_url }),
+      ...(dto.cover_url !== undefined && { coverUrl: dto.cover_url || null }),
       ...(dto.location !== undefined && { location: dto.location }),
       ...(dto.email !== undefined && {
         email,
@@ -51,6 +52,7 @@ export class UsersService {
       }),
     });
     if (dto.image_url) await this.media.markAttached(userId, [dto.image_url]);
+    if (dto.cover_url) await this.media.markAttached(userId, [dto.cover_url]);
     return serializeUser(user);
   }
 

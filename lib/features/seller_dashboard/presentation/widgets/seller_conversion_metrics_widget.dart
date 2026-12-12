@@ -19,7 +19,8 @@ class SellerConversionMetricsWidget extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 160, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 160, borderRadius: DsRadius.xxl),
+        ),
       );
     }
 
@@ -27,60 +28,62 @@ class SellerConversionMetricsWidget extends ConsumerWidget {
     if (m == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.sellerConversionMetrics,
-            style: context.dsText.cardTitle
-                .copyWith(fontWeight: DsTypography.bold),
-          ),
-          const SizedBox(height: DsSpacing.sm),
-          Row(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MetricCard(
-                label: context.l10n.sellerProductViews,
-                value: _fmt(m.productViews),
-                trend: m.viewsTrend,
-                icon: Icons.visibility_outlined,
-                color: c.info,
+              Text(
+                context.l10n.sellerConversionMetrics,
+                style: context.dsText.cardTitle.copyWith(
+                  fontWeight: DsTypography.bold,
+                ),
               ),
-              const SizedBox(width: DsSpacing.sm),
-              _MetricCard(
-                label: context.l10n.sellerWishlistAdds,
-                value: _fmt(m.wishlistAdds),
-                trend: m.wishlistTrend,
-                icon: Icons.favorite_outline_rounded,
-                color: c.favorite,
+              const SizedBox(height: DsSpacing.sm),
+              Row(
+                children: [
+                  _MetricCard(
+                    label: context.l10n.sellerProductViews,
+                    value: _fmt(m.productViews),
+                    trend: m.viewsTrend,
+                    icon: Icons.visibility_outlined,
+                    color: c.info,
+                  ),
+                  const SizedBox(width: DsSpacing.sm),
+                  _MetricCard(
+                    label: context.l10n.sellerWishlistAdds,
+                    value: _fmt(m.wishlistAdds),
+                    trend: m.wishlistTrend,
+                    icon: Icons.favorite_outline_rounded,
+                    color: c.favorite,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DsSpacing.sm),
+              Row(
+                children: [
+                  _MetricCard(
+                    label: context.l10n.sellerCartAdds,
+                    value: _fmt(m.cartAdds),
+                    trend: m.cartTrend,
+                    icon: Icons.shopping_cart_outlined,
+                    color: c.success,
+                  ),
+                  const SizedBox(width: DsSpacing.sm),
+                  _MetricCard(
+                    label: context.l10n.sellerConversionRate,
+                    value: '${m.conversionRate.toStringAsFixed(2)}%',
+                    trend: null,
+                    icon: Icons.swap_vert_rounded,
+                    color: c.secondary,
+                    note: context.l10n.sellerCartAbandon(
+                      m.cartAbandonRate.toStringAsFixed(1),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: DsSpacing.sm),
-          Row(
-            children: [
-              _MetricCard(
-                label: context.l10n.sellerCartAdds,
-                value: _fmt(m.cartAdds),
-                trend: m.cartTrend,
-                icon: Icons.shopping_cart_outlined,
-                color: c.success,
-              ),
-              const SizedBox(width: DsSpacing.sm),
-              _MetricCard(
-                label: context.l10n.sellerConversionRate,
-                value: '${m.conversionRate.toStringAsFixed(2)}%',
-                trend: null,
-                icon: Icons.swap_vert_rounded,
-                color: c.secondary,
-                note:
-                    context.l10n.sellerCartAbandon(m.cartAbandonRate.toStringAsFixed(1)),
-              ),
-            ],
-          ),
-        ],
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: 380.ms, curve: Curves.easeOut)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
@@ -135,13 +138,16 @@ class _MetricCard extends StatelessWidget {
             const SizedBox(height: DsSpacing.xs),
             Text(
               value,
-              style: context.dsText.cardTitle
-                  .copyWith(fontWeight: DsTypography.bold),
+              style: context.dsText.cardTitle.copyWith(
+                fontWeight: DsTypography.bold,
+              ),
             ),
             Text(
               label,
-              style: context.dsText.caption
-                  .copyWith(color: c.onSurfaceVariant, fontSize: DsTypography.labelMicro),
+              style: context.dsText.caption.copyWith(
+                color: c.onSurfaceVariant,
+                fontSize: DsTypography.labelMicro,
+              ),
             ),
             if (trend != null)
               Row(

@@ -79,7 +79,15 @@ class SocialRepositoryImpl with RepositoryHandler implements SocialRepository {
     int page = 1,
     int limit = 20,
     String? status,
-  }) => guard(() => remote.mine(page: page, limit: limit, status: status));
+    String? contentType,
+  }) => guard(
+    () => remote.mine(
+      page: page,
+      limit: limit,
+      status: status,
+      contentType: contentType,
+    ),
+  );
 
   @override
   Future<Result<List<ContentTypeOption>>> contentTypes() =>

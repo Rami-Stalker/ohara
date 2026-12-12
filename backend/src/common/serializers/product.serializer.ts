@@ -178,3 +178,14 @@ export function serializeProduct(
     ...(options?.isLiked !== undefined ? { is_liked: options.isLiked } : {}),
   };
 }
+
+/**
+ * Whether a shopper can be sent to this product now. `CatalogRollupService`
+ * flips a product to OUT_OF_STOCK the moment no seller has a live offer with
+ * stock, and back to ACTIVE when one does — so a post, reel or story that
+ * tags it stops pointing at a dead page on its own, and starts again on
+ * restock, without anyone editing the content.
+ */
+export function isShoppableProduct(product: { status: string } | null | undefined): boolean {
+  return product?.status === 'ACTIVE';
+}

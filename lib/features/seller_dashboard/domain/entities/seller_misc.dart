@@ -28,7 +28,12 @@ class SellerStoreScore extends Equatable {
   final double rating;
 
   @override
-  List<Object?> get props => [overall, fulfillment, responsiveness, productQuality];
+  List<Object?> get props => [
+    overall,
+    fulfillment,
+    responsiveness,
+    productQuality,
+  ];
 }
 
 // ── Conversion Metrics ────────────────────────────────────────────────────────
@@ -58,12 +63,12 @@ class SellerConversionMetrics extends Equatable {
 
   @override
   List<Object?> get props => [
-        productViews,
-        wishlistAdds,
-        cartAdds,
-        purchases,
-        conversionRate,
-      ];
+    productViews,
+    wishlistAdds,
+    cartAdds,
+    purchases,
+    conversionRate,
+  ];
 }
 
 // ── AI Insight ────────────────────────────────────────────────────────────────
@@ -91,30 +96,29 @@ class SellerAiInsight extends Equatable {
   /// The screen its move is made on, read off the insight's own id: the
   /// monthly trend is an analytics question whether the month is up or down.
   AiInsightTarget? get target => switch (id) {
-        'monthly-performance' => AiInsightTarget.analytics,
-        'top-product-momentum' ||
-        'low-stock-risk' ||
-        'draft-products' ||
-        'conversion-opportunity' =>
-          AiInsightTarget.products,
-        _ => null,
-      };
+    'monthly-performance' => AiInsightTarget.analytics,
+    'top-product-momentum' ||
+    'low-stock-risk' ||
+    'draft-products' ||
+    'conversion-opportunity' => AiInsightTarget.products,
+    _ => null,
+  };
 
   DsTone get kindTone => switch (kind) {
-        AiInsightKind.revenue => DsTone.positive,
-        AiInsightKind.product => DsTone.info,
-        AiInsightKind.inventory => DsTone.caution,
-        AiInsightKind.customer => DsTone.accent,
-        AiInsightKind.warning => DsTone.critical,
-      };
+    AiInsightKind.revenue => DsTone.positive,
+    AiInsightKind.product => DsTone.info,
+    AiInsightKind.inventory => DsTone.caution,
+    AiInsightKind.customer => DsTone.accent,
+    AiInsightKind.warning => DsTone.critical,
+  };
 
   IconData get kindIcon => switch (kind) {
-        AiInsightKind.revenue => Icons.trending_up_rounded,
-        AiInsightKind.product => Icons.inventory_2_outlined,
-        AiInsightKind.inventory => Icons.warning_amber_rounded,
-        AiInsightKind.customer => Icons.people_outline_rounded,
-        AiInsightKind.warning => Icons.error_outline_rounded,
-      };
+    AiInsightKind.revenue => Icons.trending_up_rounded,
+    AiInsightKind.product => Icons.inventory_2_outlined,
+    AiInsightKind.inventory => Icons.warning_amber_rounded,
+    AiInsightKind.customer => Icons.people_outline_rounded,
+    AiInsightKind.warning => Icons.error_outline_rounded,
+  };
 
   @override
   List<Object?> get props => [id, kind, title];
@@ -149,10 +153,10 @@ class SellerTask extends Equatable {
   final String kind;
 
   DsTone get priorityTone => switch (priority) {
-        TaskPriority.high => DsTone.critical,
-        TaskPriority.medium => DsTone.caution,
-        TaskPriority.low => DsTone.info,
-      };
+    TaskPriority.high => DsTone.critical,
+    TaskPriority.medium => DsTone.caution,
+    TaskPriority.low => DsTone.info,
+  };
 
   @override
   List<Object?> get props => [id, priority, kind];

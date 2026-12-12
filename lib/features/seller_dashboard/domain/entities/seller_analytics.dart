@@ -32,16 +32,22 @@ class SellerRevenueData extends Equatable {
   final int totalOrders;
 
   @override
-  List<Object?> get props => [today, thisWeek, thisMonth, thisYear, totalProfit];
+  List<Object?> get props => [
+    today,
+    thisWeek,
+    thisMonth,
+    thisYear,
+    totalProfit,
+  ];
 }
 
 enum RevenuePeriod { today, week, month, year }
 
 extension RevenuePeriodX on RevenuePeriod {
   String get label => switch (this) {
-        RevenuePeriod.today => 'Today',
-        RevenuePeriod.week => 'Week',
-        RevenuePeriod.month => 'Month',
-        RevenuePeriod.year => 'Year',
-      };
+    RevenuePeriod.today => 'Today',
+    RevenuePeriod.week => 'Week',
+    RevenuePeriod.month => 'Month',
+    RevenuePeriod.year => 'Year',
+  };
 }

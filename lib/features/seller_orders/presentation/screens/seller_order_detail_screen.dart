@@ -118,7 +118,9 @@ class SellerOrderDetailScreen extends ConsumerWidget {
                   label: context.l10n.messageCustomerAboutOrder,
                   variant: DsButtonVariant.tonal,
                   size: DsButtonSize.sm,
-                  request: ChatStartRequest.order(sellerOrderId: order.summary.id),
+                  request: ChatStartRequest.order(
+                    sellerOrderId: order.summary.id,
+                  ),
                   aboutOrder: ChatOrderRef(
                     id: order.summary.id,
                     sellerOrderId: order.summary.id,
@@ -493,7 +495,9 @@ class _Items extends StatelessWidget {
                             item.customisation!.entries
                                 .map((e) => '${e.key}: ${e.value}')
                                 .join(' • '),
-                            style: context.dsText.caption.tint(atelier.cautionInk),
+                            style: context.dsText.caption.tint(
+                              atelier.cautionInk,
+                            ),
                           ),
                         ),
                     ],
@@ -545,9 +549,31 @@ class _Money extends StatelessWidget {
           // her net.
           if (!order.sellerFundedDiscount.isZero)
             _Row(
-              label: l10n.sellerOrderDiscount,
+              label: order.privateOfferCode == null
+                  ? l10n.sellerOrderDiscount
+                  : l10n.sellerOrderPrivateOffer,
               value: order.sellerFundedDiscount,
               isNegative: true,
+            ),
+          if (order.privateOfferCode != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DsSpacing.xs),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.local_offer_rounded,
+                    size: DsSizes.iconSm,
+                    color: context.dsColors.primary,
+                  ),
+                  DsGaps.hXs,
+                  Expanded(
+                    child: Text(
+                      l10n.sellerOrderPrivateOfferNote(order.privateOfferCode!),
+                      style: context.dsText.caption,
+                    ),
+                  ),
+                ],
+              ),
             ),
           _Row(
             label: l10n.sellerOrderCommission,
@@ -729,7 +755,9 @@ class _ActionBar extends StatelessWidget {
     // A parcel on the road has more than one honest next step — on the way,
     // delivered, or a failed attempt. The rest sit under the main button.
     final others = order.actions
-        .where((action) => action != primary && action != SellerOrderAction.cancel)
+        .where(
+          (action) => action != primary && action != SellerOrderAction.cancel,
+        )
         .toList();
 
     if (primary == null && !canCancel && others.isEmpty) {
@@ -776,28 +804,28 @@ class _ActionBar extends StatelessWidget {
                 ),
               ),
             Row(
-          children: [
-            if (primary != null)
-              Expanded(
-                child: DsButton(
-                  label: l10n.parcelAction(primary),
-                  isLoading: isBusy,
-                  onPressed: isBusy ? null : () => onAction(primary),
-                ),
-              ),
-            if (primary != null && canCancel)
-              const SizedBox(width: DsSpacing.sm),
-            if (canCancel)
-              TextButton(
-                onPressed: isBusy
-                    ? null
-                    : () => onAction(SellerOrderAction.cancel),
-                child: Text(
-                  l10n.parcelAction(SellerOrderAction.cancel),
-                  style: context.dsText.body.tint(atelier.criticalInk),
-                ),
-              ),
-          ],
+              children: [
+                if (primary != null)
+                  Expanded(
+                    child: DsButton(
+                      label: l10n.parcelAction(primary),
+                      isLoading: isBusy,
+                      onPressed: isBusy ? null : () => onAction(primary),
+                    ),
+                  ),
+                if (primary != null && canCancel)
+                  const SizedBox(width: DsSpacing.sm),
+                if (canCancel)
+                  TextButton(
+                    onPressed: isBusy
+                        ? null
+                        : () => onAction(SellerOrderAction.cancel),
+                    child: Text(
+                      l10n.parcelAction(SellerOrderAction.cancel),
+                      style: context.dsText.body.tint(atelier.criticalInk),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

@@ -44,7 +44,8 @@ class SellerFinancialWidget extends ConsumerWidget {
     // pending. Every figure here is now the one on her statement.
     final earnings = ref.watch(sellerEarningsSummaryProvider).value;
     final withdrawable =
-        earnings?.availableForPayout.format() ?? store.withdrawableBalance.sypFull;
+        earnings?.availableForPayout.format() ??
+        store.withdrawableBalance.sypFull;
     final paid = earnings?.lifetimePaid.formatCompact() ?? '—';
     final fees = earnings?.lifetimeCommission.formatCompact() ?? '—';
     final pending = earnings?.inPayoutRequests.formatCompact() ?? '—';
@@ -80,7 +81,9 @@ class SellerFinancialWidget extends ConsumerWidget {
                         l10n.sellerWithdrawalCentre,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.dsText.labelMedium.semibold.tint(DsColors.onMedia),
+                        style: context.dsText.labelMedium.semibold.tint(
+                          DsColors.onMedia,
+                        ),
                       ),
                     ),
                     // The full statement behind these three figures: what is
@@ -125,19 +128,24 @@ class SellerFinancialWidget extends ConsumerWidget {
                             child: Text(
                               withdrawable,
                               maxLines: 1,
-                              style: context.dsText.pageTitle.bold.tint(DsColors.onMedia).copyWith(height: 1.1),
+                              style: context.dsText.pageTitle.bold
+                                  .tint(DsColors.onMedia)
+                                  .copyWith(height: 1.1),
                             ),
                           ),
                           DsGaps.vXxs,
                           Text(
                             l10n.sellerAvailableToWithdraw,
-                            style: context.dsText.caption.tint(DsColors.onMedia.withValues(alpha: 0.8)),
+                            style: context.dsText.caption.tint(
+                              DsColors.onMedia.withValues(alpha: 0.8),
+                            ),
                           ),
                         ],
                       ),
                     ),
                     FilledButton(
-                      onPressed: () => context.push(RoutePaths.sellerWithdrawals),
+                      onPressed: () =>
+                          context.push(RoutePaths.sellerWithdrawals),
                       style: FilledButton.styleFrom(
                         backgroundColor: DsColors.onMedia,
                         foregroundColor: palette.primary,
@@ -154,20 +162,11 @@ class SellerFinancialWidget extends ConsumerWidget {
                 const SizedBox(height: DsSpacing.md),
                 Row(
                   children: [
-                    _FinStat(
-                      label: l10n.sellerPaidOut,
-                      value: paid,
-                    ),
+                    _FinStat(label: l10n.sellerPaidOut, value: paid),
                     const _FDivider(),
-                    _FinStat(
-                      label: l10n.sellerFees,
-                      value: fees,
-                    ),
+                    _FinStat(label: l10n.sellerFees, value: fees),
                     const _FDivider(),
-                    _FinStat(
-                      label: l10n.sellerPendingPayout,
-                      value: pending,
-                    ),
+                    _FinStat(label: l10n.sellerPendingPayout, value: pending),
                   ],
                 ),
               ],
@@ -178,7 +177,6 @@ class SellerFinancialWidget extends ConsumerWidget {
         .fadeIn(duration: 380.ms, curve: Curves.easeOut)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
   }
-
 }
 
 class _FinStat extends StatelessWidget {
@@ -202,7 +200,9 @@ class _FinStat extends StatelessWidget {
         DsGaps.vXxxs,
         Text(
           label,
-          style: context.dsText.caption.tint(DsColors.onMedia.withValues(alpha: 0.75)),
+          style: context.dsText.caption.tint(
+            DsColors.onMedia.withValues(alpha: 0.75),
+          ),
         ),
       ],
     ),

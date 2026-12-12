@@ -17,6 +17,7 @@ class SellerDashboardState extends Equatable {
 
   final SellerDashboardData? data;
   final bool isLoading;
+
   /// Named, not spelled out — the screen resolves it in her locale.
   final SellerDashboardMessage? error;
   final RevenuePeriod selectedRevenuePeriod;
@@ -44,10 +45,10 @@ class SellerDashboardState extends Equatable {
 
   @override
   List<Object?> get props => [
-        data,
-        isLoading,
-        error,
-        selectedRevenuePeriod,
-        selectedChartPeriod,
-      ];
+    data,
+    isLoading,
+    error,
+    selectedRevenuePeriod,
+    selectedChartPeriod,
+  ];
 }

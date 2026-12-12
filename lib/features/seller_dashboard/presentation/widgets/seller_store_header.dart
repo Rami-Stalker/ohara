@@ -5,14 +5,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/media/media_asset.dart';
 import 'package:ohara/core/media/media_decode.dart';
+import 'package:ohara/core/media/media_providers.dart';
 import 'package:ohara/core/media/media_variants.dart';
+import 'package:ohara/core/network/api_endpoints.dart';
+import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/core/router/route_paths.dart';
+import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/seller_dashboard/domain/entities/seller_store_info.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_provider.dart';
+import 'package:ohara/features/social/domain/repositories/social_repository.dart';
+import 'package:ohara/features/social/presentation/open_stories.dart';
+import 'package:ohara/features/social/presentation/providers/social_providers.dart';
 import 'package:ohara/l10n/app_localizations.dart';
 
 /// Cover image + logo + store name + verification + description + edit CTA.
@@ -43,7 +52,9 @@ class SellerStoreHeader extends ConsumerWidget {
     }
 
     final store = state.data?.storeInfo;
-    if (store == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    if (store == null) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
 
     return SliverToBoxAdapter(
       child: _StoreHeaderBody(store: store).animate().fadeIn(duration: 400.ms),
@@ -108,6 +119,13 @@ class _StoreHeaderBody extends StatelessWidget {
                 end: DsSpacing.md,
                 child: const _CoverActions(),
               ),
+              // «غيّري الغلاف» — the box above her logo was empty with no way
+              // to fill it.
+              PositionedDirectional(
+                bottom: DsSpacing.md,
+                end: DsSpacing.md,
+                child: _ChangeCoverButton(hasCover: store.coverUrl.isNotEmpty),
+              ),
             ],
           ),
         ),
@@ -117,47 +135,19 @@ class _StoreHeaderBody extends StatelessWidget {
           top: SellerStoreHeader._coverHeight + topPad - 44,
           left: 0,
           right: 0,
-          child: Center(
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: palette.goldGradient,
-                boxShadow: palette.shadow,
-              ),
-              padding: const EdgeInsets.all(DsSpacing.xxs),
-              child: ClipOval(
-                child: CachedNetworkImage(
-                  imageUrl: MediaVariants.thumb(store.logoUrl),
-                  memCacheWidth: MediaDecode.widthFor(context, 88),
-                  fit: BoxFit.cover,
-                  placeholder: (_, _) =>
-                      ColoredBox(color: context.dsColors.shimmerBase),
-                  errorWidget: (_, _, _) => ColoredBox(
-                    color: palette.primarySoft,
-                    child: Icon(
-                      Icons.storefront_rounded,
-                      color: palette.primary,
-                      size: 38,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          child: Center(child: _StoreLogo(logoUrl: store.logoUrl)),
         ),
 
         // Content below logo.
         Padding(
           padding: EdgeInsets.only(
-              top: SellerStoreHeader._coverHeight + topPad + DsSpacing.huge),
+            top: SellerStoreHeader._coverHeight + topPad + DsSpacing.huge,
+          ),
           child: Column(
             children: [
               // Store name + verified badge.
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -192,22 +182,24 @@ class _StoreHeaderBody extends StatelessWidget {
               const SizedBox(height: DsSpacing.xxs),
               // Tagline.
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: DsSpacing.xxl),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xxl),
                 child: Text(
                   store.tagline,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: context.dsText.cardSubtitle
-                      .copyWith(color: palette.muted),
+                  style: context.dsText.cardSubtitle.copyWith(
+                    color: palette.muted,
+                  ),
                 ),
               ),
               const SizedBox(height: DsSpacing.md),
               // Subscription badge.
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: DsSpacing.md, vertical: DsSpacing.xxs + DsSpacing.xxxs),
+                  horizontal: DsSpacing.md,
+                  vertical: DsSpacing.xxs + DsSpacing.xxxs,
+                ),
                 decoration: BoxDecoration(
                   gradient: palette.goldGradient,
                   borderRadius: DsRadius.borderFull,
@@ -222,8 +214,7 @@ class _StoreHeaderBody extends StatelessWidget {
               const SizedBox(height: DsSpacing.lg),
               // Edit store button.
               Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: DsSpacing.lg),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
                 child: OutlinedButton.icon(
                   onPressed: () => context.push(RoutePaths.editProfile),
                   icon: const Icon(Icons.edit_outlined, size: 16),
@@ -231,10 +222,28 @@ class _StoreHeaderBody extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 44),
                     foregroundColor: palette.primary,
-                    side: BorderSide(color: palette.primary.withValues(alpha: 0.4)),
+                    side: BorderSide(
+                      color: palette.primary.withValues(alpha: 0.4),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: DsRadius.borderLg,
                     ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: DsSpacing.xs),
+              // «شوفي متجركِ متل الزبونة» — her page as a customer sees it.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+                child: TextButton.icon(
+                  onPressed: () => context.push(
+                    '${RoutePaths.userProfileOf(store.id)}?preview=1',
+                  ),
+                  icon: const Icon(Icons.visibility_outlined, size: 16),
+                  label: Text(l10n.sellerPreviewAsCustomer),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 40),
+                    foregroundColor: palette.primary,
                   ),
                 ),
               ),
@@ -243,6 +252,98 @@ class _StoreHeaderBody extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ChangeCoverButton extends ConsumerStatefulWidget {
+  const _ChangeCoverButton({required this.hasCover});
+
+  final bool hasCover;
+
+  @override
+  ConsumerState<_ChangeCoverButton> createState() => _ChangeCoverButtonState();
+}
+
+class _ChangeCoverButtonState extends ConsumerState<_ChangeCoverButton> {
+  bool _busy = false;
+
+  Future<void> _change() async {
+    final l10n = context.l10n;
+    final uploader = ref.read(mediaUploadServiceProvider);
+    final picked = await uploader.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final asset = await uploader.upload(
+        picked,
+        purpose: MediaPurpose.storeLogo,
+      );
+      await ref
+          .read(dioProvider)
+          .patch<dynamic>(ApiEndpoints.usersMe, data: {'cover_url': asset.url});
+      await ref.read(sellerDashboardNotifierProvider.notifier).refresh();
+      if (mounted) {
+        DsSnackbar.show(
+          context,
+          message: l10n.sellerCoverUpdated,
+          type: DsSnackbarType.success,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        DsSnackbar.show(
+          context,
+          message: l10n.sellerCoverFailed,
+          type: DsSnackbarType.warning,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: DsColors.mediaScrim,
+      borderRadius: DsRadius.borderFull,
+      child: InkWell(
+        borderRadius: DsRadius.borderFull,
+        onTap: _busy ? null : _change,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: DsSpacing.md,
+            vertical: DsSpacing.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_busy)
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: DsColors.onMedia,
+                  ),
+                )
+              else
+                const Icon(
+                  Icons.photo_camera_outlined,
+                  size: 16,
+                  color: DsColors.onMedia,
+                ),
+              const SizedBox(width: DsSpacing.xs),
+              Text(
+                widget.hasCover ? l10n.sellerCoverChange : l10n.sellerCoverAdd,
+                style: context.dsText.labelStrong.tint(DsColors.onMedia),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -305,7 +406,8 @@ class _GlassIconButton extends StatelessWidget {
                 color: DsColors.onMedia.withValues(alpha: 0.2),
                 borderRadius: DsRadius.borderMd,
                 border: Border.all(
-                    color: DsColors.onMedia.withValues(alpha: 0.3)),
+                  color: DsColors.onMedia.withValues(alpha: 0.3),
+                ),
               ),
               child: Icon(icon, color: DsColors.onMedia, size: 20),
             ),
@@ -325,3 +427,61 @@ String _planLabel(AppLocalizations l10n, String plan) =>
       'PREMIUM' => l10n.sellerPlanPremium,
       _ => l10n.sellerPlanBadge(plan),
     };
+
+/// The boutique's logo, ringed and tappable while she has a live story.
+///
+/// Her own page used to draw the logo as a plain picture: she posted a story,
+/// tapped her portrait, and nothing opened.
+class _StoreLogo extends ConsumerWidget {
+  const _StoreLogo({required this.logoUrl});
+
+  final String logoUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.atelier;
+    final me = ref.watch(authNotifierProvider.select((s) => s.user?.id));
+    final groups = me == null
+        ? const <StoryGroup>[]
+        : ref.watch(userStoriesProvider(me)).value ?? const [];
+    final hasStory = groups.isNotEmpty;
+
+    final logo = Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: hasStory ? context.storyRingGradient : palette.goldGradient,
+        boxShadow: palette.shadow,
+      ),
+      padding: EdgeInsets.all(hasStory ? DsSpacing.xs : DsSpacing.xxs),
+      child: ClipOval(
+        child: CachedNetworkImage(
+          imageUrl: MediaVariants.thumb(logoUrl),
+          memCacheWidth: MediaDecode.widthFor(context, 88),
+          fit: BoxFit.cover,
+          placeholder: (_, _) =>
+              ColoredBox(color: context.dsColors.shimmerBase),
+          errorWidget: (_, _, _) => ColoredBox(
+            color: palette.primarySoft,
+            child: Icon(
+              Icons.storefront_rounded,
+              color: palette.primary,
+              size: 38,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (!hasStory) return logo;
+    return Semantics(
+      button: true,
+      label: context.l10n.createStory,
+      child: GestureDetector(
+        onTap: () => openStoryGroups(context, groups),
+        child: logo,
+      ),
+    );
+  }
+}

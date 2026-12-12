@@ -125,7 +125,6 @@ export class MediaController {
     );
 
     res.setHeader('Content-Type', mimeType);
-    res.setHeader('Content-Length', String(bytes.length));
     // Never a shared cache: the response depends on who asked.
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -133,6 +132,26 @@ export class MediaController {
     // review screen, not land in the reviewer's Downloads folder under the
     // seller's own filename.
     res.setHeader('Content-Disposition', 'inline');
+    // Audio and video players (AVPlayer always, ExoPlayer for M4A seeking)
+    // fetch in byte ranges and give up on a server that cannot answer one:
+    // that is what left every voice note "unavailable".
+    res.setHeader('Accept-Ranges', 'bytes');
+    const range = parseRange(req.headers.range, bytes.length);
+    if (range === 'unsatisfiable') {
+      res.status(416);
+      res.setHeader('Content-Range', `bytes */${bytes.length}`);
+      res.end();
+      return;
+    }
+    if (range) {
+      const [start, end] = range;
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${bytes.length}`);
+      res.setHeader('Content-Length', String(end - start + 1));
+      res.end(bytes.subarray(start, end + 1));
+      return;
+    }
+    res.setHeader('Content-Length', String(bytes.length));
     res.end(bytes);
   }
 }
@@ -145,6 +164,33 @@ export class MediaController {
  * gates behind `TRUST_PROXY`. So this is forgeable exactly in the deployment
  * where the IP throttle is forgeable too, and safe everywhere else.
  */
+/**
+ * One `bytes=` range, the only kind a media player sends. A malformed header
+ * is ignored (whole file, 200), as RFC 9110 allows; one that starts past the
+ * end is unsatisfiable (416).
+ */
+export function parseRange(
+  header: string | undefined,
+  size: number,
+): [number, number] | 'unsatisfiable' | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec((header ?? '').trim());
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+  let start: number;
+  let end: number;
+  if (match[1] === '') {
+    // Suffix: the last N bytes.
+    const suffix = Number(match[2]);
+    if (suffix === 0) return 'unsatisfiable';
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+  }
+  if (start >= size || start > end) return 'unsatisfiable';
+  return [start, end];
+}
+
 function originOf(req: Request): string {
   return `${req.protocol}://${req.get('host') ?? ''}`;
 }

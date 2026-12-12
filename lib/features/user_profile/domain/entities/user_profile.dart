@@ -28,6 +28,9 @@ class UserProfile extends Equatable {
   /// a badge on her page. Null for free.
   final String? adTier;
 
+  /// A boutique's cover photograph, or null.
+  final String? coverUrl;
+
   const UserProfile({
     required this.user,
     this.isMe = false,
@@ -39,6 +42,7 @@ class UserProfile extends Equatable {
     this.profileIsPublic = false,
     this.sellerStats,
     this.adTier,
+    this.coverUrl,
   });
 
   bool get isSeller => user.isSeller;
@@ -69,6 +73,7 @@ class UserProfile extends Equatable {
       profileIsPublic: profileIsPublic ?? this.profileIsPublic,
       sellerStats: sellerStats ?? this.sellerStats,
       adTier: adTier,
+      coverUrl: coverUrl,
     );
   }
 
@@ -84,5 +89,6 @@ class UserProfile extends Equatable {
     profileIsPublic,
     sellerStats,
     adTier,
+    coverUrl,
   ];
 }

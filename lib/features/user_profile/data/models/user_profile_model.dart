@@ -12,6 +12,7 @@ class UserProfileModel extends UserProfile {
     super.picksCount,
     super.hasStory,
     super.profileIsPublic,
+    super.coverUrl,
     super.sellerStats,
     super.adTier,
   });
@@ -29,6 +30,7 @@ class UserProfileModel extends UserProfile {
       picksCount: json['picks_count'] as int? ?? 0,
       hasStory: json['has_story'] as bool? ?? false,
       profileIsPublic: json['profile_is_public'] as bool? ?? false,
+      coverUrl: json['cover_url'] as String?,
       sellerStats: statsJson is Map<String, dynamic>
           ? SellerStatsModel.fromJson(statsJson)
           : null,

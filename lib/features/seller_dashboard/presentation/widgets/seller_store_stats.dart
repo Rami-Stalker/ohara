@@ -20,7 +20,8 @@ class SellerStoreStats extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 120, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 120, borderRadius: DsRadius.xxl),
+        ),
       );
     }
 
@@ -28,103 +29,105 @@ class SellerStoreStats extends ConsumerWidget {
     if (store == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: Container(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: DsRadius.borderXxl,
-          border: Border.all(color: palette.line),
-          boxShadow: palette.shadow,
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(DsSpacing.md),
-              child: Row(
-                children: [
-                  _Stat(
-                    label: l10n.sellerRevenue,
-                    value: store.totalRevenue.sypCompact,
-                    icon: Icons.payments_outlined,
-                    color: palette.gold,
-                  ),
-                  _Divider(color: palette.line),
-                  _Stat(
-                    label: l10n.orders,
-                    value: formatCount(store.totalOrders),
-                    icon: Icons.shopping_bag_outlined,
-                    color: palette.series[0],
-                  ),
-                  _Divider(color: palette.line),
-                  _Stat(
-                    label: l10n.products,
-                    value: formatCount(store.productsCount),
-                    icon: Icons.inventory_2_outlined,
-                    color: palette.series[1],
-                  ),
-                  _Divider(color: palette.line),
-                  _Stat(
-                    label: l10n.followers,
-                    value: formatCount(store.followersCount),
-                    icon: Icons.people_outline_rounded,
-                    color: palette.series[3],
-                  ),
-                ],
-              ),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+          child: Container(
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: DsRadius.borderXxl,
+              border: Border.all(color: palette.line),
+              boxShadow: palette.shadow,
             ),
-            Divider(height: 1, color: palette.line),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: DsSpacing.md, vertical: DsSpacing.sm),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.star_rounded,
-                    size: 14,
-                    color: context.dsColors.rating,
-                  ),
-                  DsGaps.hXxs,
-                  Flexible(
-                    child: Text(
-                      l10n.sellerRatingSummary(
-                        store.rating.toStringAsFixed(1),
-                        store.reviewsCount,
-                        formatCount(store.reviewsCount),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(DsSpacing.md),
+                  child: Row(
+                    children: [
+                      _Stat(
+                        label: l10n.sellerRevenue,
+                        value: store.totalRevenue.sypCompact,
+                        icon: Icons.payments_outlined,
+                        color: palette.gold,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.dsText.cardSubtitle.copyWith(
-                        fontWeight: DsTypography.semiBold,
-                        color: palette.ink,
+                      _Divider(color: palette.line),
+                      _Stat(
+                        label: l10n.orders,
+                        value: formatCount(store.totalOrders),
+                        icon: Icons.shopping_bag_outlined,
+                        color: palette.series[0],
                       ),
-                    ),
+                      _Divider(color: palette.line),
+                      _Stat(
+                        label: l10n.products,
+                        value: formatCount(store.productsCount),
+                        icon: Icons.inventory_2_outlined,
+                        color: palette.series[1],
+                      ),
+                      _Divider(color: palette.line),
+                      _Stat(
+                        label: l10n.followers,
+                        value: formatCount(store.followersCount),
+                        icon: Icons.people_outline_rounded,
+                        color: palette.series[3],
+                      ),
+                    ],
                   ),
-                  const Spacer(),
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 12,
-                    color: palette.muted,
+                ),
+                Divider(height: 1, color: palette.line),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DsSpacing.md,
+                    vertical: DsSpacing.sm,
                   ),
-                  DsGaps.hXxs,
-                  Text(
-                    l10n.sellerMemberSince('${store.memberSince.year}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dsText.caption
-                        .copyWith(color: palette.muted),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.star_rounded,
+                        size: 14,
+                        color: context.dsColors.rating,
+                      ),
+                      DsGaps.hXxs,
+                      Flexible(
+                        child: Text(
+                          l10n.sellerRatingSummary(
+                            store.rating.toStringAsFixed(1),
+                            store.reviewsCount,
+                            formatCount(store.reviewsCount),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.dsText.cardSubtitle.copyWith(
+                            fontWeight: DsTypography.semiBold,
+                            color: palette.ink,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 12,
+                        color: palette.muted,
+                      ),
+                      DsGaps.hXxs,
+                      Text(
+                        l10n.sellerMemberSince('${store.memberSince.year}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.dsText.caption.copyWith(
+                          color: palette.muted,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    )
+          ),
+        )
         .animate()
         .fadeIn(duration: 380.ms, curve: Curves.easeOut)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
   }
-
 }
 
 class _Stat extends StatelessWidget {

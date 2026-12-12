@@ -106,6 +106,9 @@ class ContentModel extends Content {
       // A tag whose product was delisted comes back without one. Skipping it
       // is right: the alternative is a "shop this" plate that leads nowhere.
       if (product is! Map<String, dynamic>) continue;
+      // Sold out right now: the post stays, its "shop this" does not. The
+      // server says it again once the piece is back in stock.
+      if (entry['available'] == false) continue;
       tags.add(
         ContentProductTag(
           id: entry['id'] as String,

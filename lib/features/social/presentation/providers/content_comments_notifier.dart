@@ -158,10 +158,11 @@ class ContentCommentsNotifier extends StateNotifier<ContentCommentsState> {
     final had = comment.myReaction;
     final optimistic = comment.withReaction(
       glyph: glyph,
-      count: (comment.reactionsCount +
-              (glyph != null ? 1 : 0) -
-              (had != null ? 1 : 0))
-          .clamp(0, 1 << 30),
+      count:
+          (comment.reactionsCount +
+                  (glyph != null ? 1 : 0) -
+                  (had != null ? 1 : 0))
+              .clamp(0, 1 << 30),
       summary: shiftReaction(comment.reactionSummary, had, glyph),
     );
     _replaceComment(optimistic);
