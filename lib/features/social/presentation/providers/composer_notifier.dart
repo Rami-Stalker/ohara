@@ -135,9 +135,7 @@ class ComposerNotifier extends StateNotifier<ComposerState> {
       taggable: taggable,
       draft:
           state.draft ??
-          (types.isEmpty
-              ? null
-              : ContentDraft(contentType: types.first.key)),
+          (types.isEmpty ? null : ContentDraft(contentType: types.first.key)),
       error: typesResult is Error<List<ContentTypeOption>>
           ? typesResult.failure.message
           : null,
@@ -151,10 +149,7 @@ class ComposerNotifier extends StateNotifier<ComposerState> {
     // takes photographs, so carrying the wrong kind across would produce a
     // draft the server refuses for a reason she cannot see.
     state = state.copyWith(
-      draft: draft.copyWith(
-        contentType: contentType,
-        media: const [],
-      ),
+      draft: draft.copyWith(contentType: contentType, media: const []),
       clearMessages: true,
     );
   }
@@ -196,7 +191,8 @@ class ComposerNotifier extends StateNotifier<ComposerState> {
       final hasVideo = draft.media.any((item) => item.isVideo);
       if (!hasVideo) return ComposerMessage.needsVideo;
     }
-    if (type.supportsMedia && type.format == ContentFormat.story &&
+    if (type.supportsMedia &&
+        type.format == ContentFormat.story &&
         draft.media.isEmpty) {
       return ComposerMessage.needsMedia;
     }

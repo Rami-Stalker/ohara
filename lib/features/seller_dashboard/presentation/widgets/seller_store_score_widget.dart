@@ -33,82 +33,84 @@ class SellerStoreScoreWidget extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 180, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 180, borderRadius: DsRadius.xxl),
+        ),
       );
     }
     if (health == null) return const SizedBox.shrink();
 
     final band = health.band.labelOf(l10n);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: DsScaleAnimations.tapScale(
-        onTap: () => context.push(RoutePaths.sellerHealth),
-        pressedScale: 0.98,
-        semanticLabel: l10n.healthChipSemantics(health.score, band),
-        child: Container(
-          padding: const EdgeInsets.all(DsSpacing.lg),
-          decoration: BoxDecoration(
-            color: c.card,
-            borderRadius: DsRadius.borderXxl,
-            border: Border.all(color: c.border.withValues(alpha: 0.5)),
-            boxShadow: context.softShadow,
-          ),
-          child: Row(
-            children: [
-              _ScoreGauge(health: health),
-              const SizedBox(width: DsSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+          child: DsScaleAnimations.tapScale(
+            onTap: () => context.push(RoutePaths.sellerHealth),
+            pressedScale: 0.98,
+            semanticLabel: l10n.healthChipSemantics(health.score, band),
+            child: Container(
+              padding: const EdgeInsets.all(DsSpacing.lg),
+              decoration: BoxDecoration(
+                color: c.card,
+                borderRadius: DsRadius.borderXxl,
+                border: Border.all(color: c.border.withValues(alpha: 0.5)),
+                boxShadow: context.softShadow,
+              ),
+              child: Row(
+                children: [
+                  _ScoreGauge(health: health),
+                  const SizedBox(width: DsSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            context.l10n.sellerStorePerformance,
-                            style: context.dsText.tileTitle
-                                .copyWith(fontWeight: DsTypography.bold),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                context.l10n.sellerStorePerformance,
+                                style: context.dsText.tileTitle.copyWith(
+                                  fontWeight: DsTypography.bold,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: DsSizes.iconSm,
+                              color: c.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                        Text(
+                          band,
+                          style: context.dsText.caption.tint(
+                            context.toneColor(health.band.tone),
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: DsSizes.iconSm,
-                          color: c.onSurfaceVariant,
+                        const SizedBox(height: DsSpacing.xs),
+                        _ScoreBar(
+                          label: context.l10n.sellerFulfillment,
+                          value: health.fulfillment,
+                          color: c.success,
+                        ),
+                        const SizedBox(height: DsSpacing.xs),
+                        _ScoreBar(
+                          label: context.l10n.sellerResponsiveness,
+                          value: health.responsiveness,
+                          color: c.info,
+                        ),
+                        const SizedBox(height: DsSpacing.xs),
+                        _ScoreBar(
+                          label: context.l10n.sellerProductQuality,
+                          value: health.quality,
+                          color: c.secondary,
                         ),
                       ],
                     ),
-                    Text(
-                      band,
-                      style: context.dsText.caption.tint(
-                        context.toneColor(health.band.tone),
-                      ),
-                    ),
-                    const SizedBox(height: DsSpacing.xs),
-                    _ScoreBar(
-                      label: context.l10n.sellerFulfillment,
-                      value: health.fulfillment,
-                      color: c.success,
-                    ),
-                    const SizedBox(height: DsSpacing.xs),
-                    _ScoreBar(
-                      label: context.l10n.sellerResponsiveness,
-                      value: health.responsiveness,
-                      color: c.info,
-                    ),
-                    const SizedBox(height: DsSpacing.xs),
-                    _ScoreBar(
-                      label: context.l10n.sellerProductQuality,
-                      value: health.quality,
-                      color: c.secondary,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: 380.ms, curve: Curves.easeOut)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
@@ -133,7 +135,9 @@ class _ScoreGaugeState extends State<_ScoreGauge>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1100));
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
     _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
     _ctrl.forward();
   }
@@ -260,8 +264,10 @@ class _ScoreBar extends StatelessWidget {
           width: 100,
           child: Text(
             label,
-            style: context.dsText.caption
-                .copyWith(color: c.onSurfaceVariant, fontSize: DsTypography.labelMicro),
+            style: context.dsText.caption.copyWith(
+              color: c.onSurfaceVariant,
+              fontSize: DsTypography.labelMicro,
+            ),
           ),
         ),
         Expanded(

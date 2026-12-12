@@ -202,6 +202,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               // The shop's away message, one tap from where she reads her
               // customers.
               if (isSeller) ...[DsGaps.vSm, const _AutoReplyLine()],
+              // «تسوّقي مع صاحباتكِ» — rooms sat on one card of the closet
+              // page. Group shopping is a conversation, so it lives here too.
+              if (!isSeller) ...[DsGaps.vMd, const _RoomsEntry()],
               const SizedBox(height: DsSpacing.lg),
               GlassSearchBar(
                 hintText: l10n.chatsSearchHint,
@@ -534,6 +537,51 @@ class _OnlineRail extends StatelessWidget {
         ),
         DsGaps.vXs,
       ],
+    );
+  }
+}
+
+/// Opens her shopping rooms — and, from there, a new one with her friends.
+class _RoomsEntry extends StatelessWidget {
+  const _RoomsEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dsColors;
+    final l10n = context.l10n;
+    return Material(
+      color: c.primaryContainer,
+      borderRadius: DsRadius.borderXxl,
+      child: InkWell(
+        borderRadius: DsRadius.borderXxl,
+        onTap: () => context.push(RoutePaths.rooms),
+        child: Padding(
+          padding: const EdgeInsets.all(DsSpacing.md),
+          child: Row(
+            children: [
+              Icon(Icons.groups_rounded, color: c.primary),
+              DsGaps.hSm,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.chatsRoomsEntryTitle,
+                      style: context.dsText.labelStrong,
+                    ),
+                    DsGaps.vXxs,
+                    Text(
+                      l10n.chatsRoomsEntryBody,
+                      style: context.dsText.caption.tint(c.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.add_circle_rounded, color: c.primary),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

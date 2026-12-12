@@ -4,7 +4,8 @@ import 'package:ohara/core/shared/value_objects/money.dart';
 import 'package:ohara/features/checkout/domain/entities/order.dart'
     show OrderGift, SellerOrderStatus;
 
-export 'package:ohara/features/checkout/domain/entities/order.dart' show SellerOrderStatus;
+export 'package:ohara/features/checkout/domain/entities/order.dart'
+    show SellerOrderStatus;
 
 /// How a parcel reaches the customer (Q57) — and therefore what the seller is
 /// allowed to see and to do with it.
@@ -42,7 +43,6 @@ enum SellerQueueTab {
   const SellerQueueTab(this.wire);
 
   final String wire;
-
 }
 
 /// One thing the seller may do to this parcel *right now*.
@@ -385,7 +385,12 @@ class SellerOrderDetail extends Equatable {
     this.deliveredAt,
     this.escrowReleaseAt,
     this.cancellationReason,
+    this.privateOfferCode,
   });
+
+  /// The code of the «عرض خاص» she sent this customer in a conversation,
+  /// when the order was paid with it. Null otherwise.
+  final String? privateOfferCode;
 
   final SellerOrderSummary summary;
   final String orderNumber;

@@ -164,5 +164,10 @@ class ReshareSummary extends Equatable {
   bool get isEmpty => totalReshares == 0;
 
   @override
-  List<Object?> get props => [totalReshares, promoters, topContent, topProducts];
+  List<Object?> get props => [
+    totalReshares,
+    promoters,
+    topContent,
+    topProducts,
+  ];
 }

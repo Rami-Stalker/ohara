@@ -24,6 +24,11 @@ export class UpdateProfileDto {
   @MediaUrlField('image_url must be a valid URL')
   image_url?: string | null;
 
+  /** A boutique's cover photograph. Empty/null removes it. */
+  @IsOptional()
+  @MediaUrlField('cover_url must be a valid URL')
+  cover_url?: string | null;
+
   @IsOptional()
   @IsString()
   @MaxLength(120)

@@ -542,6 +542,7 @@ export class SellerOrdersService {
         select: {
           id: true,
           number: true,
+          couponCode: true,
           privacyMaskEnabled: true,
           recipientName: true,
           recipientPhone: true,
@@ -738,6 +739,11 @@ export class SellerOrdersService {
       // listed a platform coupon as a deduction from her money, and the
       // breakdown no longer added up to her net.
       ...this.discountSplit(parcel),
+      // «عرض خاص» she sent this customer in a conversation. Said on the order
+      // so the lower price is recognised as hers, not questioned.
+      private_offer_code: parcel.order.couponCode?.startsWith('OFFER')
+        ? parcel.order.couponCode
+        : null,
       confirmed_at: parcel.confirmedAt,
       shipped_at: parcel.shippedAt,
       delivered_at: parcel.deliveredAt,

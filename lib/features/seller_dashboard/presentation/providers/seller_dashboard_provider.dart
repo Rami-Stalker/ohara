@@ -10,27 +10,24 @@ import 'package:ohara/features/seller_dashboard/domain/usecases/get_seller_dashb
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_notifier.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_state.dart';
 
-final sellerDashboardDataSourceProvider =
-    Provider<SellerDashboardDataSource>(
+final sellerDashboardDataSourceProvider = Provider<SellerDashboardDataSource>(
   (ref) => SellerDashboardRemoteDataSource(ref.watch(dioProvider)),
 );
 
-final sellerDashboardRepositoryProvider =
-    Provider<SellerDashboardRepository>(
+final sellerDashboardRepositoryProvider = Provider<SellerDashboardRepository>(
   (ref) => SellerDashboardRepositoryImpl(
     source: ref.watch(sellerDashboardDataSourceProvider),
   ),
 );
 
 final getSellerDashboardUseCaseProvider = Provider(
-  (ref) => GetSellerDashboardUseCase(
-    ref.watch(sellerDashboardRepositoryProvider),
-  ),
+  (ref) =>
+      GetSellerDashboardUseCase(ref.watch(sellerDashboardRepositoryProvider)),
 );
 
 final sellerDashboardNotifierProvider =
     StateNotifierProvider<SellerDashboardNotifier, SellerDashboardState>(
-  (ref) => SellerDashboardNotifier(
-    getDashboard: ref.watch(getSellerDashboardUseCaseProvider),
-  )..load(),
-);
+      (ref) => SellerDashboardNotifier(
+        getDashboard: ref.watch(getSellerDashboardUseCaseProvider),
+      )..load(),
+    );

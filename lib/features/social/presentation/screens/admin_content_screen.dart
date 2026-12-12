@@ -359,7 +359,10 @@ class _ModerationRow extends StatelessWidget {
                                 Icons.play_arrow_rounded,
                                 color: DsColors.onMedia,
                                 shadows: [
-                                  Shadow(blurRadius: 6, color: DsColors.mediaScrim),
+                                  Shadow(
+                                    blurRadius: 6,
+                                    color: DsColors.mediaScrim,
+                                  ),
                                 ],
                               ),
                             ),

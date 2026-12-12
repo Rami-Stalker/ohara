@@ -60,6 +60,19 @@ export class ChatsController {
   }
 
   /**
+   * «عرض خاص» she holds on one piece, so the product page can say so and
+   * checkout can apply it — wherever she opens the piece from, not only from
+   * the card in the conversation. `null` when she has none.
+   */
+  @Get('offers/products/:productId')
+  myOfferForProduct(
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.chats.myOfferForProduct(userId, productId);
+  }
+
+  /**
    * Declared after `@Get('search')` so the literal segment is matched first —
    * a UUID parameter placed above it would swallow `/chats/search`.
    */

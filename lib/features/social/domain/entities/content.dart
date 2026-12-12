@@ -223,12 +223,7 @@ class ContentCounts extends Equatable {
   final int shares;
   final int productClicks;
 
-  ContentCounts copyWith({
-    int? likes,
-    int? comments,
-    int? saves,
-    int? shares,
-  }) {
+  ContentCounts copyWith({int? likes, int? comments, int? saves, int? shares}) {
     return ContentCounts(
       views: views,
       likes: likes ?? this.likes,
@@ -240,7 +235,14 @@ class ContentCounts extends Equatable {
   }
 
   @override
-  List<Object?> get props => [views, likes, comments, saves, shares, productClicks];
+  List<Object?> get props => [
+    views,
+    likes,
+    comments,
+    saves,
+    shares,
+    productClicks,
+  ];
 }
 
 /// A paid placement this piece is riding: pinned above the feed by the

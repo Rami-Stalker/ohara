@@ -20,7 +20,8 @@ class SellerGoalsWidget extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
         child: DsShimmer(
-            child: DsSkeleton.box(height: 180, borderRadius: DsRadius.xxl)),
+          child: DsSkeleton.box(height: 180, borderRadius: DsRadius.xxl),
+        ),
       );
     }
 
@@ -28,43 +29,47 @@ class SellerGoalsWidget extends ConsumerWidget {
     if (goals.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
-      child: Container(
-        padding: const EdgeInsets.all(DsSpacing.lg),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: DsRadius.borderXxl,
-          border: Border.all(color: c.border.withValues(alpha: 0.5)),
-          boxShadow: context.softShadow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.lg),
+          child: Container(
+            padding: const EdgeInsets.all(DsSpacing.lg),
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: DsRadius.borderXxl,
+              border: Border.all(color: c.border.withValues(alpha: 0.5)),
+              boxShadow: context.softShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.flag_outlined, size: 18, color: c.primary),
-                const SizedBox(width: DsSpacing.xs),
-                Text(
-                  context.l10n.sellerGoals,
-                  style: context.dsText.cardTitle
-                      .copyWith(fontWeight: DsTypography.bold),
+                Row(
+                  children: [
+                    Icon(Icons.flag_outlined, size: 18, color: c.primary),
+                    const SizedBox(width: DsSpacing.xs),
+                    Text(
+                      context.l10n.sellerGoals,
+                      style: context.dsText.cardTitle.copyWith(
+                        fontWeight: DsTypography.bold,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: DsSpacing.md),
+                ...goals.asMap().entries.map((e) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: e.key < goals.length - DsSpacing.xxxs
+                          ? DsSpacing.md
+                          : DsSpacing.xxxs,
+                    ),
+                    child: _GoalRow(
+                      goal: e.value,
+                    ).animate(delay: (e.key * 70).ms).fadeIn(duration: 300.ms),
+                  );
+                }),
               ],
             ),
-            const SizedBox(height: DsSpacing.md),
-            ...goals.asMap().entries.map((e) {
-              return Padding(
-                padding: EdgeInsets.only(
-                    bottom: e.key < goals.length - DsSpacing.xxxs ? DsSpacing.md : DsSpacing.xxxs),
-                child: _GoalRow(goal: e.value)
-                    .animate(delay: (e.key * 70).ms)
-                    .fadeIn(duration: 300.ms),
-              );
-            }),
-          ],
-        ),
-      ),
-    )
+          ),
+        )
         .animate()
         .fadeIn(duration: 380.ms, curve: Curves.easeOut)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
@@ -93,8 +98,9 @@ class _GoalRow extends StatelessWidget {
             Expanded(
               child: Text(
                 goal.label,
-                style: context.dsText.cardSubtitle
-                    .copyWith(fontWeight: DsTypography.semiBold),
+                style: context.dsText.cardSubtitle.copyWith(
+                  fontWeight: DsTypography.semiBold,
+                ),
               ),
             ),
             Text(
@@ -106,8 +112,9 @@ class _GoalRow extends StatelessWidget {
                   : '${_fmt(goal.current)}${_unit(goal.unit)} / ${_fmt(goal.target)}${_unit(goal.unit)}',
               style: context.dsText.caption.copyWith(
                 color: isComplete ? c.success : c.onSurfaceVariant,
-                fontWeight:
-                    isComplete ? DsTypography.bold : DsTypography.regular,
+                fontWeight: isComplete
+                    ? DsTypography.bold
+                    : DsTypography.regular,
                 fontSize: DsTypography.labelSmall,
               ),
             ),

@@ -42,9 +42,17 @@ enum ProfileTab { products, posts, reels, picks, stories, reviews }
 /// her posts, her reels, her live stories and the pieces she added to her page
 /// — behind her own choice to open the page at all.
 class UserProfileScreen extends ConsumerStatefulWidget {
-  const UserProfileScreen({super.key, this.userId});
+  const UserProfileScreen({
+    super.key,
+    this.userId,
+    this.previewAsVisitor = false,
+  });
 
   final String? userId;
+
+  /// «شوفي صفحتكِ متل الزبونة» — her own page drawn as a visitor sees it:
+  /// no owner controls, the follow button, the public tabs.
+  final bool previewAsVisitor;
 
   @override
   ConsumerState<UserProfileScreen> createState() => _UserProfileScreenState();
@@ -161,7 +169,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     final notifier = ref.read(
       userProfileNotifierProvider(widget.userId).notifier,
     );
-    final profile = state.profile;
+    final loaded = state.profile;
+    final profile = widget.previewAsVisitor && loaded != null
+        ? loaded.copyWith(isMe: false)
+        : loaded;
 
     return OharaScrollPage(
       controller: _scroll,

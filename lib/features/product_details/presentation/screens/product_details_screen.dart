@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ohara/core/design_system/design_system.dart';
@@ -17,6 +16,7 @@ import 'package:ohara/features/product_details/presentation/widgets/product_gall
 import 'package:ohara/features/product_details/presentation/widgets/product_headline.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_option_pickers.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_price_block.dart';
+import 'package:ohara/features/product_details/presentation/widgets/product_private_offer_card.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_reviews_section.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_seller_card.dart';
 import 'package:ohara/features/product_details/presentation/widgets/product_size_guide.dart';
@@ -127,7 +127,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 // catalogue tile is now the product's public like.
                 isSaved: ProductGestures.watch(ref, product).isSaved,
                 discountPercent: product.discountPercent,
-                onToggleSave: () => ProductGestures(context, ref, product).save(),
+                onToggleSave: () =>
+                    ProductGestures(context, ref, product).save(),
                 // Through the gestures, so a share from the header is counted
                 // the same way as one from the action bar.
                 onShare: () => ProductGestures(context, ref, product).share(),
@@ -148,6 +149,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ProductSocialBar(product: product),
                     DsGaps.vLg,
                     ProductPriceBlock(product: product, offer: offer),
+                    // «عرض خاص» from a conversation — hides itself without one.
+                    ProductPrivateOfferCard(
+                      productId: product.id,
+                      price: offer?.price ?? product.priceFrom,
+                    ),
                     // «سجل السعر» — hides itself until there is a history.
                     PriceHistoryCard(productId: product.id),
                     // «اشتري مع صديقاتك» — hides itself without a team price.

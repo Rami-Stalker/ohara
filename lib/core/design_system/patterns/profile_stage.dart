@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/media_decode.dart';
+import 'package:ohara/core/media/media_lightbox.dart';
 import 'package:ohara/core/media/media_variants.dart';
 
 /// The profile register: **a portrait in a soft frame**.
@@ -43,10 +44,14 @@ class ProfileHero extends StatelessWidget {
     this.onPortraitTap,
     this.leading,
     this.actions = const [],
+    this.coverUrl,
   });
 
   final String name;
   final String? imageUrl;
+
+  /// A boutique's cover photograph, drawn in place of the aurora when set.
+  final String? coverUrl;
   final ProfileTone tone;
   final bool hasStory;
   final VoidCallback? onPortraitTap;
@@ -72,6 +77,17 @@ class ProfileHero extends StatelessWidget {
                 ? AuroraTone.champagne
                 : AuroraTone.rose,
           ),
+          if (coverUrl != null && coverUrl!.trim().isNotEmpty)
+            CachedNetworkImage(
+              imageUrl: MediaVariants.at(coverUrl!, MediaVariants.medium),
+              memCacheWidth: MediaDecode.widthFor(
+                context,
+                MediaQuery.sizeOf(context).width,
+              ),
+              fit: BoxFit.cover,
+              // A cover that fails leaves the aurora showing underneath.
+              errorWidget: (_, _, _) => const SizedBox.shrink(),
+            ),
           // The ground melts into the page, so the portrait stands on it
           // rather than on a seam.
           Align(
@@ -312,15 +328,24 @@ class _ProfilePortraitState extends State<ProfilePortrait>
       ),
     );
 
+    // Her photograph opens full size: on tap when there is no story to
+    // watch, and on a long press always. It used to open nothing at all.
+    final photoUrl = widget.imageUrl?.trim() ?? '';
+    final VoidCallback? viewPhoto = photoUrl.isEmpty
+        ? null
+        : () => MediaLightbox.open(context, url: photoUrl, title: widget.name);
+    final onTap = widget.onTap ?? viewPhoto;
+
     return Semantics(
       label: widget.name,
-      image: widget.imageUrl != null && widget.imageUrl!.isNotEmpty,
-      button: widget.onTap != null,
+      image: photoUrl.isNotEmpty,
+      button: onTap != null,
       excludeSemantics: true,
-      child: widget.onTap == null
+      child: onTap == null
           ? portrait
           : GestureDetector(
-              onTap: widget.onTap,
+              onTap: onTap,
+              onLongPress: viewPhoto,
               behavior: HitTestBehavior.opaque,
               child: portrait,
             ),

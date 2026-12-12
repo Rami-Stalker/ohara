@@ -8,6 +8,6 @@ enum SellerDashboardMessage {
   loadFailed;
 
   String resolve(AppLocalizations l10n) => switch (this) {
-        SellerDashboardMessage.loadFailed => l10n.sellerDashboardLoadFailed,
-      };
+    SellerDashboardMessage.loadFailed => l10n.sellerDashboardLoadFailed,
+  };
 }

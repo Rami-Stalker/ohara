@@ -2470,16 +2470,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get followListEmptyFollowers => 'ما في متابِعات لسّا';
 
   @override
-  String get followListEmptyFollowing => 'لسّا ما عم تتابعي حدا';
+  String get followListEmptyFollowing => 'ما في حسابات متابَعة لسّا';
 
   @override
   String get followers => 'المتابِعات';
 
   @override
-  String get following => 'عم تتابعيها';
+  String get following => 'المتابَعون';
 
   @override
-  String get followingState => 'عم تتابعيها';
+  String get followingState => 'متابَعة ✓';
 
   @override
   String get forgetPassword => 'نسيتِ كلمة السر؟';
@@ -4232,7 +4232,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileFollowers => 'المتابِعات';
 
   @override
-  String get profileFollowing => 'عم تتابعيها';
+  String get profileFollowing => 'المتابَعون';
 
   @override
   String get profileFullName => 'الاسم الكامل';
@@ -18775,4 +18775,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sellerContentRemoved => 'انشال';
+
+  @override
+  String get sellerOrderPrivateOffer => 'عرض خاص من المحادثة';
+
+  @override
+  String sellerOrderPrivateOfferNote(String code) {
+    return 'الزبونة اشترت بالعرض الخاص اللي بعتّيلها ياه بالمحادثة (الكود $code).';
+  }
+
+  @override
+  String get productPrivateOfferTitle => 'عندكِ عرض خاص على هالقطعة';
+
+  @override
+  String productPrivateOfferBody(String percent, String price) {
+    return 'خصم $percent% إلكِ وحدكِ — بيصير السعر $price، وبينضاف تلقائياً عند الدفع.';
+  }
+
+  @override
+  String productPrivateOfferEnds(String time) {
+    return 'العرض صالح لحدّ $time';
+  }
+
+  @override
+  String get sellerCoverAdd => 'ضيفي صورة غلاف';
+
+  @override
+  String get sellerCoverChange => 'غيّري الغلاف';
+
+  @override
+  String get sellerCoverUpdated => 'انحفظت صورة الغلاف';
+
+  @override
+  String get sellerCoverFailed => 'ما قدرنا نحفظ الغلاف، جرّبي مرة تانية';
+
+  @override
+  String get sellerPreviewAsCustomer => 'شوفي متجركِ متل ما بتشوفه الزبونة';
+
+  @override
+  String get chatsRoomsEntryTitle => 'غرف التسوّق مع صاحباتكِ';
+
+  @override
+  String get chatsRoomsEntryBody =>
+      'افتحي غرفة، ابعتي الرابط لصاحباتكِ، وقرّروا سوا شو تشتروا.';
 }

@@ -96,6 +96,7 @@ final class SellerOrderMapper {
         json['platform_funded_discount'],
         currency,
       ),
+      privateOfferCode: json['private_offer_code'] as String?,
       items: (json['items'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map((item) => lineFromJson(item, currency))
@@ -124,7 +125,8 @@ final class SellerOrderMapper {
                   ? (shipment['carrier'] as Map<String, dynamic>)['last_error']
                         as String?
                   : null,
-              reportsByLink: shipment['carrier'] is Map<String, dynamic> &&
+              reportsByLink:
+                  shipment['carrier'] is Map<String, dynamic> &&
                   (shipment['carrier']
                           as Map<String, dynamic>)['reports_by_link'] ==
                       true,

@@ -16,6 +16,7 @@ import 'package:ohara/core/shared/entities/product.dart';
 import 'package:ohara/core/utils/damascus_time.dart';
 import 'package:ohara/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ohara/features/cart/presentation/providers/cart_providers.dart';
+import 'package:ohara/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ohara/features/discovery/domain/entities/product_collection.dart';
 import 'package:ohara/features/home/presentation/providers/home_content_provider.dart';
 import 'package:ohara/features/home/presentation/providers/home_provider.dart';
@@ -187,6 +188,19 @@ class _AuraBar extends ConsumerWidget {
             palette: glass,
             label: l10n.cart,
             onTap: () => context.push(RoutePaths.cart),
+          ),
+          DsGaps.hXs,
+          // «الرسايل» — her conversations were two screens deep from home,
+          // behind the profile. One tap now, with what is waiting on her.
+          _GlassIcon(
+            icon: Icons.chat_bubble_outline_rounded,
+            count: ref.watch(
+              chatNotifierProvider.select((s) => s.unreadThreadCount),
+            ),
+            ink: ink,
+            palette: glass,
+            label: l10n.messages,
+            onTap: () => context.push(RoutePaths.chats),
           ),
           DsGaps.hXs,
           _GlassIcon(

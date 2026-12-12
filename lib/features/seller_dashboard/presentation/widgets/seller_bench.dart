@@ -178,7 +178,9 @@ class BenchHero extends ConsumerWidget {
           // Western digits, like every other figure on the card: Material's
           // Arabic date came out «١٨ نوفمبر ٢٠٢٦» over «8,280,000 ل.س».
           Text(
-            toWesternDigits(MaterialLocalizations.of(context).formatFullDate(now)),
+            toWesternDigits(
+              MaterialLocalizations.of(context).formatFullDate(now),
+            ),
             style: context.dsText.overline.tint(DsColors.onMediaMuted),
           ),
           DsGaps.vXs,
@@ -463,10 +465,7 @@ class _ThenRow extends StatelessWidget {
             ),
           ),
           if (task.route != null)
-            Icon(
-              Icons.chevron_right_rounded,
-              color: palette.muted,
-            ),
+            Icon(Icons.chevron_right_rounded, color: palette.muted),
         ],
       ),
     );
@@ -834,9 +833,7 @@ class _PeriodBeads extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: DsReducedMotion.duration(DsMotion.fast),
                     curve: DsMotion.gentle,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: DsSpacing.xs,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: DsSpacing.xs),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: period == selected

@@ -135,11 +135,7 @@ class _Fallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: palette.primarySoft,
-    child: Icon(
-      Icons.storefront_rounded,
-      color: palette.primary,
-      size: 22,
-    ),
+    child: Icon(Icons.storefront_rounded, color: palette.primary, size: 22),
   );
 }
 
@@ -205,7 +201,9 @@ class _Identity extends StatelessWidget {
                 storeName ?? l10n.sellerDashboard,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.dsText.cardTitle.displayFamily.bold.tint(palette.ink).copyWith(height: 1.2),
+                style: context.dsText.cardTitle.displayFamily.bold
+                    .tint(palette.ink)
+                    .copyWith(height: 1.2),
               ),
             ),
             if (isVerified) ...[
@@ -250,7 +248,10 @@ class _ScoreChip extends ConsumerWidget {
         ),
         excludeChildSemantics: true,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: DsSpacing.xs, vertical: DsSpacing.xxxs),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DsSpacing.xs,
+            vertical: DsSpacing.xxxs,
+          ),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.14),
             borderRadius: DsRadius.borderPill,
@@ -263,7 +264,9 @@ class _ScoreChip extends ConsumerWidget {
               DsGaps.hXxxs,
               Text(
                 '${health.score}',
-                style: context.dsText.micro.bold.tint(color).copyWith(height: 1.1),
+                style: context.dsText.micro.bold
+                    .tint(color)
+                    .copyWith(height: 1.1),
               ),
             ],
           ),

@@ -31584,6 +31584,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get sellerContentRemoved;
+
+  /// No description provided for @sellerOrderPrivateOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Private chat offer'**
+  String get sellerOrderPrivateOffer;
+
+  /// No description provided for @sellerOrderPrivateOfferNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer paid with the private offer you sent her in chat (code {code}).'**
+  String sellerOrderPrivateOfferNote(String code);
+
+  /// No description provided for @productPrivateOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a private offer on this piece'**
+  String get productPrivateOfferTitle;
+
+  /// No description provided for @productPrivateOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off just for you — {price}, applied automatically at checkout.'**
+  String productPrivateOfferBody(String percent, String price);
+
+  /// No description provided for @productPrivateOfferEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {time}'**
+  String productPrivateOfferEnds(String time);
+
+  /// No description provided for @sellerCoverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cover photo'**
+  String get sellerCoverAdd;
+
+  /// No description provided for @sellerCoverChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get sellerCoverChange;
+
+  /// No description provided for @sellerCoverUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo saved'**
+  String get sellerCoverUpdated;
+
+  /// No description provided for @sellerCoverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the cover, try again'**
+  String get sellerCoverFailed;
+
+  /// No description provided for @sellerPreviewAsCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'See your store as customers see it'**
+  String get sellerPreviewAsCustomer;
+
+  /// No description provided for @chatsRoomsEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping rooms with friends'**
+  String get chatsRoomsEntryTitle;
+
+  /// No description provided for @chatsRoomsEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room, send friends the link, and decide together what to buy.'**
+  String get chatsRoomsEntryBody;
 }
 
 class _AppLocalizationsDelegate

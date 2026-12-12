@@ -1,5 +1,6 @@
 /// Money and number formatting for the seller command centre.
 library;
+
 ///
 ///
 /// The implementation moved to `core/shared/value_objects/money_format.dart`

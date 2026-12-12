@@ -18566,4 +18566,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerContentRemoved => 'Removed';
+
+  @override
+  String get sellerOrderPrivateOffer => 'Private chat offer';
+
+  @override
+  String sellerOrderPrivateOfferNote(String code) {
+    return 'The customer paid with the private offer you sent her in chat (code $code).';
+  }
+
+  @override
+  String get productPrivateOfferTitle =>
+      'You have a private offer on this piece';
+
+  @override
+  String productPrivateOfferBody(String percent, String price) {
+    return '$percent% off just for you — $price, applied automatically at checkout.';
+  }
+
+  @override
+  String productPrivateOfferEnds(String time) {
+    return 'Valid until $time';
+  }
+
+  @override
+  String get sellerCoverAdd => 'Add cover photo';
+
+  @override
+  String get sellerCoverChange => 'Change cover';
+
+  @override
+  String get sellerCoverUpdated => 'Cover photo saved';
+
+  @override
+  String get sellerCoverFailed => 'Couldn\'t save the cover, try again';
+
+  @override
+  String get sellerPreviewAsCustomer => 'See your store as customers see it';
+
+  @override
+  String get chatsRoomsEntryTitle => 'Shopping rooms with friends';
+
+  @override
+  String get chatsRoomsEntryBody =>
+      'Open a room, send friends the link, and decide together what to buy.';
 }

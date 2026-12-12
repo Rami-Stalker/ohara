@@ -618,8 +618,7 @@ class _ReelReaction extends StatelessWidget {
               hint: l10n.reactionPickerHint,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () =>
-                    onReact(current == null ? DsReactions.like : null),
+                onTap: () => onReact(current == null ? DsReactions.like : null),
                 onLongPress: () async {
                   final box = iconContext.findRenderObject() as RenderBox?;
                   if (box == null || !box.hasSize) return;

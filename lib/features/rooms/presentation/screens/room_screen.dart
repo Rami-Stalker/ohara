@@ -44,7 +44,7 @@ class RoomScreen extends ConsumerWidget {
             data: (room) => IconButton(
               tooltip: context.l10n.roomsShareRoom,
               icon: const Icon(Icons.ios_share_rounded),
-              onPressed: () => _share(context, ref, room),
+              onPressed: () => invite(context, ref, room),
             ),
             orElse: () => const SizedBox.shrink(),
           ),
@@ -65,7 +65,13 @@ class RoomScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _share(BuildContext context, WidgetRef ref, Room room) async {
+  /// Share the room's invite link. Also offered right after a room is
+  /// opened, since a room nobody is in is not a room.
+  static Future<void> invite(
+    BuildContext context,
+    WidgetRef ref,
+    Room room,
+  ) async {
     final slug =
         room.shareSlug ?? await ref.read(roomActionsProvider).share(room.id);
     if (slug == null || !context.mounted) return;

@@ -9,6 +9,7 @@ import {
   LegacyViewerState,
   NO_LEGACY_VIEWER,
   serializeLegacyStory,
+  isShoppableProduct,
   serializeProduct,
 } from '../../common/serializers';
 import { TrendSignalService } from '../trends/collection/trend-signal.service';
@@ -83,7 +84,12 @@ export class StoriesService {
       : new Map();
     // `product_id` is additive: the story it tags, for the viewer's
     // «تسوّقي القطعة». Older clients ignore the key.
-    return ordered.map(({ productTags, ...story }) => ({
+    return ordered.map(({ productTags: allTags, ...story }) => {
+      // A sold-out piece leaves the «تسوّقي القطعة» button; the story stays.
+      const productTags = allTags.filter((tag) =>
+        isShoppableProduct(tag.product),
+      );
+      return {
       ...serializeLegacyStory(story, viewer),
       // «المقرّبات» — the green ring. Additive, like `product_id`.
       audience:
@@ -93,7 +99,8 @@ export class StoriesService {
       stickers: stickers.get(story.id) ?? [],
       product_id: productTags[0]?.productId ?? null,
       products: productTags.map((tag) => serializeProduct(tag.product)),
-    }));
+      };
+    });
   }
 
   async recordView(userId: string, storyId: string) {

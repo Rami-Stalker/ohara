@@ -209,9 +209,7 @@ class ContentAnalyticsModel extends ContentAnalytics {
       productClicks: _int(json['product_clicks']),
       orders: _int(json['orders']),
       watchTimeMs: _int(json['watch_time_ms']),
-      revenue: revenue is Map<String, dynamic>
-          ? Money.fromJson(revenue)
-          : null,
+      revenue: revenue is Map<String, dynamic> ? Money.fromJson(revenue) : null,
     );
   }
 }
@@ -305,7 +303,8 @@ class ContentAudienceModel extends ContentAudience {
           : const {},
       viewers: [
         for (final row in (json['viewers'] as List? ?? const []))
-          if (row is Map<String, dynamic> && row['user'] is Map<String, dynamic>)
+          if (row is Map<String, dynamic> &&
+              row['user'] is Map<String, dynamic>)
             ContentViewer(
               user: UserModel.fromJson(row['user'] as Map<String, dynamic>),
               viewedAt: _date(row['viewed_at']),

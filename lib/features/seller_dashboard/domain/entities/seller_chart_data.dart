@@ -15,11 +15,11 @@ enum ChartPeriod { daily, weekly, monthly, yearly }
 
 extension ChartPeriodX on ChartPeriod {
   String get label => switch (this) {
-        ChartPeriod.daily => 'Daily',
-        ChartPeriod.weekly => 'Weekly',
-        ChartPeriod.monthly => 'Monthly',
-        ChartPeriod.yearly => 'Yearly',
-      };
+    ChartPeriod.daily => 'Daily',
+    ChartPeriod.weekly => 'Weekly',
+    ChartPeriod.monthly => 'Monthly',
+    ChartPeriod.yearly => 'Yearly',
+  };
 }
 
 class SellerChartDataset extends Equatable {

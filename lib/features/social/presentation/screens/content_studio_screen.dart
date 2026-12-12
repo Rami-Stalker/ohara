@@ -192,10 +192,7 @@ class _Metric extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('$value', style: context.dsText.metric),
-        Text(
-          label,
-          style: context.dsText.micro.tint(context.atelier.muted),
-        ),
+        Text(label, style: context.dsText.micro.tint(context.atelier.muted)),
       ],
     );
   }
@@ -259,10 +256,7 @@ class _ReachPanel extends StatelessWidget {
                         style: context.dsText.body,
                       ),
                     ),
-                    Text(
-                      '${product.reshares}',
-                      style: context.dsText.caption,
-                    ),
+                    Text('${product.reshares}', style: context.dsText.caption),
                   ],
                 ),
               ),
@@ -334,8 +328,7 @@ class _PromoterRow extends StatelessWidget {
             DsIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: context.l10n.viewProfile,
-              onPressed: () =>
-                  context.push(RoutePaths.userProfileOf(user.id)),
+              onPressed: () => context.push(RoutePaths.userProfileOf(user.id)),
             ),
         ],
       ),

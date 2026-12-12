@@ -263,8 +263,15 @@ void main() {
       expect(sent, isEmpty);
       final field = tester.widget<EditableText>(find.byType(EditableText));
       expect(field.controller.text, 'إي، متوفرة');
-      // The chips step aside once there are words in the field.
-      expect(find.byType(SingleChildScrollView), findsNothing);
+      // The chips step aside once there are words in the field. (The tray
+      // behind «+» scrolls too, so look for the chip, not any scroller.)
+      expect(
+        find.descendant(
+          of: find.byType(SingleChildScrollView),
+          matching: find.text('إي، متوفرة'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('a draft is restored and every edit reported', (tester) async {

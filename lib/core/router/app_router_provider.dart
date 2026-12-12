@@ -1151,7 +1151,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.userProfile,
         name: RouteNames.userProfile,
         builder: (context, state) =>
-            UserProfileScreen(userId: state.pathParameters['id']),
+            UserProfileScreen(
+              userId: state.pathParameters['id'],
+              previewAsVisitor: state.uri.queryParameters['preview'] == '1',
+            ),
       ),
       // One boutique's whole shelf. `CollectionScreen` takes any collection
       // provider and already pages, switches shape, favourites and adds to the

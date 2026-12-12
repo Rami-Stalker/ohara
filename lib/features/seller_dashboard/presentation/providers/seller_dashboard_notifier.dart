@@ -6,10 +6,9 @@ import 'package:ohara/features/seller_dashboard/domain/usecases/get_seller_dashb
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_message.dart';
 import 'package:ohara/features/seller_dashboard/presentation/providers/seller_dashboard_state.dart';
 
-class SellerDashboardNotifier
-    extends StateNotifier<SellerDashboardState> {
+class SellerDashboardNotifier extends StateNotifier<SellerDashboardState> {
   SellerDashboardNotifier({required this.getDashboard})
-      : super(const SellerDashboardState());
+    : super(const SellerDashboardState());
 
   final GetSellerDashboardUseCase getDashboard;
 

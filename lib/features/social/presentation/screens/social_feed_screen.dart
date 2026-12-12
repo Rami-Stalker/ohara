@@ -218,8 +218,7 @@ class _FeedPageState extends ConsumerState<_FeedPage>
     if (notification.depth != 0) return false;
     final metrics = notification.metrics;
     final state = ref.read(communityFeedProvider(widget.feed));
-    if (state.error == null &&
-        metrics.maxScrollExtent - metrics.pixels < 900) {
+    if (state.error == null && metrics.maxScrollExtent - metrics.pixels < 900) {
       unawaited(_notifier.loadMore());
     }
     return false;
@@ -364,10 +363,7 @@ class _FeedPageState extends ConsumerState<_FeedPage>
     }
 
     return _scrollable(
-      slivers: [
-        if (_isDiscover) const _StoriesTray(),
-        ...body,
-      ],
+      slivers: [if (_isDiscover) const _StoriesTray(), ...body],
     );
   }
 
@@ -523,8 +519,9 @@ class _FeedPageState extends ConsumerState<_FeedPage>
         onHidden: () =>
             removed = notifier.removeWhere((item) => item.id == content.id),
         onUnhidden: () => notifier.restore(removed),
-        onMuted: () =>
-            removed = notifier.removeWhere((item) => item.author.id == authorId),
+        onMuted: () => removed = notifier.removeWhere(
+          (item) => item.author.id == authorId,
+        ),
         onUnmuted: () => notifier.restore(removed),
         onToggleReshare: mine ? null : () => _reshare(content),
       ),

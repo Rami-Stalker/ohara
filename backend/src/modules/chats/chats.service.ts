@@ -702,6 +702,48 @@ export class ChatsService {
   }
 
   /**
+   * Her live private offer on [productId]: the best unexpired, unspent
+   * single-customer coupon a boutique sent her in a conversation. Read from
+   * the coupon itself, so what the page promises is what checkout enforces.
+   */
+  async myOfferForProduct(userId: string, productId: string) {
+    const coupons = await this.prisma.coupon.findMany({
+      where: {
+        userId,
+        productId,
+        isActive: true,
+        fundedBySeller: true,
+        code: { startsWith: 'OFFER' },
+        expiresAt: { gt: new Date() },
+      },
+      select: {
+        id: true,
+        code: true,
+        discountPercent: true,
+        expiresAt: true,
+        sellerId: true,
+        maxUses: true,
+        usedCount: true,
+      },
+      orderBy: [{ discountPercent: 'desc' }, { expiresAt: 'asc' }],
+      take: 5,
+    });
+    const live = coupons.find(
+      (c) => c.maxUses == null || c.usedCount < c.maxUses,
+    );
+    if (!live) return { offer: null };
+    return {
+      offer: {
+        coupon_id: live.id,
+        code: live.code,
+        discount_percent: Number(live.discountPercent),
+        expires_at: live.expiresAt.toISOString(),
+        seller_id: live.sellerId,
+      },
+    };
+  }
+
+  /**
    * «تردّ عادةً خلال…» — the boutique's median first-reply time over the last
    * sixty days, or null with too few answered conversations to say.
    * Measured at most hourly per boutique.

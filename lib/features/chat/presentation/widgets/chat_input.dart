@@ -284,49 +284,57 @@ class _ChatInputState extends State<ChatInput>
                       DsSpacing.xs,
                       DsSpacing.md,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        // Each closes the tray before it opens its own sheet.
-                        _action(
-                          context,
-                          Icons.photo_rounded,
-                          context.l10n.mediaImage,
-                          _closing(widget.onImage),
-                        ),
-                        _action(
-                          context,
-                          Icons.mic_rounded,
-                          context.l10n.chatVoice,
-                          _closing(widget.onVoice),
-                        ),
-                        _action(
-                          context,
-                          Icons.shopping_bag_rounded,
-                          context.l10n.chatProduct,
-                          _closing(widget.onProduct),
-                        ),
-                        _action(
-                          context,
-                          Icons.receipt_long_rounded,
-                          context.l10n.chatOrder,
-                          _closing(widget.onOrder),
-                        ),
-                        if (widget.onOffer != null)
+                    // Six actions do not fit a phone's width with their labels:
+                    // a squeezed Row overlapped them. Fixed-width cells in a
+                    // sideways scroll keep each one tidy and reachable.
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Each closes the tray before it opens its own sheet.
+                          // The seller's own tools first: they are why she opens it.
+                          if (widget.onQuickReply != null)
+                            _action(
+                              context,
+                              Icons.bolt_rounded,
+                              context.l10n.quickRepliesTitle,
+                              _quickReply,
+                            ),
+                          if (widget.onOffer != null)
+                            _action(
+                              context,
+                              Icons.local_offer_rounded,
+                              context.l10n.chatOfferAction,
+                              _closing(widget.onOffer),
+                            ),
                           _action(
                             context,
-                            Icons.local_offer_rounded,
-                            context.l10n.chatOfferAction,
-                            _closing(widget.onOffer),
+                            Icons.photo_rounded,
+                            context.l10n.mediaImage,
+                            _closing(widget.onImage),
                           ),
-                        if (widget.onQuickReply != null)
                           _action(
                             context,
-                            Icons.bolt_rounded,
-                            context.l10n.quickRepliesTitle,
-                            _quickReply,
+                            Icons.mic_rounded,
+                            context.l10n.chatVoice,
+                            _closing(widget.onVoice),
                           ),
-                      ],
+                          _action(
+                            context,
+                            Icons.shopping_bag_rounded,
+                            context.l10n.chatProduct,
+                            _closing(widget.onProduct),
+                          ),
+                          _action(
+                            context,
+                            Icons.receipt_long_rounded,
+                            context.l10n.chatOrder,
+                            _closing(widget.onOrder),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -459,28 +467,38 @@ class _ChatInputState extends State<ChatInput>
         opacity: enabled ? 1 : 0.4,
         child: GestureDetector(
           onTap: onTap,
-          child: Column(
-            children: [
-              Container(
-                width: DsSizes.fabSize,
-                height: DsSizes.fabSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      context.dsColors.primaryContainer,
-                      context.dsColors.secondaryContainer,
-                    ],
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: 76,
+            child: Column(
+              children: [
+                Container(
+                  width: DsSizes.fabSize,
+                  height: DsSizes.fabSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        context.dsColors.primaryContainer,
+                        context.dsColors.secondaryContainer,
+                      ],
+                    ),
+                    boxShadow: context.shadowXs,
                   ),
-                  boxShadow: context.shadowXs,
+                  child: Icon(icon, color: context.dsColors.primary),
                 ),
-                child: Icon(icon, color: context.dsColors.primary),
-              ),
-              DsGaps.vXs,
-              Text(title, style: context.dsText.labelStrong),
-            ],
+                DsGaps.vXs,
+                Text(
+                  title,
+                  style: context.dsText.labelStrong,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ),
       ),
