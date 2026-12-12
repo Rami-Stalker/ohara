@@ -22,7 +22,12 @@ test('sealing the same code twice produces different ciphertext', () => {
 test('tampered or malformed ciphertext opens to null, never to a wrong code', () => {
   const sealed = cipher.seal('123456');
   const [iv, body, tag] = sealed.split('.');
-  assert.equal(cipher.open(`${iv}.${body}.${tag.slice(0, -2)}AA`), null);
+  // Change the tag's first character to a different one. Overwriting its
+  // tail with a fixed "AA" left it untouched whenever the tag already ended
+  // that way (about one run in 256), and the test failed at random.
+  const flipped = (tag[0] === 'A' ? 'B' : 'A') + tag.slice(1);
+  assert.notEqual(flipped, tag);
+  assert.equal(cipher.open(`${iv}.${body}.${flipped}`), null);
   assert.equal(cipher.open('not-sealed'), null);
   assert.equal(cipher.open(null), null);
 });
