@@ -307,7 +307,7 @@ class _ChangeCoverButtonState extends ConsumerState<_ChangeCoverButton> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Material(
-      color: Colors.black.withValues(alpha: 0.45),
+      color: DsColors.mediaScrim,
       borderRadius: DsRadius.borderFull,
       child: InkWell(
         borderRadius: DsRadius.borderFull,
@@ -326,19 +326,19 @@ class _ChangeCoverButtonState extends ConsumerState<_ChangeCoverButton> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: DsColors.onMedia,
                   ),
                 )
               else
                 const Icon(
                   Icons.photo_camera_outlined,
                   size: 16,
-                  color: Colors.white,
+                  color: DsColors.onMedia,
                 ),
               const SizedBox(width: DsSpacing.xs),
               Text(
                 widget.hasCover ? l10n.sellerCoverChange : l10n.sellerCoverAdd,
-                style: context.dsText.labelStrong.tint(Colors.white),
+                style: context.dsText.labelStrong.tint(DsColors.onMedia),
               ),
             ],
           ),
