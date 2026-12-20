@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:ohara/core/errors/failure_exception.dart';
+import 'package:ohara/core/notifications/activity_signals.dart';
 import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/core/result/result.dart';
 import 'package:ohara/features/checkout/data/datasources/checkout_remote_datasource.dart';
@@ -72,21 +73,29 @@ final cancelOrderUseCaseProvider =
 /// unfiltered list behind it.
 final ordersNotifierProvider = StateNotifierProvider.autoDispose
     .family<OrdersNotifier, OrdersState, OrderBucket?>(
-      (ref, bucket) => OrdersNotifier(
-        getOrders: ref.watch(getOrdersUseCaseProvider),
-        bucket: bucket,
-      )..load(),
+      (ref, bucket) {
+        final notifier = OrdersNotifier(
+          getOrders: ref.watch(getOrdersUseCaseProvider),
+          bucket: bucket,
+        )..load();
+        // The seller confirmed, the courier picked it up: the list follows.
+        ref.listen(orderActivityProvider, (_, _) => notifier.refresh());
+        return notifier;
+      },
     );
 
 final orderDetailNotifierProvider = StateNotifierProvider.autoDispose
     .family<OrderDetailNotifier, OrderDetailState, String>((ref, id) {
-  return OrderDetailNotifier(
+  final notifier = OrderDetailNotifier(
     orderId: id,
     getOrder: ref.watch(getOrderUseCaseProvider),
     cancelOrder: ref.watch(cancelOrderUseCaseProvider),
     verifyPayment: ref.watch(verifyPaymentUseCaseProvider),
     reorder: ref.watch(reorderUseCaseProvider),
   )..load();
+  // A status change announced while she is reading the order shows on it.
+  ref.listen(orderActivityProvider, (_, _) => notifier.load());
+  return notifier;
 });
 
 final checkoutControllerProvider =

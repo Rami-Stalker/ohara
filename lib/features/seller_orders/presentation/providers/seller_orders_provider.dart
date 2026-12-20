@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:ohara/core/network/network_info.dart';
+import 'package:ohara/core/notifications/activity_signals.dart';
 import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:ohara/core/result/result.dart';
 
@@ -16,30 +17,53 @@ final sellerOrdersRemoteDataSourceProvider =
     );
 
 final sellerOrdersRepositoryProvider = Provider<SellerOrdersRepository>(
-  (ref) =>
-      SellerOrdersRepositoryImpl(ref.watch(sellerOrdersRemoteDataSourceProvider)),
+  (ref) => SellerOrdersRepositoryImpl(
+    ref.watch(sellerOrdersRemoteDataSourceProvider),
+  ),
 );
 
+/// The seller Orders tab's index in the shell — mirrors `AppShell`.
+const sellerOrdersBranch = 6;
+
+/// Her queue. The screen is a shell tab, kept mounted while she is on other
+/// tabs, so it re-reads when a new order is announced and whenever she taps
+/// back onto it — otherwise an order placed while she was looking at her
+/// products did not appear until she pulled the list down, which reads to
+/// her as «the order never arrived».
 final sellerOrdersNotifierProvider =
-    StateNotifierProvider.autoDispose<SellerOrdersNotifier, SellerOrdersState>(
-      (ref) => SellerOrdersNotifier(
+    StateNotifierProvider.autoDispose<SellerOrdersNotifier, SellerOrdersState>((
+      ref,
+    ) {
+      final notifier = SellerOrdersNotifier(
         repository: ref.watch(sellerOrdersRepositoryProvider),
         networkInfo: ref.watch(networkInfoProvider),
-      )..load(),
-    );
+      )..load();
+      ref.listen(orderActivityProvider, (_, _) => notifier.refresh());
+      ref.listen(
+        tabEnteredProvider(sellerOrdersBranch),
+        (_, _) => notifier.refresh(),
+      );
+      return notifier;
+    });
 
 /// One parcel's detail, kept per id so two open orders cannot overwrite each
 /// other's state.
 final sellerOrderDetailProvider = StateNotifierProvider.autoDispose
-    .family<SellerOrderDetailNotifier, SellerOrderDetailState, String>(
-      (ref, id) => SellerOrderDetailNotifier(
+    .family<SellerOrderDetailNotifier, SellerOrderDetailState, String>((
+      ref,
+      id,
+    ) {
+      final notifier = SellerOrderDetailNotifier(
         id: id,
         repository: ref.watch(sellerOrdersRepositoryProvider),
         networkInfo: ref.watch(networkInfoProvider),
         onChanged: () =>
             ref.read(sellerOrdersNotifierProvider.notifier).refresh(),
-      )..load(),
-    );
+      )..load();
+      // The customer cancelled, the courier picked it up: the page follows.
+      ref.listen(orderActivityProvider, (_, _) => notifier.load());
+      return notifier;
+    });
 
 /// A client-side problem, as a code the screen localises. Never an English
 /// sentence in the state — the UI is Arabic and the state is not the place to
@@ -117,6 +141,7 @@ class SellerOrdersNotifier extends StateNotifier<SellerOrdersState> {
 
   Future<void> load({bool refresh = false}) async {
     if (!await _networkInfo.isConnected) {
+      if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
@@ -132,7 +157,10 @@ class SellerOrdersNotifier extends StateNotifier<SellerOrdersState> {
       clearServerError: true,
     );
 
-    final result = await _repository.queue(tab: state.tab);
+    final tab = state.tab;
+    final result = await _repository.queue(tab: tab);
+    // She switched tabs while this was in flight; the newer read wins.
+    if (!mounted || tab != state.tab) return;
     switch (result) {
       case Success(:final data):
         state = state.copyWith(
@@ -259,6 +287,7 @@ class SellerOrderDetailNotifier extends StateNotifier<SellerOrderDetailState> {
     );
 
     final result = await _repository.detail(_id);
+    if (!mounted) return;
     switch (result) {
       case Success(:final data):
         state = state.copyWith(order: data, isLoading: false);

@@ -5053,7 +5053,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchDiscoverEyebrow => 'Discover';
 
   @override
-  String get searchHint => 'Search dresses, beauty, gifts…';
+  String get searchHint => 'Search boutiques, dresses, gifts or friends…';
 
   @override
   String get searchRecent => 'Recent searches';
@@ -18610,4 +18610,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatsRoomsEntryBody =>
       'Open a room, send friends the link, and decide together what to buy.';
+
+  @override
+  String get discoverSearchEntryHint =>
+      'Search a boutique, a piece or a friend';
+
+  @override
+  String get contentActivityTitlePost => 'Your post\'s activity';
+
+  @override
+  String get contentActivityTitleReel => 'Your reel\'s activity';
+
+  @override
+  String get contentActivityTitleStory => 'Your story\'s activity';
+
+  @override
+  String get contentDetailTitlePost => 'Post';
+
+  @override
+  String get contentDetailTitleReel => 'Reel';
+
+  @override
+  String get contentDetailTitleStory => 'Story';
+
+  @override
+  String get contentActivityShowPreview => 'See it as others do';
+
+  @override
+  String get contentActivityHidePreview => 'Hide preview';
+
+  @override
+  String get contentActivityTextOnly => 'Text post';
+
+  @override
+  String get contentActivityUnderReview => 'Under review';
+
+  @override
+  String get contentActivityRemoved => 'Removed by moderation';
+
+  @override
+  String get contentStatLikes => 'Reactions';
+
+  @override
+  String get contentStatComments => 'Comments';
+
+  @override
+  String get contentStatSaves => 'Saves';
+
+  @override
+  String get contentStatShares => 'Shares';
+
+  @override
+  String get contentStatViews => 'Views';
+
+  @override
+  String get contentActivityTabComments => 'Comments';
+
+  @override
+  String get contentActivityTabReactions => 'Reactions';
+
+  @override
+  String get contentActivityNoCommentsTitle => 'No comments yet';
+
+  @override
+  String get contentActivityNoCommentsBody =>
+      'When someone comments on your post it shows up here, and you can reply straight away.';
+
+  @override
+  String get contentActivityNoReactionsTitle => 'No reactions yet';
+
+  @override
+  String get contentActivityNoReactionsBody =>
+      'Everyone who reacts to your post appears here, with the reaction they chose.';
+
+  @override
+  String get contentActivityReplyHint => 'Comment, or reply to your followers…';
+
+  @override
+  String get contentViewerCommentsTitle => 'Comments';
+
+  @override
+  String get contentViewerNoCommentsBody =>
+      'Share what you think — the author will see your comment.';
+
+  @override
+  String get contentLoadMoreComments => 'Show more comments';
 }

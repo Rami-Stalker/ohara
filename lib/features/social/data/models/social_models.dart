@@ -286,6 +286,7 @@ class ContentAudienceModel extends ContentAudience {
     super.reactions,
     super.reactionBreakdown,
     super.viewers,
+    super.reactors,
   });
 
   factory ContentAudienceModel.fromJson(Map<String, dynamic> json) {
@@ -308,6 +309,16 @@ class ContentAudienceModel extends ContentAudience {
             ContentViewer(
               user: UserModel.fromJson(row['user'] as Map<String, dynamic>),
               viewedAt: _date(row['viewed_at']),
+              reaction: row['reaction'] as String?,
+            ),
+      ],
+      reactors: [
+        for (final row in (json['reactors'] as List? ?? const []))
+          if (row is Map<String, dynamic> &&
+              row['user'] is Map<String, dynamic>)
+            ContentReactor(
+              user: UserModel.fromJson(row['user'] as Map<String, dynamic>),
+              reactedAt: _date(row['reacted_at']),
               reaction: row['reaction'] as String?,
             ),
       ],

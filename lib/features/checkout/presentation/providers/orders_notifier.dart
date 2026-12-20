@@ -69,6 +69,7 @@ class OrdersNotifier extends StateNotifier<OrdersState> {
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
     final result = await _getOrders(bucket: state.bucket?.wire);
+    if (!mounted) return;
     state = switch (result) {
       Success(:final data) => state.copyWith(isLoading: false, orders: data),
       Error(:final failure) =>

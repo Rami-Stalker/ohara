@@ -1007,6 +1007,30 @@ export class NotificationsService {
   }
 
   /**
+   * Somebody answered her comment — usually the boutique, under its own post,
+   * answering the question she asked about a piece.
+   */
+  @OnEvent(AppEvent.ContentCommentReplied)
+  async onContentCommentReplied(
+    payload: ContentEngagementPayload,
+  ): Promise<void> {
+    if (payload.actorId === payload.authorId) return;
+    if (await this.optedOut(payload.authorId, 'inAppSocial')) return;
+    const name = await this.repo.userName(payload.actorId);
+    await this.safeCreate({
+      userId: payload.authorId,
+      type: NotificationType.comment,
+      title: 'ردّ على تعليقكِ',
+      body: `${name} ردّت على تعليقكِ`,
+      data: {
+        contentId: payload.contentId,
+        commentId: payload.commentId ?? null,
+        actorId: payload.actorId,
+      },
+    });
+  }
+
+  /**
    * Somebody added her post to their own page.
    *
    * This is the notification the whole reshare feature is *for* on the

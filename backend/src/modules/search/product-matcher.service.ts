@@ -275,15 +275,32 @@ export class ProductMatcher {
       `
       WITH q AS (SELECT $1::text AS key)
       SELECT u.id
-      FROM users u, q
+      FROM users u
+      CROSS JOIN q
+      -- The shop's trade name. A customer looks for «أتيليه رهف», not for
+      -- the owner's personal name, and the only place the platform keeps
+      -- that name is the seller's verification file.
+      LEFT JOIN seller_verifications sv ON sv.user_id = u.id
       WHERE u.role = 'SELLER'
         AND (
              reem_search_key(u.name)     LIKE '%' || q.key || '%'
           OR reem_search_key(u.username) LIKE '%' || q.key || '%'
           OR q.key <% reem_search_key(u.name)
+          OR reem_search_key(COALESCE(sv.business_name, '')) LIKE '%' || q.key || '%'
+          OR (sv.business_name IS NOT NULL
+              AND q.key <% reem_search_key(sv.business_name))
+          OR (char_length(q.key) >= 3
+              AND reem_search_key(COALESCE(u.bio, '')) LIKE '%' || q.key || '%')
         )
       ORDER BY
-        CASE WHEN reem_search_key(u.name) LIKE q.key || '%' THEN 0 ELSE 1 END,
+        CASE
+          WHEN reem_search_key(u.name) LIKE q.key || '%' THEN 0
+          WHEN reem_search_key(COALESCE(sv.business_name, '')) LIKE q.key || '%' THEN 0
+          WHEN reem_search_key(u.name) LIKE '%' || q.key || '%'
+            OR reem_search_key(COALESCE(sv.business_name, '')) LIKE '%' || q.key || '%'
+            OR reem_search_key(u.username) LIKE '%' || q.key || '%' THEN 1
+          ELSE 2
+        END,
         u.followers_count DESC
       LIMIT $2
       `,

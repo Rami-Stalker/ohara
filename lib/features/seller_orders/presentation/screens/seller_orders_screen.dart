@@ -73,9 +73,17 @@ class SellerOrdersScreen extends ConsumerWidget {
             hasScrollBody: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: DsSpacing.xxl),
+              // A queue that never loaded is not an empty queue. Saying
+              // «no new orders» when the read failed is how a seller decides
+              // a customer's order never reached her.
               child: state.issue == SellerOrdersIssue.offline
                   ? DsErrorState(
                       message: l10n.sellerOrdersOffline,
+                      onRetry: notifier.refresh,
+                    )
+                  : state.queue == null && state.serverError != null
+                  ? DsErrorState(
+                      message: state.serverError!,
                       onRetry: notifier.refresh,
                     )
                   : DsEmptyState(

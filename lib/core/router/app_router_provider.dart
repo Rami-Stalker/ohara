@@ -856,8 +856,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.contentDetail,
         name: RouteNames.contentDetail,
-        builder: (context, state) =>
-            ContentDetailScreen(contentId: state.pathParameters['id'] ?? ''),
+        // `focus` and `comment` come from a notification: a like opens on
+        // the reactions, a comment on the conversation at that comment.
+        builder: (context, state) => ContentDetailScreen(
+          contentId: state.pathParameters['id'] ?? '',
+          focus: ContentDetailFocus.fromQuery(
+            state.uri.queryParameters['focus'],
+          ),
+          commentId: state.uri.queryParameters['comment'],
+        ),
       ),
       GoRoute(
         path: RoutePaths.contentStudio,

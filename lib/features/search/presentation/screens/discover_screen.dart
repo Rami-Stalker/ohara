@@ -50,6 +50,11 @@ class DiscoverScreen extends ConsumerWidget {
       },
       slivers: [
         const SliverToBoxAdapter(child: _Header()),
+        // Search by name, first and full-width. The tab is called «بحث» and
+        // its only field used to be the stylist's question: a woman typing a
+        // boutique's name got a set of looks back instead of the boutique,
+        // and concluded the app could not find sellers.
+        const SliverToBoxAdapter(child: _SearchEntry()),
         const SliverToBoxAdapter(child: _AskCard()),
         if (signedIn) ...[
           const SliverToBoxAdapter(child: _Waiting()),
@@ -104,6 +109,65 @@ class _Header extends StatelessWidget {
             DsGaps.vXxs,
             Text(l10n.navDiscover, style: context.dsText.pageTitle.bold),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The way into search by name — boutiques, pieces and people.
+///
+/// A button dressed as a field rather than a field: typing happens on the
+/// search page, which owns the suggestions, the recents and the result tabs.
+class _SearchEntry extends StatelessWidget {
+  const _SearchEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final boutique = context.boutique;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.lg,
+        0,
+        DsSpacing.lg,
+        DsSpacing.md,
+      ),
+      child: Semantics(
+        button: true,
+        label: l10n.discoverSearchEntryHint,
+        child: CustomerPanel(
+          padding: const EdgeInsetsDirectional.only(
+            start: DsSpacing.md,
+            end: DsSpacing.xs,
+            top: DsSpacing.xxs,
+            bottom: DsSpacing.xxs,
+          ).resolve(Directionality.of(context)),
+          onTap: () => context.push(RoutePaths.keywordSearch),
+          child: Row(
+            children: [
+              Icon(DsIcons.search, color: boutique.primary),
+              DsGaps.hSm,
+              Expanded(
+                child: Text(
+                  l10n.discoverSearchEntryHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.dsText.body.tint(boutique.muted),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.visualSearchTitle,
+                icon: Icon(
+                  Icons.image_search_rounded,
+                  color: boutique.primary,
+                  size: DsSizes.iconSm,
+                ),
+                onPressed: () => context.push(RoutePaths.visualSearch),
+              ),
+            ],
+          ),
         ),
       ),
     );

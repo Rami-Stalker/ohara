@@ -8,6 +8,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/network/api_endpoints.dart';
 import 'package:ohara/core/network/base_remote_datasource.dart';
+import 'package:ohara/core/notifications/activity_signals.dart';
 import 'package:ohara/core/notifications/push_message.dart';
 import 'package:ohara/core/notifications/push_notification_service.dart';
 import 'package:ohara/core/notifications/push_providers.dart';
@@ -173,6 +174,11 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator>
   // ── A notification arrives, or is tapped ─────────────────────────────────
 
   void _handleArrival(PushMessage message) {
+    // The phone said so before the inbox did; do not wait for the round trip
+    // to bring an order screen up to date.
+    if (message.type == 'order' || message.type == 'payment') {
+      ref.read(orderActivityProvider.notifier).state++;
+    }
     // The badge on the bell and the notification on her lock screen have to
     // agree. Without this they disagree for as long as she stays on whatever
     // screen she is on, which is exactly the moment she would look.
@@ -224,6 +230,13 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator>
       ];
       _seen.addAll(items.map((item) => item.id));
 
+      // A new order for her shop, or news about one of her purchases: every
+      // screen that lists orders re-reads now rather than when she next
+      // happens to pull it down.
+      if (!first && fresh.any(_isOrderActivity)) {
+        ref.read(orderActivityProvider.notifier).state++;
+      }
+
       if (!announce || first || fresh.isEmpty) return;
       if (await _phoneAnnounces()) return;
       _announce(fresh.first, more: fresh.length - 1);
@@ -233,6 +246,10 @@ class _PushCoordinatorState extends ConsumerState<PushCoordinator>
       _checking = false;
     }
   }
+
+  static bool _isOrderActivity(NotificationEntity notification) =>
+      notification.type == NotificationEntityType.order ||
+      notification.type == NotificationEntityType.payment;
 
   /// Whether this phone draws notifications itself — in which case an in-app
   /// banner on top would say everything twice.

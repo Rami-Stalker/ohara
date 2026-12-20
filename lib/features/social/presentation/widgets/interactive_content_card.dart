@@ -33,10 +33,21 @@ class InteractiveContentCard extends ConsumerStatefulWidget {
     required this.content,
     this.featured = false,
     this.onRemoved,
+    this.onComment,
+    this.commentsDelta = 0,
   });
 
   final Content content;
   final bool featured;
+
+  /// Where «comment» goes when the thread is already on the page — the post's
+  /// own screen shows it inline, and a sheet over it would be the same
+  /// conversation twice. Null opens the comments sheet.
+  final VoidCallback? onComment;
+
+  /// Comments added (or removed) on the page around the card since [content]
+  /// was read, so its «view N comments» line agrees with the thread under it.
+  final int commentsDelta;
 
   /// The owning list should drop this card — she hid it, muted its author, or
   /// deleted her own post.
@@ -136,6 +147,10 @@ class _InteractiveContentCardState
 
   Future<void> _comment() async {
     if (!await _signedIn() || !mounted) return;
+    if (widget.onComment case final inline?) {
+      inline();
+      return;
+    }
     final delta = await showContentComments(context, contentId: _content.id);
     if (!mounted || delta == 0) return;
     setState(
@@ -238,7 +253,16 @@ class _InteractiveContentCardState
   Widget build(BuildContext context) {
     if (_removed) return const SizedBox.shrink();
     final me = ref.watch(authNotifierProvider.select((s) => s.user?.id));
-    final content = _content;
+    final content = widget.commentsDelta == 0
+        ? _content
+        : _content.copyWith(
+            counts: _content.counts.copyWith(
+              comments: (_content.counts.comments + widget.commentsDelta).clamp(
+                0,
+                1 << 30,
+              ),
+            ),
+          );
 
     return ContentCard(
       content: content,

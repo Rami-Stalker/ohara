@@ -212,7 +212,22 @@ export class SearchService {
   // ── Sellers ──────────────────────────────────────────────────────────────
 
   async searchSellers(q: string | undefined, page: PaginationDto) {
-    const where = this.sellerWhere(await this.matcher.matchSellerIds(q));
+    const matched = await this.matcher.matchSellerIds(q);
+    if (matched) {
+      // The matcher already ranked them — her exact shop name above a bio
+      // that merely mentions the word. Re-sorting by followers would bury the
+      // boutique she typed under a bigger one that happens to share a letter.
+      const slice = matched.slice(page.skip, page.skip + page.limit);
+      const rows = await this.prisma.user.findMany({
+        where: this.sellerWhere(slice),
+      });
+      const sellers = this.inOrder(rows, slice);
+      return {
+        data: sellers.map(serializePublicUser),
+        pagination: buildMeta(page.page, page.limit, matched.length, sellers.length),
+      };
+    }
+    const where = this.sellerWhere(null);
     const [sellers, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
@@ -324,11 +339,13 @@ export class SearchService {
         take: 8,
         include: PRODUCT_CARD_INCLUDE,
       }),
-      this.prisma.user.findMany({
-        where: this.sellerWhere(sellerIds),
-        orderBy: { followersCount: 'desc' },
-        take: 6,
-      }),
+      this.prisma.user
+        .findMany({
+          where: this.sellerWhere(sellerIds?.slice(0, 6) ?? null),
+          orderBy: { followersCount: 'desc' },
+          take: 6,
+        })
+        .then((rows) => (sellerIds ? this.inOrder(rows, sellerIds) : rows)),
       this.prisma.commerceContent.findMany({
         where: this.postWhere(contentIds),
         orderBy: { createdAt: 'desc' },
@@ -562,6 +579,14 @@ export class SearchService {
   }
 
   /** `null` means no phrase was typed, so every boutique is still in play. */
+  /** Rows put back in the order the matcher ranked their ids. */
+  private inOrder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
+    const rank = new Map(ids.map((id, index) => [id, index]));
+    return [...rows].sort(
+      (a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity),
+    );
+  }
+
   private sellerWhere(matchedIds: string[] | null): Prisma.UserWhereInput {
     return {
       role: UserRole.SELLER,
