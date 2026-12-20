@@ -8,6 +8,7 @@ import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/experience/experience_labels.dart';
 import 'package:ohara/core/experience/role_experience.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
+import 'package:ohara/core/notifications/activity_signals.dart';
 import 'package:ohara/core/platform/app_haptics.dart';
 import 'package:ohara/core/router/open_route.dart';
 import 'package:ohara/core/router/route_paths.dart';
@@ -30,6 +31,10 @@ class AppShell extends ConsumerWidget {
     }
     final reselected = branchIndex == navigationShell.currentIndex;
     navigationShell.goBranch(branchIndex, initialLocation: reselected);
+    // The branch's screen stayed mounted while she was elsewhere; tell it she
+    // is back so a queue or a dashboard can re-read instead of showing what
+    // was true when she left.
+    ref.read(tabEnteredProvider(branchIndex).notifier).state++;
     // `goBranch` pops the branch to its root, which is the right half of the
     // answer. The other half — scrolling the page she is on back to the top —
     // only the page can do, so the tap is announced and Home listens.

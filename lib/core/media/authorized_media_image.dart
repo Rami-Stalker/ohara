@@ -13,12 +13,20 @@ import 'package:ohara/core/storage/secure_storage_service.dart';
 /// interceptors apply to it. Private media — a photograph sent into a
 /// conversation — lives behind an authorised endpoint, and without this the
 /// image loader gets a 401 and draws an error box.
+///
+/// Re-read whenever the token is replaced. Access tokens live fifteen
+/// minutes; this used to keep the first one it saw for the life of the app,
+/// so after the first refresh every private image answered 401 — and after a
+/// sign-out it went on presenting the previous account's token.
 final mediaAuthHeadersProvider = FutureProvider<Map<String, String>>((
   ref,
 ) async {
-  final token = await ref
-      .watch(secureStorageProvider)
-      .read(SecureStorageKeys.accessToken);
+  final storage = ref.watch(secureStorageProvider);
+  final subscription = storage.changes
+      .where((key) => key == SecureStorageKeys.accessToken || key == '*')
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(subscription.cancel);
+  final token = await storage.read(SecureStorageKeys.accessToken);
   return token == null || token.isEmpty
       ? const {}
       : {'Authorization': 'Bearer $token'};

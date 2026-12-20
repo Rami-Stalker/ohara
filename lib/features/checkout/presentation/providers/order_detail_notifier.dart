@@ -55,6 +55,7 @@ class OrderDetailNotifier extends StateNotifier<OrderDetailState> {
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
     final result = await _getOrder(orderId);
+    if (!mounted) return;
     state = switch (result) {
       Success(:final data) => state.copyWith(isLoading: false, order: data),
       Error(:final failure) =>

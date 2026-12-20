@@ -243,10 +243,17 @@ export class ContentInteractionsService {
     // thread is "too deep" is a worse answer than putting her comment where it
     // can be read.
     let rootId: string | null = null;
+    let answeredUserId: string | null = null;
     if (parentId) {
       const parent = await this.prisma.commerceContentComment.findUnique({
         where: { id: parentId },
-        select: { id: true, contentId: true, parentId: true, status: true },
+        select: {
+          id: true,
+          contentId: true,
+          parentId: true,
+          status: true,
+          userId: true,
+        },
       });
       if (!parent || parent.contentId !== contentId) {
         throw new NotFoundException('Comment not found');
@@ -255,6 +262,7 @@ export class ContentInteractionsService {
         throw new BadRequestException('That comment is no longer available');
       }
       rootId = parent.parentId ?? parent.id;
+      answeredUserId = parent.userId;
     }
 
     const comment = await this.prisma.$transaction(async (tx) => {
@@ -282,6 +290,22 @@ export class ContentInteractionsService {
     if (content.authorId !== user.id) {
       this.events.emit(AppEvent.ContentCommented, {
         authorId: content.authorId,
+        actorId: user.id,
+        contentId,
+        commentId: comment.id,
+      });
+    }
+
+    // The woman she answered. Most often a boutique answering a customer's
+    // question under its own post — and the customer never learned there
+    // was an answer, because only the post's author was ever told anything.
+    if (
+      answeredUserId &&
+      answeredUserId !== user.id &&
+      answeredUserId !== content.authorId
+    ) {
+      this.events.emit(AppEvent.ContentCommentReplied, {
+        authorId: answeredUserId,
         actorId: user.id,
         contentId,
         commentId: comment.id,
@@ -636,14 +660,30 @@ export class ContentInteractionsService {
       }),
       this.prisma.commerceContentReaction.findMany({
         where: { contentId },
-        select: { userId: true, emoji: true },
+        orderBy: { createdAt: 'desc' },
+        select: { userId: true, emoji: true, createdAt: true },
       }),
     ]);
 
     // `CommerceContentViewer.userId` carries no relation, so the people are
     // fetched in one query rather than joined.
+    //
+    // The women who reacted are listed too, apart from the viewers: a post in
+    // the feed records no «view» per person, so for a post the viewers list is
+    // empty and the reactions are the only faces she has. Opening «إعجاب
+    // جديد» and finding nobody listed is what this fixes.
+    const reactors = reactions.slice(0, 200);
     const users = await this.prisma.user.findMany({
-      where: { id: { in: views.map((view) => view.userId) } },
+      where: {
+        id: {
+          in: [
+            ...new Set([
+              ...views.map((view) => view.userId),
+              ...reactors.map((reaction) => reaction.userId),
+            ]),
+          ],
+        },
+      },
     });
     const userById = new Map(users.map((row) => [row.id, row]));
     const reactionByUser = new Map(
@@ -669,6 +709,17 @@ export class ContentInteractionsService {
             user: serializePublicUser(viewer),
             viewed_at: view.lastViewedAt.toISOString(),
             reaction: reactionByUser.get(view.userId) ?? null,
+          };
+        })
+        .filter((row): row is NonNullable<typeof row> => row !== null),
+      reactors: reactors
+        .map((reaction) => {
+          const reactor = userById.get(reaction.userId);
+          if (!reactor) return null;
+          return {
+            user: serializePublicUser(reactor),
+            reaction: reaction.emoji ?? null,
+            reacted_at: reaction.createdAt.toISOString(),
           };
         })
         .filter((row): row is NonNullable<typeof row> => row !== null),

@@ -34,6 +34,21 @@ String? notificationDestination(NotificationEntity notification) {
   final orderId = id('order_id');
   if (orderId != null) return RoutePaths.orderDetailOf(orderId);
 
+  // A like, a comment, a reply, a new post: the piece itself, opened on what
+  // the notice was about.
+  final contentId = id('content_id') ?? id('contentId');
+  if (contentId != null) {
+    final base = RoutePaths.contentDetailOf(contentId);
+    final commentId = id('comment_id') ?? id('commentId');
+    return switch (notification.type) {
+      NotificationEntityType.like => '$base?focus=likes',
+      NotificationEntityType.comment when commentId != null =>
+        '$base?focus=comments&comment=$commentId',
+      NotificationEntityType.comment => '$base?focus=comments',
+      _ => base,
+    };
+  }
+
   final productId = id('product_id');
   if (productId != null) return RoutePaths.productDetailsOf(productId);
 

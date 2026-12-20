@@ -15,6 +15,8 @@ export const AppEvent = {
   CommerceContentSubmitted: 'commerce_content.submitted',
   ContentLiked: 'content.liked',
   ContentCommented: 'content.commented',
+  /** Somebody answered her comment, under anyone's post. */
+  ContentCommentReplied: 'content.comment-replied',
   ContentReshared: 'content.reshared',
   ContentRemoved: 'content.removed',
   ContentReinstated: 'content.reinstated',

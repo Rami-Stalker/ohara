@@ -9113,7 +9113,7 @@ abstract class AppLocalizations {
   /// Search field placeholder. Four different wordings existed before.
   ///
   /// In en, this message translates to:
-  /// **'Search dresses, beauty, gifts…'**
+  /// **'Search boutiques, dresses, gifts or friends…'**
   String get searchHint;
 
   /// Heading over recent searches [re-authored: original wording lost]
@@ -31656,6 +31656,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a room, send friends the link, and decide together what to buy.'**
   String get chatsRoomsEntryBody;
+
+  /// Placeholder of the search-by-name bar at the top of the Discover tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a boutique, a piece or a friend'**
+  String get discoverSearchEntryHint;
+
+  /// Title of the owner's activity page for her own post.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post\'s activity'**
+  String get contentActivityTitlePost;
+
+  /// Title of the owner's activity page for her own reel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reel\'s activity'**
+  String get contentActivityTitleReel;
+
+  /// Title of the owner's activity page for her own story.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story\'s activity'**
+  String get contentActivityTitleStory;
+
+  /// Title of a post's page when someone else's post is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get contentDetailTitlePost;
+
+  /// Title of a reel's page when someone else's reel is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get contentDetailTitleReel;
+
+  /// Title of a story's page when someone else's story is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get contentDetailTitleStory;
+
+  /// Button on the owner's activity page that expands the full post preview.
+  ///
+  /// In en, this message translates to:
+  /// **'See it as others do'**
+  String get contentActivityShowPreview;
+
+  /// Button that collapses the post preview on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview'**
+  String get contentActivityHidePreview;
+
+  /// Shown in place of a thumbnail for a post with no media.
+  ///
+  /// In en, this message translates to:
+  /// **'Text post'**
+  String get contentActivityTextOnly;
+
+  /// Status chip on the owner's activity page while moderation reviews the post.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get contentActivityUnderReview;
+
+  /// Status chip on the owner's activity page for a removed post.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by moderation'**
+  String get contentActivityRemoved;
+
+  /// Label of the reactions stat on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get contentStatLikes;
+
+  /// Label of the comments stat on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get contentStatComments;
+
+  /// Label of the saves stat on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves'**
+  String get contentStatSaves;
+
+  /// Label of the shares stat on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get contentStatShares;
+
+  /// Label of the views stat on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get contentStatViews;
+
+  /// Tab on the owner's activity page listing comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get contentActivityTabComments;
+
+  /// Tab on the owner's activity page listing who reacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get contentActivityTabReactions;
+
+  /// Empty comments state on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get contentActivityNoCommentsTitle;
+
+  /// Empty comments body on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone comments on your post it shows up here, and you can reply straight away.'**
+  String get contentActivityNoCommentsBody;
+
+  /// Empty reactions state on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions yet'**
+  String get contentActivityNoReactionsTitle;
+
+  /// Empty reactions body on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who reacts to your post appears here, with the reaction they chose.'**
+  String get contentActivityNoReactionsBody;
+
+  /// Composer hint on the owner's activity page.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment, or reply to your followers…'**
+  String get contentActivityReplyHint;
+
+  /// Heading of the inline comments under someone else's post.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get contentViewerCommentsTitle;
+
+  /// Empty comments body under someone else's post.
+  ///
+  /// In en, this message translates to:
+  /// **'Share what you think — the author will see your comment.'**
+  String get contentViewerNoCommentsBody;
+
+  /// Button that loads the next page of comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more comments'**
+  String get contentLoadMoreComments;
 }
 
 class _AppLocalizationsDelegate

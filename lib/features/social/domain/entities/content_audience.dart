@@ -19,6 +19,24 @@ class ContentViewer extends Equatable {
   List<Object?> get props => [user.id, viewedAt, reaction];
 }
 
+/// One woman who reacted to her piece, and with what.
+class ContentReactor extends Equatable {
+  const ContentReactor({
+    required this.user,
+    required this.reactedAt,
+    this.reaction,
+  });
+
+  final User user;
+  final DateTime reactedAt;
+
+  /// The emoji she chose; null for a plain heart.
+  final String? reaction;
+
+  @override
+  List<Object?> get props => [user.id, reactedAt, reaction];
+}
+
 /// «شوهدت من قبل» — who watched one of her own pieces.
 ///
 /// Owner-only on the server, for a shopper's story as much as a boutique's.
@@ -30,6 +48,7 @@ class ContentAudience extends Equatable {
     this.reactions = 0,
     this.reactionBreakdown = const {},
     this.viewers = const [],
+    this.reactors = const [],
   });
 
   final String contentId;
@@ -45,6 +64,10 @@ class ContentAudience extends Equatable {
   /// Most recent first.
   final List<ContentViewer> viewers;
 
+  /// Who reacted, most recent first. A feed post records no per-person view,
+  /// so for a post this — not [viewers] — is the list of faces.
+  final List<ContentReactor> reactors;
+
   @override
   List<Object?> get props => [
     contentId,
@@ -52,5 +75,6 @@ class ContentAudience extends Equatable {
     viewersCount,
     reactions,
     viewers,
+    reactors,
   ];
 }

@@ -5097,7 +5097,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchDiscoverEyebrow => 'اكتشفي';
 
   @override
-  String get searchHint => 'دوّري على فساتين، مكياج، هدايا…';
+  String get searchHint => 'دوّري على متجر، فستان، هدية أو صديقة…';
 
   @override
   String get searchRecent => 'آخر شي دوّرتِ عليه';
@@ -18818,4 +18818,88 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatsRoomsEntryBody =>
       'افتحي غرفة، ابعتي الرابط لصاحباتكِ، وقرّروا سوا شو تشتروا.';
+
+  @override
+  String get discoverSearchEntryHint => 'دوّري على متجر، قطعة أو صديقة';
+
+  @override
+  String get contentActivityTitlePost => 'نشاط منشوركِ';
+
+  @override
+  String get contentActivityTitleReel => 'نشاط الريل تبعكِ';
+
+  @override
+  String get contentActivityTitleStory => 'نشاط قصّتكِ';
+
+  @override
+  String get contentDetailTitlePost => 'منشور';
+
+  @override
+  String get contentDetailTitleReel => 'ريل';
+
+  @override
+  String get contentDetailTitleStory => 'قصة';
+
+  @override
+  String get contentActivityShowPreview => 'شوفي المنشور متل ما بيشوفوه';
+
+  @override
+  String get contentActivityHidePreview => 'خبّي المعاينة';
+
+  @override
+  String get contentActivityTextOnly => 'منشور نصّي';
+
+  @override
+  String get contentActivityUnderReview => 'قيد المراجعة';
+
+  @override
+  String get contentActivityRemoved => 'منشور محذوف من الإدارة';
+
+  @override
+  String get contentStatLikes => 'تفاعلات';
+
+  @override
+  String get contentStatComments => 'تعليقات';
+
+  @override
+  String get contentStatSaves => 'حفظ';
+
+  @override
+  String get contentStatShares => 'مشاركات';
+
+  @override
+  String get contentStatViews => 'مشاهدات';
+
+  @override
+  String get contentActivityTabComments => 'التعليقات';
+
+  @override
+  String get contentActivityTabReactions => 'التفاعلات';
+
+  @override
+  String get contentActivityNoCommentsTitle => 'ما في تعليقات لهلّق';
+
+  @override
+  String get contentActivityNoCommentsBody =>
+      'أول ما تعلّق وحدة على منشوركِ، بيطلع تعليقها هون وبتقدري تردّي عليها مباشرة.';
+
+  @override
+  String get contentActivityNoReactionsTitle => 'ما في تفاعلات لهلّق';
+
+  @override
+  String get contentActivityNoReactionsBody =>
+      'كل وحدة بتتفاعل مع منشوركِ بتطلع هون، مع التفاعل اللي اختارته.';
+
+  @override
+  String get contentActivityReplyHint => 'اكتبي تعليق أو ردّي على متابِعاتكِ…';
+
+  @override
+  String get contentViewerCommentsTitle => 'التعليقات';
+
+  @override
+  String get contentViewerNoCommentsBody =>
+      'احكي رأيكِ بهالمنشور — تعليقكِ بيوصل لصاحبته.';
+
+  @override
+  String get contentLoadMoreComments => 'عرض تعليقات أكتر';
 }

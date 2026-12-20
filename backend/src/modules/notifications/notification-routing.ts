@@ -179,7 +179,17 @@ export function deepLinkFor(
     case 'comment':
     case 'post': {
       const contentId = str(data, 'contentId', 'content_id', 'postId', 'post_id');
-      return contentId ? `${SCHEME}content/${contentId}` : inbox;
+      if (!contentId) return inbox;
+      // The page opens on what the notice was about: the reactions for a
+      // like, the conversation — scrolled to her comment — for a comment.
+      if (type === 'like') return `${SCHEME}content/${contentId}?focus=likes`;
+      if (type === 'comment') {
+        const commentId = str(data, 'commentId', 'comment_id');
+        return commentId
+          ? `${SCHEME}content/${contentId}?focus=comments&comment=${commentId}`
+          : `${SCHEME}content/${contentId}?focus=comments`;
+      }
+      return `${SCHEME}content/${contentId}`;
     }
     case 'follow': {
       const followerId = str(data, 'followerId', 'follower_id', 'actorId');
