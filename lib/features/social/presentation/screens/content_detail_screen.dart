@@ -904,7 +904,14 @@ class _ReactorsSliver extends ConsumerWidget {
                   runSpacing: DsSpacing.xs,
                   children: [
                     for (final entry in _sorted(value.reactionBreakdown))
-                      DsChip(label: '${entry.key} ${formatCount(entry.value)}'),
+                      DsChip(
+                        // The server files a plain like under «♥»; the list
+                        // below draws it as ❤️, and the two must agree.
+                        label:
+                            // l10n-ignore: the server's key for a plain like
+                            '${entry.key == '♥' ? '❤️' : entry.key} '
+                            '${formatCount(entry.value)}',
+                      ),
                   ],
                 ),
               ),

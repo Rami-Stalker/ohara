@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract final class SecureStorageKeys {
@@ -37,12 +39,30 @@ class SecureStorageService {
 
   final FlutterSecureStorage _storage;
 
-  Future<void> write(String key, String value) =>
-      _storage.write(key: key, value: value);
+  final _changes = StreamController<String>.broadcast();
+
+  /// The key of every value written or removed — `*` for [deleteAll].
+  ///
+  /// For the readers that copy a value out and hold it: the media loaders
+  /// keep the bearer token, and without this they kept the first one for the
+  /// life of the app — fifteen minutes later every private photograph and
+  /// voice note in a conversation answered 401.
+  Stream<String> get changes => _changes.stream;
+
+  Future<void> write(String key, String value) async {
+    await _storage.write(key: key, value: value);
+    _changes.add(key);
+  }
 
   Future<String?> read(String key) => _storage.read(key: key);
 
-  Future<void> delete(String key) => _storage.delete(key: key);
+  Future<void> delete(String key) async {
+    await _storage.delete(key: key);
+    _changes.add(key);
+  }
 
-  Future<void> deleteAll() => _storage.deleteAll();
+  Future<void> deleteAll() async {
+    await _storage.deleteAll();
+    _changes.add('*');
+  }
 }

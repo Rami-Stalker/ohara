@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:ohara/core/design_system/design_system.dart';
 import 'package:ohara/core/localization/l10n_extension.dart';
 import 'package:ohara/core/media/authorized_media_image.dart';
+import 'package:ohara/core/presentation/providers/core_providers.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// A voice note, with a way to hear it.
@@ -99,9 +100,16 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
         // through its own proxy on http://127.0.0.1, which Android (cleartext
         // off) and iOS (no local-network exception) both refuse — every voice
         // note came out "unavailable". A note is a few hundred KB at most, so
-        // fetch it once with the token and play the local copy.
-        final headers = await ref.read(mediaAuthHeadersProvider.future);
-        await player.setFilePath(await _download(widget.url, headers));
+        // fetch it once and play the local copy.
+        //
+        // Through the app's own client, not a bare `Dio()` with a copied
+        // token: that token was the one the app started with, so a note
+        // opened more than fifteen minutes in answered 401. The app's client
+        // refreshes a stale token before the request and retries on a 401,
+        // exactly as the document download does.
+        await player.setFilePath(
+          await _download(ref.read(dioProvider), widget.url),
+        );
       } else {
         await player.setUrl(widget.url);
       }
@@ -116,19 +124,37 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
   }
 
   /// The note on disk, keyed by its URL so a second play costs nothing.
-  static Future<String> _download(
-    String url,
-    Map<String, String> headers,
-  ) async {
+  static Future<String> _download(Dio dio, String url) async {
     final dir = await getTemporaryDirectory();
     final file = File(
       '${dir.path}/voice_${url.hashCode.toUnsigned(32).toRadixString(16)}.m4a',
     );
     if (file.existsSync() && file.lengthSync() > 0) return file.path;
     final partial = File('${file.path}.part');
-    await Dio().download(url, partial.path, options: Options(headers: headers));
+    try {
+      await dio.download(url, partial.path);
+    } catch (_) {
+      // A half-written note must not be taken for a cached one next time.
+      if (partial.existsSync()) await partial.delete();
+      rethrow;
+    }
     await partial.rename(file.path);
     return file.path;
+  }
+
+  /// After a failure, a tap tries again from scratch — a dropped connection
+  /// on a bus is not a reason for the note to stay unplayable.
+  Future<void> _retry() async {
+    await _stateSub?.cancel();
+    await _positionSub?.cancel();
+    await _player?.dispose();
+    _player = null;
+    if (!mounted) return;
+    setState(() {
+      _failed = false;
+      _position = Duration.zero;
+    });
+    await _toggle();
   }
 
   @override
@@ -153,10 +179,29 @@ class _VoiceMessageBubbleState extends ConsumerState<VoiceMessageBubble> {
           border: widget.isMe ? null : Border.all(color: c.border),
         ),
         child: _failed
-            ? Text(
-                context.l10n.voiceUnavailable,
-                style: context.dsText.body.tint(
-                  onBubble.withValues(alpha: 0.8),
+            ? Semantics(
+                button: true,
+                label: context.l10n.retry,
+                child: InkWell(
+                  onTap: _retry,
+                  borderRadius: BorderRadius.circular(DsRadius.xxl),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.refresh_rounded,
+                        color: onBubble.withValues(alpha: 0.8),
+                      ),
+                      const SizedBox(width: DsSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          context.l10n.voiceUnavailable,
+                          style: context.dsText.body.tint(
+                            onBubble.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               )
             : Row(
