@@ -58,7 +58,10 @@ class RecentPhotoService {
     ),
   );
 
-  bool get _supported => Platform.isAndroid || Platform.isIOS;
+  static const bool featureEnabled = false;
+
+bool get _supported =>
+    featureEnabled && (Platform.isAndroid || Platform.isIOS);
 
   Future<bool> isEnabled() async {
     if (!_supported) return false;
