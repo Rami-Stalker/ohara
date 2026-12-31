@@ -176,7 +176,6 @@ class _ChatDetailsScreenState extends ConsumerState<ChatDetailsScreen>
   /// Offers the picture she has just taken, if suggestions are on; otherwise
   /// considers showing the one-time invitation to turn them on.
   Future<void> _checkRecentPhoto() async {
-    return;
     final service = ref.read(recentPhotoServiceProvider);
     try {
       final photo = await service.latest();
